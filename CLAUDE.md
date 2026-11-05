@@ -299,3 +299,7 @@ Sensor de líquido secundario (`temp_camara_2`/`has_liquid_sensor`) para configu
 ## Llenado líquido de la barra de fases (31-oct)
 
 Ver `docs/mis_plans/planeacion_llenado_fases.md` y `docs/informes/llenado_fases/R_informe.md`. Riesgo HAZ-LLF-01, REQ-36. `GET /cycle/current/progress` publica por fase `fraccion` (0..1|null) y `referencia_s` (`progreso_ciclo.fraccion_fase`); tope `TOPE_FRACCION_ACTIVA` = 0,90 mientras la fase está activa, repetido en `ui_qml/domain/ciclo_en_curso.py` y `Componentes/CirculoFaseLiquido.qml`. `EsterilizacionFase` publica `estado.exposicion_total_s` (solo publicación). La UI solo dibuja: `BarraFases.qml` (duraciones en `tiempos`), `CirculoFaseLiquido.qml`, `ConectorFase.qml`; demostración con `python tests/banco/llf_capturas_barra_fases.py --demo`. En un worktree, pytest/QML necesitan `PYTHONPATH=<worktree>\src`.
+
+## Parámetros del equipo: mensajes de incoherencia (tanda 28, A7, 5-nov)
+
+Ver `docs/informes/tanda28/A_informe_a.md`. `PUT /global_params` rechaza con 422 `incoherente_empaque` o `incoherente_limites` (con `regla` y valores en el cuerpo); ya no existe `"incoherente"` (solo se conserva para filas viejas en la calibración atmosférica). La lectura publica `min_efectivo`/`max_efectivo` calculados por la misma función que valida (`ConfigManager._incoherencia_detalle`).

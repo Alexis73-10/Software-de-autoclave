@@ -187,7 +187,7 @@ _CODIGOS_PROGRAMAS = frozenset({     # ManejoCiclosController
 })
 _CODIGOS_GLOBAL_PARAMS = frozenset({     # ParametrosEquipoController
     "no_existe", "solo_lectura", "tipo_invalido", "fuera_de_rango",
-    "incoherente", "calibracion_en_curso",
+    "incoherente_empaque", "incoherente_limites", "calibracion_en_curso",
 })
 _CODIGOS_ARCHIVO = frozenset({"ARCHIVO_NO_ESCRIBIBLE"})     # /language, /units
 _CODIGOS_IMPRESORA = frozenset({     # ParametrosEquipoController
@@ -220,7 +220,8 @@ _CLAVES_CALIBRACION_ATM = {
     "no_existe": "opciones.err_valor_invalido",
     "tipo_invalido": "opciones.err_valor_invalido",
     "fuera_de_rango": "opciones.err_valor_invalido",
-    "incoherente": "calibracion_atm.err_incoherente",
+    "incoherente": "calibracion_atm.err_incoherente",           # filas viejas del historial
+    "incoherente_empaque": "calibracion_atm.err_incoherente",   # A7: ahora ConfigManager lo emite así
 }
 _CLAVES_RESTAURAR = {
     "usb_no_detectada": "respaldo.err_usb",

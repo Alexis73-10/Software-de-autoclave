@@ -3020,6 +3020,25 @@
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
+## Bloque T28. Ajustes funcionales de Cristian del 5-nov (tanda 28, en seco, después de instalar)
+
+### T28-A7 — Parámetros del equipo: el rechazo de coherencia dice la regla rota y muestra el rango válido
+
+- **Modo:** En seco (sin vapor)  ·  **Origen:** A7 (tanda 28)
+- **Objetivo:** Comprobar que un cambio rechazado por incoherencia muestra el texto de su propia regla, con valores en las unidades vigentes, y que la ventana de ajuste muestra el rango válido efectivo.
+- **Precondiciones:** Sesión de técnico o ingeniero, fuera de ciclo, valores de fábrica en Chaqueta (fondo 400, suministro 350, alivios 385, corte 375).
+- **Pasos:**
+  1. Opciones › Parámetros del equipo › Chaqueta › Presión de suministro de vapor: abrir la ventana de ajuste y leer el rango permitido y la línea «Acotado por otros parámetros del equipo».
+  2. Intentar guardar 385 (igual al alivio) y leer el mensaje dentro de la ventana.
+  3. Repetir con Alivio de cámara = 450 (sobre el fondo de escala) y con Alivio de chaqueta = 380 (el corte vigente queda a menos de 10 kPa).
+  4. Cambiar la presión a psi en Unidades y repetir el paso 2: los valores del mensaje deben salir en psi.
+  5. En Empaque, intentar Presión de empaque = 100 (menos de 20 kPa sobre la atmosférica).
+- **Resultado esperado:** Cada rechazo muestra su texto (suministro bajo los alivios; alivios bajo el fondo de escala; corte bajo el alivio de chaqueta; empaque), completo, sin recortar y con sus valores; ninguno de los tres primeros habla de empaque. El rango permitido de la ventana coincide con lo que el equipo acepta (el mínimo y el máximo efectivos se aceptan; un valor fuera, no).
+- **Criterio de aprobado/fallo:** Aprobado si los cuatro textos son los esperados y los extremos del rango efectivo se aceptan. Es Fallo si algún rechazo de límites habla de empaque o el texto queda cortado.
+- **Valor observado:** ______________________________________________
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
 ## Registros que se deben conservar (expediente IEC 62304)
 
 - Esta hoja firmada (cada prueba con valor observado, resultado y firma).

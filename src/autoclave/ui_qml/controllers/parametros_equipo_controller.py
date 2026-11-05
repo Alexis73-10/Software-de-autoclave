@@ -68,7 +68,10 @@ _MENSAJES = {
     "sin_base_de_datos": "opciones.equipo_err_guardar",
     "fuera_de_rango": "opciones.equipo_err_rango",
     "tipo_invalido": "opciones.equipo_err_rango",
-    "incoherente": "opciones.equipo_err_empaque",
+    # A7 (tanda 28): un texto por regla; `incoherente_limites` lo afina
+    # `mensaje_de(causa, datos)` con la regla del 422
+    "incoherente_empaque": "opciones.equipo_err_empaque",
+    "incoherente_limites": "opciones.equipo_err_limites",
     "solo_lectura": "opciones.equipo_err_solo_lectura",
     "no_existe": "opciones.err_generico",
     "calibracion_en_curso": "opciones.equipo_err_calibracion_en_curso",
@@ -100,8 +103,42 @@ MENSAJE_REINICIO_SIN_CONFIRMAR = "opciones.equipo_reinicio_sin_confirmar"
 PREFIJO_PARAMETRO = "param:"            # clave de un cambio de /global_params en vuelo
 
 
-def mensaje_de(causa: str) -> str:
+# A7: regla de límites de presión (detalle["regla"] del 422) -> clave i18n
+_MENSAJES_REGLA_LIMITES = {
+    "suministro_bajo_alivio": "opciones.equipo_err_limites_suministro",
+    "alivio_bajo_fondo": "opciones.equipo_err_limites_fondo",
+    "corte_bajo_alivio_chaqueta": "opciones.equipo_err_limites_corte",
+    "sin_referencia": "opciones.equipo_err_limites_sin_referencia",
+}
+
+
+def mensaje_de(causa: str, datos=None) -> str:
+    """Clave i18n del rechazo. `datos`: cuerpo del 422; solo
+    `incoherente_limites` lo usa (la regla rota elige el texto)."""
+    if causa == "incoherente_limites" and isinstance(datos, dict):
+        return _MENSAJES_REGLA_LIMITES.get(datos.get("regla"), _MENSAJES[causa])
     return _MENSAJES.get(causa, "opciones.err_generico")
+
+
+def valores_de_rechazo(causa: str, datos) -> dict:
+    """Números del 422 de coherencia (kPa, sin convertir) para rellenar el
+    texto; la pantalla los da en las unidades vigentes. {} en otros casos."""
+    if not isinstance(datos, dict):
+        return {}
+    if causa == "incoherente_empaque":
+        claves = ("presion_empaque", "vacio_empaque", "presion_atmosferica",
+                  "margen_empaque_sobre_atm", "margen_vacio_bajo_atm")
+        origen = datos
+    elif causa == "incoherente_limites":
+        claves = ("fondo", "suministro", "alivio_camara", "alivio_chaqueta", "corte")
+        origen = datos.get("propuestos") if isinstance(datos.get("propuestos"), dict) else {}
+    else:
+        return {}
+    valores = {k: origen[k] for k in claves
+               if isinstance(origen.get(k), (int, float)) and not isinstance(origen.get(k), bool)}
+    if causa == "incoherente_limites" and isinstance(datos.get("margen_corte_bajo_alivio"), (int, float)):
+        valores["margen_corte"] = datos["margen_corte_bajo_alivio"]
+    return valores
 
 
 def _cancelar_al_destruir(sesion, ident):
@@ -196,6 +233,7 @@ class ParametrosEquipoController(QObject):
         self._serial_especifika = ""
         self._reiniciando = False       # R11: el backend aceptó reiniciar el software
         self._revertido = False         # el mensaje es el motivo de una reversión
+        self._valores_mensaje: dict = {}   # A7: números del rechazo de coherencia (kPa)
         self._en_vuelo: dict[str, str] = {}   # cambios de parámetros pendientes
         self._sin_confirmar: set = set()      # aceptados (200) sin relectura válida
         self._gen_carga = 0
@@ -224,10 +262,12 @@ class ParametrosEquipoController(QObject):
         sesion_backend.enviar_async(self._s(), metodo, ruta, cuerpo, al_terminar,
                                     dueno=self, al_tardio=al_tardio)
 
-    def _fijar_mensaje(self, clave: str, revertido: bool = False) -> None:
-        if clave != self._mensaje or revertido != self._revertido:
+    def _fijar_mensaje(self, clave: str, revertido: bool = False, valores=None) -> None:
+        valores = dict(valores) if clave and valores else {}
+        if clave != self._mensaje or revertido != self._revertido or valores != self._valores_mensaje:
             self._mensaje = clave
             self._revertido = revertido
+            self._valores_mensaje = valores
             self.mensajeChanged.emit()
 
     # ── contexto (lo fija la pantalla) ───────────────────────────────────
@@ -468,13 +508,13 @@ class ParametrosEquipoController(QObject):
         self._resuelto = None
         estado = {"resuelto": False}       # cambioResuelto una sola vez por guardado
 
-        def resolver(ok, mensaje):
+        def resolver(ok, mensaje, valores=None):
             if estado["resuelto"]:
                 return
             estado["resuelto"] = True
             self._en_vuelo.pop(pendiente, None)
             self._resuelto = ok
-            self._fijar_mensaje(mensaje)
+            self._fijar_mensaje(mensaje, valores=valores)
             self.pendientesChanged.emit()
             self.cambioResuelto.emit(pendiente, ok, mensaje)
 
@@ -517,7 +557,7 @@ class ParametrosEquipoController(QObject):
                                           al_fallar=fallar)
                 return
             self._leer_parametros()        # el valor vigente lo dice el backend
-            resolver(False, mensaje_de(r.causa))
+            resolver(False, mensaje_de(r.causa, r.datos), valores_de_rechazo(r.causa, r.datos))
 
         # una respuesta tardía (tras backend_no_responde) solo relee
         self._enviar(metodo, ruta, cuerpo, terminar, al_tardio=lambda _r: self._leer_parametros(),
@@ -735,6 +775,12 @@ class ParametrosEquipoController(QObject):
         """El mensaje es el motivo de un cambio que no se aplicó: la pantalla
         lo muestra dentro de opciones.cambio_revertido."""
         return self._revertido
+
+    @Property("QVariantMap", notify=mensajeChanged)
+    def valoresMensaje(self) -> dict:
+        """A7: números (kPa) que el texto del mensaje de coherencia lleva
+        entre llaves; la pantalla los formatea en las unidades vigentes."""
+        return dict(self._valores_mensaje)
 
     @Slot()
     def limpiarMensaje(self) -> None:

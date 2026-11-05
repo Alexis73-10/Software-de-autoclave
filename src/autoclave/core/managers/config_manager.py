@@ -56,6 +56,16 @@ CLAVES_LIMITES_PRESION = _CLAVES_LIMITES_PRESION = ("presion_fondo_escala", "pre
                            "presion_max_chaqueta_control")
 
 
+# A7 (tanda 28): nombre corto de cada límite en el detalle del 422 y en la
+# pantalla; parámetros que participan de alguna regla cruzada
+_NOMBRE_LIMITE = {"presion_fondo_escala": "fondo", "presion_suministro_vapor": "suministro",
+                  "presion_alivio_camara": "alivio_camara",
+                  "presion_alivio_chaqueta": "alivio_chaqueta",
+                  "presion_max_chaqueta_control": "corte"}
+_CLAVES_EMPAQUE = ("presion_empaque", "vacio_empaque", "presion_atmosferica")
+_CLAVES_ACOPLADAS = frozenset(_CLAVES_LIMITES_PRESION) | frozenset(_CLAVES_EMPAQUE)
+
+
 def grupos_visibles(puertas_simples: bool) -> list[str]:
     """Submenús de Parámetros del equipo que se muestran, en su orden."""
     if not puertas_simples:
@@ -65,11 +75,14 @@ def grupos_visibles(puertas_simples: bool) -> list[str]:
 
 class ErrorParametro(Exception):
     """Cambio rechazado. `codigo`: no_existe, solo_lectura, tipo_invalido,
-    fuera_de_rango, sin_base_de_datos."""
+    fuera_de_rango, incoherente_empaque, incoherente_limites,
+    sin_base_de_datos. `detalle` (A7, tanda 28): datos de la regla rota,
+    para que el 422 y la pantalla digan cuál fue y con qué valores."""
 
-    def __init__(self, codigo: str, mensaje: str = ""):
+    def __init__(self, codigo: str, mensaje: str = "", detalle: dict | None = None):
         super().__init__(mensaje or codigo)
         self.codigo = codigo
+        self.detalle = detalle or {}
 
 
 def canonica(clave: str) -> str:
@@ -173,9 +186,12 @@ class ConfigManager:
         def una(c):
             e = self.config[c]
             meta = self._meta.get(c, {})
+            # A7 (tanda 28): rango válido con los demás parámetros vigentes
+            min_ef, max_ef = self._rango_efectivo(c, e)
             return {
                 "clave": c, "grupo": e.get("grupo", ""), "valor": e.get("value"),
                 "defecto": self._fabrica.get(c), "min": e.get("min"), "max": e.get("max"),
+                "min_efectivo": min_ef, "max_efectivo": max_ef,
                 "tipo": e.get("type", ""), "unidad": e.get("unit", ""), "clase": e.get("clase", ""),
                 "solo_lectura": bool(e.get("solo_lectura")),
                 "ultima_modificacion": ({"usuario": meta.get("usuario", ""), "fecha": meta.get("fecha")}
@@ -209,40 +225,104 @@ class ConfigManager:
         return v, ""
 
     def _incoherencia(self, clave, nuevo) -> str:
-        """'' o 'incoherente' (SAF-01). Usa los valores vigentes de los demás."""
+        """'' o el código de la regla rota (SAF-01; A7, tanda 28:
+        `incoherente_empaque` | `incoherente_limites`). Usa los valores
+        vigentes de los demás."""
+        return self._incoherencia_detalle(clave, nuevo)[0]
+
+    def _incoherencia_detalle(self, clave, nuevo) -> tuple[str, dict]:
+        """(código, detalle) de la regla rota; ("", {}) si el valor es
+        coherente. Es la única función que decide: la validan `fijar` y el
+        rango efectivo de `describir`."""
         if clave in _CLAVES_LIMITES_PRESION:
             return self._incoherencia_limites(clave, nuevo)
-        if clave not in ("presion_empaque", "vacio_empaque", "presion_atmosferica"):
-            return ""
-        v = {k: (self.config.get(k) or {}).get("value") for k in
-             ("presion_empaque", "vacio_empaque", "presion_atmosferica")}
+        if clave not in _CLAVES_EMPAQUE:
+            return "", {}
+        v = {k: (self.config.get(k) or {}).get("value") for k in _CLAVES_EMPAQUE}
         v[clave] = nuevo
         pe, ve, atm = v["presion_empaque"], v["vacio_empaque"], v["presion_atmosferica"]
+        detalle = {"clave": clave, "presion_empaque": pe, "vacio_empaque": ve,
+                   "presion_atmosferica": atm,
+                   "margen_empaque_sobre_atm": MARGEN_EMPAQUE_SOBRE_ATM,
+                   "margen_vacio_bajo_atm": MARGEN_VACIO_BAJO_ATM}
         if not all(_es_numero(x) for x in (pe, ve, atm)):
-            return "incoherente"                 # fail-closed sin referencia
+            return "incoherente_empaque", detalle        # fail-closed sin referencia
         if pe < atm + MARGEN_EMPAQUE_SOBRE_ATM or pe * FACTOR_CHEQUEO_CICLO <= atm:
-            return "incoherente"
+            return "incoherente_empaque", detalle
         if ve > atm - MARGEN_VACIO_BAJO_ATM or ve >= pe:
-            return "incoherente"
-        return ""
+            return "incoherente_empaque", detalle
+        return "", {}
 
-    def _incoherencia_limites(self, clave, nuevo) -> str:
+    def _incoherencia_limites(self, clave, nuevo) -> tuple[str, dict]:
         """F1 (tanda 16). DEU-01 (D-DEU-1): suministro < alivio <= fondo de
         escala, para los dos alivios. D-CHQ: presion_max_chaqueta_control <=
         alivio de chaqueta - 10. Bajar el alivio por debajo del corte vigente
-        + 10 también se rechaza. Fail-closed sin valor de referencia."""
+        + 10 también se rechaza. Fail-closed sin valor de referencia.
+        A7 (tanda 28): la regla rota va en `detalle["regla"]`
+        (suministro_bajo_alivio | alivio_bajo_fondo | corte_bajo_alivio_chaqueta
+        | sin_referencia) con los valores vigentes y los propuestos."""
         from autoclave.core.managers import limites_equipo as le
-        v = {k: (self.config.get(k) or {}).get("value") for k in _CLAVES_LIMITES_PRESION}
+        vigentes = {k: (self.config.get(k) or {}).get("value") for k in _CLAVES_LIMITES_PRESION}
+        v = dict(vigentes)
         v[clave] = nuevo
+
+        def detalle(regla):
+            return {"clave": clave, "regla": regla,
+                    "vigentes": {_NOMBRE_LIMITE[k]: x for k, x in vigentes.items()},
+                    "propuestos": {_NOMBRE_LIMITE[k]: x for k, x in v.items()},
+                    "margen_corte_bajo_alivio": le.MARGEN_CORTE_BAJO_ALIVIO}
+
         if not all(_es_numero(x) for x in v.values()):
-            return "incoherente"
-        if not le.limites_coherentes(v["presion_fondo_escala"], v["presion_suministro_vapor"],
-                                     v["presion_alivio_camara"], v["presion_alivio_chaqueta"]):
-            return "incoherente"
-        if v["presion_max_chaqueta_control"] > (v["presion_alivio_chaqueta"]
-                                                - le.MARGEN_CORTE_BAJO_ALIVIO):
-            return "incoherente"
-        return ""
+            return "incoherente_limites", detalle("sin_referencia")
+        fondo, sum_, a_cam, a_chq = (v["presion_fondo_escala"], v["presion_suministro_vapor"],
+                                     v["presion_alivio_camara"], v["presion_alivio_chaqueta"])
+        if not le.limites_coherentes(fondo, sum_, a_cam, a_chq):
+            if not all(sum_ < a for a in (a_cam, a_chq)):
+                return "incoherente_limites", detalle("suministro_bajo_alivio")
+            return "incoherente_limites", detalle("alivio_bajo_fondo")
+        if v["presion_max_chaqueta_control"] > (a_chq - le.MARGEN_CORTE_BAJO_ALIVIO):
+            return "incoherente_limites", detalle("corte_bajo_alivio_chaqueta")
+        return "", {}
+
+    # ── rango efectivo (A7, tanda 28) ────────────────────────────────────
+    def _rango_efectivo(self, clave, entrada) -> tuple:
+        """(min_efectivo, max_efectivo): el intervalo de [min, max] donde el
+        valor pasa `_validar` y `_incoherencia_detalle` con los demás
+        parámetros vigentes. Cada regla es una desigualdad lineal, de modo
+        que el conjunto válido es un intervalo que contiene al valor
+        vigente; sus extremos se buscan por bisección con la MISMA función
+        que valida. Si el vigente no es coherente, o el parámetro no está
+        acoplado, (min, max) tal cual."""
+        minimo, maximo = entrada.get("min"), entrada.get("max")
+        if clave not in _CLAVES_ACOPLADAS or minimo is None or maximo is None:
+            return minimo, maximo
+        actual = entrada.get("value")
+        entero = entrada.get("type") == "int"
+
+        def valido(x):
+            return self._incoherencia_detalle(clave, x)[0] == ""
+
+        if not _es_numero(actual) or not (minimo <= actual <= maximo) or not valido(actual):
+            return minimo, maximo
+
+        def extremo(dentro, limite):
+            """Valor más lejano de `dentro` hacia `limite` que sigue siendo válido."""
+            if valido(limite):
+                return limite
+            paso = 1 if entero else 0.01
+            a, b = dentro, limite
+            while abs(b - a) > paso:
+                m = (a + b) / 2
+                m = int(m) if entero else round(m, 2)
+                if m == a or m == b:
+                    break
+                if valido(m):
+                    a = m
+                else:
+                    b = m
+            return a
+
+        return extremo(actual, minimo), extremo(actual, maximo)
 
     def fijar(self, clave: str, valor, usuario: str = "", permitir_solo_lectura: bool = False,
               aplicar: bool = True):
@@ -257,10 +337,11 @@ class ConfigManager:
             if not isinstance(entrada, dict) or "value" not in entrada:
                 raise ErrorParametro("no_existe", f"Parámetro desconocido: {clave}")
             nuevo, error = self._validar(c, entrada, valor, permitir_solo_lectura)
+            detalle = {}
             if not error:
-                error = self._incoherencia(c, nuevo)
+                error, detalle = self._incoherencia_detalle(c, nuevo)
             if error:
-                raise ErrorParametro(error)
+                raise ErrorParametro(error, detalle=detalle)
             if self._db is None:
                 raise ErrorParametro("sin_base_de_datos")
             anterior = entrada.get("value")

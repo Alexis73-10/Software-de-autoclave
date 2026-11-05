@@ -65,6 +65,36 @@ Item {
         return control.volver()
     }
 
+    // A7 (tanda 28): textos de los rechazos de coherencia con los valores del
+    // 422 (control.valoresMensaje, kPa) en las unidades vigentes. Lo que falta
+    // se muestra «—» para que nunca quede una llave a la vista.
+    readonly property var _nombresMensaje: ["presion_empaque", "vacio_empaque", "presion_atmosferica",
+        "margen_empaque_sobre_atm", "margen_vacio_bajo_atm", "fondo", "suministro",
+        "alivio_camara", "alivio_chaqueta", "corte", "margen_corte"]
+    function parametrosMensaje() {
+        const v = control.valoresMensaje
+        const r = {}
+        for (let i = 0; i < _nombresMensaje.length; i++) {
+            const n = _nombresMensaje[i]
+            const x = v[n]
+            r[n] = (x === undefined || x === null) ? "—"
+                   : (n.indexOf("margen") === 0 ? Unidades.dpres(x, Unidades.version)
+                                                : Unidades.pres(x, Unidades.version))
+        }
+        return r
+    }
+    function textoMensaje(clave) { return I18n.t(clave, I18n.lang, parametrosMensaje()) }
+    // rango válido hoy: el backend lo calcula con la regla que valida (min/max si no viene)
+    function minEfectivo(p) {
+        return (p.min_efectivo !== undefined && p.min_efectivo !== null) ? p.min_efectivo : p.min
+    }
+    function maxEfectivo(p) {
+        return (p.max_efectivo !== undefined && p.max_efectivo !== null) ? p.max_efectivo : p.max
+    }
+    function acotado(p) {
+        return !!p && (minEfectivo(p) !== p.min || maxEfectivo(p) !== p.max)
+    }
+
     function nombreGrupo(g) { return I18n.t("opciones.equipo_grupos." + g, I18n.lang) }
     function etiqueta(clave) {
         const k = "parametros_equipo." + clave
@@ -108,19 +138,23 @@ Item {
         visible: control.mensaje !== ""
         anchors.top: parent.top
         width: parent.width
-        height: visible ? Escala.px(72) : 0
+        height: visible ? Math.max(Escala.px(72), textoBanda.implicitHeight + Escala.px(32)) : 0
         radius: Escala.px(12)
         color: Colores.peligroFondo
         Text {
-            anchors.fill: parent; anchors.margins: Escala.px(16)
-            verticalAlignment: Text.AlignVCenter
+            id: textoBanda
+            // la banda crece con el texto (rechazos largos con valores): ancho
+            // fijo y sin anchors.fill, para no crear un lazo con la altura
+            x: Escala.px(16)
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - Escala.px(32)
             wrapMode: Text.WordWrap
             // un cambio revertido lleva su motivo dentro de opciones.cambio_revertido
             text: control.mensaje === "" ? ""
                   : control.mensajeRevertido
                     ? I18n.t("opciones.cambio_revertido", I18n.lang,
-                             { motivo: I18n.t(control.mensaje, I18n.lang) })
-                    : I18n.t(control.mensaje, I18n.lang)
+                             { motivo: raiz.textoMensaje(control.mensaje) })
+                    : raiz.textoMensaje(control.mensaje)
             color: Colores.peligroTexto
             font.family: Tipografia.familia
             font.pixelSize: Escala.fuente(22)
@@ -156,7 +190,7 @@ Item {
             if (ok)
                 ajuste.cerrar()
             else
-                ajuste.errorIngreso = mensaje !== "" ? I18n.t(mensaje, I18n.lang) : ""
+                ajuste.errorIngreso = mensaje !== "" ? raiz.textoMensaje(mensaje) : ""
         }
     }
 
@@ -857,10 +891,11 @@ Item {
                 }
             }
             interno = param.tipo === "float" ? Math.round(interno * 100) / 100 : Math.round(interno)
-            if ((param.min !== null && param.min !== undefined && interno < param.min)
-                    || (param.max !== null && param.max !== undefined && interno > param.max)) {
+            const minE = raiz.minEfectivo(param), maxE = raiz.maxEfectivo(param)
+            if ((minE !== null && minE !== undefined && interno < minE)
+                    || (maxE !== null && maxE !== undefined && interno > maxE)) {
                 errorIngreso = I18n.t("opciones.rango_permitido", I18n.lang,
-                                      { min: raiz.textoP(param.min, param), max: raiz.textoP(param.max, param),
+                                      { min: raiz.textoP(minE, param), max: raiz.textoP(maxE, param),
                                         unidad: "" })
                 return
             }
@@ -993,7 +1028,7 @@ Item {
                                 -1e9, 1e9, 2, (v) => ajuste.recibir(v))
                             : raiz.teclado.abrirNumerico(
                                 raiz.etiqueta(ajuste.param.clave), ajuste.param.unidad,
-                                ajuste.valorEnEdicion, ajuste.param.min, ajuste.param.max,
+                                ajuste.valorEnEdicion, raiz.minEfectivo(ajuste.param), raiz.maxEfectivo(ajuste.param),
                                 ajuste.param.tipo === "float" ? 1 : 0, (v) => ajuste.recibir(v))
                     }
                 }
@@ -1022,11 +1057,26 @@ Item {
                     font.pixelSize: Escala.fuente(22)
                 }
                 Text {
+                    objectName: "rangoEfectivoEquipo"
                     visible: ajuste.param !== null
+                    width: parent.width
+                    wrapMode: Text.WordWrap
                     text: ajuste.param ? I18n.t("opciones.rango_permitido", I18n.lang,
-                                                { min: raiz.textoP(ajuste.param.min, ajuste.param),
-                                                  max: raiz.textoP(ajuste.param.max, ajuste.param),
+                                                { min: raiz.textoP(raiz.minEfectivo(ajuste.param), ajuste.param),
+                                                  max: raiz.textoP(raiz.maxEfectivo(ajuste.param), ajuste.param),
                                                   unidad: "" }) : ""
+                    font.family: Tipografia.familia
+                    font.pixelSize: Escala.fuente(20)
+                    color: Colores.textoGuia
+                }
+                Text {
+                    objectName: "rangoAcotadoEquipo"
+                    visible: raiz.acotado(ajuste.param)
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    text: ajuste.param ? I18n.t("opciones.equipo_rango_acotado", I18n.lang,
+                                                { min: raiz.textoP(ajuste.param.min, ajuste.param),
+                                                  max: raiz.textoP(ajuste.param.max, ajuste.param) }) : ""
                     font.family: Tipografia.familia
                     font.pixelSize: Escala.fuente(20)
                     color: Colores.textoGuia
