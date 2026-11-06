@@ -220,7 +220,6 @@ _CLAVES_CALIBRACION_ATM = {
     "no_existe": "opciones.err_valor_invalido",
     "tipo_invalido": "opciones.err_valor_invalido",
     "fuera_de_rango": "opciones.err_valor_invalido",
-    "incoherente": "calibracion_atm.err_incoherente",           # filas viejas del historial
     "incoherente_empaque": "calibracion_atm.err_incoherente",   # A7: ahora ConfigManager lo emite así
 }
 _CLAVES_RESTAURAR = {

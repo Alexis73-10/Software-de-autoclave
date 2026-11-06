@@ -24,7 +24,7 @@ PROPIOS = {
     "/maintenance/atm-calibration": {
         "calibracion_en_curso", "precondicion", "puerta_abierta", "temp_baja",
         "fuera_de_ciclo", "lecturas_validas", "sin_calibracion", "sin_pendiente",
-        "no_aplicada", "no_existe", "tipo_invalido", "fuera_de_rango", "incoherente"},
+        "no_aplicada", "no_existe", "tipo_invalido", "fuera_de_rango", "incoherente_empaque"},
     "/backup/restore": {
         "usb_no_detectada", "demasiado_grande", "sin_manifiesto", "manifiesto_invalido",
         "manifiesto_alterado", "archivo_faltante", "hash_invalido", "ilegible", "formato",

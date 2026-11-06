@@ -359,14 +359,14 @@ def test_toda_causa_de_global_params_se_reconoce_y_tiene_texto_es_en():
             assert i18n.valor(llave, idioma), (llave, idioma)
 
 
-def test_incoherente_ya_no_es_de_global_params_pero_la_calibracion_lo_conserva():
+def test_incoherente_ya_no_es_de_global_params_ni_de_la_calibracion_atm():
     from autoclave.ui_qml import sesion_backend
     assert "incoherente" not in sesion_backend.codigos_conocidos("/global_params/x")
     # la calibración atmosférica escribe presion_atmosferica por ConfigManager:
-    # ahora llega como incoherente_empaque (y las filas viejas, como incoherente)
-    for causa in ("incoherente", "incoherente_empaque"):
-        assert sesion_backend.clave_mensaje(
-            causa, "/maintenance/atm-calibration") == "calibracion_atm.err_incoherente"
+    # llega como incoherente_empaque; nadie emite ya `incoherente` (H2)
+    assert sesion_backend.clave_mensaje(
+        "incoherente_empaque", "/maintenance/atm-calibration") == "calibracion_atm.err_incoherente"
+    assert "incoherente" not in sesion_backend._CLAVES_CALIBRACION_ATM
 
 
 def test_i18n_json_tiene_las_mismas_claves_nuevas_en_es_y_en():
@@ -381,3 +381,54 @@ def test_i18n_json_tiene_las_mismas_claves_nuevas_en_es_y_en():
     en = json.loads((_RAIZ / "src/autoclave/i18n/en.json").read_text(encoding="utf-8"))["opciones"]
     for k in nuevas:
         assert _placeholders(es[k]) == _placeholders(en[k]), k
+
+
+# --- H1 (revisión A7): todo motivo que la calibración atmosférica puede dejar en
+# `motivo` (RECHAZADA/ABORTADA) tiene su texto `calibracion_atm.motivo_*` en es y en;
+# la pantalla solo muestra la línea de resultado si la clave existe.
+
+def _constantes_str(nodo):
+    return {n.value for n in ast.walk(nodo)
+            if isinstance(n, ast.Constant) and isinstance(n.value, str)
+            and re.fullmatch(r"[a-z_]+", n.value)}
+
+
+def _motivos_emitibles_por_calibracion_atm() -> set:
+    motivos = set()
+    ca = ast.parse((_RAIZ / "src/autoclave/core/runtime/calibracion_atm.py").read_text(encoding="utf-8"))
+    for n in ast.walk(ca):
+        if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "_terminar" and len(n.args) >= 2:
+            motivos |= _constantes_str(n.args[1])
+        elif isinstance(n, ast.Return) and isinstance(n.value, ast.Tuple) and len(n.value.elts) >= 2 \
+                and getattr(n.value.elts[0], "id", "") == "RECHAZADA":
+            motivos |= _constantes_str(n.value.elts[1])
+        elif isinstance(n, ast.Assign) and any(getattr(t, "id", "") in ("falta", "codigo", "CONDICIONES")
+                                               for t in n.targets):
+            motivos |= _constantes_str(n.value)
+    # los códigos de ErrorParametro que llegan por `_aplicar` -> ConfigManager.fijar
+    cm = ast.parse((_RAIZ / "src/autoclave/core/managers/config_manager.py").read_text(encoding="utf-8"))
+    for f in ast.walk(cm):
+        if isinstance(f, ast.FunctionDef) and f.name in ("_validar", "_incoherencia_detalle", "fijar"):
+            for n in ast.walk(f):
+                if isinstance(n, ast.Return) and isinstance(n.value, ast.Tuple):
+                    motivos |= {e.value for e in n.value.elts if isinstance(e, ast.Constant)
+                                and isinstance(e.value, str) and re.fullmatch(r"[a-z_]+", e.value)}
+                elif isinstance(n, ast.Call) and getattr(n.func, "id", "") == "ErrorParametro" and n.args:
+                    motivos |= _constantes_str(n.args[0])
+    mt = ast.parse((_RAIZ / "src/autoclave/backend/rutas/mantenimiento.py").read_text(encoding="utf-8"))
+    for f in ast.walk(mt):
+        if isinstance(f, ast.FunctionDef) and f.name == "_aplicar_presion_atmosferica":
+            for n in ast.walk(f):
+                if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "ErrorParametro" and n.args:
+                    motivos |= _constantes_str(n.args[0])
+    # `solo_lectura` no puede salir: la calibración llama con permitir_solo_lectura=True
+    return motivos - {"solo_lectura", "codigo"}      # "codigo" = nombre del atributo en getattr
+
+
+def test_todo_motivo_de_calibracion_atm_tiene_texto_es_en():
+    motivos = _motivos_emitibles_por_calibracion_atm()
+    assert {"incoherente_empaque", "fuera_de_rango", "puerta_abierta", "cancelada"} <= motivos
+    for idioma in ("es", "en"):
+        datos = json.loads((_RAIZ / f"src/autoclave/i18n/{idioma}.json").read_text(encoding="utf-8"))
+        for m in sorted(motivos):
+            assert datos["calibracion_atm"].get("motivo_" + m), (idioma, m)
