@@ -195,7 +195,11 @@ from PySide6.QtTest import QTest
 from PySide6.QtQuick import QQuickWindow  # noqa: F401
 sys.path.insert(0, sys.argv[3])
 from tests.helpers.solapes_qml import FUNCION_SOLAPES, ANIMADOS, INSIGNIAS
+# FOF: importar app fija QT_QPA_FONTDIR en offscreen (Windows) antes de crear
+# la QGuiApplication; _cargar_fuentes() agrega Montserrat
+from autoclave.ui_qml.app import _cargar_fuentes
 app = QGuiApplication([])
+_cargar_fuentes()
 eng = QQmlApplicationEngine()
 eng.loadData(sys.argv[1].encode("utf-8"), QUrl.fromLocalFile(sys.argv[2] + "/_rv.qml"))
 win = eng.rootObjects()[0]

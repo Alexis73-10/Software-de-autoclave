@@ -14,10 +14,21 @@
 # una de las ~2100 pruebas triplicaba la duración de la suite.
 
 import gc
+import os
+import sys
 from functools import lru_cache
 from pathlib import Path
 
 import pytest
+
+# FOF: en Windows la plataforma offscreen de Qt busca las fuentes en
+# QT_QPA_FONTDIR (FreeType), no en la base de Windows. Fijarlo aquí llega a las
+# pruebas en proceso y a los subprocesos (copian os.environ); las plataformas
+# reales lo ignoran. Misma regla que autoclave.ui_qml.app.preparar_fuentes_offscreen.
+if sys.platform == "win32":
+    os.environ.setdefault(
+        "QT_QPA_FONTDIR",
+        os.path.join(os.environ.get("WINDIR") or os.environ.get("SystemRoot") or r"C:\Windows", "Fonts"))
 
 # Tanda 20 (T20-03): el enlace serial y la selección de enlace se retiraron;
 # el único enlace es Modbus y no hay fixture de enlace autouse.
