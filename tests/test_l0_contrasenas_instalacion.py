@@ -181,7 +181,7 @@ def test_reinstalacion_tambien_exige_y_fija(entorno):
 
 def test_el_paso_esta_en_el_asistente_antes_del_resumen():
     qml = (RAIZ / "src/autoclave/ui_qml/qml/Pantallas/Instalacion.qml").read_text(encoding="utf-8")
-    assert 'p.push("vapor", "datos", "contrasenas", "resumen")' in qml
+    assert 'p.push("vapor", "datos", "contrasenas", "cableado", "resumen")' in qml
     assert 'paso === "contrasenas"' in qml and "puente.validarContrasenas(" in qml
     assert "contrasenas: { clave_admin:" in qml
 

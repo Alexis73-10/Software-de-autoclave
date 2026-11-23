@@ -170,6 +170,21 @@ _CODIGOS_REASIGNACION = frozenset({
     "puerto_sin_calibracion", "no_se_pudo_guardar", "reinicio_en_curso",
     "reinicio_pendiente", "no_pendiente", "sin_cambio_observado",
     "sin_prueba_de_salida", "sin_lectura", "error",
+    # 409 con `motivo` composicion_invalida | defecto_invalido | configuracion
+    "configuracion_bloqueada",
+})
+# CMP-13: rechazos propios de GET/POST /io/composition (Opciones avanzadas >
+# Composición de módulos): el `rechazo` de la evaluación y los 409 del POST.
+# Solo en esa ruta; su texto lo pone ComposicionController (_MENSAJES);
+# tests/test_cmp_composicion_ui.py lo comprueba.
+_CODIGOS_COMPOSICION = frozenset({
+    "sin_deteccion", "negociacion_pendiente", "composicion_no_admitida",
+    "capacidad_insuficiente", "composicion_modelo_desconocido",
+    "composicion_principal_invalido", "composicion_pt100_multiple",
+    "composicion_sin_esclavos", "composicion_demasiados", "composicion_formato",
+    "salidas_encendidas", "reinicio_modulo_pendiente", "composicion_cambio",
+    "reinicio_en_curso", "confirmacion_requerida", "no_se_pudo_guardar",
+    "asignacion_invalida",
 })
 # Opciones › Usuarios (corrección tras revisión de la fase 1, B1): 409 propios
 # de PUT /usuarios/{u}/activo y POST /operadores; solo en /usuarios y
@@ -308,6 +323,7 @@ _CLAVES_POR_RUTA = (("/io/test", _CLAVES_IO_TEST),
                     ("/theme", _CLAVES_TEMA))
 
 _CODIGOS_POR_RUTA = (("/io/assignment", _CODIGOS_REASIGNACION),
+                     ("/io/composition", _CODIGOS_COMPOSICION),
                      ("/usuarios", _CODIGOS_USUARIOS),
                      ("/operadores", _CODIGOS_USUARIOS),
                      ("/email", _CODIGOS_EMAIL),

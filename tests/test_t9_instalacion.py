@@ -29,6 +29,8 @@ def _datos(**cambios):
         "vapor_source": "generator", "capacidad_litros": 45, "tipo_carga": "V",   # M1
         "supply_inputs": {"agua_bomba": False},
         "temperature_probes": {"temp_camara": False, "temp_ref": False},
+        # CMP-11 (composición de módulos): el asistente exige confirmar el cableado
+        "cableado_confirmado": True,
     }
     d.update(cambios)
     return d

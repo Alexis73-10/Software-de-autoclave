@@ -80,6 +80,7 @@ Item {
     }
 
     function nombre(clave) { return clave ? I18n.t(clave, I18n.lang) : "" }
+    function nombreFuncion(f) { return f.i18n ? nombre(f.i18n) : f.funcion }
 
     // ------------------------------------------------------------ componentes
     component Boton: Rectangle {
@@ -192,6 +193,29 @@ Item {
                     enabled: banda.index === 4
                     onClicked: control.limpiarMensaje()
                 }
+            }
+        }
+
+        // CMP-16: tras aplicar, se recomienda calibrar las analógicas que cambiaron de puerto
+        Rectangle {
+            id: bandaCalibracion
+            objectName: "bandaRecomendarCalibracion"
+            visible: control.recomendarCalibracion.length > 0
+            width: cabecera.width
+            height: visible ? textoCalibracion.implicitHeight + Escala.px(28) : 0
+            radius: Escala.px(12)
+            color: Colores.advertenciaFondo
+            Text {
+                id: textoCalibracion
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.margins: Escala.px(14)
+                anchors.verticalCenter: parent.verticalCenter
+                wrapMode: Text.WordWrap
+                text: I18n.t("reasignacion.recomendar_calibracion", I18n.lang,
+                             { funciones: control.recomendarCalibracion.map(f => raiz.nombreFuncion(f)).join(", ") })
+                color: Colores.advertenciaTexto
+                font.family: Tipografia.familia
+                font.pixelSize: Escala.fuente(20)
             }
         }
 
@@ -550,8 +574,10 @@ Item {
         if (control.criticasPendientes.length > 0)
             t += "\n\n" + I18n.t("reasignacion.alerta_criticas", I18n.lang,
                                  { lista: control.criticasPendientes.map(c => raiz.nombre(c)).join(", ") })
+        // CMP-16: la calibración viaja con la función; solo se recomienda recalibrar
         if (control.hayAnalogicas)
-            t += "\n\n" + I18n.t("reasignacion.alerta_analogicas", I18n.lang)
+            t += "\n\n" + I18n.t("reasignacion.recomendar_calibracion", I18n.lang,
+                                 { funciones: control.analogicasPendientes.map(f => raiz.nombreFuncion(f)).join(", ") })
         return t
     }
     DialogoConfirmacion {

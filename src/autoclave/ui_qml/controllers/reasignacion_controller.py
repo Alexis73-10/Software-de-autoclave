@@ -26,6 +26,7 @@ from PySide6.QtQml import qmlRegisterType
 from autoclave.cliente.session_manager import SessionManager
 from autoclave.ui_qml import sesion_backend
 from autoclave.ui_qml.cambio_optimista import SIN_LECTURA
+from autoclave.ui_qml.controllers.composicion_controller import clave_de_funcion
 from autoclave.ui_qml.operacion_critica import CONFIRMADA, SIN_CONFIRMAR, OperacionCritica
 
 logger = logging.getLogger(__name__)
@@ -60,6 +61,7 @@ _MENSAJES = {
     # estado del equipo (409; con `motivo` se muestra el motivo, ver _texto_rechazo)
     "estado_no_permitido": "reasignacion.err_estado",
     "configuracion_invalida": "reasignacion.err_configuracion_invalida",
+    "configuracion_bloqueada": "reasignacion.err_configuracion_bloqueada",
     # guardado y reinicio
     "no_se_pudo_guardar": "reasignacion.err_guardar",
     "reinicio_en_curso": "reasignacion.err_reinicio_en_curso",
@@ -244,6 +246,7 @@ class ReasignacionController(QObject):
     cargandoChanged = Signal()
     operacionEnCursoChanged = Signal()
     operacionResuelta = Signal(str, str, str)   # clave, estado final, clave i18n
+    recomendarCalibracionChanged = Signal()
 
     def __init__(self, parent=None, sesion=None):
         super().__init__(parent)
@@ -256,6 +259,7 @@ class ReasignacionController(QObject):
         self._gen = 0
         self._cargando = False
         self._respuesta_ok: dict[int, dict] = {}   # datos del 200 por id de operación
+        self._recomendar_cal: list[str] = []       # CMP-16: funciones analógicas movidas
         self._op = OperacionCritica(self, self._s)
         self._op.operacionEnCursoChanged.connect(self.operacionEnCursoChanged)
         self._op.operacionResuelta.connect(self._al_resolver)
@@ -520,6 +524,7 @@ class ReasignacionController(QObject):
         self._gen += 1
         self._fijar_cargando(False)
         self._fijar_mensaje("")
+        self._fijar_recomendar_calibracion([])
 
         def al_ok(r):
             # MAYOR-1: por operación (id), no por clave: un 200 tardío no pisa
@@ -555,6 +560,10 @@ class ReasignacionController(QObject):
         el reinicio se da por pedido salvo que el backend diga que no hay."""
         self._pendientes, self._nombres = {}, {}
         self.pendientesChanged.emit()
+        # CMP-16: la calibración viaja con la función; solo se recomienda recalibrar
+        movidas = (datos or {}).get("recomendar_calibracion")
+        self._fijar_recomendar_calibracion([f for f in movidas if isinstance(f, str)]
+                                           if isinstance(movidas, list) else [])
         if datos is None:
             reinicio = self._d.get("reinicio_disponible") is not False
         else:
@@ -620,6 +629,32 @@ class ReasignacionController(QObject):
     @Slot()
     def limpiarMensaje(self) -> None:
         self._fijar_mensaje("")
+        self._fijar_recomendar_calibracion([])
+
+    # ── CMP-16: aviso de calibración (no bloquea nada) ────────────────
+    def _nombre_funcion(self, funcion: str) -> dict:
+        fila = self._fila(funcion)
+        return {"funcion": funcion, "i18n": fila.get("i18n") or clave_de_funcion(funcion)}
+
+    def _fijar_recomendar_calibracion(self, funciones: list) -> None:
+        nuevas = [self._nombre_funcion(f) for f in funciones]
+        if nuevas != self._recomendar_cal:
+            self._recomendar_cal = nuevas
+            self.recomendarCalibracionChanged.emit()
+
+    @Property("QVariantList", notify=recomendarCalibracionChanged)
+    def recomendarCalibracion(self) -> list:
+        """[{funcion, i18n}] de las funciones analógicas que el último 200
+        movió de puerto (`recomendar_calibracion`): el mensaje de resultado
+        recomienda calibrarlas."""
+        return self._recomendar_cal
+
+    @Property("QVariantList", notify=pendientesChanged)
+    def analogicasPendientes(self) -> list:
+        """[{funcion, i18n}] de las funciones analógicas (RTD o AI) entre los
+        cambios pendientes, para el aviso de calibración del diálogo de Aplicar."""
+        return [{"funcion": f["funcion"], "i18n": f["i18n"]} for f in self.filas
+                if f["tipo"] == "AI" and f["funcion"] in self._pendientes]
 
 
 qmlRegisterType(ReasignacionController, "Autoclave.Controllers", 1, 0, "ReasignacionController")

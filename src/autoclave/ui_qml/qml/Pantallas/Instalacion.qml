@@ -111,12 +111,62 @@ Item {
         const p = ["activacion", "equipo", "puertas", "camara"]
         if (clase === "" || maxEnfriamiento > 0)
             p.push("enfriamiento")
-        p.push("vapor", "datos", "contrasenas", "resumen")
+        p.push("vapor", "datos", "contrasenas", "cableado", "resumen")
         return p
     }
     property int indice: 0
     property bool terminado: false
+
+    // CMP-09/11: paso Cableado. El plan lo calcula el puente con el perfil
+    // pendiente; la casilla se borra al volver a calcularlo.
+    property bool cableadoConfirmado: false
+    property var planCableado: ({ ok: false, error: "", compactada: false, pendientes: 0, salidas: 0, filas: [] })
+    property string cableadoMensaje: ""
+    property bool cableadoMensajeError: false
+    function actualizarCableado() {
+        cableadoConfirmado = false
+        cableadoMensaje = ""
+        cableadoMensajeError = false
+        if (!puente) {
+            planCableado = ({ ok: false, error: "", compactada: false, pendientes: 0, salidas: 0, filas: [] })
+            return
+        }
+        planCableado = puente.planIO(perfil())
+    }
+    function exportarCableado() {
+        if (!puente)
+            return
+        const r = puente.exportarListado(perfil())
+        cableadoMensajeError = !r.ok
+        if (r.ok)
+            cableadoMensaje = I18n.t(r.usb ? "instalacion.cableado_exportado"
+                                            : "instalacion.cableado_exportado_sin_usb", I18n.lang,
+                                     { rutas: (r.rutas || []).join(", ") })
+        else
+            cableadoMensaje = I18n.t("instalacion.cableado_error_exportar", I18n.lang, { detalle: r.error || "" })
+    }
+    // Lista plana con encabezados de grupo (DI, DO, RTD, AI)
+    readonly property var filasCableado: {
+        const nombres = { DI: "DI", DO: "DO", AI_TEMP: "RTD", AI_PRES: "AI" }   // v8b-permitido: rótulos de tipo de puerto
+        const out = []
+        let actual = ""
+        const filas = planCableado.filas || []
+        for (let i = 0; i < filas.length; i++) {
+            const f = filas[i]
+            if (f.grupo !== actual) {
+                actual = f.grupo
+                out.push({ tipo: "grupo", texto: nombres[actual] ?? actual })
+            }
+            out.push({ tipo: "fila", etiqueta: f.etiqueta, nombre: f.nombre })
+        }
+        return out
+    }
     readonly property string pasoActual: pasos[Math.min(indice, pasos.length - 1)]
+    onPasoActualChanged: {
+        cableadoConfirmado = false
+        if (pasoActual === "cableado")
+            actualizarCableado()
+    }
 
     // REI-01 (tanda 18): terminada la instalación, cuenta regresiva de 10 s y
     // reinicio del PC (lo hace el lanzador al recibir el código 3); sin
@@ -270,6 +320,11 @@ Item {
                 for (const campo in r)
                     e[campo] = I18n.t(r[campo].clave, I18n.lang, r[campo].valores)
             }
+        } else if (paso === "cableado") {
+            if (!planCableado.ok)
+                e.cableado_plan = planCableado.error || ""
+            else if (!cableadoConfirmado)
+                e.cableado = I18n.t("instalacion.error_cableado_sin_confirmar", I18n.lang)
         }
         errores = e
         return Object.keys(e).length === 0
@@ -308,6 +363,7 @@ Item {
             vapor_source: fuenteVapor,           // E1b: generator | boiler | mixed
             supply_inputs: suministros,
             temperature_probes: sondas,
+            cableado_confirmado: cableadoConfirmado,
             // LIC-02: el puente las vuelve a validar y las guarda antes del perfil
             contrasenas: { clave_admin: clave_admin, confirmacion_admin: confirmacion_admin,
                            clave_ingeniero: clave_ingeniero, confirmacion_ingeniero: confirmacion_ingeniero }
@@ -365,7 +421,8 @@ Item {
         { clave: "resumen_vapor", valor: I18n.t("instalacion.vapor_" + fuenteVapor, I18n.lang) },
         { clave: "resumen_sin_vigilar", valor: _lista(clavesSuministro, "suministros", "sum_") },
         { clave: "resumen_sin_sonda", valor: _lista(clavesSonda, "sondas", "sonda_") },
-        { clave: "resumen_contrasenas", valor: I18n.t("instalacion.resumen_contrasenas_fijadas", I18n.lang) }
+        { clave: "resumen_contrasenas", valor: I18n.t("instalacion.resumen_contrasenas_fijadas", I18n.lang) },
+        { clave: "resumen_cableado", valor: cableadoConfirmado ? I18n.t("instalacion.resumen_cableado_confirmado", I18n.lang) : "" }
     ].filter(f => f.valor !== "")
 
     // ── Presentación ─────────────────────────────────────────────────────
@@ -953,6 +1010,136 @@ Item {
                             nombreError: "error_" + modelData
                             onTocado: raiz.editar(modelData, index < raiz.camposContrasena.length - 1
                                                   ? raiz.camposContrasena[index + 1] : "")
+                        }
+                    }
+                }
+
+                // ============ 8b. Cableado (CMP-09/11) ============
+                Item {
+                    id: pasoCableado
+                    objectName: "pasoCableado"
+                    visible: !raiz.terminado && raiz.pasoActual === "cableado"
+                    x: lienzo.margen; y: lienzo.yPagina
+                    width: lienzo.ancho; height: lienzo.altoPagina
+
+                    Titulo { id: tituloCableado; width: parent.width; text: I18n.t("instalacion.cableado_titulo", I18n.lang) }
+                    Ayuda {
+                        id: ayudaCableado
+                        y: Escala.px(44)
+                        width: parent.width
+                        text: I18n.t(raiz.planCableado.compactada ? "instalacion.cableado_ayuda"
+                                                                   : "instalacion.cableado_ayuda_existente", I18n.lang)
+                    }
+                    readonly property real yLista: ayudaCableado.y + ayudaCableado.height + Escala.px(12)
+                    Rectangle {
+                        x: 0; y: pasoCableado.yLista
+                        width: raiz.hz ? lienzo.medio : parent.width
+                        height: raiz.hz ? parent.height - y
+                                        : Math.max(Escala.px(120), controlesCableado.y - Escala.px(12) - y)
+                        radius: Escala.px(14)
+                        color: Colores.fondoSutil
+                        border.width: 1; border.color: Colores.bordeDivisor
+                        clip: true
+                        ListView {
+                            id: listaCableado
+                            objectName: "listaCableado"
+                            anchors.fill: parent
+                            anchors.margins: Escala.px(12)
+                            clip: true
+                            boundsBehavior: Flickable.StopAtBounds
+                            model: raiz.filasCableado
+                            delegate: Item {
+                                id: filaCab
+                                required property var modelData
+                                width: listaCableado.width
+                                height: Escala.px(filaCab.modelData.tipo === "grupo" ? 52 : 48)
+                                Text {
+                                    visible: filaCab.modelData.tipo === "grupo"
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: filaCab.modelData.texto ?? ""
+                                    color: Colores.textoPrimario
+                                    font.family: Tipografia.familia
+                                    font.pixelSize: Escala.fuente(24)
+                                    font.weight: Tipografia.pesoBold
+                                }
+                                Text {
+                                    visible: filaCab.modelData.tipo === "fila"
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Escala.px(130)
+                                    text: filaCab.modelData.etiqueta ?? ""
+                                    color: Colores.textoSecundario
+                                    font.family: Tipografia.familia
+                                    font.pixelSize: Escala.fuente(22)
+                                    font.weight: Tipografia.pesoMedium
+                                }
+                                Text {
+                                    visible: filaCab.modelData.tipo === "fila"
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: Escala.px(140)
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: filaCab.modelData.nombre ?? ""
+                                    fontSizeMode: Text.HorizontalFit
+                                    minimumPixelSize: Escala.fuenteMinima
+                                    color: Colores.textoPrimario
+                                    font.family: Tipografia.familia
+                                    font.pixelSize: Escala.fuente(22)
+                                }
+                            }
+                        }
+                    }
+
+                    Column {
+                        id: controlesCableado
+                        x: raiz.hz ? lienzo.xDer : 0
+                        y: raiz.hz ? pasoCableado.yLista : parent.height - height
+                        width: raiz.hz ? lienzo.medio : parent.width
+                        spacing: Escala.px(10)
+                        ErrorTexto {
+                            objectName: "errorCableadoPlan"
+                            width: parent.width
+                            text: raiz.planCableado.ok ? "" : (raiz.planCableado.error || raiz.errores.cableado_plan || "")
+                        }
+                        Ayuda {
+                            objectName: "avisoCableadoPendientes"
+                            visible: raiz.planCableado.ok && (raiz.planCableado.salidas ?? 0) > 0
+                            width: parent.width
+                            text: I18n.t("instalacion.cableado_pendientes", I18n.lang, { n: raiz.planCableado.salidas ?? 0 })
+                        }
+                        BotonFormulario {
+                            objectName: "botonExportarListado"
+                            width: parent.width
+                            habilitado: raiz.planCableado.ok === true
+                            texto: I18n.t("instalacion.cableado_exportar", I18n.lang)
+                            onPulsado: raiz.exportarCableado()
+                        }
+                        Text {
+                            objectName: "mensajeCableado"
+                            visible: raiz.cableadoMensaje !== ""
+                            width: parent.width
+                            text: raiz.cableadoMensaje
+                            wrapMode: Text.WordWrap
+                            color: raiz.cableadoMensajeError ? Colores.peligroTexto : Colores.textoSecundario
+                            font.family: Tipografia.familia
+                            font.pixelSize: Escala.fuente(21)
+                        }
+                        FilaInterruptor {
+                            objectName: "casillaCableado"
+                            width: parent.width
+                            ultima: true
+                            etiqueta: I18n.t("instalacion.cableado_confirmar", I18n.lang)
+                            marcado: raiz.cableadoConfirmado
+                            onAlternado: {
+                                if (raiz.planCableado.ok)
+                                    raiz.cableadoConfirmado = !raiz.cableadoConfirmado
+                                raiz.errores = ({})
+                            }
+                        }
+                        ErrorTexto {
+                            objectName: "errorCableado"
+                            width: parent.width
+                            text: raiz.errores.cableado ?? ""
                         }
                     }
                 }

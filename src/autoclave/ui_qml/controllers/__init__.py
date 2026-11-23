@@ -31,6 +31,8 @@ from autoclave.ui_qml.controllers import respaldo_controller  # noqa: F401
 from autoclave.ui_qml.controllers import catalogo_carga_controller  # noqa: F401
 # OPCIONES > Opciones avanzadas = reasignación de E/S (R8, tanda 8).
 from autoclave.ui_qml.controllers import reasignacion_controller  # noqa: F401
+# OPCIONES > Opciones avanzadas > Composición de módulos (CMP-13).
+from autoclave.ui_qml.controllers import composicion_controller  # noqa: F401
 # OPCIONES > Opciones avanzadas > Manejo de ciclos (C9, tanda 9, D9-10).
 from autoclave.ui_qml.controllers import manejo_ciclos_controller  # noqa: F401
 # OPCIONES > Opciones avanzadas > Cierre de fabricación (modo fábrica, Etapa 5).
