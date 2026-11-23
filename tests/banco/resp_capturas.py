@@ -260,6 +260,10 @@ def correr(raiz: Path, destino: Path, tamano: str, escala: float, tema: str, esc
             resumen = json.loads(linea[len("RESUMEN="):])
     if p.returncode != 0 or not resumen:
         print(tamano, escala, tema, "ERROR", p.stderr[-2000:], file=sys.stderr)
+    if resumen.get("fuentes_faltantes"):
+        # FOF: el guion de hor_capturas la agrega; analizar() la muestra como error
+        print(tamano, escala, tema, "AVISO: fuentes faltantes", resumen["fuentes_faltantes"],
+              "(revisión NO válida)", file=sys.stderr)
     sufijo = "" if escenarios is None else "_parcial"
     (carpeta / f"resumen_{tema}{sufijo}.json").write_text(
         json.dumps({"tamano_fisico": [fw, fh], "escala": escala, "logico": [lw, lh], "resultado": resumen},

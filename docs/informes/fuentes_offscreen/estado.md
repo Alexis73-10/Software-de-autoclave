@@ -4,7 +4,7 @@ Rama `fuentes-offscreen` desde `dev` (d0367ef2), en el worktree `C:\Users\tecni\
 
 - Etapa A (diagnóstico): Hecho
 - Etapa B (corrección central): Hecho
-- Etapa C (revisión inválida con fuentes faltantes): Pendiente
+- Etapa C (revisión inválida con fuentes faltantes): Hecho
 - Etapa D (recaptura y hallazgos): Pendiente
 - Etapa E (informe, CLAUDE.md, suite, CERRADO): Pendiente
 

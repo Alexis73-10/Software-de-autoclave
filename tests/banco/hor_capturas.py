@@ -64,6 +64,12 @@ _SCRIPT = textwrap.dedent(r'''
 
     qapp = QGuiApplication([])
     _cargar_fuentes()
+    # FOF: con fuentes faltantes la medición de textos y solapes no vale
+    from autoclave.ui_qml.app import fuentes_faltantes
+    FALTANTES = fuentes_faltantes()
+    if FALTANTES:
+        print("AVISO: FUENTES FALTANTES " + ", ".join(FALTANTES)
+              + " (revisión NO válida: los textos se miden con otra letra)")
 
     PUENTE_PRECICLO = """
     QtObject {
@@ -439,6 +445,8 @@ _SCRIPT = textwrap.dedent(r'''
             resumen[n] = ejecutar(n)
         except Exception as ex:
             print("FALLO", n, repr(ex)); resumen[n] = {"error": repr(ex)}
+    if FALTANTES:
+        resumen["fuentes_faltantes"] = FALTANTES
     print("RESUMEN=" + json.dumps(resumen, ensure_ascii=False))
 ''')
 
@@ -462,6 +470,7 @@ def main() -> int:
     Path(a.destino).mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "QT_ENABLE_HIGHDPI_SCALING": "0", "QT_QPA_PLATFORM": a.plataforma,
            "PYTHONPATH": str(Path(a.raiz) / "src") + os.pathsep + str(RAIZ_PROPIA)}
+    rc = 0
     for tema in a.temas:
         cfg = {"tema": tema, "destino": a.destino, "ancho": ancho, "alto": alto,
                "escenarios": a.escenarios, "idioma": a.idioma,
@@ -485,7 +494,11 @@ def main() -> int:
         sufijo = "" if a.escenarios is None else "_parcial"
         (Path(a.destino) / f"resumen_{tema}{sufijo}.json").write_text(
             json.dumps(resumen, ensure_ascii=False, indent=1), encoding="utf-8")
-    return 0
+        if resumen.get("fuentes_faltantes"):
+            print(f"AVISO: {tema}: fuentes faltantes {resumen['fuentes_faltantes']}; "
+                  "el resumen NO es una revisión válida", file=sys.stderr)
+            rc = 1
+    return rc
 
 
 if __name__ == "__main__":

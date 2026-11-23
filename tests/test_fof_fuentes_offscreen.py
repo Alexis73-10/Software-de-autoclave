@@ -87,3 +87,25 @@ def test_familias_tipografia_iguales_al_qml():
     en_qml = re.findall(r'readonly property string familia\w*:\s*"([^"]+)"', texto)
     assert en_qml, "no se encontraron familias en Tipografia.qml"
     assert sorted(set(en_qml)) == sorted(FAMILIAS_TIPOGRAFIA)
+
+
+def test_exigir_fuentes_textos_caben():
+    from tests.helpers.textos_caben_qml import _exigir_fuentes
+
+    assert _exigir_fuentes('FUENTES_FALTANTES=[]\nRESULTADO={}', {"a": 1}) == {"a": 1}
+    with pytest.raises(AssertionError, match="Tahoma"):
+        _exigir_fuentes('FUENTES_FALTANTES=["Tahoma"]', {})
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="solo Windows")
+def test_revision_de_solapes_sin_fuentes_no_es_valida(tmp_path, monkeypatch):
+    """Con QT_QPA_FONTDIR en una carpeta vacía faltan Tahoma y Consolas: el
+    detector de solapes falla con las familias en vez de dar «0 solapes»."""
+    from tests.helpers.solapes_qml import revisar_qml
+
+    vacia = tmp_path / "sin_fuentes"
+    vacia.mkdir()
+    monkeypatch.setenv("QT_QPA_FONTDIR", str(vacia))
+    monkeypatch.setenv("PYTHONPATH", str(RAIZ / "src") + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    with pytest.raises(AssertionError, match="Tahoma"):
+        revisar_qml("import QtQuick\nWindow { width: 100; height: 100 }\n", str(tmp_path))
