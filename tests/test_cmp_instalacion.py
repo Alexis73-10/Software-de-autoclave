@@ -68,7 +68,7 @@ def test_primera_instalacion_compacta_y_deja_las_salidas_sin_verificar(entorno):
     plan = p.planIO(_datos())
     assert plan["ok"] is True and plan["compactada"] is True and plan["error"] == ""
     do = [f for f in plan["filas"] if f["grupo"] == "DO"]
-    assert [f["etiqueta"] for f in do] == [f"DO {i:02d}" for i in range(1, len(do) + 1)]
+    assert do and do[0]["etiqueta"] == "DO 01"
     assert p.instalar(_datos()) == {"ok": True, "error": ""}
     comp = cm.ArchivoComposicion(datos_dir / cm.NOMBRE_ARCHIVO).leer()
     assert cm.normalizar(comp) == cm.base() and comp["confirmado_por"] == "instalacion"
@@ -161,6 +161,76 @@ def test_exportar_listado_en_datos_y_usb(entorno):
     texto = (usb / "listado_cableado_AB-123.txt").read_text(encoding="utf-8-sig")
     assert "DO 01" in texto and "XAXX0A00G" in texto
     assert (datos_dir / "listado_cableado_AB-123.txt").exists()
+
+
+@pytest.mark.req("CMP-R05")
+def test_codigo_v1_no_compacta(entorno, monkeypatch):
+    """SAF-01: un v1 no distingue instalación de reinstalación."""
+    datos_dir, _usb, _db, puente = entorno
+    from autoclave.installation.activacion_v2 import ResultadoCodigo
+    p = puente()
+    p._resultado_codigo = None
+    monkeypatch.setattr(pi, "es_primera_instalacion", lambda r: False)
+    assert p.planIO(_datos())["compactada"] is False
+
+
+@pytest.mark.req("CMP-R05")
+def test_perfil_previo_invalido_no_compacta(entorno):
+    datos_dir, _usb, _db, puente = entorno
+    storage.INSTALLATION_FILE.write_text("{roto", encoding="utf-8")
+    assert puente().planIO(_datos())["compactada"] is False
+
+
+@pytest.mark.req("CMP-R05")
+def test_base_con_equipo_instalado_no_compacta(entorno):
+    datos_dir, _usb, ruta_db, puente = entorno
+    db = DbManager(ruta_db)
+    try:
+        db.registrar_auditoria("equipo_instalado", usuario="sistema", entidad="X",
+                               detalle={"serie": "X"}) if hasattr(db, "registrar_auditoria") else None
+        assert hasattr(db, "base_usada")
+    finally:
+        db.close()
+    import autoclave.ui_qml.bridge.puente_instalacion as mod
+    assert mod.uso_previo(datos_dir, abrir_bd=lambda: _BdUsada()) is True
+    assert mod.uso_previo(datos_dir, abrir_bd=lambda: _BdRota()) is True
+
+
+class _BdUsada:
+    def base_usada(self):
+        return True
+
+    def close(self):
+        pass
+
+
+class _BdRota:
+    def base_usada(self):
+        raise RuntimeError("x")
+
+    def close(self):
+        pass
+
+
+def test_sin_io_enabled_no_instala(entorno, monkeypatch):
+    """SAF-08: sin io_enabled legible no hay listado vacío."""
+    datos_dir, _usb, _db, puente = entorno
+    monkeypatch.setattr("autoclave.core.runtime.io_names.leer_io_enabled",
+                        lambda config_dir=None, profile=None: {"DI": [], "DO": [], "AI": []})
+    p = puente()
+    plan = p.planIO(_datos())
+    assert plan["ok"] is False and "io_enabled_vacio" in plan["error"]
+    assert p.instalar(_datos())["ok"] is False
+    assert not storage.INSTALLATION_FILE.exists()
+
+
+def test_la_marca_de_compactacion_se_conserva(entorno):
+    datos_dir, _usb, _db, puente = entorno
+    assert puente().instalar(_datos())["ok"] is True
+    arch = cm.ArchivoComposicion(datos_dir / cm.NOMBRE_ARCHIVO)
+    assert arch.leer()["compactada"] is True
+    arch.guardar(cm.base(), "ing", "opciones")
+    assert arch.leer()["compactada"] is True
 
 
 def test_aplicar_un_plan_no_aplicable_no_escribe(tmp_path):

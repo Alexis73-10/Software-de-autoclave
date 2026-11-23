@@ -141,8 +141,60 @@ def _archivo():
 
 
 def _fabrica() -> dict:
+    """La base de la asignación: la asignación por defecto del equipo si
+    existe (CMP-12; leída del archivo, no del contexto, para que los cambios
+    se calculen siempre respecto de la misma base que usa el arranque, SAF-03
+    de la revisión de la composición), si no la de fábrica del contexto. Con
+    el archivo por defecto dañado, la del contexto (las escrituras se
+    rechazan antes: _rechazar_si_configuracion_bloqueada)."""
+    try:
+        defecto = _archivo_defecto().leer()
+        if defecto is not None:
+            return defecto
+    except aio.ErrorAsignacion:
+        pass
     f = getattr(_ctx(), "asignacion_fabrica", None)
     return f if isinstance(f, dict) else aio.fabrica()
+
+
+def _archivo_defecto():
+    from autoclave.core.runtime import compactacion_io as cio
+    arch = getattr(_ctx(), "archivo_defecto_equipo", None)
+    return arch if isinstance(arch, cio.ArchivoDefectoEquipo) else cio.ArchivoDefectoEquipo(
+        _archivo().ruta.with_name(cio.NOMBRE_ARCHIVO))
+
+
+def configuracion_bloqueada() -> str:
+    """SAF-03: "" o el motivo por el que la asignación NO se puede escribir:
+    composición de módulos dañada o no admitida, o asignación por defecto del
+    equipo dañada (en esos estados los cambios se calcularían contra otra
+    base o con otra capacidad). Ante un error, "configuracion"."""
+    from autoclave.core.runtime import composicion_modulos as cm
+    try:
+        try:
+            comp = _archivo_composicion().leer()
+            if not cm.admitida(comp):
+                return "composicion_invalida"
+        except cm.ErrorComposicion:
+            return "composicion_invalida"
+        try:
+            defecto = _archivo_defecto().leer()
+        except aio.ErrorAsignacion:
+            return "defecto_invalido"
+        if defecto is None and comp.get("compactada"):
+            return "defecto_invalido"
+        return ""
+    except Exception:
+        logger.exception("Reasignación: no se pudo comprobar la configuración de E/S")
+        return "configuracion"
+
+
+def _rechazar_si_configuracion_bloqueada() -> None:
+    motivo = configuracion_bloqueada()
+    if motivo:
+        raise srv.RechazoApi(409, "configuracion_bloqueada",
+                             "Composición o asignación por defecto del equipo inválida",
+                             extra={"motivo": motivo})
 
 
 def _guardada() -> tuple[dict, str]:
@@ -298,6 +350,12 @@ def _pendientes_tras(nueva: dict) -> list[str]:
     verificar (SAF-03 de la revisión R8: lo restaurado de un respaldo y no
     aplicado aún no se pierde de la verificación)."""
     ya = [f for f in (getattr(_ctx(), "asignacion_pendiente", None) or []) if isinstance(f, str)]
+    # SAF-05 de la revisión de la composición: también lo pendiente del
+    # archivo (en un arranque bloqueado la lista del contexto queda vacía)
+    try:
+        ya += list(_archivo().leer().get("verificacion_pendiente") or [])
+    except (OSError, aio.ErrorAsignacion):
+        pass
     return sorted(set(aio.diferencias(aio.en_memoria(), nueva)) | set(ya))
 
 
@@ -349,7 +407,16 @@ def _deshacer_calibracion(previo: bytes | None) -> None:
         from autoclave.utils.archivos import escribir_texto_atomico
         escribir_texto_atomico(srv.CALIBRATION_PATH, previo.decode("utf-8"))
     except Exception:
-        logger.exception("No se pudo deshacer el movimiento de la calibración")
+        # SAF-09: la calibración quedó movida y la asignación no: equipo bloqueado
+        logger.critical("No se pudo deshacer el movimiento de la calibración", exc_info=True)
+        try:
+            from autoclave.state_machine.alarms.catalogo import CONFIGURACION_INVALIDA
+            motivo = ("Calibración movida sin su reasignación de E/S: restaure el archivo de "
+                      "calibración (.bak) antes de operar")
+            _ctx().alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=motivo)
+            _ctx().control_loop.bloquear_por_configuracion(motivo)
+        except Exception:
+            logger.exception("No se pudo bloquear el equipo tras el deshacer fallido")
 
 
 def _guardar_y_reiniciar(entidad: str, sesion, evento: str, nueva: dict, cambios: dict,
@@ -372,19 +439,15 @@ def _guardar_y_reiniciar(entidad: str, sesion, evento: str, nueva: dict, cambios
     # (revisión R, SAF-03: nada entre la escritura y el bloque que la deshace)
     aviso = aviso_camara()
     # P-5 (a) de la composición de módulos: la calibración viaja con la función
-    # analógica, en la misma operación (se deshace junto con la asignación)
-    movidos = movimientos_analogicos(aio.en_memoria(), nueva)
-    try:
-        with srv._lock_archivos:
-            cal_previa = _mover_calibracion(movidos)
-    except Exception:
-        logger.exception("No se pudo mover la calibración con las funciones reasignadas")
-        srv._rechazar(503, "no_se_pudo_guardar", "No se pudo mover la calibración", entidad, sesion)
-    try:
-        arch.guardar(cambios, sesion.usuario, pendiente)
-    except OSError:
-        _deshacer_calibracion(cal_previa)
-        srv._rechazar(503, "no_se_pudo_guardar", "No se pudo guardar la asignación", entidad, sesion)
+    # analógica, en la misma operación (se deshace junto con la asignación).
+    # SAF-06 de la revisión: el origen es la asignación GUARDADA, que es la que
+    # corresponde al archivo de calibración (la de la memoria puede ser la de
+    # fábrica en un arranque bloqueado o la anterior a un reinicio pendiente);
+    # con la guardada ilegible no se mueve nada y solo se recomienda calibrar.
+    guardada, error = _guardada()
+    movidos = movimientos_analogicos(guardada, nueva) if not error else {}
+    recomendar = sorted(movidos) if not error else sorted(movimientos_analogicos(aio.en_memoria(),
+                                                                                 nueva))
     disponible = reinicio.disponible()
 
     def detener_lazo():
@@ -392,19 +455,35 @@ def _guardar_y_reiniciar(entidad: str, sesion, evento: str, nueva: dict, cambios
         # puede pasar a CICLO ni mover salidas
         if disponible:
             _ctx().control_loop.iniciar_apagado()
-    try:
-        _comprobar_estado(entidad, sesion, al_pasar=detener_lazo)
-    except BaseException:
-        # TMG-07: ante cualquier error, no ante solo un rechazo
+    # SAF-09: el lock de archivos se mantiene desde el movimiento hasta que el
+    # lazo queda detenido (ninguna calibración se intercala). Orden de locks:
+    # _lock_escritura -> _lock_archivos -> _sm_lock (el de programas.py).
+    with srv._lock_archivos:
         try:
-            if previo is None:
-                arch.ruta.unlink(missing_ok=True)
-            else:
-                arch.guardar_bytes(previo)
+            cal_previa = _mover_calibracion(movidos)
+        except Exception:
+            logger.exception("No se pudo mover la calibración con las funciones reasignadas")
+            srv._rechazar(503, "no_se_pudo_guardar", "No se pudo mover la calibración", entidad,
+                          sesion)
+        try:
+            arch.guardar(cambios, sesion.usuario, pendiente)
         except OSError:
-            logger.exception("No se pudo deshacer la escritura de la asignación de E/S")
-        _deshacer_calibracion(cal_previa)
-        raise
+            _deshacer_calibracion(cal_previa)
+            srv._rechazar(503, "no_se_pudo_guardar", "No se pudo guardar la asignación", entidad,
+                          sesion)
+        try:
+            _comprobar_estado(entidad, sesion, al_pasar=detener_lazo)
+        except BaseException:
+            # TMG-07: ante cualquier error, no ante solo un rechazo
+            try:
+                if previo is None:
+                    arch.ruta.unlink(missing_ok=True)
+                else:
+                    arch.guardar_bytes(previo)
+            except OSError:
+                logger.exception("No se pudo deshacer la escritura de la asignación de E/S")
+            _deshacer_calibracion(cal_previa)
+            raise
     for funcion, (tipo, anterior, nuevo) in sorted(diferencias.items()):
         nombre = aio.base(funcion)
         detalle = {"tipo": tipo, "critica": aio.es_critica(funcion),
@@ -414,11 +493,12 @@ def _guardar_y_reiniciar(entidad: str, sesion, evento: str, nueva: dict, cambios
         srv._auditar(evento, sesion, entidad=funcion,
                      valor_anterior=aio.etiqueta(tipo, anterior, nombre) if anterior else None,
                      valor_nuevo=aio.etiqueta(tipo, nuevo, nombre), detalle=detalle)
-    if movidos:
+    if recomendar:
         # CMP-16 (D10): la pantalla recomienda calibrar las analógicas movidas
         # (aviso no bloqueante, en el diálogo de confirmación y en la respuesta)
         srv._auditar("recomendacion_calibracion", sesion, entidad=entidad,
-                     detalle={"funciones": sorted(movidos), "motivo": evento})
+                     detalle={"funciones": recomendar, "motivo": evento,
+                              "calibracion_movida": bool(movidos)})
     srv._auditar("reinicio_control", sesion, entidad=entidad,
                  detalle={"motivo": evento, "funciones": pendiente, "reinicio": disponible,
                           "aviso_camara": aviso})
@@ -427,7 +507,7 @@ def _guardar_y_reiniciar(entidad: str, sesion, evento: str, nueva: dict, cambios
     return {"ok": True, "reinicio": disponible,
             "cambios": [{"funcion": f, "tipo": d[0], "anterior": d[1], "nuevo": d[2]}
                         for f, d in sorted(diferencias.items())],
-            "recomendar_calibracion": sorted(movidos)}
+            "recomendar_calibracion": recomendar}
 
 
 def _evidencias() -> dict:
@@ -613,6 +693,7 @@ def registrar(app) -> None:
     @app.post("/io/assignment")
     def post_io_assignment(body: _AplicarBody, sesion=Depends(requiere_ingeniero)):
         _comprobar_estado(ENTIDAD, sesion)
+        _rechazar_si_configuracion_bloqueada()
         if not body.cambios:
             raise srv.RechazoApi(422, "sin_cambios", "No hay cambios que aplicar")
         base, _error = _guardada()
@@ -649,6 +730,7 @@ def registrar(app) -> None:
     @app.post("/io/assignment/factory")
     def post_io_assignment_factory(body: _FabricaBody, sesion=Depends(requiere_ingeniero)):
         _comprobar_estado(ENTIDAD_FABRICA, sesion)
+        _rechazar_si_configuracion_bloqueada()
         base, error = _guardada()
         fabrica = _fabrica()
         diferencias = aio.diferencias(aio.en_memoria(), fabrica)
@@ -736,9 +818,28 @@ RUTA_EN_RESPALDO = "asignacion_io.json"
 
 
 def contenido_respaldo() -> bytes | None:
-    """El archivo de la vigente, si existe (va con la parte perfil_calibracion)."""
+    """El archivo de la vigente, si existe (va con la parte perfil_calibracion).
+    SAF-04 de la revisión de la composición: lleva además la asignación
+    completa (`asignacion_completa`), para que restaurarlo en un equipo sin la
+    asignación por defecto (disco o PC cambiados) no mezcle puertos; también
+    si solo existe la asignación por defecto."""
     arch = _archivo()
-    return arch.ruta.read_bytes() if arch.ruta.exists() else None
+    try:
+        defecto_existe = _archivo_defecto().existe()
+    except Exception:
+        defecto_existe = False
+    if not arch.ruta.exists() and not defecto_existe:
+        return None
+    guardada, error = _guardada()
+    if error:
+        return arch.ruta.read_bytes() if arch.ruta.exists() else None
+    try:
+        obj = json.loads(arch.ruta.read_text(encoding="utf-8")) if arch.ruta.exists() else {
+            "formato": aio.FORMATO, "cambios": {}, "verificacion_pendiente": []}
+    except (OSError, ValueError):
+        return arch.ruta.read_bytes()
+    obj["asignacion_completa"] = guardada
+    return json.dumps(obj, ensure_ascii=False, indent=2).encode("utf-8")
 
 
 def validar_respaldo(datos: bytes) -> dict:
@@ -760,6 +861,19 @@ def validar_respaldo(datos: bytes) -> dict:
         raise aio.ErrorAsignacion([{"codigo": "archivo_invalido", "funcion": "", "puerto": None}])
     # D11-2: un respaldo de antes con una función retirada se acepta sin ella
     cambios = aio.quitar_retiradas(obj["cambios"], "respaldo")
+    completa = obj.get("asignacion_completa")
+    if completa is not None:
+        # SAF-04: con la asignación completa, los cambios se recalculan contra
+        # la base de ESTE equipo (la del respaldo pudo ser otra)
+        if not isinstance(completa, dict) or not all(isinstance(completa.get(t), dict)
+                                                     for t in aio.TIPOS):
+            raise aio.ErrorAsignacion([{"codigo": "archivo_invalido", "funcion": "",
+                                        "puerto": None}])
+        planos = {}
+        for t in aio.TIPOS:
+            for f, p in aio.quitar_retiradas(completa[t], "respaldo").items():
+                planos[aio.clave(t, str(f))] = p
+        cambios = aio.cambios_respecto_a(_fabrica(), aio.combinar(_fabrica(), planos))
     nueva = aio.combinar(_fabrica(), cambios)
     errores = aio.validar(nueva) or _errores_calibracion(nueva, aio.en_memoria())
     if errores:
@@ -996,14 +1110,22 @@ def _guardar_composicion_y_reiniciar(sesion, nueva: dict, ev: dict) -> dict:
     # CMP-14 (D9): todas las salidas habilitadas quedan sin verificar
     salidas = [aio.clave("DO", f) for f in cio.habilitadas(_io_habilitadas(), aio.fabrica_codigo())["DO"]]
     guardada, error = _guardada()
+    if error:
+        # SAF-03: con la asignación ilegible no se reescribe (se perdería la
+        # reasignación); primero se restaura la asignación
+        srv._rechazar(409, "asignacion_invalida", "La asignación de E/S guardada es inválida",
+                      ENTIDAD_COMPOSICION, sesion)
     ya = [f for f in (getattr(_ctx(), "asignacion_pendiente", None) or []) if isinstance(f, str)]
     anterior: dict = {}
     pendiente: list = []
     try:
-        previos = arch.leer()["verificacion_pendiente"] if not error else []
+        previos = arch.leer()["verificacion_pendiente"]
         pendiente = sorted(set(previos) | set(ya) | set(salidas))
-        anterior = arch_comp.guardar(nueva, sesion.usuario, "opciones")
+        # SAF-05: primero la asignación con las salidas sin verificar, luego la
+        # composición (un corte entre las dos nunca deja la composición nueva
+        # sin la prueba de salidas pendiente)
         arch.guardar(aio.cambios_respecto_a(_fabrica(), guardada), sesion.usuario, pendiente)
+        anterior = arch_comp.guardar(nueva, sesion.usuario, "opciones")
     except (OSError, cm.ErrorComposicion, aio.ErrorAsignacion):
         logger.exception("No se pudo guardar la composición de módulos")
         _restaurar_bytes(arch_comp.ruta, previo_comp)
@@ -1037,10 +1159,17 @@ def _guardar_composicion_y_reiniciar(sesion, nueva: dict, ev: dict) -> dict:
 
 
 def _restaurar_bytes(ruta, previo: bytes | None) -> None:
+    """SAF-13: deshacer con escritura atómica."""
+    import os
     try:
         if previo is None:
             ruta.unlink(missing_ok=True)
         else:
-            ruta.write_bytes(previo)
+            tmp = ruta.with_name(ruta.name + ".tmp")
+            with open(tmp, "wb") as f:
+                f.write(previo)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, ruta)
     except Exception:
         logger.exception("No se pudo deshacer la escritura de %s", ruta)

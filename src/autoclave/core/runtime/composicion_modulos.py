@@ -250,10 +250,11 @@ class ArchivoComposicion:
         except ErrorComposicion as e:
             raise ErrorComposicion("archivo_invalido", f"{self.ruta.name}: {e}") from None
         return {**comp, "confirmado_en": str(datos.get("confirmado_en") or ""),
-                "confirmado_por": str(datos.get("confirmado_por") or ""), "migrada": False}
+                "confirmado_por": str(datos.get("confirmado_por") or ""), "migrada": False,
+                "compactada": datos.get("compactada") is True}
 
     def guardar(self, composicion: dict, usuario: str, origen: str,
-                ahora: datetime | None = None) -> dict:
+                ahora: datetime | None = None, compactada: bool | None = None) -> dict:
         """Escribe la composición (normalizada) con respaldo del archivo
         anterior con fecha y una línea en el registro de cambios. Devuelve la
         composición anterior ({} si no había archivo). Lanza ErrorComposicion
@@ -270,8 +271,13 @@ class ArchivoComposicion:
             except (OSError, ValueError):
                 logger.exception("Composición de módulos: no se pudo respaldar %s", self.ruta.name)
                 anterior = {"ilegible": True}
+        # SAF-04 de la revisión: la marca de que la instalación compactó la
+        # asignación se conserva en todo cambio posterior (sin ella faltaría
+        # cómo saber que debe existir la asignación por defecto del equipo)
+        if compactada is None:
+            compactada = isinstance(anterior, dict) and anterior.get("compactada") is True
         contenido = {"formato": FORMATO, **comp, "confirmado_en": ahora.isoformat(timespec="seconds"),
-                     "confirmado_por": str(usuario)}
+                     "confirmado_por": str(usuario), "compactada": compactada is True}
         escribir_texto_atomico(self.ruta, json.dumps(contenido, ensure_ascii=False, indent=2) + "\n")
         linea = {"fecha": contenido["confirmado_en"], "usuario": str(usuario), "origen": origen,
                  "anterior": {k: anterior.get(k) for k in ("principal", "esclavos")} if anterior else None,

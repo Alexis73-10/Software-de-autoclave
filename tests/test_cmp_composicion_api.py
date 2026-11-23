@@ -142,6 +142,69 @@ def test_capacidad_insuficiente_para_el_perfil(api, monkeypatch):
     assert r.json()["faltantes"] == {"DO": {"necesidad": 40, "capacidad": 32}}
 
 
+def test_composicion_con_asignacion_danada_no_la_reescribe(api):
+    """SAF-03 de la revisión."""
+    cliente, _srv, ctx, cab, pedidos = api
+    _modulo(ctx)
+    ctx.archivo_asignacion.ruta.parent.mkdir(parents=True, exist_ok=True)
+    ctx.archivo_asignacion.ruta.write_text("{roto", encoding="utf-8")
+    r = _confirmar(cliente, cab())
+    assert r.status_code == 409 and r.json()["codigo"] == "asignacion_invalida"
+    assert ctx.archivo_asignacion.ruta.read_text(encoding="utf-8") == "{roto"
+    assert not ctx.archivo_composicion.existe() and pedidos == []
+
+
+def test_lo_pendiente_del_archivo_no_se_pierde(api):
+    """SAF-05: la marca del archivo se conserva aunque el contexto no la tenga."""
+    cliente, _srv, ctx, cab, _p = api
+    _modulo(ctx)
+    ctx.archivo_asignacion.guardar({}, "instalacion", ["paro_emergencia"])
+    ctx.asignacion_pendiente = []
+    assert _confirmar(cliente, cab()).status_code == 200
+    datos = json.loads(ctx.archivo_asignacion.ruta.read_text(encoding="utf-8"))
+    assert "paro_emergencia" in datos["verificacion_pendiente"]
+
+
+@pytest.mark.parametrize("danado", ["composicion", "defecto"])
+def test_reasignar_con_configuracion_bloqueada_se_rechaza(api, danado):
+    """SAF-03: con la composición o la asignación por defecto dañadas no se
+    escribe la asignación (los cambios saldrían contra otra base)."""
+    from autoclave.core.runtime import compactacion_io as cio
+    cliente, _srv, ctx, cab, pedidos = api
+    _modulo(ctx)
+    carpeta = ctx.archivo_asignacion.ruta.parent
+    carpeta.mkdir(parents=True, exist_ok=True)
+    nombre = cm.NOMBRE_ARCHIVO if danado == "composicion" else cio.NOMBRE_ARCHIVO
+    (carpeta / nombre).write_text("{roto", encoding="utf-8")
+    cuerpo = {"cambios": {"vapor_camara": 27}, "clave": CLAVE, "confirmar": True}
+    r = cliente.post("/io/assignment", json=cuerpo, headers=cab())
+    assert r.status_code == 409 and r.json()["codigo"] == "configuracion_bloqueada"
+    r = cliente.post("/io/assignment/factory", json={"clave": CLAVE, "confirmar": True}, headers=cab())
+    assert r.status_code == 409 and r.json()["codigo"] == "configuracion_bloqueada"
+    assert not ctx.archivo_asignacion.existe() and pedidos == []
+
+
+def test_respaldo_lleva_la_asignacion_completa_y_no_mezcla_bases(api):
+    """SAF-04: un respaldo de un equipo compactado restaurado en uno sin la
+    asignación por defecto da la misma asignación completa."""
+    import autoclave.backend.server_reasignacion as sr
+    from autoclave.core.runtime import compactacion_io as cio
+    cliente, _srv, ctx, cab, _p = api
+    fab = aio.fabrica_codigo()
+    io = {"DI": ["paro_emergencia"], "DO": ["vapor_camara", "buzer_alarma"], "AI": ["temp_camara"]}
+    comp = cio.compactar(fab, io, cm.capacidad(cm.base()))
+    defecto = cio.ArchivoDefectoEquipo(ctx.archivo_asignacion.ruta.with_name(cio.NOMBRE_ARCHIVO))
+    defecto.guardar(comp, "instalacion")
+    ctx.archivo_asignacion.guardar({**cio.cambios_respecto_a(fab, comp), "vapor_camara": 27}, "ing", [])
+    contenido = sr.contenido_respaldo()
+    assert b"asignacion_completa" in contenido
+    defecto.ruta.unlink()                     # otro disco: sin la asignación por defecto
+    cambios = sr.validar_respaldo(contenido)
+    resultado = aio.combinar(fab, cambios)
+    esperado = aio.combinar(comp, {"vapor_camara": 27})
+    assert resultado == esperado
+
+
 @pytest.mark.req("CMP-13")
 def test_puertos_inexistentes_se_informan(api, monkeypatch):
     """D8: con una capacidad menor, la función en un puerto que no existe se

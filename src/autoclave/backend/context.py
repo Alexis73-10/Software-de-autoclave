@@ -395,6 +395,17 @@ class BackendContext:
             self.alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=self.motivo_asignacion)
             logger.critical("%s", self.motivo_asignacion)
             return
+        if defecto is None and (self.composicion_modulos or {}).get("compactada"):
+            # SAF-04 de la revisión: la instalación compactó la asignación y el
+            # archivo por defecto falta: la de fábrica no corresponde al cableado
+            self.motivo_asignacion = (f"Falta la asignación de E/S por defecto del equipo "
+                                      f"({self.archivo_defecto_equipo.ruta.name}) de una "
+                                      f"instalación compactada")
+            self.errores_asignacion = [{"codigo": "defecto_ausente", "funcion": "", "puerto": None}]
+            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            self.alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=self.motivo_asignacion)
+            logger.critical("%s", self.motivo_asignacion)
+            return
         if defecto is not None:
             self.asignacion_fabrica = defecto
         # AIN-05 (tanda 23): un asignacion_io.json FORMATO 1 (presión AI 09-16)

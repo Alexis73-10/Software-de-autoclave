@@ -20,7 +20,7 @@ CLAVE = "Pr1eba"          # ficticia
 CLAVES_JSON = {"ok", "codigo", "texto_es", "texto_en", "accion_es", "accion_en", "modelo",
                "composicion", "n_modulos", "firmware", "mac", "clave_cambiada",
                # CMP-15 (composición de módulos): composición detectada y catálogo
-               "composicion_detectada", "en_catalogo"}
+               "composicion_detectada", "en_catalogo", "admitida"}
 
 
 @pytest.fixture
@@ -71,7 +71,7 @@ def test_rol_correcto_json_completo(sim, correr):
     assert res["firmware"] == "9232-0-13 / v1.0,v1.0,v1.0,v1.0,-"   # FW-INF
     assert res["mac"] == "005404849DB1" and res["clave_cambiada"] is False
     assert res["composicion_detectada"] == "GXAXX0A00,GAXXXA000,GXXAX00A0,GXXAX00A0,GXDXX0600"
-    assert res["en_catalogo"] is True
+    assert res["en_catalogo"] is True and res["admitida"] is True
     assert "005404849DB1" in res["texto_es"] and "005404849DB1" in res["texto_en"]
     assert res["accion_es"] == "" and res["accion_en"] == ""
     # Una clave por línea, valores escalares, ASCII (Inno Setup)

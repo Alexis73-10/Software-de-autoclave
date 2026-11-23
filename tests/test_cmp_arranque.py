@@ -88,8 +88,18 @@ def test_defecto_del_equipo_es_la_base_de_la_asignacion(tmp_path):
     assert ctx.motivo_asignacion == ""
     assert ctx.asignacion_fabrica == comp
     assert EstadoAutoclave.map_do["vapor_camara"] == 0
-    assert EstadoAutoclave.map_do["buzer_alarma"] == 1
+    assert EstadoAutoclave.map_do["buzer_alarma"] == 24     # SAF-02: sigue en DO 25
     assert EstadoAutoclave.map_di["paro_emergencia"] == 0
+
+
+def test_instalacion_compactada_sin_defecto_bloquea(tmp_path):
+    """SAF-04 de la revisión: la composición dice que hubo compactación y la
+    asignación por defecto falta."""
+    cm.ArchivoComposicion(tmp_path / "data" / cm.NOMBRE_ARCHIVO).guardar(
+        cm.base(), "instalacion", "instalacion", compactada=True)
+    ctx = _arrancar(tmp_path)
+    assert "Falta la asignación de E/S por defecto" in ctx.motivo_asignacion
+    assert ctx.alarm_manager.activas()[0].codigo == "CONFIGURACION_INVALIDA"
 
 
 def test_defecto_del_equipo_danado_bloquea(tmp_path):

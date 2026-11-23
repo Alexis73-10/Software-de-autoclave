@@ -45,6 +45,7 @@ class PlanIO:
     pendientes: list = field(default_factory=list)
     listado: list = field(default_factory=list)
     error: str = ""                 # código si la asignación no se pudo armar
+    uso_previo: object = None       # comprobación de D6 (se repite al aplicar)
 
     @property
     def ok(self) -> bool:
@@ -57,15 +58,29 @@ def _archivos(carpeta: Path) -> dict:
             "composicion": cm.ArchivoComposicion(carpeta / cm.NOMBRE_ARCHIVO)}
 
 
-def puede_compactar(carpeta: Path, reinstalacion: bool) -> bool:
-    """D6: la compactación nunca corre en un equipo ya instalado."""
-    if reinstalacion:
+def puede_compactar(carpeta: Path, reinstalacion: bool, uso_previo=None) -> bool:
+    """D6: la compactación nunca corre en un equipo ya instalado. Falla
+    cerrada (SAF-01 de la revisión): no compacta si el código no es de
+    primera instalación (`reinstalacion`), si hay algún archivo de E/S en la
+    carpeta de datos, si `uso_previo()` (perfil existente aunque sea inválido,
+    base con ciclos o `equipo_instalado`, evidencia de un cierre de fábrica)
+    es verdadero o no se puede evaluar, ni ante ningún error."""
+    if reinstalacion is not False:
         return False
-    return not any(a.existe() for a in _archivos(Path(carpeta)).values())
+    try:
+        if any(a.existe() for a in _archivos(Path(carpeta)).values()):
+            return False
+        if uso_previo is not None and uso_previo() is not False:
+            return False
+    except Exception:
+        logger.exception("Instalación: no se pudo comprobar si el equipo ya estaba instalado; "
+                         "no se compacta")
+        return False
+    return True
 
 
 def planear(io_enabled: dict, carpeta: Path, reinstalacion: bool,
-            fabrica: dict | None = None) -> PlanIO:
+            fabrica: dict | None = None, uso_previo=None) -> PlanIO:
     carpeta = Path(carpeta)
     arch = _archivos(carpeta)
     fabrica = fabrica if fabrica is not None else aio.fabrica()
@@ -79,8 +94,14 @@ def planear(io_enabled: dict, carpeta: Path, reinstalacion: bool,
     capacidad = cm.capacidad(comp)
     necesidad = cio.necesidad(io_enabled, fabrica)
     faltan = cm.faltantes(necesidad, capacidad)
-    compactar = puede_compactar(carpeta, reinstalacion)
+    compactar = puede_compactar(carpeta, reinstalacion, uso_previo)
     plan = PlanIO(comp, capacidad, necesidad, faltan, compactar, None)
+    plan.uso_previo = uso_previo
+    # SAF-08 de la revisión: sin io_enabled legible (necesidad 0 de salidas o
+    # sin la sonda de cámara) no se instala con un listado vacío
+    if necesidad.get("DO", 0) <= 0 or necesidad.get("AI_TEMP", 0) <= 0:
+        plan.error = "io_enabled_vacio"
+        return plan
     if faltan:
         return plan
     try:
@@ -107,11 +128,14 @@ def aplicar(plan: PlanIO, carpeta: Path, fabrica: dict | None = None) -> list[Pa
     if not plan.compactar:
         return []
     carpeta = Path(carpeta)
+    # SAF-15: D6 se vuelve a comprobar justo antes de escribir
+    if not puede_compactar(carpeta, False, plan.uso_previo):
+        raise ValueError("el equipo ya tiene asignación de E/S: no se compacta (D6)")
     arch = _archivos(carpeta)
     fabrica = fabrica if fabrica is not None else aio.fabrica()
     creadas: list[Path] = []
     try:
-        arch["composicion"].guardar(plan.composicion, "instalacion", "instalacion")
+        arch["composicion"].guardar(plan.composicion, "instalacion", "instalacion", compactada=True)
         creadas += [arch["composicion"].ruta, arch["composicion"].ruta_registro]
         arch["defecto"].guardar(plan.asignacion, "instalacion")
         creadas.append(arch["defecto"].ruta)

@@ -186,12 +186,14 @@ def test_compactar_conserva_el_orden_y_deja_las_habilitadas_al_principio():
     comp = cio.compactar(fab, IO_UNA_PUERTA, cm.capacidad(cm.base()))
     assert aio.validar(comp) == []
     do = comp["DO"]
-    habil = ["vapor_caldera", "vapor_camara", "descompresion_rapida", "descompresion_lenta",
-             "aire_atmosferico_camara", "abrir_puerta_1", "cerrar_puerta_1", "buzer_alarma"]
-    assert [do[f] for f in habil] == list(range(1, 9))
-    # las no usadas van detrás, en orden de fábrica
-    no_usadas = sorted((p, f) for f, p in fab["DO"].items() if f not in habil)
-    assert [do[f] for _, f in no_usadas] == list(range(9, 9 + len(no_usadas)))
+    # SAF-02: dentro de cada bloque de común de 8 relés, habilitadas primero
+    # en orden de fábrica, luego las no usadas
+    for b in range(4):
+        en_bloque = sorted((p, f) for f, p in fab["DO"].items() if (p - 1) // 8 == b)
+        habil = [f for _, f in en_bloque if f in IO_UNA_PUERTA["DO"]
+                 or aio.canonico(f) in IO_UNA_PUERTA["DO"]]
+        resto = [f for _, f in en_bloque if f not in habil]
+        assert [do[f] for f in habil + resto] == list(range(8 * b + 1, 8 * b + 1 + len(en_bloque)))
     assert comp["AI"]["temp_camara"] == 1 and comp["AI"]["temp_drenaje"] == 2
     assert comp["AI"]["pres_camara"] == 1
     assert comp["DI"]["paro_emergencia"] == 6
@@ -202,8 +204,21 @@ def test_compactar_perfil_completo_no_mueve_nada_en_orden():
     fab = aio.fabrica_codigo()
     todo = {t: list(fab[t]) for t in aio.TIPOS}
     comp = cio.compactar(fab, todo, cm.capacidad(cm.base()))
-    orden = sorted(fab["DO"], key=fab["DO"].get)
-    assert [comp["DO"][f] for f in orden] == list(range(1, len(orden) + 1))
+    for f, p in fab["DO"].items():
+        assert (comp["DO"][f] - 1) // 8 == (p - 1) // 8
+
+
+@pytest.mark.req("CMP-10")
+def test_ninguna_salida_cambia_de_comun_y_el_buzzer_sigue_en_do_25():
+    """SAF-02 de la revisión: el buzzer de 24 VDC está solo en el común
+    25-32 (decisión 4 de la tanda 19)."""
+    fab = aio.fabrica_codigo()
+    for io in (IO_UNA_PUERTA, {t: list(fab[t]) for t in aio.TIPOS},
+               {"DI": ["paro_emergencia"], "DO": ["vapor_camara", "buzer_alarma"],
+                "AI": ["temp_camara"]}):
+        comp = cio.compactar(fab, io, cm.capacidad(cm.base()))
+        assert comp["DO"]["buzer_alarma"] == 25
+        assert all((comp["DO"][f] - 1) // 8 == (p - 1) // 8 for f, p in fab["DO"].items())
 
 
 @pytest.mark.req("CMP-09")
@@ -223,6 +238,23 @@ def test_compactar_sin_lugar_para_las_no_usadas_falla():
     assert e.value.errores[0]["codigo"] == "sin_puerto"
 
 
+def test_defecto_sin_una_funcion_nueva_la_agrega_en_su_puerto_de_fabrica(tmp_path):
+    """SAF-10: una función que una actualización agregó va a su puerto de
+    fábrica si está libre en su grupo."""
+    fab = aio.fabrica_codigo()
+    arch = cio.ArchivoDefectoEquipo(tmp_path / "d.json")
+    arch.guardar(fab, "x")
+    datos = json.loads(arch.ruta.read_text(encoding="utf-8"))
+    del datos["asignacion"]["DO"]["buzer_alarma"]
+    arch.ruta.write_text(json.dumps(datos), encoding="utf-8")
+    assert arch.leer()["DO"]["buzer_alarma"] == 25
+    datos["asignacion"]["DO"]["vapor_camara"] = 25
+    arch.ruta.write_text(json.dumps(datos), encoding="utf-8")
+    with pytest.raises(aio.ErrorAsignacion) as e:
+        arch.leer()
+    assert e.value.errores[0]["codigo"] == "defecto_incompleto"
+
+
 @pytest.mark.req("CMP-14")
 def test_pendientes_de_instalacion_todas_las_salidas_y_entradas_movidas():
     fab = aio.fabrica_codigo()
@@ -240,11 +272,12 @@ def test_listado_de_cableado_solo_habilitadas_por_grupo():
     fab = aio.fabrica_codigo()
     comp = cio.compactar(fab, IO_UNA_PUERTA, cm.capacidad(cm.base()))
     filas = cio.listado(comp, IO_UNA_PUERTA, fab)
-    assert [f["etiqueta"] for f in filas if f["grupo"] == "DO"] == [f"DO {i:02d}" for i in range(1, 9)]
+    assert [f["etiqueta"] for f in filas if f["grupo"] == "DO"] == [
+        "DO 01", "DO 02", "DO 03", "DO 04", "DO 09", "DO 17", "DO 18", "DO 25"]
     assert [f["etiqueta"] for f in filas if f["grupo"] == "AI_TEMP"] == ["RTD 01", "RTD 02"]
     texto = cio.texto_listado(filas, encabezado="Equipo X")
     assert texto.startswith("Equipo X")
-    assert "DO 08  buzer_alarma" in texto and "[RTD]" in texto
+    assert "DO 25  buzer_alarma" in texto and "[RTD]" in texto
 
 
 # ── por defecto del equipo (CMP-12) ───────────────────────────────────────
@@ -259,7 +292,7 @@ def test_defecto_del_equipo_ida_y_vuelta(tmp_path):
 
 
 @pytest.mark.parametrize("contenido", [
-    "x", json.dumps({"formato": 1, "asignacion": {"DI": {}, "DO": {}, "AI": {}}}),
+    "x", json.dumps({"formato": 1, "asignacion": {"DI": {"paro_emergencia": 99}, "DO": {}, "AI": {}}}),
     json.dumps({"formato": 2, "asignacion": {}}),
 ])
 def test_defecto_danado_es_error(tmp_path, contenido):

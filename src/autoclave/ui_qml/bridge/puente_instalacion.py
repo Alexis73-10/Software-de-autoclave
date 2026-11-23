@@ -423,16 +423,44 @@ def carpeta_datos() -> Path:
 
 
 def es_reinstalacion(resultado: ResultadoCodigo | None) -> bool:
-    """D6: un código REI/REIA nunca compacta (equipo ya cableado)."""
-    return isinstance(resultado, ResultadoCodigo) and resultado.tipo == "REI"
+    """D6 con SAF-01 de la revisión: solo un código v2 de primera instalación
+    (INS/INSA) puede compactar; REI/REIA, v1 (no distingue instalación de
+    reinstalación) o sin resultado cuentan como reinstalación (falla segura,
+    como es_primera_instalacion)."""
+    return not es_primera_instalacion(resultado)
+
+
+def uso_previo(carpeta: Path, abrir_bd=None) -> bool:
+    """SAF-01: el equipo ya estuvo instalado: hay un perfil (aunque sea
+    inválido) o una copia apartada, evidencia de un cierre de fábrica, o la
+    base tiene ciclos o `equipo_instalado`. Ante un error, True."""
+    try:
+        perfil = storage.INSTALLATION_FILE
+        if perfil.exists() or any(perfil.parent.glob(perfil.name + ".*")):
+            return True
+        if hay_evidencia_entregado(carpeta):
+            return True
+        if abrir_bd is not None:
+            db = abrir_bd()
+            try:
+                usada = getattr(db, "base_usada", None)
+                return usada() is not False if callable(usada) else True
+            finally:
+                db.close()
+        return False
+    except Exception:
+        logger.exception("Instalación: no se pudo comprobar el uso previo del equipo")
+        return True
 
 
 def planear_io(perfil: InstallationProfile, resultado: ResultadoCodigo | None,
-               carpeta: Path | None = None):
+               carpeta: Path | None = None, abrir_bd=None):
     from autoclave.core.runtime import instalacion_io
     from autoclave.core.runtime.io_names import leer_io_enabled
-    return instalacion_io.planear(leer_io_enabled(profile=perfil), carpeta or carpeta_datos(),
-                                  es_reinstalacion(resultado))
+    carpeta = carpeta or carpeta_datos()
+    return instalacion_io.planear(leer_io_enabled(profile=perfil), carpeta,
+                                  es_reinstalacion(resultado),
+                                  uso_previo=lambda: uso_previo(carpeta, abrir_bd))
 
 
 def texto_faltantes(faltantes: dict) -> str:
@@ -612,7 +640,7 @@ class PuenteInstalacion(QObject):
         datos.pop("cableado_confirmado", None)
         perfil, resultado = construir_perfil_y_codigo(
             datos, self._codigo, verificar_codigo=self._verificar_codigo, sellar=self._sellar)
-        return perfil, resultado, planear_io(perfil, resultado, self._carpeta_datos)
+        return perfil, resultado, planear_io(perfil, resultado, self._carpeta_datos, self._abrir_bd)
 
     @Slot("QVariantMap", result="QVariantMap")
     def planIO(self, datos) -> dict:
@@ -672,7 +700,7 @@ class PuenteInstalacion(QObject):
             if _hay_perfil_valido():
                 raise RuntimeError("El equipo ya tiene un perfil de instalación válido")
             # CMP-09/11 (D5): sin capacidad o sin el cableado confirmado no se instala
-            plan = planear_io(perfil, self._resultado_codigo, self._carpeta_datos)
+            plan = planear_io(perfil, self._resultado_codigo, self._carpeta_datos, self._abrir_bd)
             if plan.faltantes:
                 raise ValueError(texto_faltantes(plan.faltantes))
             if not plan.ok:

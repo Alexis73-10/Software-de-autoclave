@@ -835,6 +835,12 @@ class ModbusLink:
             self._conexion_pendiente = False
             self._modulo_es = {"version": None, "protocolo": None, "id": None}
             origen_config = "operacion" if self._reconexion_en_operacion else "handshake"
+            # SAF-11 de la revisión de la composición: la composición detectada
+            # y el diagnóstico de un intento anterior no se publican como de
+            # este intento (Opciones confirmaría una composición vieja)
+            self._modulos["modelos"] = None
+            self._modulos["codigo_error"] = None
+            self._modulos["mascara_expansores"] = None
 
         # 1. Socket TCP. Sin socket no hay evento: puerto_presente() False da
         # "desconectada" (sin socket abierto).
@@ -1065,9 +1071,11 @@ class ModbusLink:
     def _completar_detectada(self, fin: float, esclavos: list) -> None:
         detectada = list(esclavos)
         try:
+            # SAF-12: corta también con stop() (no alarga la parada)
             while (detectada and detectada[-1] is not None
                    and normalizar_modelo(detectada[-1]) != "NONE"
-                   and len(detectada) < MAX_EXPANSIONES and time.monotonic() < fin):
+                   and len(detectada) < MAX_EXPANSIONES and time.monotonic() < fin
+                   and not self._parar.is_set()):
                 i = len(detectada)
                 r = self._leer_holding(REG_MODELO_ESCLAVOS + N_MODELO_ESCLAVO * i, N_MODELO_ESCLAVO)
                 detectada.append(_registros_a_texto(r))

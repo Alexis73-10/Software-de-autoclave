@@ -9,7 +9,14 @@
 #                  perfil no cuentan (CMP-08).
 #   compactar      SOLO en la instalación (D6): por grupo, las funciones
 #                  habilitadas en el orden de su puerto de fábrica pasan a los
-#                  puertos 1..N (D4/D7). Las funciones que este equipo no usa
+#                  primeros puertos (D4/D7). En las DO, la compactación se hace
+#                  DENTRO de cada bloque de común de 8 relés (DO 01-08, 09-16,
+#                  17-24, 25-32): ninguna salida cambia de común (SAF-02 de la
+#                  revisión: el buzzer de 24 VDC está en DO 25 para no compartir
+#                  común con cargas de otra tensión, decisión 4 de la tanda 19).
+#                  DECISIÓN SIN CONFIRMAR: el cableado real de los comunes por
+#                  grupo de 8 lo debe confirmar Cristian; con este criterio no se
+#                  ahorra un módulo de DO aunque sobren salidas. Las funciones que este equipo no usa
 #                  siguen teniendo puerto (el modelo de asignación exige uno por
 #                  función: aplicar_en_memoria, SEN-06 de R8); van detrás de las
 #                  habilitadas, en su orden de fábrica, de modo que los puertos
@@ -40,6 +47,8 @@ logger = logging.getLogger(__name__)
 
 FORMATO = 1
 NOMBRE_ARCHIVO = "asignacion_defecto_equipo.json"
+# SAF-02: relés por común en los módulos de DO (ver la cabecera).
+RELES_POR_COMUN = 8
 NOMBRE_LISTADO = "listado_cableado.txt"
 
 
@@ -89,6 +98,20 @@ def compactar(fabrica: dict, io_enabled: dict, capacidad: dict) -> dict:
         if len(usadas) + len(no_usadas) > cap:
             errores.append({"codigo": "sin_puerto", "funcion": "", "puerto": None, "grupo": g,
                             "necesidad": len(usadas) + len(no_usadas), "capacidad": cap})
+            continue
+        if g == "DO":
+            # SAF-02: cada salida se queda en su bloque de común
+            bloques: dict[int, list] = {}
+            for f in usadas + no_usadas:
+                bloques.setdefault((fabrica[tipo][f] - 1) // RELES_POR_COMUN, []).append(f)
+            for b, fs in bloques.items():
+                inicio = b * RELES_POR_COMUN + 1
+                if inicio + len(fs) - 1 > cap:
+                    errores.append({"codigo": "sin_puerto", "funcion": fs[-1], "puerto": None,
+                                    "grupo": g, "necesidad": inicio + len(fs) - 1, "capacidad": cap})
+                    continue
+                for i, f in enumerate(fs):
+                    salida[tipo][f] = inicio + i
             continue
         for i, f in enumerate(usadas + no_usadas, start=1):
             salida[tipo][f] = i
@@ -189,9 +212,21 @@ class ArchivoDefectoEquipo:
                     continue
                 salida[t][f] = p
             for f in base[t]:
-                if f not in salida[t]:
+                if f in salida[t]:
+                    continue
+                # SAF-10: una función que una actualización agregó va a su
+                # puerto de fábrica si nadie del mismo grupo lo usa; si no,
+                # el defecto queda incompleto (bloqueo)
+                puerto = base[t][f]
+                ocupado = any(p == puerto and aio.grupo(t, o) == aio.grupo(t, f)
+                              for o, p in salida[t].items())
+                if ocupado:
                     errores.append({"codigo": "defecto_incompleto", "funcion": aio.clave(t, f),
-                                    "puerto": None})
+                                    "puerto": puerto})
+                else:
+                    logger.warning("Asignación por defecto del equipo sin %s: va a su puerto de "
+                                   "fábrica %s", aio.clave(t, f), aio.etiqueta(t, puerto, f))
+                    salida[t][f] = puerto
         errores += aio.validar(salida)
         if errores:
             raise aio.ErrorAsignacion(errores)

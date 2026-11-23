@@ -46,7 +46,8 @@
 # CMP-15 (composición de módulos, 23-nov): `composicion_detectada` es la lista
 # de esclavos que hay en el riel (hasta el primer NONE; con una composición
 # distinta de la esperada el enlace sigue leyendo en solo lectura) y
-# `en_catalogo` dice si todos sus modelos están en el catálogo
+# `en_catalogo` dice si todos sus modelos están en el catálogo y `admitida`
+# si el software la acepta hoy (solo la base hasta el banco)
 # (core/runtime/composicion_modulos). Solo informa: la confirmación de la
 # composición la hace el asistente de instalación u Opciones (P-4 pendiente:
 # cómo encaja con la página final del Setup).
@@ -194,7 +195,7 @@ def _resultado_base() -> dict[str, Any]:
     return {"ok": False, "codigo": "error", "texto_es": "", "texto_en": "",
             "accion_es": "", "accion_en": "", "modelo": "", "composicion": "",
             "n_modulos": 0, "firmware": "", "mac": "", "clave_cambiada": False,
-            "composicion_detectada": "", "en_catalogo": False}
+            "composicion_detectada": "", "en_catalogo": False, "admitida": False}
 
 
 def _catalogo(res: dict, enlace) -> None:
@@ -213,9 +214,13 @@ def _catalogo(res: dict, enlace) -> None:
         res["composicion_detectada"] = ",".join(esclavos)
         principal = modelos.get("principal")
         try:
-            cm.normalizar({"principal": principal if isinstance(principal, str) else "",
-                           "esclavos": esclavos})
+            comp = {"principal": principal if isinstance(principal, str) else "",
+                    "esclavos": esclavos}
+            cm.normalizar(comp)
             res["en_catalogo"] = True
+            # SAF-16 de la revisión: en el catálogo no es lo mismo que admitida
+            # (hasta el banco solo la composición base)
+            res["admitida"] = cm.admitida(comp)
         except cm.ErrorComposicion as e:
             res["en_catalogo"] = False
             logger.warning("configurar-modulo: composición fuera del catálogo (%s)", e)
