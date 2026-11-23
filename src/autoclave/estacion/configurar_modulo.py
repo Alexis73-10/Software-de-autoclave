@@ -41,7 +41,15 @@
 # Resultado (--resultado <ruta>): JSON con una clave por línea y valores
 # escalares planos (Inno Setup lo lee con búsqueda de texto): ok, codigo,
 # texto_es, texto_en, accion_es, accion_en, modelo, composicion, n_modulos,
-# firmware, mac, clave_cambiada.
+# firmware, mac, clave_cambiada, composicion_detectada, en_catalogo.
+#
+# CMP-15 (composición de módulos, 23-nov): `composicion_detectada` es la lista
+# de esclavos que hay en el riel (hasta el primer NONE; con una composición
+# distinta de la esperada el enlace sigue leyendo en solo lectura) y
+# `en_catalogo` dice si todos sus modelos están en el catálogo
+# (core/runtime/composicion_modulos). Solo informa: la confirmación de la
+# composición la hace el asistente de instalación u Opciones (P-4 pendiente:
+# cómo encaja con la página final del Setup).
 #
 # Códigos de salida: 0 ok; 2 backend_activo; 3 sin_conexion; 4 composicion,
 # orden, firmware o expansor; 5 clave_invalida; 6 clave_no_quedo; 7 error o
@@ -185,7 +193,34 @@ def _crear_enlace(ip: str, puerto: int, presupuesto_s: float):
 def _resultado_base() -> dict[str, Any]:
     return {"ok": False, "codigo": "error", "texto_es": "", "texto_en": "",
             "accion_es": "", "accion_en": "", "modelo": "", "composicion": "",
-            "n_modulos": 0, "firmware": "", "mac": "", "clave_cambiada": False}
+            "n_modulos": 0, "firmware": "", "mac": "", "clave_cambiada": False,
+            "composicion_detectada": "", "en_catalogo": False}
+
+
+def _catalogo(res: dict, enlace) -> None:
+    """CMP-15: composición detectada y si todos sus modelos están en el
+    catálogo. Nunca lanza."""
+    try:
+        from autoclave.core.runtime import composicion_modulos as cm
+        from autoclave.protocols.modbus_link_config import normalizar_modelo
+        modelos = (enlace.get_diagnostico().get("modulos") or {}).get("modelos") or {}
+        lista = modelos.get("detectada", modelos.get("expansiones")) or []
+        esclavos = []
+        for texto in lista:
+            if not isinstance(texto, str) or normalizar_modelo(texto) == "NONE":
+                break
+            esclavos.append(normalizar_modelo(texto))
+        res["composicion_detectada"] = ",".join(esclavos)
+        principal = modelos.get("principal")
+        try:
+            cm.normalizar({"principal": principal if isinstance(principal, str) else "",
+                           "esclavos": esclavos})
+            res["en_catalogo"] = True
+        except cm.ErrorComposicion as e:
+            res["en_catalogo"] = False
+            logger.warning("configurar-modulo: composición fuera del catálogo (%s)", e)
+    except Exception:
+        logger.exception("configurar-modulo: no se pudo comparar con el catálogo")
 
 
 def _textos(res: dict, codigo: str, **params) -> None:
@@ -285,6 +320,7 @@ def ejecutar(args: argparse.Namespace, clave: Optional[str], hay_clave: bool) ->
         codigo = _codigo_de_fallo(ultimo.causa if ultimo else None)
         if enlace is not None:
             _identidad_parcial(res, enlace)
+            _catalogo(res, enlace)
         _textos(res, codigo, detalle=ultimo.motivo if ultimo else "")
         return res
 
@@ -292,6 +328,7 @@ def ejecutar(args: argparse.Namespace, clave: Optional[str], hay_clave: bool) ->
                composicion=",".join(identidad["composicion"]),
                n_modulos=int(identidad["n_modulos"]), firmware=identidad["firmware"],
                mac=identidad["mac"])
+    _catalogo(res, enlace)
     try:
         if hay_clave:
             if clave is None or not clave_valida(clave):
