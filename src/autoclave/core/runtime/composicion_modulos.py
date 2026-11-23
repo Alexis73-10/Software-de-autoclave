@@ -190,6 +190,28 @@ def faltantes(necesidad: dict, capacidad_: dict) -> dict:
             if int(necesidad.get(g, 0)) > int(capacidad_.get(g, 0))}
 
 
+# ── composición vigente del proceso ────────────────────────────────────────
+# La fija el backend al arrancar (BackendContext.cargar_asignacion_io) antes de
+# construir el enlace; devices/factory.build_modbus la usa como composición
+# esperada de la conexión verificada (CMP-03). None = la base.
+_vigente: dict | None = None
+
+
+def fijar_vigente(composicion: dict | None) -> None:
+    global _vigente
+    _vigente = normalizar(composicion) if composicion is not None else None
+
+
+def vigente() -> dict:
+    return dict(_vigente) if _vigente is not None else base()
+
+
+def para_enlace(composicion: dict) -> dict:
+    """Forma de ModbusLinkConfig.composicion_esperada."""
+    comp = normalizar(composicion)
+    return {"principal": comp["principal"], "expansiones": list(comp["esclavos"])}
+
+
 # ── archivo ────────────────────────────────────────────────────────────────
 
 def ruta_por_defecto() -> Path:

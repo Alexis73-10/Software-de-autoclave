@@ -142,6 +142,10 @@ class BackendContext:
         # R8: asignación de E/S (cargar_asignacion_io, etapa de configuración)
         self.archivo_asignacion = None
         self.asignacion_fabrica = None
+        # CMP-02/12: composición de módulos y asignación por defecto del equipo
+        self.archivo_composicion = None
+        self.composicion_modulos = None
+        self.archivo_defecto_equipo = None
         self.motivo_asignacion = ""
         self.errores_asignacion = []
         self.asignacion_pendiente = []
@@ -366,6 +370,33 @@ class BackendContext:
         except aio.ErrorAsignacion as e:
             raise ErrorArranque(secuencia.CONFIGURACION_INVALIDA,
                                 f"Asignación de E/S de fábrica inválida: {e}") from e
+        # CMP-02..05 (composición de módulos): la composición persistida, en la
+        # misma carpeta de datos que la asignación, fija los puertos que existen
+        # ANTES de validar la asignación (D8: una función en un puerto que la
+        # composición no tiene es CONFIGURACION_INVALIDA). Archivo dañado o
+        # composición no admitida (compuerta del 23-nov): bloqueo, nunca la
+        # base en silencio (CMP-R06).
+        if not self._cargar_composicion_modulos():
+            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            return
+        # CMP-12: la asignación por defecto del equipo (compactada en la
+        # instalación) reemplaza a la de fábrica como base y como destino de
+        # «Restablecer asignación por defecto». Dañada: bloqueo.
+        from autoclave.core.runtime import compactacion_io as cio
+        self.archivo_defecto_equipo = cio.ArchivoDefectoEquipo(
+            self.archivo_asignacion.ruta.with_name(cio.NOMBRE_ARCHIVO))
+        try:
+            defecto = self.archivo_defecto_equipo.leer()
+        except aio.ErrorAsignacion as e:
+            self.motivo_asignacion = (f"Asignación de E/S por defecto del equipo inválida "
+                                      f"({self.archivo_defecto_equipo.ruta.name}): {e}")
+            self.errores_asignacion = e.errores
+            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            self.alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=self.motivo_asignacion)
+            logger.critical("%s", self.motivo_asignacion)
+            return
+        if defecto is not None:
+            self.asignacion_fabrica = defecto
         # AIN-05 (tanda 23): un asignacion_io.json FORMATO 1 (presión AI 09-16)
         # se reescribe en FORMATO 2 (AI 01-16, mismo canal físico) con .bak; la
         # fila de la bitácora va cuando la base esté abierta
@@ -403,6 +434,41 @@ class BackendContext:
             self.verificacion_asignacion = {"estado": "pendiente",
                                             "funciones": {f: "pendiente" for f in self.asignacion_pendiente}}
             self.alarma_asignacion_sin_verificar()
+
+    def _cargar_composicion_modulos(self) -> bool:
+        """CMP-02..05: lee data/composicion_modulos.json (sin archivo, la base:
+        CMP-04), la fija como vigente (enlace) y fija la capacidad de puertos.
+        False (con CONFIGURACION_INVALIDA y `motivo_asignacion`) si el archivo
+        está dañado o la composición no se admite todavía."""
+        from autoclave.core.runtime import asignacion_io as aio
+        from autoclave.core.runtime import composicion_modulos as cm
+        self.archivo_composicion = cm.ArchivoComposicion(
+            self.archivo_asignacion.ruta.with_name(cm.NOMBRE_ARCHIVO))
+        self.composicion_modulos = None
+        try:
+            comp = self.archivo_composicion.leer()
+            if not cm.admitida(comp):
+                raise cm.ErrorComposicion(
+                    "no_admitida", f"{cm.texto(comp)}: solo se admite la composición base hasta "
+                                   f"validar otras en banco (BCO-02..04)")
+        except cm.ErrorComposicion as e:
+            cm.fijar_vigente(None)
+            aio.fijar_capacidad(None)
+            self.motivo_asignacion = f"Composición de módulos inválida: {e}"
+            self.errores_asignacion = [{"codigo": f"composicion_{e.codigo}", "funcion": "",
+                                        "puerto": None}]
+            self.alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=self.motivo_asignacion)
+            logger.critical("%s", self.motivo_asignacion)
+            return False
+        cm.fijar_vigente(comp)
+        aio.fijar_capacidad(cm.capacidad(comp))
+        self.composicion_modulos = comp
+        if comp.get("migrada"):
+            logger.info("Composición de módulos: sin %s, rige la base (CMP-04): %s",
+                        cm.NOMBRE_ARCHIVO, cm.texto(comp))
+        else:
+            logger.info("Composición de módulos del equipo: %s", cm.texto(comp))
+        return True
 
     def registrar_migracion_asignacion(self) -> None:
         """AIN-05 (tanda 23): con la base abierta, UNA fila
