@@ -21,7 +21,9 @@ def _datos(**cambios):
     d = {"serial_number": "ab-123", "equipment_class": "piso_lab",
          "door_count": 2, "door_type": "advanced", "door_id": 2, "cooling_level": 2,
          "vapor_source": "generator", "supply_inputs": {}, "temperature_probes": {},
-         "capacidad_litros": 45, "tipo_carga": "V", "contrasenas": VALIDAS}
+         "capacidad_litros": 45, "tipo_carga": "V",
+         # CMP-11 (composición de módulos): el asistente exige confirmar el cableado
+         "cableado_confirmado": True, "contrasenas": VALIDAS}
     d.update(cambios)
     return d
 

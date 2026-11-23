@@ -52,6 +52,8 @@ def _datos(**cambios):
         "serial_number": SERIE, "equipment_class": "piso_lab",
         "door_count": 2, "door_type": "advanced", "door_id": 2, "cooling_level": 2,
         "vapor_source": "generator", "capacidad_litros": 45, "tipo_carga": "V",
+         # CMP-11 (composición de módulos): el asistente exige confirmar el cableado
+         "cableado_confirmado": True,
         "supply_inputs": {}, "temperature_probes": {},
     }
     d.update(cambios)
@@ -294,7 +296,10 @@ def test_instalar_en_fabricacion_no_agrega_claves_de_automatizacion(perfil_tmp, 
         detalle = db.get_auditoria(evento="equipo_instalado", limite=10)[0]["detalle"]
     finally:
         db.close()
-    assert set(detalle) == {"serie", "modelo", "version", "zona_horaria"}
+    # CMP-10 (composición de módulos): la fila suma la composición y cómo
+    # quedó la asignación de E/S; ninguna clave de automatización
+    assert set(detalle) == {"serie", "modelo", "version", "zona_horaria",
+                            "composicion", "asignacion_io", "funciones_sin_verificar"}
 
 
 def test_claves_i18n_del_asistente_en_es_y_en():
