@@ -184,6 +184,30 @@
     "title": "_CierreBody",
     "type": "object"
    },
+   "_ComposicionBody": {
+    "properties": {
+     "clave": {
+      "default": "",
+      "title": "Clave",
+      "type": "string"
+     },
+     "confirmar": {
+      "default": false,
+      "title": "Confirmar",
+      "type": "boolean"
+     },
+     "esclavos": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Esclavos",
+      "type": "array"
+     }
+    },
+    "title": "_ComposicionBody",
+    "type": "object"
+   },
    "_CorreoConfigBody": {
     "properties": {
      "destinatarios": {
@@ -3663,6 +3687,102 @@
      }
     },
     "summary": "Io Channels"
+   }
+  },
+  "/io/composition": {
+   "get": {
+    "operationId": "get_io_composition_io_composition_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Io Composition"
+   },
+   "post": {
+    "operationId": "post_io_composition_io_composition_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/_ComposicionBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Io Composition"
    }
   },
   "/io/test/enter": {

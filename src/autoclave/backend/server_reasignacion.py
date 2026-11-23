@@ -308,6 +308,50 @@ def _rechazo_validacion(errores: list[dict]):
     raise srv.RechazoApi(422, codigo, "Asignación de E/S inválida", extra={"errores": limpios})
 
 
+def movimientos_analogicos(anterior: dict, nueva: dict) -> dict:
+    """P-5 (a): {clave de función analógica: (puerto anterior, puerto nuevo)}
+    de las que cambian de puerto (la calibración las acompaña, CMP-16 recomienda
+    calibrarlas)."""
+    salida = {}
+    for f, d in aio.diferencias(anterior, nueva).items():
+        if d[0] == "AI" and isinstance(d[1], int) and isinstance(d[2], int):
+            salida[f] = (d[1], d[2])
+    return salida
+
+
+def _movimientos_calibracion(movidos: dict) -> dict:
+    """{"temperature"|"pressure": [(índice origen, índice destino)]}."""
+    salida: dict = {}
+    for f, (desde, hasta) in sorted(movidos.items()):
+        tipo = "temperature" if aio.es_temperatura(aio.base(f)) else "pressure"
+        salida.setdefault(tipo, []).append((desde - 1, hasta - 1))
+    return salida
+
+
+def _mover_calibracion(movidos: dict) -> bytes | None:
+    """Mueve la calibración de usuario y de fábrica con cada función analógica
+    reasignada (P-5 a). Devuelve el contenido previo del archivo (para
+    deshacer) o None si no había nada que mover. Lanza si no se pudo."""
+    if not movidos:
+        return None
+    from autoclave.config.calibration_writer import mover_entradas
+    ruta = srv.CALIBRATION_PATH
+    with open(ruta, "rb") as f:
+        previo = f.read()
+    mover_entradas(ruta, _movimientos_calibracion(movidos))
+    return previo
+
+
+def _deshacer_calibracion(previo: bytes | None) -> None:
+    if previo is None:
+        return
+    try:
+        from autoclave.utils.archivos import escribir_texto_atomico
+        escribir_texto_atomico(srv.CALIBRATION_PATH, previo.decode("utf-8"))
+    except Exception:
+        logger.exception("No se pudo deshacer el movimiento de la calibración")
+
+
 def _guardar_y_reiniciar(entidad: str, sesion, evento: str, nueva: dict, cambios: dict,
                          diferencias: dict) -> dict:
     """Escribe data/asignacion_io.json, vuelve a comprobar el estado bajo el
@@ -327,9 +371,19 @@ def _guardar_y_reiniciar(entidad: str, sesion, evento: str, nueva: dict, cambios
     # el lazo (con los datos de este proceso); queda en la fila reinicio_control
     # (revisión R, SAF-03: nada entre la escritura y el bloque que la deshace)
     aviso = aviso_camara()
+    # P-5 (a) de la composición de módulos: la calibración viaja con la función
+    # analógica, en la misma operación (se deshace junto con la asignación)
+    movidos = movimientos_analogicos(aio.en_memoria(), nueva)
+    try:
+        with srv._lock_archivos:
+            cal_previa = _mover_calibracion(movidos)
+    except Exception:
+        logger.exception("No se pudo mover la calibración con las funciones reasignadas")
+        srv._rechazar(503, "no_se_pudo_guardar", "No se pudo mover la calibración", entidad, sesion)
     try:
         arch.guardar(cambios, sesion.usuario, pendiente)
     except OSError:
+        _deshacer_calibracion(cal_previa)
         srv._rechazar(503, "no_se_pudo_guardar", "No se pudo guardar la asignación", entidad, sesion)
     disponible = reinicio.disponible()
 
@@ -349,14 +403,22 @@ def _guardar_y_reiniciar(entidad: str, sesion, evento: str, nueva: dict, cambios
                 arch.guardar_bytes(previo)
         except OSError:
             logger.exception("No se pudo deshacer la escritura de la asignación de E/S")
+        _deshacer_calibracion(cal_previa)
         raise
     for funcion, (tipo, anterior, nuevo) in sorted(diferencias.items()):
         nombre = aio.base(funcion)
+        detalle = {"tipo": tipo, "critica": aio.es_critica(funcion),
+                   "reforzada": aio.es_reforzada(funcion)}
+        if funcion in movidos:
+            detalle["calibracion_movida"] = True
         srv._auditar(evento, sesion, entidad=funcion,
                      valor_anterior=aio.etiqueta(tipo, anterior, nombre) if anterior else None,
-                     valor_nuevo=aio.etiqueta(tipo, nuevo, nombre),
-                     detalle={"tipo": tipo, "critica": aio.es_critica(funcion),
-                              "reforzada": aio.es_reforzada(funcion)})
+                     valor_nuevo=aio.etiqueta(tipo, nuevo, nombre), detalle=detalle)
+    if movidos:
+        # CMP-16 (D10): la pantalla recomienda calibrar las analógicas movidas
+        # (aviso no bloqueante, en el diálogo de confirmación y en la respuesta)
+        srv._auditar("recomendacion_calibracion", sesion, entidad=entidad,
+                     detalle={"funciones": sorted(movidos), "motivo": evento})
     srv._auditar("reinicio_control", sesion, entidad=entidad,
                  detalle={"motivo": evento, "funciones": pendiente, "reinicio": disponible,
                           "aviso_camara": aviso})
@@ -364,7 +426,8 @@ def _guardar_y_reiniciar(entidad: str, sesion, evento: str, nueva: dict, cambios
         disponible = reinicio.solicitar(f"{evento} por {sesion.usuario}")
     return {"ok": True, "reinicio": disponible,
             "cambios": [{"funcion": f, "tipo": d[0], "anterior": d[1], "nuevo": d[2]}
-                        for f, d in sorted(diferencias.items())]}
+                        for f, d in sorted(diferencias.items())],
+            "recomendar_calibracion": sorted(movidos)}
 
 
 def _evidencias() -> dict:
@@ -494,6 +557,7 @@ def _evidencia_que_falta(funcion: str, tipo: str, datos: dict | None = None) -> 
 
 def registrar(app) -> None:
     requiere_ingeniero = srv.requiere_rol(ROL_INGENIERO)
+    _registrar_composicion(app, requiere_ingeniero)
 
     @app.get("/io/assignment")
     def get_io_assignment(sesion=Depends(requiere_ingeniero)):
@@ -730,3 +794,253 @@ def restaurar_respaldo(datos: bytes, sesion, entidad: str) -> dict:
                      valor_nuevo=aio.etiqueta(tipo, nuevo, nombre),
                      detalle={"tipo": tipo, "origen": "respaldo"})
     return {"asignacion_io": True, "asignacion_io_funciones": sorted(diferencias)}
+
+
+# ── composición de módulos (CMP-13) ────────────────────────────────────────
+#
+#   GET  /io/composition    vigente (persistida), detectada (la que leyó el
+#                           enlace en la última conexión), capacidad, necesidad
+#                           del perfil, faltantes, puertos inexistentes con la
+#                           asignación guardada y el motivo si no se puede
+#                           confirmar
+#   POST /io/composition    confirmar la detectada {esclavos, clave, confirmar}
+#
+# Solo el ingeniero, con las mismas condiciones de estado que la reasignación
+# (sin ciclo, PREPARACION/PREPARADO/FALLA, sin modo prueba ni apagado), además
+# con todas las salidas leídas en OFF, sin reinicio de módulo pendiente y con
+# el módulo sin código de error ni expansores fuera de línea (0x7587 = 0,
+# máscara 0x7588 = 0: autonegociación hecha, manual V1.3 p. 27-28). La
+# composición confirmada se guarda en data/composicion_modulos.json, va a la
+# bitácora y todas las salidas habilitadas quedan sin verificar (CMP-14, D9);
+# luego el control se reinicia y rehace la conexión verificada. Una función en
+# un puerto que la nueva composición no tiene deja el equipo con
+# CONFIGURACION_INVALIDA hasta reasignarla a mano (D8): nunca se compacta.
+# Hasta el banco solo se admite la composición base (409 composicion_no_admitida).
+
+ENTIDAD_COMPOSICION = "/io/composition"
+
+
+class _ComposicionBody(BaseModel):
+    esclavos: list[str] = []
+    clave: str = ""
+    confirmar: StrictBool = False
+
+
+def _archivo_composicion():
+    from autoclave.core.runtime import composicion_modulos as cm
+    arch = getattr(_ctx(), "archivo_composicion", None)
+    return arch if isinstance(arch, cm.ArchivoComposicion) else cm.ArchivoComposicion(
+        _archivo().ruta.with_name(cm.NOMBRE_ARCHIVO))
+
+
+def _diagnostico_modulos() -> dict:
+    try:
+        diag = _ctx().serial.get_diagnostico()
+        modulos = diag.get("modulos") if isinstance(diag, dict) else None
+        return modulos if isinstance(modulos, dict) else {}
+    except Exception:
+        logger.exception("Composición: no se pudo leer el diagnóstico del módulo E/S")
+        return {}
+
+
+def composicion_detectada() -> dict:
+    """{principal, esclavos (hasta el primer NONE), codigo_error, mascara,
+    leida} de la última conexión del enlace. Sin dato: leida False."""
+    from autoclave.protocols.modbus_link_config import normalizar_modelo
+    modulos = _diagnostico_modulos()
+    modelos = modulos.get("modelos") if isinstance(modulos.get("modelos"), dict) else {}
+    lista = modelos.get("detectada", modelos.get("expansiones")) or []
+    esclavos = []
+    for texto in lista:
+        if not isinstance(texto, str) or normalizar_modelo(texto) == "NONE":
+            break
+        esclavos.append(normalizar_modelo(texto))
+    principal = modelos.get("principal")
+    return {"principal": normalizar_modelo(principal) if isinstance(principal, str) else None,
+            "esclavos": esclavos, "codigo_error": modulos.get("codigo_error"),
+            "mascara": modulos.get("mascara_expansores"),
+            "leida": isinstance(principal, str) and bool(esclavos)}
+
+
+def _io_habilitadas() -> dict:
+    return io_names.leer_io_enabled(profile=getattr(_ctx(), "profile", None))
+
+
+def _necesidad() -> dict:
+    from autoclave.core.runtime import compactacion_io as cio
+    return cio.necesidad(_io_habilitadas(), aio.fabrica_codigo())
+
+
+def _puertos_inexistentes(capacidad: dict) -> list[str]:
+    """D8: funciones de la asignación guardada en un puerto que la
+    composición no tiene."""
+    guardada, _error = _guardada()
+    salida = []
+    for t in aio.TIPOS:
+        for f, p in (guardada.get(t) or {}).items():
+            if not isinstance(p, int) or p > int(capacidad.get(aio.grupo(t, f), 0)):
+                salida.append(aio.clave(t, f))
+    return sorted(salida)
+
+
+def _salidas_apagadas() -> bool:
+    try:
+        do = _ctx().serial.get_state().get("do")
+        return isinstance(do, list) and not any(do)
+    except Exception:
+        return False
+
+
+def _reinicio_modulo_pendiente() -> bool:
+    try:
+        return _ctx().serial.reinicio_modulo_pendiente() is not False
+    except Exception:
+        return True
+
+
+def _evaluar_composicion() -> dict:
+    from autoclave.core.runtime import composicion_modulos as cm
+    try:
+        vigente = _archivo_composicion().leer()
+        error_vigente = ""
+    except cm.ErrorComposicion as e:
+        vigente, error_vigente = None, e.codigo
+    detectada = composicion_detectada()
+    rechazo = ""
+    cap_det, admitida, desc_det = None, False, []
+    en_catalogo = [m in cm.CATALOGO and not cm.CATALOGO[m].principal for m in detectada["esclavos"]]
+    if not detectada["leida"]:
+        rechazo = "sin_deteccion"
+    else:
+        comp = {"principal": detectada["principal"] or "", "esclavos": detectada["esclavos"]}
+        try:
+            normal = cm.normalizar(comp)
+            cap_det = cm.capacidad(normal)
+            desc_det = cm.descripcion(normal)
+            admitida = cm.admitida(normal)
+        except cm.ErrorComposicion as e:
+            rechazo = f"composicion_{e.codigo}"
+        if not rechazo and (detectada["codigo_error"] != 0 or detectada["mascara"] != 0):
+            rechazo = "negociacion_pendiente"
+        if not rechazo and not admitida:
+            rechazo = "composicion_no_admitida"
+    necesidad = _necesidad()
+    faltan = cm.faltantes(necesidad, cap_det) if cap_det is not None else {}
+    if not rechazo and faltan:
+        rechazo = "capacidad_insuficiente"
+    codigo, _texto = _motivo_bloqueo()
+    return {
+        "vigente": ({"principal": vigente["principal"], "esclavos": vigente["esclavos"],
+                     "descripcion": cm.descripcion(vigente), "capacidad": cm.capacidad(vigente),
+                     "confirmado_en": vigente.get("confirmado_en", ""),
+                     "confirmado_por": vigente.get("confirmado_por", ""),
+                     "migrada": bool(vigente.get("migrada"))} if vigente else None),
+        "error_vigente": error_vigente,
+        "detectada": {**detectada, "descripcion": desc_det, "en_catalogo": en_catalogo,
+                      "capacidad": cap_det, "admitida": admitida},
+        "iguales": bool(vigente and detectada["leida"]
+                        and cm.iguales(vigente, {"principal": detectada["principal"] or "",
+                                                 "esclavos": detectada["esclavos"]})),
+        "necesidad": necesidad,
+        "faltantes": {g: {"necesidad": n, "capacidad": c} for g, (n, c) in faltan.items()},
+        "puertos_inexistentes": _puertos_inexistentes(cap_det) if cap_det is not None else [],
+        "rechazo": rechazo,
+        "editable": codigo == "", "motivo": codigo,
+    }
+
+
+def _registrar_composicion(app, requiere_ingeniero) -> None:
+    @app.get("/io/composition")
+    def get_io_composition(sesion=Depends(requiere_ingeniero)):
+        return _evaluar_composicion()
+
+    @app.post("/io/composition")
+    def post_io_composition(body: _ComposicionBody, sesion=Depends(requiere_ingeniero)):
+        from autoclave.protocols.modbus_link_config import normalizar_modelo
+        _comprobar_estado(ENTIDAD_COMPOSICION, sesion)
+        if not _salidas_apagadas():
+            raise srv.RechazoApi(409, "salidas_encendidas", "Todas las salidas deben estar apagadas")
+        if _reinicio_modulo_pendiente():
+            raise srv.RechazoApi(409, "reinicio_modulo_pendiente",
+                                 "Hay un reinicio del módulo E/S pendiente")
+        ev = _evaluar_composicion()
+        if ev["rechazo"]:
+            raise srv.RechazoApi(409, ev["rechazo"], "No se puede confirmar la composición",
+                                 extra={"faltantes": ev["faltantes"]})
+        det = ev["detectada"]
+        if [normalizar_modelo(m) for m in body.esclavos] != det["esclavos"]:
+            raise srv.RechazoApi(409, "composicion_cambio", "La composición detectada cambió")
+        if body.confirmar is not True:
+            raise srv.RechazoApi(428, "confirmacion_requerida", "Confirme la composición",
+                                 extra={"puertos_inexistentes": ev["puertos_inexistentes"]})
+        _reautenticar(body.clave, sesion, ENTIDAD_COMPOSICION)
+        nueva = {"principal": det["principal"], "esclavos": det["esclavos"]}
+        with _lock_escritura:
+            return _guardar_composicion_y_reiniciar(sesion, nueva, ev)
+
+
+def _guardar_composicion_y_reiniciar(sesion, nueva: dict, ev: dict) -> dict:
+    from autoclave.core.runtime import compactacion_io as cio
+    from autoclave.core.runtime import composicion_modulos as cm
+    if reinicio.solicitado():
+        srv._rechazar(409, "reinicio_en_curso", "El control ya se está reiniciando",
+                      ENTIDAD_COMPOSICION, sesion)
+    arch_comp = _archivo_composicion()
+    arch = _archivo()
+    try:
+        previo_comp = arch_comp.ruta.read_bytes() if arch_comp.ruta.exists() else None
+        previo_asig = arch.ruta.read_bytes() if arch.ruta.exists() else None
+    except OSError:
+        srv._rechazar(503, "no_se_pudo_guardar", "No se pudo leer la configuración guardada",
+                      ENTIDAD_COMPOSICION, sesion)
+    # CMP-14 (D9): todas las salidas habilitadas quedan sin verificar
+    salidas = [aio.clave("DO", f) for f in cio.habilitadas(_io_habilitadas(), aio.fabrica_codigo())["DO"]]
+    guardada, error = _guardada()
+    ya = [f for f in (getattr(_ctx(), "asignacion_pendiente", None) or []) if isinstance(f, str)]
+    anterior: dict = {}
+    pendiente: list = []
+    try:
+        previos = arch.leer()["verificacion_pendiente"] if not error else []
+        pendiente = sorted(set(previos) | set(ya) | set(salidas))
+        anterior = arch_comp.guardar(nueva, sesion.usuario, "opciones")
+        arch.guardar(aio.cambios_respecto_a(_fabrica(), guardada), sesion.usuario, pendiente)
+    except (OSError, cm.ErrorComposicion, aio.ErrorAsignacion):
+        logger.exception("No se pudo guardar la composición de módulos")
+        _restaurar_bytes(arch_comp.ruta, previo_comp)
+        _restaurar_bytes(arch.ruta, previo_asig)
+        srv._rechazar(503, "no_se_pudo_guardar", "No se pudo guardar la composición",
+                      ENTIDAD_COMPOSICION, sesion)
+    disponible = reinicio.disponible()
+
+    def detener_lazo():
+        if disponible:
+            _ctx().control_loop.iniciar_apagado()
+    try:
+        _comprobar_estado(ENTIDAD_COMPOSICION, sesion, al_pasar=detener_lazo)
+    except BaseException:
+        _restaurar_bytes(arch_comp.ruta, previo_comp)
+        _restaurar_bytes(arch.ruta, previo_asig)
+        raise
+    srv._auditar("composicion_modulos_cambiada", sesion, entidad=ENTIDAD_COMPOSICION,
+                 valor_anterior=(cm.texto(anterior) if anterior.get("principal")
+                                 else cm.texto(cm.base()) + " (sin confirmar)"),
+                 valor_nuevo=cm.texto(nueva),
+                 detalle={"puertos_inexistentes": ev["puertos_inexistentes"],
+                          "salidas_sin_verificar": salidas})
+    srv._auditar("reinicio_control", sesion, entidad=ENTIDAD_COMPOSICION,
+                 detalle={"motivo": "composicion_modulos_cambiada", "funciones": pendiente,
+                          "reinicio": disponible})
+    if disponible:
+        disponible = reinicio.solicitar(f"composicion_modulos_cambiada por {sesion.usuario}")
+    return {"ok": True, "reinicio": disponible, "puertos_inexistentes": ev["puertos_inexistentes"],
+            "salidas_sin_verificar": salidas}
+
+
+def _restaurar_bytes(ruta, previo: bytes | None) -> None:
+    try:
+        if previo is None:
+            ruta.unlink(missing_ok=True)
+        else:
+            ruta.write_bytes(previo)
+    except Exception:
+        logger.exception("No se pudo deshacer la escritura de %s", ruta)

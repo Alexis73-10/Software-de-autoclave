@@ -36,7 +36,23 @@ def cargar_servidor(ctx=None):
             del sys.modules[key]
     with patch("autoclave.backend.context.BackendContext", return_value=ctx):
         srv = importlib.import_module("autoclave.backend.server")
+    _calibracion_en_copia()
     return srv, ctx
+
+
+def _calibracion_en_copia() -> None:
+    """Composición de módulos (P-5 a): la reasignación mueve la calibración con
+    la función. Fuera del compilado, CALIBRATION_PATH es el YAML versionado de
+    src/: cada servidor de prueba trabaja sobre una copia temporal (una prueba
+    que necesita otra la fija después con fijar_en_backend)."""
+    import shutil
+    import tempfile
+    origen = Path(modulo_backend("dependencias").CALIBRATION_PATH)
+    if not origen.exists():
+        return
+    destino = Path(tempfile.mkdtemp(prefix="calib_prueba_")) / origen.name
+    shutil.copyfile(origen, destino)
+    fijar_en_backend("CALIBRATION_PATH", destino)
 
 
 def cabecera(srv, rol: str = "ingeniero", usuario: str | None = None,

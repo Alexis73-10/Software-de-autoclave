@@ -49,6 +49,9 @@ EVENTOS = (
     # Tanda 23 (AIN-05): asignacion_io.json FORMATO 1 migrado a la numeración
     # RTD 01-06 / AI 01-16 (una fila, del sistema)
     "asignacion_io_migrada",
+    # Composición de módulos (CMP-13, CMP-16): cambio de la composición desde
+    # Opciones y recomendación de calibrar las analógicas movidas
+    "composicion_modulos_cambiada", "recomendacion_calibracion",
     # MES-03.2 (tanda 23): conexión del módulo E/S. El nombre guardado en
     # audit_log no cambia (persistido); solo se le da texto con «módulo E/S»
     "tarjeta_conectada",
@@ -136,7 +139,7 @@ _CATEGORIA = {
         "programa_creado", "programa_duplicado", "programa_habilitado", "programa_borrado",
         "programa_fabrica_borrado",
         "reasignacion_io", "reasignacion_io_fabrica", "reasignacion_io_rechazada",
-        "reasignacion_io_verificada", "asignacion_io_migrada",
+        "reasignacion_io_verificada", "asignacion_io_migrada", "composicion_modulos_cambiada",
         "catalogo_carga_alta", "catalogo_carga_editado", "catalogo_carga_baja",
         "catalogo_carga_reactivado", "catalogo_carga_importado",
     ),
@@ -150,7 +153,7 @@ _CATEGORIA = {
     "mantenimiento_calibracion": (
         "mantenimiento_registrado", "mantenimiento_configurado",
         "calibracion_atm_ok", "calibracion_atm_abortada", "calibracion_atm_rechazada",
-        "calibracion_cambio", "mantenimiento_migrado",
+        "calibracion_cambio", "mantenimiento_migrado", "recomendacion_calibracion",
     ),
     "sistema": (
         "correo_enviado", "respaldo_exportado", "respaldo_rechazado", "respaldo_restaurado",

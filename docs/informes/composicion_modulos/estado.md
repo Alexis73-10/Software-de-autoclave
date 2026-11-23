@@ -14,10 +14,10 @@ Decisiones de Cristian del 23-nov (en el chat de esta sesión):
 |---|---|---|
 | A | `core/runtime/composicion_modulos.py`: catálogo, capacidad, mapa, compuerta, archivo, migración | Hecho |
 | B | `asignacion_io`: capacidad desde la composición, necesidad, compactación, por defecto del equipo | Hecho |
-| C | Contexto: carga de la composición, enlace, bloqueo por composición inválida | Pendiente |
+| C | Contexto: carga de la composición, enlace, bloqueo por composición inválida | Hecho |
 | D | Instalación: capacidad, compactación, listado de cableado, prueba de salidas | Pendiente |
-| E | Opciones: cambio de composición (backend y pantalla) | Pendiente |
-| F | Reasignación: calibración con la función (P-5 a), recomendación CMP-16, restablecer por defecto | Pendiente |
+| E | Opciones: cambio de composición (backend hecho; pantalla pendiente) | En curso |
+| F | Reasignación: calibración con la función (P-5 a), recomendación CMP-16 (backend hecho; diálogo pendiente) | En curso |
 | G | `configurar_modulo`: composición contra el catálogo (CMP-15, mínimo) | Pendiente |
 | H | Riesgos, trazabilidad, CLAUDE.md, informe | Pendiente |
 

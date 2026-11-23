@@ -168,3 +168,35 @@ def write_user_calibration(
     salida = io.StringIO()
     yaml.dump(data, salida)
     escribir_texto_atomico(yaml_path, salida.getvalue(), respaldo=True)
+
+
+def mover_entradas(yaml_path: str | Path, movimientos: dict) -> None:
+    """P-5 (a) de la composición de módulos (23-nov): la calibración viaja con
+    la función al reasignarla. `movimientos`: {"temperature"|"pressure":
+    [(indice_origen, indice_destino), ...]}. En las secciones `factory` y
+    `user`, la entrada del destino pasa a ser una copia de la que tenía el
+    origen ANTES de cualquier movimiento (un intercambio de puertos queda
+    bien). Las demás entradas no cambian. Escritura atómica con .bak. Lanza
+    (IndexError, KeyError, OSError) sin escribir nada si un índice no existe."""
+    import copy
+
+    yaml_path = Path(yaml_path)
+    yaml = YAML(typ="rt")
+    yaml.preserve_quotes = True
+    yaml.indent(mapping=_INDENT_MAPPING, sequence=_INDENT_SEQUENCE, offset=_INDENT_OFFSET)
+    data = yaml.load(io.StringIO(yaml_path.read_text(encoding="utf-8")))
+    from autoclave.config.completar_presion import completar_presion
+    completar_presion(data, str(yaml_path))
+    for tipo, pares in (movimientos or {}).items():
+        seccion = _SECCION_POR_TIPO[tipo]
+        for parte in ("factory", "user"):
+            seq = data["calibration"][parte][seccion]
+            previas = [copy.deepcopy(e) for e in seq]
+            for desde, hasta in pares:
+                if not (0 <= desde < len(previas) and 0 <= hasta < len(seq)):
+                    raise IndexError(f"calibración {parte}.{seccion}: índice {desde}->{hasta} "
+                                     f"fuera de {len(seq)}")
+                seq[hasta] = copy.deepcopy(previas[desde])
+    salida = io.StringIO()
+    yaml.dump(data, salida)
+    escribir_texto_atomico(yaml_path, salida.getvalue(), respaldo=True)
