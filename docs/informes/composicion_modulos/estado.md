@@ -12,13 +12,12 @@ Decisiones de Cristian del 23-nov (en el chat de esta sesión):
 
 | Paso | Contenido | Estado |
 |---|---|---|
-| A | `core/runtime/composicion_modulos.py`: catálogo, capacidad, mapa, compuerta, archivo, migración | Hecho |
-| B | `asignacion_io`: capacidad desde la composición, necesidad, compactación, por defecto del equipo | Hecho |
+| A | `core/runtime/composicion_modulos.py`: catálogo, capacidad, mapa, compuerta, archivo, migración | Hecho (08966017) |
+| B | `asignacion_io` capacidad; `compactacion_io` necesidad, compactación, por defecto del equipo | Hecho (08966017) |
 | C | Contexto: carga de la composición, enlace, bloqueo por composición inválida | Hecho |
-| D | Instalación: capacidad, compactación, listado de cableado, prueba de salidas | Pendiente |
-| E | Opciones: cambio de composición (backend hecho; pantalla pendiente) | En curso |
-| F | Reasignación: calibración con la función (P-5 a), recomendación CMP-16 (backend hecho; diálogo pendiente) | En curso |
-| G | `configurar_modulo`: composición contra el catálogo (CMP-15, mínimo) | Pendiente |
-| H | Riesgos, trazabilidad, CLAUDE.md, informe | Pendiente |
-
-Último commit: —
+| D | Instalación: capacidad, compactación, listado, prueba de salidas (puente + pantalla) | Hecho (5a23c5ae, da452621) |
+| E | Opciones: cambio de composición (backend + pantalla) | Hecho (13d33804, da452621) |
+| F | Reasignación: calibración con la función (P-5 a), recomendación CMP-16 | Hecho (13d33804, da452621) |
+| G | `configurar_modulo`: composición contra el catálogo (CMP-15) | Hecho (62ac0b2c) |
+| H | Riesgos, trazabilidad, banco, revisión de seguridad y correcciones | Hecho (6126c4c4, 622c81c0, 4974b27b) |
+| I | CLAUDE.md, suite completa, informe final | Hecho |

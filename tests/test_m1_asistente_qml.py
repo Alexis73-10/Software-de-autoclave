@@ -31,8 +31,8 @@ def test_tipo_de_equipo_solo_piso_y_sin_seleccion(obs):
 def test_indicador_renumerado_con_el_paso_camara(obs):
     p = _paso(obs, "camara_vacia")
     # LIC-02 (licencia L0): +1 por el paso Contraseñas
-    assert p["paso"] == "camara" and p["indice"] == 3 and p["total"] == 9
-    assert p["subtitulo"].startswith("Paso 4 de 9") and "Cámara" in p["subtitulo"]
+    assert p["paso"] == "camara" and p["indice"] == 3 and p["total"] == 10   # CMP-11: paso Cableado
+    assert p["subtitulo"].startswith("Paso 4 de 10") and "Cámara" in p["subtitulo"]
 
 
 def test_camara_bloquea_siguiente_sin_datos(obs):

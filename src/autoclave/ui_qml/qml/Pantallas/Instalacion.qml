@@ -162,8 +162,10 @@ Item {
         return out
     }
     readonly property string pasoActual: pasos[Math.min(indice, pasos.length - 1)]
+    // La casilla se borra solo al entrar a Cableado (actualizarCableado recalcula
+    // el plan y la borra); al avanzar al Resumen se conserva para instalar().
+    // Volver desde un paso anterior siempre pasa otra vez por Cableado.
     onPasoActualChanged: {
-        cableadoConfirmado = false
         if (pasoActual === "cableado")
             actualizarCableado()
     }

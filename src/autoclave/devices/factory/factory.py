@@ -73,9 +73,12 @@ def _config_enlace():
     difiere)."""
     import dataclasses
     from autoclave.core.runtime import composicion_modulos as cm
-    from autoclave.protocols.modbus_link_config import cargar_config
+    # el mismo punto de carga que usa ModbusLink cuando no recibe config
+    # (modbus_link.cargar_config), para no cambiar de dónde sale la
+    # configuración del enlace (IP, puerto, tiempos)
+    from autoclave.protocols import modbus_link
     from autoclave.utils.logging import logger
-    config = cargar_config()
+    config = modbus_link.cargar_config()
     esperada = cm.para_enlace(cm.vigente())
     if not cm.iguales({"principal": config.composicion_esperada["principal"],
                        "esclavos": config.composicion_esperada["expansiones"]},
