@@ -8,4 +8,4 @@ Rama `fuentes-offscreen` desde `dev` (d0367ef2), en el worktree `C:\Users\tecni\
 - Etapa D (recaptura y hallazgos): Hecho
 - Etapa E (informe, CLAUDE.md, suite, CERRADO): Hecho
 
-Último commit: (ver git log de la rama)
+Último commit: 0ce4b444 (más el commit de CERRADO.txt)
