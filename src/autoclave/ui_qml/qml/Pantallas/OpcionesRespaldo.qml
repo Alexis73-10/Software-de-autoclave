@@ -42,6 +42,8 @@ Item {
 
     component Boton: Rectangle {
         id: boton
+        Accessible.role: Accessible.Button
+        Accessible.name: boton.texto
         property string texto: ""
         property bool habilitado: true
         signal pulsado()
@@ -94,6 +96,8 @@ Item {
 
             Rectangle {
                 objectName: "mensajeRespaldo"
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
                 visible: control.mensaje !== ""
                 width: parent.width
                 height: visible ? textoMensaje.implicitHeight + Escala.px(28) : 0
@@ -137,6 +141,8 @@ Item {
                 Rectangle {
                     id: botonActualizar
                     objectName: "botonActualizarUsb"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t("respaldo.actualizar", I18n.lang)
                     anchors.right: parent.right; anchors.rightMargin: Escala.px(14)
                     anchors.verticalCenter: parent.verticalCenter
                     width: Escala.px(200); height: Escala.px(68); radius: Escala.px(10)
@@ -282,6 +288,10 @@ Item {
                         }
                     }
                     MouseArea {
+                        Accessible.role: Accessible.ListItem
+                        Accessible.name: fila.modelData.archivo
+                        Accessible.selectable: true
+                        Accessible.selected: fila.elegida
                         anchors.fill: parent
                         anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                         enabled: fila.modelData.valido

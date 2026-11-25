@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Tema
+import Autoclave.I18n
 
 // Panel de teclado en pantalla (Paso 5 de planeacion_teclados_qml.md v2.1).
 // Uno por ventana, declarado en Main.qml sobre el StackView e inyectado a cada
@@ -40,6 +41,9 @@ import Tema
 // es solo para asignar texto a una propiedad.
 Item {
     id: raiz
+
+    Accessible.role: Accessible.Pane
+    Accessible.name: I18n.t("accesible.panel_teclado", I18n.lang)
 
     // "pie" (por defecto) o "superior"
     property string posicion: "pie"
@@ -278,6 +282,8 @@ Item {
     Item {
         id: botonOcultar
         objectName: "teclaOcultarTeclado"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("accesible.panel_teclado_ocultar", I18n.lang)
         width: Escala.px(64); height: width
         anchors.top: parent.top; anchors.right: parent.right
         anchors.topMargin: Escala.px(8); anchors.rightMargin: Escala.px(12)

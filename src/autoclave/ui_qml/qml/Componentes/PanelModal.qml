@@ -1,11 +1,14 @@
 import QtQuick
 import Tema
+import Autoclave.I18n
 
 // PROVISIONAL (sin diseño del diseñador): panel modal sobre la pantalla que lo
 // contiene. Fondo oscurecido (tocarlo cierra), tarjeta centrada con título,
 // contenido y botón de cierre. Lo usan PanelNotificaciones y PanelEquipo.
 Item {
     id: raiz
+    Accessible.role: Accessible.Dialog
+    Accessible.name: raiz.titulo
     anchors.fill: parent
     visible: false
     z: 100
@@ -43,6 +46,8 @@ Item {
         anchors.fill: parent
         color: Colores.velo
         opacity: compartido.opacidadFondo
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("accesible.panel_modal_fondo_cerrar", I18n.lang)
         MouseArea { anchors.fill: parent; anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height)); enabled: !raiz._cerrando; onClicked: raiz.cerrar() }
     }
 
@@ -104,6 +109,8 @@ Item {
         Rectangle {
             id: botonCerrar
             objectName: "botonCerrarPanel"
+            Accessible.role: Accessible.Button
+            Accessible.name: raiz.textoCerrar !== "" ? raiz.textoCerrar : I18n.t("acciones.cerrar", I18n.lang)
             width: Math.min(Math.max(Escala.px(360), medidaCerrar.advanceWidth + Escala.px(48)),
                             tarjeta.width - Escala.px(96))
             height: Escala.px(88)

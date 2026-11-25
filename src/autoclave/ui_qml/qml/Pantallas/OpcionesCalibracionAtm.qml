@@ -100,6 +100,8 @@ Item {
         property bool habilitado: true
         property color fondo: Colores.accionPrimario
         signal pulsado()
+        Accessible.role: Accessible.Button
+        Accessible.name: boton.texto
         height: Escala.px(96)
         radius: Escala.px(12)
         color: fondo
@@ -135,6 +137,8 @@ Item {
 
             Rectangle {
                 objectName: "mensajeCalibracionAtm"
+                Accessible.role: Accessible.Button
+                Accessible.name: textoMensaje.text
                 visible: control.mensaje !== ""
                 width: parent.width
                 height: visible ? textoMensaje.implicitHeight + Escala.px(32) : 0

@@ -18,6 +18,8 @@ import Autoclave.I18n
 // DISEÑO PROVISIONAL: el mockup v3 no tiene estas ventanas.
 Item {
     id: raiz
+    Accessible.role: Accessible.List
+    Accessible.name: I18n.t("accesible.lista_ciclos", I18n.lang)
 
     property real escala: 1
     property var ciclos: []
@@ -58,6 +60,9 @@ Item {
         id: casilla
         property bool marcada: false
         signal alternada()
+        Accessible.role: Accessible.CheckBox
+        Accessible.checkable: true
+        Accessible.checked: marcada
         width: raiz._anchoCasilla
         height: parent.height
         visible: raiz.marcable
@@ -101,6 +106,7 @@ Item {
         height: raiz.altoEncabezado
         Casilla {
             objectName: "casillaTodas"
+            Accessible.name: I18n.t("accesible.lista_ciclos_marcar_todos", I18n.lang)
             marcada: raiz.todasMarcadas
             onAlternada: raiz.todasAlternadas(!raiz.todasMarcadas)
         }
@@ -127,6 +133,8 @@ Item {
     ListView {
         id: vista
         objectName: "vistaListaCiclos"
+        Accessible.role: Accessible.List
+        Accessible.name: I18n.t("accesible.lista_ciclos", I18n.lang)
         anchors.top: encabezado.bottom
         anchors.bottom: parent.bottom
         width: parent.width
@@ -137,6 +145,9 @@ Item {
         delegate: Item {
             id: fila
             required property var modelData
+            Accessible.role: Accessible.ListItem
+            Accessible.name: [I18n.t("menu.col_ciclo", I18n.lang), fila.modelData.numero, fila.modelData.fecha,
+                              fila.modelData.hora, fila.modelData.programa_nombre].join(" ")
             width: ListView.view.width
             height: raiz.altoFila
 
@@ -192,6 +203,7 @@ Item {
             }
             Casilla {
                 objectName: "casilla_" + fila.modelData.id
+                Accessible.name: I18n.t("menu.col_ciclo", I18n.lang) + " " + fila.modelData.numero
                 marcada: raiz.marcados.indexOf(fila.modelData.id) >= 0
                 onAlternada: raiz.marcaAlternada(fila.modelData.id)
             }

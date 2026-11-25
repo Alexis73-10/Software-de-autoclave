@@ -325,6 +325,8 @@ Item {
         }
     }
     MouseArea {
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("accesible.opciones_secciones", I18n.lang)
         objectName: "botonHamburguesa"
         x: raiz.m(49); y: raiz.m(raiz.hz ? 187 : 219); width: raiz.m(108); height: raiz.m(100)   // > 64 px (U-14)
         onClicked: raiz.alternarCajon()
@@ -437,6 +439,8 @@ Item {
                             font.pixelSize: raiz.fuente(27)
                         }
                         MouseArea {
+                            Accessible.role: Accessible.PageTab
+                            Accessible.name: raiz.nombreSeccion(icono.modelData.clave)
                             anchors.fill: parent
                             anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                             onClicked: raiz.elegirSeccion(icono.modelData.clave)
@@ -694,6 +698,8 @@ Item {
     // Fondo atenuado: tocar fuera cierra; no deja pasar el toque al contenido
     Rectangle {
         objectName: "fondoCajon"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
         z: 5
         anchors.fill: parent
         color: Colores.velo   // PROVISIONAL: misma atenuación que DialogoConfirmacion

@@ -32,6 +32,8 @@ Item {
         property string rotulo: ""
         property string valor: ""
         signal pulsado()
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: filtro.rotulo
         height: Escala.px(96)
         radius: Escala.px(12)
         color: Colores.fondoSutil
@@ -220,6 +222,8 @@ Item {
         width: parent.width; height: Escala.px(88)
         Text {
             objectName: "paginaAnterior"
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("bitacora.anterior", I18n.lang)
             readonly property bool habilitado: control.pagina > 1
             anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
             text: "‹ " + I18n.t("bitacora.anterior", I18n.lang)
@@ -240,6 +244,8 @@ Item {
         }
         Text {
             objectName: "paginaSiguiente"
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("bitacora.siguiente", I18n.lang)
             readonly property bool habilitado: control.pagina < control.paginas
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             text: I18n.t("bitacora.siguiente", I18n.lang) + " ›"

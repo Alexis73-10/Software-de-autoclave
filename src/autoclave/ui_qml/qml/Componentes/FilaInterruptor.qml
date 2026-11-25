@@ -7,6 +7,11 @@ import Tema
 // de cámara 1, que controla el ciclo.
 Item {
     id: raiz
+    Accessible.role: Accessible.CheckBox
+    Accessible.name: etiqueta
+    Accessible.description: detalle
+    Accessible.checkable: true
+    Accessible.checked: marcado
 
     property string etiqueta: ""
     property string detalle: ""

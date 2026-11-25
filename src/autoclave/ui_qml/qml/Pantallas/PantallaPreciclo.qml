@@ -356,6 +356,8 @@ Item {
             tamFuente: raiz.fuente(17)
         }
         MouseArea {
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("notificaciones.titulo", I18n.lang)
             x: raiz.m(870 + raiz.dxDerecha); y: raiz.m(40); width: raiz.m(90); height: raiz.m(95)
             onClicked: { raiz.campanaPulsada(); panelNotificaciones.abrir() }
         }
@@ -365,6 +367,8 @@ Item {
             source: raiz.iconosColor + "engranaje.svg"   // variante blanca
         }
         MouseArea {
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("opciones.titulo", I18n.lang)
             x: raiz.m(1025 + raiz.dxDerecha); y: raiz.m(45); width: raiz.m(95); height: raiz.m(95)
             onClicked: raiz.ajustesPulsado()
         }
@@ -499,12 +503,18 @@ Item {
     // y la lista inactiva; nunca deja de responder en silencio.
     MouseArea {
         objectName: "zonaProgramaTocable"
+        Accessible.role: Accessible.Button
+        Accessible.name: raiz.textos.programa + ": " + raiz.programa
+        Accessible.description: I18n.t("selector_ciclo.ayuda", I18n.lang)
         enabled: raiz.selectorCiclo !== null
         x: raiz.m(351); y: raiz.m(219); width: raiz.m(488); height: raiz.m(165)
         onClicked: ventanaSelectorCiclo.abrir()
     }
     MouseArea {
         objectName: "zonaNumeroTocable"
+        Accessible.role: Accessible.Button
+        Accessible.name: raiz.textos.cicloActivo + ": " + raiz.cicloActivo
+        Accessible.description: I18n.t("selector_ciclo.ayuda", I18n.lang)
         enabled: raiz.selectorCiclo !== null
         x: raiz.m(34); y: raiz.m(219); width: raiz.m(317); height: raiz.m(165)
         onClicked: ventanaSelectorCiclo.abrir()
@@ -725,6 +735,8 @@ Item {
                 // Tanda 17 (ALM-01): tocar la fila abre el detalle
                 MouseArea {
                     objectName: "areaFilaAlarmaPreciclo"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: textoFila.text
                     anchors.fill: parent
                     anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                     onClicked: detalleAlarmaPreciclo.abrirDesde(fila.model)
@@ -776,6 +788,8 @@ Item {
         property real circuloX: 0          // x absoluta del mockup del círculo de contorno
         property alias contenidoCirculo: circulo.data
         signal pulsado()
+        Accessible.role: Accessible.Button
+        Accessible.name: boton.texto
 
         // Sin conexión: deshabilitado (PROVISIONAL, sin diseño: opacidad 0.4)
         enabled: raiz.datosVigentes
@@ -941,6 +955,8 @@ Item {
             }
         }
         MouseArea {
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("registro_carga.boton", I18n.lang)
             anchors.fill: parent
             enabled: !raiz.cicloOcupado
             onClicked: {
@@ -1066,6 +1082,8 @@ Item {
             TextoPieBarra { bl: 1838; text: raiz.textos.modelo + raiz.modelo }
             TextoPieBarra { bl: 1862; text: raiz.textos.serie + raiz.serie }
             MouseArea {
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("equipo.titulo", I18n.lang)
                 anchors.fill: parent
                 anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                 onClicked: {
@@ -1081,6 +1099,8 @@ Item {
         // (PROVISIONAL: opacidad 0.4)
         Item {
             objectName: "avatarPreciclo"
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("accesible.preciclo_avatar", I18n.lang)
             x: barraInferior.mx(800); y: 0; width: barraInferior.mx(1128 - 800); height: parent.height
             enabled: raiz.datosVigentes
             opacity: enabled ? 1.0 : 0.4
@@ -1246,6 +1266,10 @@ Item {
                     }
                 }
                 MouseArea {
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: fila.modelData.numero + " " + fila.modelData.nombre
+                    Accessible.selectable: true
+                    Accessible.selected: fila.modelData.seleccionado
                     anchors.fill: parent
                     anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                     enabled: fila.activa

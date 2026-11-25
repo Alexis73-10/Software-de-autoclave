@@ -27,6 +27,9 @@ import Autoclave.I18n
 Rectangle {
     id: raiz
 
+    Accessible.role: Accessible.Dialog
+    Accessible.name: I18n.t("menu.enviar_a", I18n.lang)
+
     property real escala: 1
     property var destinos: []           // [{nombre, correo}]
     property QtObject teclado: null     // PanelTeclado
@@ -99,6 +102,7 @@ Rectangle {
 
     component Opcion: Rectangle {
         id: opcion
+        Accessible.role: Accessible.Button
         signal tocada()
         width: parent.width; height: raiz.m(112)
         radius: raiz.m(20)
@@ -132,6 +136,8 @@ Rectangle {
                     id: destino
                     required property var modelData
                     objectName: "destino_" + modelData.nombre
+                    Accessible.name: modelData.nombre
+                    Accessible.description: modelData.correo
                     onTocada: raiz.elegido(destino.modelData.correo)
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
@@ -158,6 +164,7 @@ Rectangle {
             }
             Opcion {
                 objectName: "destinoTodos"
+                Accessible.name: I18n.t("correo_c2.todos_guardados", I18n.lang)
                 visible: raiz.destinos.length > 1
                 onTocada: raiz.elegido(raiz.correosGuardados().join(","))
                 Text {
@@ -172,6 +179,7 @@ Rectangle {
             }
             Opcion {
                 objectName: "destinoOtro"
+                Accessible.name: I18n.t("menu.otro_correo", I18n.lang)
                 visible: raiz.sesionActiva
                 onTocada: raiz.abrirManual()
                 Text {

@@ -16,6 +16,10 @@ import Tema
 Item {
     id: raiz
 
+    Accessible.role: interactiva ? Accessible.Button : Accessible.StaticText
+    Accessible.name: rotulo.replace(/\n/g, " ")
+    Accessible.description: [valor, subrotulo].filter(t => t !== "").join(" ")
+
     property real escala: 1
     property url icono                  // SVG mono; se pinta de colorAcento
     property real tamIcono: 76          // caja del SVG en px del mockup (si no incluye aro)

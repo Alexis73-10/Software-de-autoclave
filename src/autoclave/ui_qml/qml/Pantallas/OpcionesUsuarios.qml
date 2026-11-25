@@ -99,6 +99,8 @@ Item {
 
     component Boton: Rectangle {
         id: boton
+        Accessible.role: Accessible.Button
+        Accessible.name: boton.texto
         property string texto: ""
         property bool habilitado: true
         property bool secundario: false
@@ -156,6 +158,9 @@ Item {
                     id: pes
                     required property string modelData
                     objectName: "pestana_" + modelData
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: pes.modelData === "usuarios" ? I18n.t("gestion_usuarios.pestana_usuarios", I18n.lang)
+                                                                  : I18n.t("gestion_usuarios.pestana_operadores", I18n.lang)
                     readonly property bool activa: raiz.pestana === modelData
                     width: cabeza.width / 2; height: Escala.px(84)
                     radius: Escala.px(10)
@@ -194,6 +199,8 @@ Item {
 
         Rectangle {
             objectName: "errorUsuarios"
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
             visible: control.mensaje !== ""
             width: parent.width; height: visible ? Escala.px(72) : 0
             radius: Escala.px(12)
@@ -260,6 +267,10 @@ Item {
                 id: filaU
                 required property var modelData
                 objectName: "filaUsuario_" + modelData.usuario
+                Accessible.role: Accessible.ListItem
+                Accessible.name: filaU.modelData.nombre + "  ·  " + filaU.modelData.usuario
+                Accessible.selectable: true
+                Accessible.selected: filaU.sel
                 readonly property bool sel: raiz.seleccionado === modelData.usuario
                 width: listaUsuarios.width; height: Escala.px(108)
                 radius: Escala.px(12)
@@ -536,6 +547,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: Colores.velo
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
             MouseArea { anchors.fill: parent; anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height)); onClicked: elegirRol.visible = false }
         }
         Rectangle {

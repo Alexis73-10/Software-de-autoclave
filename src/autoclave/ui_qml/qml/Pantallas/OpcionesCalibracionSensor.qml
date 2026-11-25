@@ -89,6 +89,8 @@ Item {
         property string rotulo: ""
         property real valor: Number.NaN
         signal tocado()
+        Accessible.role: Accessible.EditableText
+        Accessible.name: campo.rotulo
         height: Escala.px(84)
         radius: Escala.px(12)
         color: Colores.fondoSutil
@@ -123,6 +125,8 @@ Item {
         property color relleno: Colores.accionPrimario
         property bool habilitado: true
         signal pulsado()
+        Accessible.role: Accessible.Button
+        Accessible.name: boton.texto
         radius: Escala.px(12)
         color: relleno
         opacity: habilitado ? 1.0 : 0.4
@@ -204,6 +208,8 @@ Item {
                 spacing: Escala.px(14)
                 Rectangle {
                     objectName: "botonVolverCalibracion"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t("instalacion.atras", I18n.lang)
                     width: Escala.px(72); height: Escala.px(72); radius: Escala.px(36)
                     color: Colores.fondoSutil
                     Text {

@@ -233,6 +233,8 @@ Item {
                                 background: null
                             }
                             MouseArea {
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: I18n.t("formulario.nombre_usuario", I18n.lang)
                                 anchors.fill: parent
                                 anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                                 onClicked: raiz.editar("usuario")
@@ -269,6 +271,8 @@ Item {
                                 color: Colores.textoSecundario
 
                                 MouseArea {
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: campoClave.echoMode === TextInput.Password ? I18n.t("accesible.login_mostrar_clave", I18n.lang) : I18n.t("accesible.login_ocultar_clave", I18n.lang)
                                     anchors.fill: parent
                                     anchors.margins: -(Escala.px(16) + Escala.margenTactil(Math.min(parent.width, parent.height) + 2 * Escala.px(16)))   // área táctil más grande que el icono
                                     onClicked: campoClave.echoMode =
@@ -299,6 +303,8 @@ Item {
                             }
                             // todo el campo menos el ojo, que tiene su propio toque
                             MouseArea {
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: I18n.t("formulario.contrasena", I18n.lang)
                                 anchors.left: parent.left
                                 anchors.right: iconoOjo.left
                                 anchors.rightMargin: Escala.px(16)   // no tapa el área ampliada del ojo
@@ -313,6 +319,10 @@ Item {
                         Row {
                             id: recordarUsuario
                             objectName: "casillaRecordarUsuario"
+                            Accessible.role: Accessible.CheckBox
+                            Accessible.name: I18n.t("formulario.recordar_usuario", I18n.lang)
+                            Accessible.checkable: true
+                            Accessible.checked: recordarUsuario.marcado
                             // Más angosto que los campos (625 vs 756), centrado.
                             // Dentro de un Column (no Layout): width + anchors.
                             width: Escala.px(625)
@@ -387,6 +397,8 @@ Item {
                                 }
                             }
                             MouseArea {
+                                Accessible.role: Accessible.Button
+                                Accessible.name: I18n.t("acciones.iniciar_sesion", I18n.lang)
                                 anchors.fill: parent
                                 anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                                 enabled: raiz.puedeIntentar
@@ -414,6 +426,8 @@ Item {
 
                         Text {
                             objectName: "enlaceOlvidoClave"
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.t("formulario.olvido_contrasena", I18n.lang)
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: I18n.t("formulario.olvido_contrasena", I18n.lang)
                             color: Colores.accionPrimarioTexto
@@ -453,6 +467,8 @@ Item {
                         }
                         Rectangle {
                             objectName: "botonSinOperador"
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.t("sesion.continuar_sin_operador", I18n.lang)
                             visible: raiz.sinBaseDatos
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: textoSinOperador.implicitWidth + Escala.px(64)

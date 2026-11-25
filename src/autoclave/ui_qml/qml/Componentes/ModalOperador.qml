@@ -11,6 +11,9 @@ import Autoclave.I18n
 // velo no inician. Los nombres largos pasan a varias líneas (sin elide, D8-5.4).
 Item {
     id: raiz
+    Accessible.role: Accessible.Dialog
+    Accessible.name: I18n.t("operador_ciclo.titulo", I18n.lang)
+    Accessible.description: I18n.t("operador_ciclo.cuerpo", I18n.lang)
     anchors.fill: parent
     z: 100
 
@@ -37,6 +40,8 @@ Item {
 
     Rectangle {
         objectName: "fondoModalOperador"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("operador_ciclo.cancelar", I18n.lang)
         anchors.fill: parent
         color: Colores.velo
         MouseArea { anchors.fill: parent; anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height)); onClicked: raiz._cancelar() }
@@ -115,6 +120,8 @@ Item {
         ListView {
             id: lista
             objectName: "listaModalOperador"
+            Accessible.role: Accessible.List
+            Accessible.name: I18n.t("operador_ciclo.titulo", I18n.lang)
             x: tarjeta.margen
             anchors.top: nota.visible ? nota.bottom : textoCuerpo.bottom
             anchors.topMargin: Escala.px(24)
@@ -131,6 +138,10 @@ Item {
                 required property int index
                 readonly property bool marcada: modelData.id === raiz.elegido
                 objectName: "filaOperador_" + index
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: modelData.nombre
+                Accessible.checkable: true
+                Accessible.checked: marcada
                 width: ListView.view.width
                 height: Math.max(Escala.px(96), textoNombre.height + Escala.px(40))
                 radius: Escala.px(16)
@@ -187,6 +198,8 @@ Item {
 
             Rectangle {
                 objectName: "botonCancelarOperador"
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("operador_ciclo.cancelar", I18n.lang)
                 width: filaBotones.anchoVolver; height: Escala.px(88)
                 radius: Escala.px(6)
                 color: Colores.fondoTarjeta
@@ -207,6 +220,8 @@ Item {
             }
             Rectangle {
                 objectName: "botonIniciarOperador"
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("operador_ciclo.iniciar", I18n.lang)
                 readonly property bool activo: raiz.hayElegido && !raiz.ocupado
                 width: filaBotones.anchoAccion; height: Escala.px(88)
                 radius: Escala.px(6)

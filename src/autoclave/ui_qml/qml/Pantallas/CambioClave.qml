@@ -153,6 +153,8 @@ Item {
                 source: raiz.iconos + (campo.visibleTexto ? "ojo_ocultar.svg" : "ojo_mostrar.svg")
                 color: Colores.textoSecundario
                 MouseArea {
+                    Accessible.role: Accessible.Button
+                    Accessible.name: campo.visibleTexto ? I18n.t("accesible.cambio_clave_ocultar_clave", I18n.lang) : I18n.t("accesible.cambio_clave_mostrar_clave", I18n.lang)
                     anchors.fill: parent
                     anchors.margins: -(Escala.px(16) + Escala.margenTactil(Math.min(parent.width, parent.height) + 2 * Escala.px(16)))
                     onClicked: campo.visibleTexto = !campo.visibleTexto
@@ -178,6 +180,8 @@ Item {
                 background: null
             }
             MouseArea {
+                Accessible.role: Accessible.EditableText
+                Accessible.name: campo.marcador
                 anchors.left: parent.left
                 anchors.right: ojo.left
                 anchors.rightMargin: Escala.px(16)
@@ -297,6 +301,8 @@ Item {
                                 font.weight: Tipografia.pesoSemiBold
                             }
                             MouseArea {
+                                Accessible.role: Accessible.Button
+                                Accessible.name: I18n.t("sesion.boton_cambiar_clave", I18n.lang)
                                 anchors.fill: parent
                                 anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                                 enabled: raiz.puedeEnviar

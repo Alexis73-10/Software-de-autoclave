@@ -1,0 +1,14 @@
+{
+  "es": {
+    "ciclo_en_curso_avatar": "Sesión de usuario",
+    "ciclo_en_curso_deslizar_cancelar": "Deslizar para cancelar el ciclo",
+    "preciclo_avatar": "Sesión de usuario",
+    "reposo_tocar": "Tocar para continuar"
+  },
+  "en": {
+    "ciclo_en_curso_avatar": "User session",
+    "ciclo_en_curso_deslizar_cancelar": "Slide to cancel the cycle",
+    "preciclo_avatar": "User session",
+    "reposo_tocar": "Tap to continue"
+  }
+}

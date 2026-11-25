@@ -204,6 +204,8 @@ Item {
         // Inicio a la izquierda, Salir a la derecha (REP-01)
         Item {
             objectName: "botonInicioReportes"
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("reportes.boton_inicio", I18n.lang)
             x: 0; y: 0; width: barra.mx(313); height: parent.height
             // la casa pintada con el color de la barra, legible en oscuro (el trazo
             // #231F20 del SVG casi no se veía sobre la barra oscura). RV-37
@@ -233,6 +235,8 @@ Item {
         }
         Item {
             objectName: "botonSalirReportes"
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("reportes.boton_salir", I18n.lang)
             x: barra.mx(800); y: 0; width: barra.mx(1128 - 800); height: parent.height
             // pintado con textoNegro (negro en claro, como el SVG; claro en oscuro),
             // como el de Cerrar sesión de BarraInferiorMenu; RV-37: también en vertical
@@ -591,6 +595,8 @@ Item {
                                             color: Colores.bordeDivisor
                                         }
                                         MouseArea {
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: filaCausa.modelData.causa
                                             anchors.fill: parent
                                             anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                                             onClicked: { raiz.mensaje = ""; raiz.rd?.abrirFallo(filaCausa.modelData.causa) }

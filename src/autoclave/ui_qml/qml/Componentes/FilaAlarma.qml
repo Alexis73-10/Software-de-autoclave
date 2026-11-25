@@ -5,6 +5,8 @@ import Tema
 // IEC 60601-1-8 (Colores.alarma*) + descripción (o el id si no hay descripción).
 Item {
     id: raiz
+    Accessible.role: Accessible.AlertMessage
+    Accessible.name: descripcion !== "" ? descripcion : idVisible
     property string idAlarma: ""
     // Tanda 23 (MES-04): id tal como se muestra si no hay descripción
     // (codigo_visible() de UiBridge: TARJETA_<x> -> MODULO_ES_<x>)
@@ -54,6 +56,8 @@ Item {
     Rectangle {
         id: botonDespejar
         objectName: "botonDespejar"
+        Accessible.role: Accessible.Button
+        Accessible.name: raiz.textoDespejar
         visible: raiz.despejable
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter

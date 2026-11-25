@@ -21,6 +21,10 @@ import Autoclave.I18n
 Item {
     id: raiz
 
+    Accessible.role: compacto ? Accessible.Button : Accessible.Grouping
+    Accessible.name: (mes && mes.nombre) || I18n.t("accesible.mes_miniatura", I18n.lang)
+    Accessible.description: compacto ? ((mes && mes.resumen) || "") : ""
+
     property real escala: 1
     // {mes, anio, nombre, nombre_corto, habilitado, resumen, semanas: [[celda x7]]}
     property var mes: ({})
@@ -241,6 +245,9 @@ Item {
                     required property var modelData
                     width: cuadricula.lado; height: cuadricula.lado
                     objectName: modelData.vacia ? "" : "dia_" + modelData.fecha
+                    Accessible.role: modelData.vacia ? Accessible.NoRole : Accessible.Button
+                    Accessible.name: modelData.vacia ? "" : String(modelData.fecha)
+                    Accessible.description: modelData.vacia ? "" : (modelData.estado_rotulo || "")
                     readonly property bool tocable: !modelData.vacia && modelData.tocable !== false
                     Loader {
                         anchors.centerIn: parent

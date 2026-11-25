@@ -96,6 +96,8 @@ Item {
         property string texto: ""
         property bool habilitado: true
         signal pulsado()
+        Accessible.role: Accessible.Button
+        Accessible.name: boton.texto
         height: Escala.px(88)
         radius: Escala.px(12)
         color: Colores.accionPrimario
@@ -142,6 +144,8 @@ Item {
 
             Rectangle {
                 objectName: "mensajeConectividad"
+                Accessible.role: Accessible.Button
+                Accessible.name: textoMensaje.text
                 visible: control.mensaje !== ""
                 width: parent.width
                 height: visible ? textoMensaje.implicitHeight + Escala.px(28) : 0
@@ -320,6 +324,8 @@ Item {
                             font.pixelSize: Escala.fuente(22)
                         }
                         MouseArea {
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.t("conectividad.quitar", I18n.lang)
                             anchors.fill: parent
                             anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                             enabled: raiz.editable

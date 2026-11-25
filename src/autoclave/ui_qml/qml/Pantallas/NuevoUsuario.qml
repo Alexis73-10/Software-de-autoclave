@@ -261,6 +261,8 @@ Item {
                 background: null
             }
             MouseArea {
+                Accessible.role: Accessible.EditableText
+                Accessible.name: c.etiqueta
                 anchors.fill: entrada
                 anchors.margins: -Escala.margenTactil(Math.min(entrada.width, entrada.height))   // tanda responsive: zona táctil mínima
                 onClicked: c.tocado()
@@ -276,6 +278,8 @@ Item {
                 source: raiz.iconos + (c.visibleTexto ? "ojo_ocultar.svg" : "ojo_mostrar.svg")
                 color: Colores.textoSecundario
                 MouseArea {
+                    Accessible.role: Accessible.Button
+                    Accessible.name: c.visibleTexto ? I18n.t("accesible.nuevo_usuario_ocultar_clave", I18n.lang) : I18n.t("accesible.nuevo_usuario_mostrar_clave", I18n.lang)
                     anchors.fill: parent
                     anchors.margins: -(Escala.px(16) + Escala.margenTactil(Math.min(parent.width, parent.height) + 2 * Escala.px(16)))   // área táctil más grande que el icono
                     onClicked: c.ojoTocado()
@@ -335,6 +339,8 @@ Item {
                         source: raiz.iconos + "chevron_izquierda.svg"
                         color: Colores.textoPrimario
                         MouseArea {
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.t("instalacion.atras", I18n.lang)
                             anchors.fill: parent
                             anchors.margins: -(Escala.px(24) + Escala.margenTactil(Math.min(parent.width, parent.height) + 2 * Escala.px(24)))
                             onClicked: raiz.pulsarAtras()
@@ -469,6 +475,8 @@ Item {
                                 color: listaRoles.visible ? Colores.textoPrimario : Colores.textoNegro
                             }
                             MouseArea {
+                                Accessible.role: Accessible.ComboBox
+                                Accessible.name: I18n.t("formulario.rol", I18n.lang)
                                 anchors.fill: parent
                                 anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                                 onClicked: {
@@ -518,6 +526,10 @@ Item {
                             Behavior on x { NumberAnimation { duration: 150 } }
                         }
                         MouseArea {
+                            Accessible.role: Accessible.CheckBox
+                            Accessible.name: I18n.t("formulario.activo", I18n.lang)
+                            Accessible.checkable: true
+                            Accessible.checked: raiz.activo
                             anchors.fill: parent
                             anchors.margins: -(Escala.px(16) + Escala.margenTactil(Math.min(parent.width, parent.height) + 2 * Escala.px(16)))
                             onClicked: raiz.activo = !raiz.activo
@@ -553,6 +565,8 @@ Item {
                             font.weight: Tipografia.pesoMedium
                         }
                         MouseArea {
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.t("acciones.cancelar", I18n.lang)
                             anchors.fill: parent
                             anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                             enabled: !raiz.guardando
@@ -589,6 +603,8 @@ Item {
                             }
                         }
                         MouseArea {
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.t("acciones.guardar_usuario", I18n.lang)
                             anchors.fill: parent
                             anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                             enabled: !raiz.guardando
@@ -612,6 +628,8 @@ Item {
 
                     // ---- lista de roles (sobre lo demás) ----
                     MouseArea {   // tocar fuera la cierra
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
                         anchors.fill: parent
                         anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                         visible: listaRoles.visible
@@ -651,6 +669,8 @@ Item {
                                         font.pixelSize: Escala.fuente(Tipografia.campoValorTam)
                                     }
                                     MouseArea {
+                                        Accessible.role: Accessible.ListItem
+                                        Accessible.name: opcion.modelData.etiqueta
                                         anchors.fill: parent
                                         anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                                         onClicked: {
@@ -717,6 +737,8 @@ Item {
                 radius: Escala.px(6)
                 anchors.horizontalCenter: parent.horizontalCenter
                 border.color: Colores.peligroTexto; border.width: 2
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("acciones.descartar", I18n.lang)
                 Text {
                     anchors.centerIn: parent
                     text: I18n.t("acciones.descartar", I18n.lang)

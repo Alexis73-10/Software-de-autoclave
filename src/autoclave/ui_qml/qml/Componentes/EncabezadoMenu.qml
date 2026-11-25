@@ -13,6 +13,8 @@ import Autoclave.I18n
 // Ocupa la franja superior del marco (alto 177); `escala` como en TarjetaMenu.
 Item {
     id: raiz
+    Accessible.role: Accessible.ToolBar
+    Accessible.name: I18n.t("accesible.encabezado_menu", I18n.lang)
 
     property real escala: 1
     // Contador de la campana; < 0 = sin fuente -> sin contador (D-17)
@@ -129,12 +131,16 @@ Item {
 
     MouseArea {
         objectName: "zonaEngranajeOpciones"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("menu.titulo", I18n.lang)
         enabled: raiz.conEngranaje
         x: raiz.m(1020 + raiz.dxDerecha); y: raiz.m(40); width: raiz.m(100); height: raiz.m(95)
         onClicked: raiz.engranajePulsado()
     }
     MouseArea {
         objectName: "zonaCampana"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("notificaciones.titulo", I18n.lang)
         x: raiz.m(870 + raiz.dxDerecha); y: raiz.m(40); width: raiz.m(90); height: raiz.m(95)   // como PantallaPreciclo.qml
         onClicked: raiz.campanaPulsada()
     }

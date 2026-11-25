@@ -5,6 +5,8 @@ import Autoclave.I18n
 // Barra superior común a casi todas las pantallas (06_MEDIDAS: 1080x176 en el diseño).
 Rectangle {
     id: raiz
+    Accessible.role: Accessible.ToolBar
+    Accessible.name: I18n.t("accesible.barra_superior", I18n.lang)
     // tanda responsive: a todo el ancho del lienzo (mide lo que la ventana)
     width: Escala.px(Escala.anchoLienzo)
     height: Escala.px(176)
@@ -76,6 +78,8 @@ Rectangle {
     Item {
         id: campana
         visible: raiz.mostrarIconos
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("notificaciones.titulo", I18n.lang)
         x: Escala.px(888 + raiz._dxDerecha); y: Escala.px(64)
         width: Escala.px(51); height: Escala.px(57)
         Image {
@@ -105,6 +109,8 @@ Rectangle {
     }
     Item {
         visible: raiz.mostrarIconos
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("opciones.titulo", I18n.lang)
         x: Escala.px(1043 + raiz._dxDerecha); y: Escala.px(64)
         width: Escala.px(57); height: Escala.px(58)
         Image {

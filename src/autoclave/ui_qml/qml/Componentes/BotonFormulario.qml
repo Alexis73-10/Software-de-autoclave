@@ -6,6 +6,8 @@ import Tema
 // con borde. El ancho lo fija quien lo usa.
 Item {
     id: raiz
+    Accessible.role: Accessible.Button
+    Accessible.name: texto
 
     property string texto: ""
     property bool primario: false

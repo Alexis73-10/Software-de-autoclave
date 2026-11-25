@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import Tema
+import Autoclave.I18n
 
 // Grafica de ciclos por intervalo del dashboard de reportes (REP-05). Solo dibujo.
 // `serie` = presentable()['serie']: {vacia, puntos:[{x, y_total, y_completados, con_fallo,
@@ -14,6 +15,8 @@ import Tema
 Item {
     id: raiz
     objectName: "graficaArea"
+    Accessible.role: Accessible.Chart
+    Accessible.name: I18n.t("reportes.seccion_ciclos_dia", I18n.lang)
 
     property real escala: 1
     property var serie: ({ vacia: true, puntos: [], eje_y: { max: 4, paso: 1, marcas: [] }, eje_x: [] })

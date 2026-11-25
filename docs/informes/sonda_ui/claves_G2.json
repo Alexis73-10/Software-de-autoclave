@@ -1,0 +1,24 @@
+{
+  "es": {
+    "mes_miniatura": "Calendario del mes",
+    "panel_modal_fondo_cerrar": "Cerrar la ventana",
+    "panel_teclado": "Teclado en pantalla",
+    "panel_teclado_ocultar": "Ocultar teclado",
+    "resumen_periodo": "Resumen del periodo",
+    "selector_periodo_anterior": "Periodo anterior",
+    "selector_periodo_siguiente": "Periodo siguiente",
+    "selector_segmentos": "Opciones",
+    "ventana_carga_quitar_uno": "Quitar uno"
+  },
+  "en": {
+    "mes_miniatura": "Month calendar",
+    "panel_modal_fondo_cerrar": "Close the window",
+    "panel_teclado": "On-screen keyboard",
+    "panel_teclado_ocultar": "Hide keyboard",
+    "resumen_periodo": "Period summary",
+    "selector_periodo_anterior": "Previous period",
+    "selector_periodo_siguiente": "Next period",
+    "selector_segmentos": "Options",
+    "ventana_carga_quitar_uno": "Remove one"
+  }
+}

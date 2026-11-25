@@ -10,6 +10,9 @@ import Autoclave.I18n
 // `progreso` (bridge/progreso_arranque.py: fraccion, proceso).
 Rectangle {
     id: raiz
+    Accessible.role: Accessible.AlertMessage
+    Accessible.name: I18n.t("arranque.reinicio_titulo", I18n.lang)
+    Accessible.description: I18n.t("arranque.reinicio_detalle", I18n.lang)
     property QtObject progreso: null
 
     color: Colores.fondoMarinoOscuro

@@ -125,6 +125,8 @@ Item {
     Rectangle {
         id: bandaError
         objectName: "errorParametrosEquipo"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
         visible: control.mensaje !== ""
         anchors.top: parent.top
         width: parent.width
@@ -222,6 +224,8 @@ Item {
             font.pixelSize: Escala.fuente(44)
         }
         MouseArea {
+            Accessible.role: Accessible.Button
+            Accessible.name: raiz.nombreGrupo(tarjeta.grupo)
             anchors.fill: parent
             anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
             onClicked: { Movimiento.registrarOrigen(tarjeta); control.abrirGrupo(tarjeta.grupo) }
@@ -313,6 +317,8 @@ Item {
     // ======================= submenú: lista de parámetros =======================
     component Fila: Rectangle {
         id: fila
+        Accessible.role: Accessible.Button
+        Accessible.name: fila.titulo
         property string titulo: ""
         property string subtitulo: ""
         property string valor: ""
@@ -494,6 +500,10 @@ Item {
                     color: Colores.bordeDivisor
                 }
                 MouseArea {
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.name: I18n.t("opciones.equipo_impresora", I18n.lang)
+                    Accessible.checkable: true
+                    Accessible.checked: control.impresoraHabilitada
                     anchors.fill: parent
                     anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                     enabled: filaImpresora.habilitado && !control.reiniciando
@@ -1004,6 +1014,8 @@ Item {
                                 }
                             }
                             MouseArea {
+                                Accessible.role: Accessible.Button
+                                Accessible.name: I18n.t(tarjetaValor.modelData.clave, I18n.lang)
                                 anchors.fill: parent
                                 anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                                 enabled: tarjetaValor.modelData.toque && ajuste.editable
@@ -1033,6 +1045,8 @@ Item {
                         font.pixelSize: Escala.fuente(26)
                     }
                     MouseArea {
+                        Accessible.role: Accessible.Button
+                        Accessible.name: I18n.t("opciones.toque_nuevo_valor", I18n.lang)
                         anchors.fill: parent
                         anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                         enabled: ajuste.editable && raiz.teclado !== null

@@ -20,6 +20,9 @@ import Autoclave.I18n
 // GraficaCiclo.qml: `escala` = px reales por px del mockup.
 Item {
     id: raiz
+    Accessible.role: Accessible.ListItem
+    Accessible.name: raiz.titulo
+    Accessible.description: raiz.descripcion
 
     property real escala: 1.0
     property bool destacada: false

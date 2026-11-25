@@ -24,6 +24,8 @@ import Tema
 // "inicio" (verdes de siempre).
 Item {
     id: desl
+    Accessible.role: Accessible.Slider
+    Accessible.name: texto
 
     property string variante: "inicio"    // "inicio" (verde) | "cancelar" (rojo)
     readonly property bool _rojo: variante === "cancelar"

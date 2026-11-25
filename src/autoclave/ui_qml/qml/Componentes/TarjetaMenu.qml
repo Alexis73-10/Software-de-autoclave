@@ -17,6 +17,10 @@ import Tema
 Item {
     id: raiz
 
+    Accessible.role: interactiva ? Accessible.Button : Accessible.StaticText
+    Accessible.name: titulo.replace(/\n/g, " ")
+    Accessible.description: (valor !== "" ? valor + " " : "") + descripcion.replace(/\n/g, " ")
+
     property real escala: 1
     property string titulo: ""          // admite "\n" (p. ej. TIEMPO ADICIONAL / DE SECADO)
     property string descripcion: ""     // admite "\n" (los cortes del mockup son explícitos)

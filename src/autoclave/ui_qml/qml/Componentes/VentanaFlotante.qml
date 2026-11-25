@@ -1,5 +1,6 @@
 import QtQuick
 import Tema
+import Autoclave.I18n
 
 // Ventana flotante genérica de SOLO VISUALIZACIÓN (D-21), superpuesta dentro de
 // la misma pantalla: fondo atenuado (tocarlo cierra), tarjeta blanca redondeada
@@ -13,6 +14,9 @@ import Tema
 // que le quita alto a la gráfica de Último ciclo.
 Item {
     id: raiz
+
+    Accessible.role: Accessible.Dialog
+    Accessible.name: titulo
 
     property real escala: 1
     property string titulo: ""
@@ -60,6 +64,8 @@ Item {
 
     Rectangle {
         objectName: "fondoVentana"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("accesible.panel_modal_fondo_cerrar", I18n.lang)
         anchors.fill: parent
         color: Colores.velo
         opacity: compartido.opacidadFondo
@@ -110,6 +116,8 @@ Item {
         Item {
             id: botonCerrar
             objectName: "botonCerrarVentana"
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
             width: raiz.m(88); height: width
             x: tarjeta.width - width - raiz.m(28)
             y: raiz.m(24)

@@ -14,6 +14,8 @@ import Autoclave.I18n
 // Sin fecha). Cancelar o tocar fuera cierra sin elegir.
 Item {
     id: raiz
+    Accessible.role: Accessible.Dialog
+    Accessible.name: titulo !== "" ? titulo : I18n.t("accesible.calendario", I18n.lang)
 
     property string titulo: ""
     property bool permiteSinFecha: true
@@ -111,6 +113,8 @@ Item {
         Rectangle {
             id: tarjeta
             objectName: "tarjetaCalendario"
+            Accessible.role: Accessible.Dialog
+            Accessible.name: raiz.titulo !== "" ? raiz.titulo : raiz.nombreMes
             anchors.centerIn: parent
             width: Math.max(Escala.px(560), Math.min(capa.width - Escala.px(80), Escala.px(860)))
             height: columna.implicitHeight + Escala.px(64)
@@ -192,6 +196,10 @@ Item {
                             readonly property string fecha: dia > 0
                                 ? raiz.anio + "-" + raiz._dos(raiz.mes + 1) + "-" + raiz._dos(dia) : ""
                             objectName: dia > 0 ? "dia_" + dia : ""
+                            Accessible.role: Accessible.Button
+                            Accessible.name: dia > 0 ? dia + " " + raiz.nombreMes : ""
+                            Accessible.checkable: dia > 0
+                            Accessible.checked: fecha !== "" && fecha === raiz.seleccion
                             width: columna.width / 7
                             height: Escala.px(84)
                             Rectangle {
@@ -251,6 +259,7 @@ Item {
         id: f
         property string icono: ""
         signal pulsada()
+        Accessible.role: Accessible.Button
         width: Escala.px(96); height: Escala.px(96)
         radius: width / 2
         color: Colores.fondoSutil
@@ -268,6 +277,8 @@ Item {
         property string texto: ""
         property bool primario: false
         signal pulsado()
+        Accessible.role: Accessible.Button
+        Accessible.name: b.texto
         width: Math.max(Escala.px(200), textoB.implicitWidth + Escala.px(48))
         height: Escala.px(84)
         radius: Escala.px(8)

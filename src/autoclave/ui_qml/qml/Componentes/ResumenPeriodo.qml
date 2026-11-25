@@ -14,6 +14,9 @@ import Autoclave.I18n
 Flickable {
     id: raiz
 
+    Accessible.role: Accessible.Pane
+    Accessible.name: I18n.t("accesible.resumen_periodo", I18n.lang)
+
     property real escala: 1
     property var datos: ({ total: "0", totales: [], por_programa: [], causas: [] })
 
@@ -225,6 +228,9 @@ Flickable {
                     id: filaCausa
                     required property var modelData
                     objectName: "causa_" + modelData.causa
+                    Accessible.role: Accessible.Button
+                    Accessible.name: String(modelData.causa)
+                    Accessible.description: String(modelData.cantidad)
                     proporciones: [0.75, 0.2]
                     celdas: [modelData.causa, modelData.cantidad]
                     colores: [Colores.textoPrimario, Colores.peligroTexto]

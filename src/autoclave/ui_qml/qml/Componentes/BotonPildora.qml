@@ -7,6 +7,8 @@ import Tema
 // DISEÑO PROVISIONAL: sin diseño del diseñador.
 Item {
     id: raiz
+    Accessible.role: Accessible.Button
+    Accessible.name: texto
 
     property real escala: 1
     property string texto: ""

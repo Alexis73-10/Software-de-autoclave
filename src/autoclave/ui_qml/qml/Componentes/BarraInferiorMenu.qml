@@ -1,5 +1,6 @@
 import QtQuick
 import Tema
+import Autoclave.I18n
 
 // Barra inferior del Menú Principal (planeacion_menu_principal_ui_qml.md §5, D-06),
 // también la de Login y OPCIONES. U2 (tanda 2): Atrás a la izquierda (regresa a
@@ -12,6 +13,8 @@ import Tema
 // PantallaPreciclo.qml, que no se refactoriza (D-19). `escala` como en TarjetaMenu.
 Item {
     id: raiz
+    Accessible.role: Accessible.ToolBar
+    Accessible.name: I18n.t("accesible.barra_inferior_menu", I18n.lang)
 
     property real escala: 1
     property bool atrasHabilitado: true
@@ -64,6 +67,8 @@ Item {
 
     Item {
         objectName: "botonAtras"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("instalacion.atras", I18n.lang)
         visible: !raiz.personalizada
         x: 0; y: 0; width: raiz.mx(313); height: parent.height
         enabled: raiz.atrasHabilitado
@@ -80,6 +85,8 @@ Item {
 
     Item {
         objectName: "botonInicio"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("reportes.boton_inicio", I18n.lang)
         visible: !raiz.personalizada
         x: raiz.mx(800); y: 0; width: raiz.mx(1128 - 800); height: parent.height
         enabled: raiz.inicioActivo
@@ -96,6 +103,8 @@ Item {
     // Cerrar sesión: celda central, solo si la pantalla lo habilita (OPCIONES)
     Item {
         objectName: "botonCerrarSesion"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("accesible.barra_inferior_menu_cerrar_sesion", I18n.lang)
         visible: raiz.cerrarSesionVisible && !raiz.personalizada
         x: raiz.mx(313); y: 0; width: raiz.mx(800 - 313); height: parent.height
         IconoColor {

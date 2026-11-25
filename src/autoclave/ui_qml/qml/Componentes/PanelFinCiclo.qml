@@ -31,6 +31,10 @@ import Autoclave.I18n
 Item {
     id: raiz
 
+    Accessible.role: Accessible.Pane
+    Accessible.name: esObservaciones ? I18n.t("ciclo.fin_titulo_observaciones", I18n.lang) : I18n.t("ciclo.carga_no_esteril", I18n.lang)
+    Accessible.description: raiz.subtitulo
+
     property real escala: 1.0
     // "fallo" | "cancelado" | "emergencia" | "observaciones"; cualquier otro
     // valor se trata como "fallo" (falla cerrada, FC-01)
@@ -122,6 +126,8 @@ Item {
     Rectangle {
         id: botonVerGrafica
         objectName: "botonVerGrafica"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("ciclo.fin_ver_grafica", I18n.lang)
         width: Math.max(raiz.m(199), textoVerGrafica.implicitWidth + raiz.m(48))
         height: raiz.m(66)
         x: raiz.width - raiz.m(40) - width

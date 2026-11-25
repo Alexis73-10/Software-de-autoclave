@@ -23,6 +23,8 @@ import Autoclave.I18n
 //     y cualquier texto no reconocido.
 Item {
     id: raiz
+    Accessible.role: Accessible.Indicator
+    Accessible.name: texto
 
     // ── entradas ──
     property string estadoPuerta: ""      // UiBridge.doorState ("CERRADO", "ABIERTO", ...)

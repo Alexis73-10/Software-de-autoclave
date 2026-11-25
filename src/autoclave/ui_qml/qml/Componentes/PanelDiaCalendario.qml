@@ -18,6 +18,10 @@ import Autoclave.I18n
 Item {
     id: raiz
 
+    Accessible.role: Accessible.List
+    Accessible.name: hayDia ? String(panel.titulo || "") : textoToque
+    Accessible.description: hayDia ? String(panel.estado_rotulo || "") : ""
+
     property real escala: 1
     property var panel: ({})
     property var ciclos: []
@@ -166,6 +170,9 @@ Item {
                     required property var modelData
                     required property int index
                     objectName: "intento_" + index
+                    Accessible.role: Accessible.Button
+                    Accessible.name: String(modelData.numero) + " · " + String(modelData.hora)
+                    Accessible.description: resultado + " · " + String(modelData.operador || "—")
                     width: contenido.width
                     height: raiz.m(104)
                     readonly property bool sinExito: modelData.no_conforme === true

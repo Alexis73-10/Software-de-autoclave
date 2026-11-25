@@ -8,6 +8,12 @@ import Tema
 Item {
     id: raiz
 
+    Accessible.role: Accessible.RadioButton
+    Accessible.name: titulo
+    Accessible.description: descripcion
+    Accessible.checkable: true
+    Accessible.checked: seleccionada
+
     property string titulo: ""
     property string descripcion: ""
     property var chips: []             // lista de textos cortos

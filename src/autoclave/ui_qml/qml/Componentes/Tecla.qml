@@ -1,5 +1,6 @@
 import QtQuick
 import Tema
+import Autoclave.I18n
 
 // Tecla de los teclados en pantalla (Paso 2 de planeacion_teclados_qml.md).
 // Dos estados, normal y presionado (TEC-D04): sin hover y sin deshabilitado.
@@ -13,6 +14,9 @@ import Tema
 // emite cancelada(), no soltada().
 Rectangle {
     id: raiz
+
+    Accessible.role: Accessible.Button
+    Accessible.name: texto !== "" ? texto : I18n.t("acciones.borrar", I18n.lang)
 
     property string texto: ""
     property url icono: ""

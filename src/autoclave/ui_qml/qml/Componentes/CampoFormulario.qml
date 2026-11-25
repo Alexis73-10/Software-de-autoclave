@@ -1,5 +1,6 @@
 import QtQuick
 import Tema
+import Autoclave.I18n
 
 // Campo de formulario de solo presentación: etiqueta arriba, recuadro y error
 // en rojo debajo. No escribe: al tocarlo avisa (`tocado`) y la pantalla abre
@@ -7,6 +8,10 @@ import Tema
 // (recuadro de 82 px a 43 px de la etiqueta; alto total 125 px de diseño).
 Item {
     id: raiz
+    Accessible.role: Accessible.EditableText
+    Accessible.name: etiqueta
+    Accessible.description: mensajeError
+    Accessible.passwordEdit: oculto
 
     property string etiqueta: ""
     property string marcador: ""
@@ -62,6 +67,9 @@ Item {
         IconoColor {
             id: ojo
             visible: raiz.conOjo
+            Accessible.role: Accessible.Button
+            Accessible.name: raiz.oculto ? I18n.t("accesible.campo_formulario_mostrar", I18n.lang)
+                                         : I18n.t("accesible.campo_formulario_ocultar", I18n.lang)
             anchors.right: parent.right
             anchors.rightMargin: Escala.px(24)
             anchors.verticalCenter: parent.verticalCenter

@@ -544,6 +544,8 @@ Item {
                     font.pixelSize: raiz.fuente(22)
                 }
                 MouseArea {
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t("menu.volver", I18n.lang)
                     anchors.fill: parent
                     anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                     onClicked: { ventanaCiclosHoy.seleccion = null; raiz.historial?.limpiarGrafica() }

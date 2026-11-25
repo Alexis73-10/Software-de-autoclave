@@ -12,6 +12,9 @@ import Autoclave.I18n
 Column {
     id: raiz
 
+    Accessible.role: Accessible.Grouping
+    Accessible.name: rotulo
+
     property real escala: 1
     property string periodo: "dia"      // filtro marcado
     property string rotulo: ""          // "Octubre 2026"
@@ -40,6 +43,10 @@ Column {
                 required property var modelData
                 readonly property bool marcado: raiz.periodo === modelData[0]
                 objectName: "filtro_" + modelData[0]
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: I18n.t(filtro.modelData[1], I18n.lang)
+                Accessible.checkable: true
+                Accessible.checked: marcado
                 width: raiz.m(200); height: raiz.m(60)
                 radius: height / 2
                 color: marcado ? Colores.accionPrimario : Colores.fondoSutil
@@ -60,6 +67,8 @@ Column {
 
     component Flecha: Item {
         id: flecha
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t(flecha.atras ? "accesible.selector_periodo_anterior" : "accesible.selector_periodo_siguiente", I18n.lang)
         property bool atras: true
         property bool habilitada: true
         signal pulsada()

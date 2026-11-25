@@ -130,6 +130,8 @@ Item {
         Rectangle {
             id: banda
             objectName: "bandaManejoCiclos"
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
             visible: control.mensaje !== ""
             width: parent.width
             height: visible ? textoBanda.implicitHeight + Escala.px(28) : 0
@@ -326,7 +328,7 @@ Item {
         visible: false
         anchors.fill: parent
         color: Colores.velo   // PROVISIONAL: misma atenuación que DialogoConfirmacion
-        MouseArea { anchors.fill: parent; anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height)); onClicked: panelCrear.visible = false }
+        MouseArea { Accessible.role: Accessible.Button; Accessible.name: I18n.t("acciones.cerrar", I18n.lang); anchors.fill: parent; anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height)); onClicked: panelCrear.visible = false }
 
         Rectangle {
             anchors.centerIn: parent
@@ -369,6 +371,8 @@ Item {
                         id: chip
                         required property var modelData
                         objectName: "base_" + modelData.numero
+                        Accessible.role: Accessible.Button
+                        Accessible.name: raiz.numero2(chip.modelData.numero) + " · " + chip.modelData.nombre
                         width: ListView.view.width
                         height: Escala.px(96)
                         color: "transparent"

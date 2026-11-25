@@ -11,6 +11,8 @@ import Autoclave.I18n
 // módulo E/S, E6).
 PanelModal {
     id: raiz
+    Accessible.role: Accessible.Dialog
+    Accessible.name: titulo
     altoTarjeta: Escala.px(1500)
 
     property var filas: []
@@ -156,6 +158,8 @@ PanelModal {
         }
         Rectangle {
             objectName: "botonApagarEquipo"
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("equipo.apagar", I18n.lang)
             anchors.horizontalCenter: parent.horizontalCenter
             width: textoApagar.implicitWidth + Escala.px(64)
             height: Escala.px(72)

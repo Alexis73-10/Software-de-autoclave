@@ -1,0 +1,20 @@
+{
+  "es": {
+    "cambio_clave_mostrar_clave": "Mostrar contraseña",
+    "cambio_clave_ocultar_clave": "Ocultar contraseña",
+    "login_mostrar_clave": "Mostrar contraseña",
+    "login_ocultar_clave": "Ocultar contraseña",
+    "nuevo_usuario_mostrar_clave": "Mostrar contraseña",
+    "nuevo_usuario_ocultar_clave": "Ocultar contraseña",
+    "opciones_secciones": "Menú de secciones"
+  },
+  "en": {
+    "cambio_clave_mostrar_clave": "Show password",
+    "cambio_clave_ocultar_clave": "Hide password",
+    "login_mostrar_clave": "Show password",
+    "login_ocultar_clave": "Hide password",
+    "nuevo_usuario_mostrar_clave": "Show password",
+    "nuevo_usuario_ocultar_clave": "Hide password",
+    "opciones_secciones": "Sections menu"
+  }
+}

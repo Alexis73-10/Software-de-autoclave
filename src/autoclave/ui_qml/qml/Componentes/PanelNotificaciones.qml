@@ -13,6 +13,8 @@ import Autoclave.I18n
 // Preciclo (y de Ciclo en curso) y en la insignia roja de la campana.
 PanelModal {
     id: raiz
+    Accessible.role: Accessible.Dialog
+    Accessible.name: titulo
     altoTarjeta: Escala.px(1400)
 
     property var alarmas: null            // AlarmListModel de UiBridge
@@ -93,6 +95,9 @@ PanelModal {
         // Cabecera: toca para desplegar/plegar
         Item {
             objectName: "cabecera_" + g.seccion
+            Accessible.role: Accessible.Button
+            Accessible.name: g.titulo
+            Accessible.description: String(g.conteo)
             property int conteo: g.conteo
             width: g.width
             height: Escala.px(96)
@@ -161,6 +166,9 @@ PanelModal {
                 required property var model
                 readonly property bool enGrupo: raiz.grupoDe(model.level ?? "") === g.seccion
                 objectName: "filaAlarmaPanel_" + model.id
+                Accessible.role: Accessible.ListItem
+                Accessible.name: raiz.nombreAlarma(model)
+                Accessible.description: model.idVisible ?? model.id
                 visible: g.expandido && enGrupo
                 width: g.width
                 idAlarma: model.id

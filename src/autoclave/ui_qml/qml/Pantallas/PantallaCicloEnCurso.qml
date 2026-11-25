@@ -401,6 +401,8 @@ Item {
             tamFuente: raiz.fuente(17)
         }
         MouseArea {
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("notificaciones.titulo", I18n.lang)
             x: raiz.m(870 + raiz.dxDerecha); y: raiz.m(40); width: raiz.m(90); height: raiz.m(95)
             onClicked: { raiz.campanaPulsada(); panelNotificaciones.abrir() }
         }
@@ -410,6 +412,8 @@ Item {
             source: raiz.iconosColor + "engranaje.svg"
         }
         MouseArea {
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("opciones.titulo", I18n.lang)
             x: raiz.m(1025 + raiz.dxDerecha); y: raiz.m(45); width: raiz.m(95); height: raiz.m(95)
             onClicked: raiz.ajustesPulsado()
         }
@@ -915,6 +919,8 @@ Item {
             TextoPieBarra { bl: 1838; text: raiz.textos.modelo + raiz.sinLectura(raiz.modelo) }
             TextoPieBarra { bl: 1862; text: raiz.textos.serie + raiz.sinLectura(raiz.serie) }
             MouseArea {
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("equipo.titulo", I18n.lang)
                 anchors.fill: parent
                 anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                 onClicked: {
@@ -947,6 +953,8 @@ Item {
                 sourceSize.width: width; sourceSize.height: height
             }
             MouseArea {
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("accesible.ciclo_en_curso_avatar", I18n.lang)
                 anchors.centerIn: parent
                 width: raiz.m(122); height: raiz.m(105)
                 onClicked: raiz.avatarPulsado()
@@ -1000,6 +1008,7 @@ Item {
         DeslizadorInicio {
             id: deslizadorCancelar
             objectName: "deslizadorCancelarCiclo"
+            Accessible.name: I18n.t("accesible.ciclo_en_curso_deslizar_cancelar", I18n.lang)
             variante: "cancelar"
             x: raiz.hz ? barraInferior.xCeldaDer + (barraInferior.anchoCeldaDer - width) / 2
                        : barraInferior.mx(846 - 34)
@@ -1088,6 +1097,8 @@ Item {
                 font.pixelSize: raiz.fuente(13)
             }
             MouseArea {
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("ciclo.confirmar", I18n.lang)
                 anchors.fill: parent
                 anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                 onClicked: {

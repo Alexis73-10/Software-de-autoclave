@@ -107,6 +107,8 @@ Item {
             font.pixelSize: Escala.fuente(21)
         }
         MouseArea {
+            Accessible.role: Accessible.Button
+            Accessible.name: boton.texto
             anchors.fill: parent
             anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
             enabled: boton.habilitado
@@ -187,6 +189,9 @@ Item {
                     font.pixelSize: Escala.fuente(20)
                 }
                 MouseArea {
+                    Accessible.role: banda.index === 4 ? Accessible.Button : Accessible.StaticText
+                    Accessible.name: banda.index === 4 ? I18n.t("acciones.cerrar", I18n.lang)
+                                    : (banda.modelData.texto ? I18n.t(banda.modelData.texto, I18n.lang) : "")
                     anchors.fill: parent
                     anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                     enabled: banda.index === 4
@@ -380,6 +385,8 @@ Item {
                         }
                     }
                     MouseArea {
+                        Accessible.role: Accessible.Button
+                        Accessible.name: raiz.nombre(fila.dato.i18n)
                         anchors.fill: parent
                         anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                         enabled: control.editable
@@ -442,6 +449,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: Colores.velo
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
             MouseArea { anchors.fill: parent; anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height)); onClicked: selector.visible = false }
         }
         Rectangle {
@@ -516,6 +525,8 @@ Item {
                                     }
                                 }
                                 MouseArea {
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: chip.modelData.etiqueta
                                     anchors.fill: parent
                                     anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                                     onClicked: {

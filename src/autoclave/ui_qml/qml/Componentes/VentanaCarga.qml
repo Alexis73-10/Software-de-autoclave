@@ -16,6 +16,8 @@ import Autoclave.I18n
 // Mockup aprobado: docs/diseno/mockups/registro_carga/rcb_2_ventana_carga.png.
 Item {
     id: raiz
+    Accessible.role: Accessible.Dialog
+    Accessible.name: I18n.t("registro_carga.ventana_titulo", I18n.lang)
     anchors.fill: parent
 
     property real escala: 1
@@ -46,6 +48,8 @@ Item {
 
     component BotonVentana: Rectangle {
         id: b
+        Accessible.role: Accessible.Button
+        Accessible.name: texto
         property string texto: ""
         property bool primario: false
         property bool habilitado: true
@@ -272,6 +276,8 @@ Item {
         ListView {
             id: lista
             objectName: "listaCarga"
+            Accessible.role: Accessible.List
+            Accessible.name: I18n.t("registro_carga.ventana_titulo", I18n.lang)
             anchors.top: columna.bottom
             anchors.bottom: filaBotones.top
             anchors.bottomMargin: raiz.m(18)
@@ -283,6 +289,9 @@ Item {
                 id: fila
                 required property var modelData
                 objectName: "filaCarga_" + modelData.codigo
+                Accessible.role: Accessible.ListItem
+                Accessible.name: modelData.enCatalogo ? modelData.nombre : modelData.codigo
+                Accessible.description: String(modelData.cantidad) + " · " + modelData.codigo
                 width: ListView.view.width
                 height: Math.max(raiz.m(104), columnaNombre.implicitHeight + raiz.m(24))
                 color: modelData.ultimo ? Colores.exitoFondo : Colores.fondoElevado
@@ -357,6 +366,8 @@ Item {
                 BotonVentana {
                     id: botonMenosUno
                     objectName: "botonMenosUno_" + fila.modelData.codigo
+                    Accessible.name: I18n.t("accesible.ventana_carga_quitar_uno", I18n.lang)
+                    Accessible.description: fila.modelData.enCatalogo ? fila.modelData.nombre : fila.modelData.codigo
                     anchors.right: parent.right
                     anchors.rightMargin: raiz.m(20)
                     anchors.verticalCenter: parent.verticalCenter

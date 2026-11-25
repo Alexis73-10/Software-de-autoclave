@@ -55,6 +55,8 @@ Item {
         property bool secundario: false
         property color colorFondo: secundario ? Colores.accionFondoTenue : Colores.accionPrimario
         signal pulsado()
+        Accessible.role: Accessible.Button
+        Accessible.name: boton.texto
         height: Escala.px(88)
         radius: Escala.px(12)
         color: colorFondo
@@ -95,6 +97,8 @@ Item {
 
     component Banda: Rectangle {
         id: banda
+        Accessible.role: Accessible.Button
+        Accessible.name: textoBanda.text
         visible: control.mensaje !== ""
         height: visible ? textoBanda.implicitHeight + Escala.px(28) : 0
         radius: Escala.px(12)
@@ -123,6 +127,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: Colores.velo
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("registro_carga.cerrar", I18n.lang)
             MouseArea { anchors.fill: parent; onClicked: ventana.fondoPulsado() }
         }
         Rectangle {
@@ -186,6 +192,8 @@ Item {
                     font.pixelSize: Escala.fuente(26)
                 }
                 MouseArea {
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: I18n.t("registro_carga.catalogo_buscar_titulo", I18n.lang)
                     anchors.fill: parent
                     enabled: raiz.teclado !== null
                     // en vivo: solo asigna la propiedad (regla del teclado, tanda 22)
@@ -538,6 +546,8 @@ Item {
                 font.pixelSize: Escala.fuente(26)
             }
             MouseArea {
+                Accessible.role: Accessible.EditableText
+                Accessible.name: I18n.t("registro_carga.nombre_titulo", I18n.lang)
                 anchors.fill: parent
                 enabled: raiz.teclado !== null
                 // en vivo: solo asigna la propiedad
@@ -746,6 +756,8 @@ Item {
                         font.pixelSize: Escala.fuente(24)
                     }
                     MouseArea {
+                        Accessible.role: Accessible.ListItem
+                        Accessible.name: filaArchivo.modelData.archivo
                         anchors.fill: parent
                         enabled: !control.enviando
                         onClicked: control.verVistaPrevia(filaArchivo.modelData.unidad, filaArchivo.modelData.archivo)

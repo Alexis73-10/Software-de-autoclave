@@ -14,6 +14,8 @@ import Autoclave.I18n
 Item {
     id: raiz
     objectName: "listaAlarmasPeriodo"
+    Accessible.role: Accessible.List
+    Accessible.name: I18n.t("reportes.seccion_alarmas", I18n.lang)
 
     property real escala: 1
     property var alarmas: ({})
@@ -66,6 +68,9 @@ Item {
     component FilaPeriodo: Item {
         id: fp
         required property var modelData
+        Accessible.role: Accessible.ListItem
+        Accessible.name: String(fp.modelData.titulo ?? "")
+        Accessible.description: String(fp.modelData.codigo_visible ?? "") + "  ·  " + String(fp.modelData.nivel_rotulo ?? "")
         width: parent ? parent.width : 0
         height: Math.max(raiz.altoFila, tituloFila.height + codigoFila.height + raiz.m(24))
         Rectangle {
@@ -191,6 +196,9 @@ Item {
             height: visible ? raiz.m(64) : 0
             Rectangle {
                 objectName: "botonVerTodasAlarmas"
+                Accessible.role: Accessible.Button
+                Accessible.name: String(raiz._a.texto_ver_todas ?? "") !== "" ? String(raiz._a.texto_ver_todas)
+                                 : I18n.t("reportes.alarmas_ver_todas", I18n.lang)
                 anchors.centerIn: parent
                 width: Math.max(raiz.m(240), textoVer.implicitWidth + raiz.m(56)); height: raiz.m(56)
                 radius: height / 2
@@ -227,6 +235,8 @@ Item {
         Rectangle {
             id: tarjeta
             anchors.centerIn: parent
+            Accessible.role: Accessible.Dialog
+            Accessible.name: I18n.t("reportes.lista_alarmas_titulo", I18n.lang)
             width: Math.min(parent.width - raiz.m(80), raiz.m(1000))
             height: Math.min(parent.height - raiz.m(160), raiz.m(1100))
             radius: raiz.m(24)
@@ -265,6 +275,8 @@ Item {
                 x: raiz.m(36); width: parent.width - raiz.m(72); height: raiz.m(64)
                 Rectangle {
                     objectName: "botonPaginaAnteriorAlarmas"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t("reportes.pagina_anterior", I18n.lang)
                     visible: raiz.paginas > 1
                     anchors.left: parent.left
                     width: raiz.m(80); height: parent.height; radius: height / 2
@@ -295,6 +307,8 @@ Item {
                 }
                 Rectangle {
                     objectName: "botonPaginaSiguienteAlarmas"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t("reportes.pagina_siguiente", I18n.lang)
                     visible: raiz.paginas > 1
                     anchors.left: parent.left; anchors.leftMargin: raiz.m(96) + raiz.m(220)
                     width: raiz.m(80); height: parent.height; radius: height / 2
@@ -313,6 +327,8 @@ Item {
                 }
                 Rectangle {
                     objectName: "botonCerrarTodasAlarmas"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
                     anchors.right: parent.right
                     width: Math.max(raiz.m(200), textoCerrar.implicitWidth + raiz.m(56)); height: parent.height
                     radius: height / 2

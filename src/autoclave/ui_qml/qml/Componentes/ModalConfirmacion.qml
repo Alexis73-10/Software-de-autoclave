@@ -27,6 +27,9 @@ import Autoclave.I18n
 //   modalCancelar.abrir()
 Item {
     id: raiz
+    Accessible.role: Accessible.Dialog
+    Accessible.name: titulo
+    Accessible.description: nota !== "" ? cuerpo + " " + nota : cuerpo
     anchors.fill: parent
     visible: false
     z: 100
@@ -52,6 +55,8 @@ Item {
 
     Rectangle {
         objectName: "fondoModalConfirmacion"
+        Accessible.role: Accessible.Button
+        Accessible.name: raiz.textoVolver
         anchors.fill: parent
         color: Colores.velo
         MouseArea { anchors.fill: parent; anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height)); onClicked: raiz._volver() }
@@ -180,6 +185,8 @@ Item {
 
             Rectangle {
                 objectName: "botonVolverModal"
+                Accessible.role: Accessible.Button
+                Accessible.name: raiz.textoVolver
                 width: filaBotones.anchoVolver; height: Escala.px(88)
                 radius: Escala.px(6)
                 color: Colores.fondoTarjeta
@@ -200,6 +207,8 @@ Item {
             }
             Rectangle {
                 objectName: "botonAccionModal"
+                Accessible.role: Accessible.Button
+                Accessible.name: raiz.textoAccion
                 width: filaBotones.anchoAccion; height: Escala.px(88)
                 radius: Escala.px(6)
                 color: raiz.colorAccion

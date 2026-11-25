@@ -19,6 +19,10 @@ import Autoclave.I18n
 Item {
     id: raiz
 
+    Accessible.role: Accessible.Dialog
+    Accessible.name: nombre
+    Accessible.description: _porIdioma(datos.descripciones) || datos.description || ""
+
     property var alarmas: null                 // AlarmListModel (opcional)
     property var datos: ({})                   // fila vigente
     property bool vigente: true                // sigue en la lista de alarmas
@@ -148,6 +152,8 @@ Item {
             anchors.fill: parent
             color: Colores.velo
             opacity: compartido.opacidadFondo
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("accesible.panel_modal_fondo_cerrar", I18n.lang)
             MouseArea { anchors.fill: parent; anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height)); enabled: raiz.abierta; onClicked: raiz.cerrar() }
         }
 
@@ -164,6 +170,9 @@ Item {
         Rectangle {
             id: tarjeta
             objectName: "tarjetaDetalleAlarma"
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: raiz.nombre
+            Accessible.description: raiz._porIdioma(raiz.datos.descripciones) || raiz.datos.description || ""
             anchors.centerIn: parent
             // Tanda horizontal (9-nov): en el lienzo horizontal, más ancha (1400)
             // para que el detalle ocupe menos alto; en vertical, 1000
@@ -331,6 +340,8 @@ Item {
     component Boton: Rectangle {
         id: b
         property string texto: ""
+        Accessible.role: Accessible.Button
+        Accessible.name: texto
         signal pulsado()
         width: Math.max(Escala.px(300), textoBoton.implicitWidth + Escala.px(48))
         height: Escala.px(88)

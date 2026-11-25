@@ -24,6 +24,8 @@ import Autoclave.DetalleAviso
 // la confirmación y la falta de datos nunca se ocultan.
 Column {
     id: raiz
+    Accessible.role: Accessible.List
+    Accessible.name: I18n.t(grupo === "emergencia" ? "notificaciones.grupo_emergencia" : grupo === "alarma" ? "notificaciones.grupo_alarmas" : grupo === "aviso" ? "notificaciones.grupo_avisos" : "notificaciones.alertas_avisos", I18n.lang)
     property QtObject puente: null
     property QtObject comandos: null    // ComandosSistema
     property string grupo: ""
@@ -152,6 +154,8 @@ Column {
     // ---- sin conexión con el backend: seguridad desconocida ----
     FilaAlarma {
         objectName: "filaSeguridadDesconocida"
+        Accessible.role: Accessible.ListItem
+        Accessible.name: descripcion
         tocable: true     // ALD (tanda 26): abre el detalle
         onPulsada: raiz.abrirDetalle("sin_conexion")
         visible: raiz.sinConexion && raiz.enGrupo("emergencia")
@@ -165,6 +169,8 @@ Column {
     // ---- U4: módulo E/S desconectado / sin datos válidos (no afirma paro) ----
     FilaAlarma {
         objectName: "filaModuloEsDesconectada"
+        Accessible.role: Accessible.ListItem
+        Accessible.name: descripcion
         tocable: true     // ALD (tanda 26): abre el detalle
         onPulsada: raiz.abrirDetalle("modulo_es_desconectada")
         visible: raiz.moduloEsDesconectada && raiz.enGrupo("emergencia")
@@ -176,6 +182,8 @@ Column {
     }
     FilaAlarma {
         objectName: "filaModuloEsSinDatos"
+        Accessible.role: Accessible.ListItem
+        Accessible.name: descripcion
         tocable: true     // ALD (tanda 26): abre el detalle
         onPulsada: raiz.abrirDetalle("modulo_es_sin_datos")
         visible: raiz.moduloEsSinDatos && raiz.enGrupo("emergencia")
@@ -189,6 +197,9 @@ Column {
     // ---- 1. paro activo ----
     FilaAlarma {
         objectName: "filaParo"
+        Accessible.role: Accessible.ListItem
+        Accessible.name: descripcion
+        Accessible.description: I18n.t("sistema.paro_suelte", I18n.lang)
         tocable: true     // ALD (tanda 26): abre el detalle
         onPulsada: raiz.abrirDetalle("paro")
         visible: raiz.paro && raiz.enGrupo("emergencia")
@@ -206,6 +217,9 @@ Column {
     // ---- 2. paro liberado: confirmación pendiente ----
     FilaAlarma {
         objectName: "filaEstadoSeguroPendiente"
+        Accessible.role: Accessible.ListItem
+        Accessible.name: descripcion
+        Accessible.description: I18n.t("sistema.paro_liberado", I18n.lang)
         tocable: true     // ALD (tanda 26): abre el detalle
         onPulsada: raiz.abrirDetalle("estado_seguro_pendiente")
         visible: raiz.confirmar && raiz.enGrupo("emergencia")
@@ -232,6 +246,8 @@ Column {
     Rectangle {
         id: botonConfirmar
         objectName: "botonConfirmarEstadoSeguro"
+        Accessible.role: Accessible.Button
+        Accessible.name: raiz.enviando ? I18n.t("sistema.estado_seguro_en_curso_boton", I18n.lang) : I18n.t("sistema.confirmar_estado_seguro", I18n.lang)
         visible: raiz.confirmar && raiz.enGrupo("emergencia")
         readonly property bool habilitado: raiz.confirmar && !raiz.enviando
         width: raiz.width
@@ -302,6 +318,8 @@ Column {
     // ---- cámara no segura (fuera del paro) ----
     FilaAlarma {
         objectName: "filaNoAbrir"
+        Accessible.role: Accessible.ListItem
+        Accessible.name: descripcion
         tocable: true     // ALD (tanda 26): abre el detalle
         onPulsada: raiz.abrirDetalle("no_abrir")
         visible: raiz.noAbrir && raiz.enGrupo("alarma")
@@ -319,6 +337,8 @@ Column {
     // ---- modo prueba (indicador permanente mientras dure) ----
     FilaAlarma {
         objectName: "filaModoPrueba"
+        Accessible.role: Accessible.ListItem
+        Accessible.name: descripcion
         tocable: true     // ALD (tanda 26): abre el detalle
         onPulsada: raiz.abrirDetalle("modo_prueba")
         visible: raiz.modoPrueba && raiz.enGrupo("aviso")

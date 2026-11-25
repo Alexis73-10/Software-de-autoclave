@@ -7,6 +7,8 @@ import Tema
 // credencial ni rol (planeacion_pantalla_ciclo_en_curso.md §10).
 Item {
     id: raiz
+    Accessible.role: Accessible.Dialog
+    Accessible.name: mensaje
     anchors.fill: parent
     visible: false
     z: 100
@@ -84,6 +86,8 @@ Item {
 
             Rectangle {
                 objectName: "botonCancelarDialogo"
+                Accessible.role: Accessible.Button
+                Accessible.name: raiz.textoCancelar
                 width: tarjeta._anchoCancelar; height: Escala.px(88)
                 radius: Escala.px(6)
                 color: Colores.fondoTarjeta
@@ -105,6 +109,8 @@ Item {
             }
             Rectangle {
                 objectName: "botonConfirmarDialogo"
+                Accessible.role: Accessible.Button
+                Accessible.name: raiz.textoConfirmar
                 width: tarjeta._anchoConfirmar; height: Escala.px(88)
                 radius: Escala.px(6)
                 color: raiz.colorConfirmar

@@ -75,6 +75,8 @@ Item {
 
             Rectangle {
                 objectName: "mensajeCierreFabrica"
+                Accessible.role: Accessible.Button
+                Accessible.name: textoMensaje.text
                 visible: control.mensaje !== ""
                 width: parent.width
                 height: visible ? textoMensaje.implicitHeight + Escala.px(28) : 0
@@ -203,6 +205,8 @@ Item {
                 Rectangle {
                     id: botonActualizar
                     objectName: "botonActualizarCierreFabrica"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t("cierre_fabrica.actualizar", I18n.lang)
                     anchors.right: parent.right; anchors.rightMargin: Escala.px(14)
                     anchors.verticalCenter: parent.verticalCenter
                     width: Escala.px(200); height: Escala.px(72)
@@ -266,6 +270,8 @@ Item {
                     font.pixelSize: Escala.fuente(26)
                 }
                 MouseArea {
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t("cierre_fabrica.iniciar", I18n.lang)
                     anchors.fill: parent
                     enabled: botonIniciar.habilitado
                     onClicked: modalConfirmar.abrir()

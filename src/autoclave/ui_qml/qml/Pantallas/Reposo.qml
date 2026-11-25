@@ -13,6 +13,8 @@ import "../Componentes"
 // esas propiedades se ve y responde igual que antes.
 Item {
     id: raiz
+    Accessible.role: Accessible.Button
+    Accessible.name: I18n.t("accesible.reposo_tocar", I18n.lang)
     signal tocado()
 
     property string aviso: ""

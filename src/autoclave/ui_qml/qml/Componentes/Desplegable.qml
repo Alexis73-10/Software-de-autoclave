@@ -18,6 +18,9 @@ import Autoclave.I18n
 // p. ej. "⚠" de un programa dañado)
 Item {
     id: raiz
+    Accessible.role: Accessible.ComboBox
+    Accessible.name: rotulo || tituloLista || textoBoton
+    Accessible.description: textoBoton
 
     property var opciones: []
     property var valor: undefined
@@ -130,6 +133,8 @@ Item {
         Rectangle {
             id: tarjeta
             objectName: "tarjetaDesplegable"
+            Accessible.role: Accessible.Dialog
+            Accessible.name: raiz.tituloLista !== "" ? raiz.tituloLista : raiz.textoBoton
             anchors.centerIn: parent
             width: Math.max(Escala.px(400), Math.min(capa.width - Escala.px(80), Escala.px(980)))
             height: tituloTexto.height + lista.height + Escala.px(56)
@@ -154,6 +159,8 @@ Item {
             ListView {
                 id: lista
                 objectName: "listaDesplegable"
+                Accessible.role: Accessible.List
+                Accessible.name: raiz.tituloLista !== "" ? raiz.tituloLista : raiz.textoBoton
                 x: Escala.px(16)
                 anchors.top: tituloTexto.bottom; anchors.topMargin: Escala.px(16)
                 width: tarjeta.width - Escala.px(32)
@@ -168,6 +175,10 @@ Item {
                     required property int index
                     readonly property bool vigente: modelData.valor === raiz.valor
                     objectName: raiz.prefijoFila + modelData.valor
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: modelData.texto + (modelData.aviso ? " " + modelData.aviso : "")
+                    Accessible.selectable: true
+                    Accessible.selected: vigente
                     width: ListView.view.width - Escala.px(18)
                     height: raiz.altoFila
                     radius: Escala.px(10)

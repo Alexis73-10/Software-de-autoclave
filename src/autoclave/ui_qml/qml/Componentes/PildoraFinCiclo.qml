@@ -14,6 +14,9 @@ import Autoclave.I18n
 Rectangle {
     id: raiz
 
+    Accessible.role: Accessible.Button
+    Accessible.name: texto
+
     property real escala: 1.0
     property string tipo: "alarmas"
     property int cantidad: 0

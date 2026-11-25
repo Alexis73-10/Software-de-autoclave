@@ -30,6 +30,8 @@ import Autoclave.PosicionCard
 // las unidades, el ciclo de `datos`, la visibilidad o quedan sin datos.
 Item {
     id: raiz
+    Accessible.role: Accessible.Chart
+    Accessible.name: I18n.t("ciclo.grafica", I18n.lang)
 
     property real escala: 1.0
 
@@ -321,6 +323,8 @@ Item {
     Rectangle {
         id: botonTiempos
         visible: !raiz.modoPantallaCompleta
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("ciclo.tiempos", I18n.lang)
         x: raiz.m(856 + raiz.dw); y: raiz.m(43); width: raiz.m(154); height: raiz.m(58)
         radius: raiz.m(6)
         color: Colores.fondoTarjeta
@@ -363,6 +367,8 @@ Item {
     // botón de pantalla completa
     Rectangle {
         visible: !raiz.modoPantallaCompleta
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("accesible.grafica_ciclo_pantalla_completa", I18n.lang)
         x: raiz.m(1037 + raiz.dw); y: raiz.m(43); width: raiz.m(58); height: raiz.m(58)
         radius: raiz.m(6)
         color: Colores.fondoTarjeta
@@ -379,6 +385,8 @@ Item {
     // botón CERRAR de la pantalla completa (PROVISIONAL: sin diseño; estilo del botón Tiempos)
     Rectangle {
         visible: raiz.modoPantallaCompleta
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
         x: raiz.m(885 + raiz.dw); y: raiz.m(43); width: raiz.m(210); height: raiz.m(58)
         radius: raiz.m(6)
         color: Colores.fondoTarjeta
@@ -744,6 +752,8 @@ Item {
     Item {
         id: lupa
         objectName: "lupaZoomGrafica"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("accesible.grafica_ciclo_restablecer_vista", I18n.lang)
         visible: raiz.zoomActivo
         x: raiz.m(1059 - 6 - 56 + raiz.dw); y: raiz.yArriba + raiz.m(6)
         width: raiz.m(56); height: width
@@ -927,6 +937,8 @@ Item {
     Rectangle {
         id: desplegable
         property bool abierto: false
+        Accessible.role: Accessible.List
+        Accessible.name: I18n.t("ciclo.tiempos", I18n.lang)
         visible: abierto && !raiz.modoPantallaCompleta
         x: botonTiempos.x + botonTiempos.width - width
         y: botonTiempos.y + botonTiempos.height + raiz.m(8)

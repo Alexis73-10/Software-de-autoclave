@@ -1,0 +1,28 @@
+{
+  "es": {
+    "barra_inferior_menu": "Barra de navegación",
+    "barra_inferior_menu_cerrar_sesion": "Cerrar sesión",
+    "barra_superior": "Barra superior",
+    "encabezado_menu": "Barra superior",
+    "campo_formulario_mostrar": "Mostrar contraseña",
+    "campo_formulario_ocultar": "Ocultar contraseña",
+    "calendario": "Calendario",
+    "grafica_ciclo_pantalla_completa": "Pantalla completa",
+    "grafica_ciclo_restablecer_vista": "Restablecer la vista",
+    "lista_ciclos": "Lista de ciclos",
+    "lista_ciclos_marcar_todos": "Marcar todos"
+  },
+  "en": {
+    "barra_inferior_menu": "Navigation bar",
+    "barra_inferior_menu_cerrar_sesion": "Log out",
+    "barra_superior": "Top bar",
+    "encabezado_menu": "Top bar",
+    "campo_formulario_mostrar": "Show password",
+    "campo_formulario_ocultar": "Hide password",
+    "calendario": "Calendar",
+    "grafica_ciclo_pantalla_completa": "Full screen",
+    "grafica_ciclo_restablecer_vista": "Reset view",
+    "lista_ciclos": "Cycle list",
+    "lista_ciclos_marcar_todos": "Select all"
+  }
+}

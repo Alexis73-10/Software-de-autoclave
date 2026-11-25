@@ -142,6 +142,8 @@ Item {
             font.pixelSize: Escala.fuente(30)
         }
         MouseArea {
+            Accessible.role: Accessible.Button
+            Accessible.name: campo.rotulo
             anchors.fill: parent
             anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
             enabled: campo.habilitado
@@ -155,6 +157,8 @@ Item {
     Rectangle {
         id: bandaError
         objectName: "errorMantenimiento"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
         visible: control.mensaje !== ""
         anchors.top: parent.top
         width: parent.width
@@ -241,6 +245,8 @@ Item {
         // ── O2f (tanda 6): calibración atmosférica e impresiones ────────────
         Rectangle {
             objectName: "mensajeImpresionMantenimiento"
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
             visible: impresiones.mensaje !== ""
             width: parent.width
             height: visible ? textoImpresion.implicitHeight + Escala.px(28) : 0
@@ -305,6 +311,8 @@ Item {
                     font.pixelSize: Escala.fuente(30)
                 }
                 MouseArea {
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t(accion.modelData.texto, I18n.lang)
                     anchors.fill: parent
                     anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                     enabled: accion.habilitado
@@ -371,6 +379,10 @@ Item {
                     required property string modelData
                     readonly property bool activo: modelData === raiz.tipoElegido
                     objectName: "tipo_" + modelData
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: I18n.t("opciones.mant_tipo_" + chip.modelData, I18n.lang)
+                    Accessible.checkable: true
+                    Accessible.checked: chip.activo
                     width: textoChip.implicitWidth + Escala.px(48)
                     height: Escala.px(80)
                     radius: Escala.px(40)
@@ -407,6 +419,8 @@ Item {
                 font.pixelSize: Escala.fuente(28)
             }
             MouseArea {
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("opciones.mant_registrar", I18n.lang)
                 anchors.fill: parent
                 anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                 enabled: parent.habilitado
@@ -468,6 +482,8 @@ Item {
                 font.pixelSize: Escala.fuente(28)
             }
             MouseArea {
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.t("opciones.mant_guardar_intervalos", I18n.lang)
                 anchors.fill: parent
                 anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                 enabled: parent.habilitado

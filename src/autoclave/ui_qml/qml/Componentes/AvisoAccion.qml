@@ -8,6 +8,8 @@ import Tema
 // DISEÑO PROVISIONAL: sin diseño del diseñador.
 Rectangle {
     id: raiz
+    Accessible.role: Accessible.AlertMessage
+    Accessible.name: texto
 
     property real escala: 1
     property string texto: ""

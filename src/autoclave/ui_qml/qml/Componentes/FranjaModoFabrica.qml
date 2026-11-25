@@ -12,6 +12,8 @@ import Autoclave.I18n
 Rectangle {
     id: raiz
     objectName: "franjaModoFabrica"
+    Accessible.role: Accessible.StaticText
+    Accessible.name: I18n.t("fabrica.franja", I18n.lang)
     property bool activa: false
 
     visible: activa

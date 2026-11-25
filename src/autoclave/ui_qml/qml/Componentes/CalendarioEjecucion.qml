@@ -18,6 +18,8 @@ import Autoclave.I18n
 // reportes.cal_ver_anio. Medidas con m() (convención D-18).
 Item {
     id: raiz
+    Accessible.role: Accessible.Grouping
+    Accessible.name: I18n.t("reportes.cal_titulo", I18n.lang)
 
     property real escala: 1
     property var calendario: ({})
@@ -85,6 +87,8 @@ Item {
             Rectangle {
                 id: botonAnio
                 objectName: "botonVerAnio"
+                Accessible.role: Accessible.Button
+                Accessible.name: raiz.tx("reportes.cal_ver_anio")
                 visible: raiz.puedeVerAnio && !raiz.vistaAnio
                 anchors.right: selector.left
                 anchors.rightMargin: raiz.m(16)

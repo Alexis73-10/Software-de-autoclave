@@ -1,11 +1,15 @@
 import QtQuick
 import Tema
+import Autoclave.I18n
 
 // Selector de segmentos de ancho igual (número de puertas, nivel de
 // enfriamiento). `opciones`: [{valor, etiqueta, habilitada}]. `valor` es el
 // elegido (-1 = ninguno). Solo avisa (`elegido`); la pantalla guarda el valor.
 Item {
     id: raiz
+
+    Accessible.role: Accessible.Grouping
+    Accessible.name: I18n.t("accesible.selector_segmentos", I18n.lang)
 
     property var opciones: []
     property int valor: -1
@@ -23,6 +27,10 @@ Item {
             delegate: Rectangle {
                 id: segmento
                 required property var modelData
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: modelData.etiqueta
+                Accessible.checkable: true
+                Accessible.checked: activo
                 required property int index
                 readonly property bool activo: modelData.valor === raiz.valor
                 readonly property bool libre: raiz.habilitado && modelData.habilitada !== false

@@ -63,6 +63,8 @@ Item {
                 required property var modelData
                 readonly property bool activo: modelData.valor === raiz.segmentoVisible
                 objectName: "segmentoAvanzadas_" + modelData.valor
+                Accessible.role: Accessible.PageTab
+                Accessible.name: I18n.t(seg.modelData.texto, I18n.lang)
                 width: selector.width / raiz._segmentos.length
                 height: selector.height
                 radius: Escala.px(8)

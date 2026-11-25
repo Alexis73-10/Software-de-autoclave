@@ -206,6 +206,8 @@ Item {
             font.pixelSize: Escala.fuente(22)
         }
         MouseArea {
+            Accessible.role: Accessible.Button
+            Accessible.name: boton.texto
             id: area
             anchors.fill: parent
             anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
@@ -308,6 +310,8 @@ Item {
     Rectangle {
         id: banda
         objectName: "bandaMensajeES"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
         visible: control.mensaje !== ""
         anchors.top: selector.bottom; anchors.topMargin: Escala.px(10)
         width: parent.width
