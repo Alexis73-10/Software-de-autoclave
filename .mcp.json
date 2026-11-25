@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sonda-ui": {
+      "command": "python",
+      "args": ["tools/sonda_ui/mcp_server.py"]
+    }
+  }
+}
