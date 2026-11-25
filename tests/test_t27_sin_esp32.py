@@ -33,6 +33,7 @@ CARPETAS_EXCEPTUADAS = (
     "docs/superpowers/",
     "docs/referencia/obsoleto/",  # obsoletos con cabecera
     "docs/versiones/",            # historial de versiones y anomalías
+    "docs/respaldos/",            # respaldos literales (stashes, worktrees; cierre_limpieza 25-nov)
     "src/logs/",                  # no versionado
 )
 # Generados y no versionados (también *.egg-info, ver _archivos).
