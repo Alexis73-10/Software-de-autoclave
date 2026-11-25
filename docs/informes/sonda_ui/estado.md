@@ -6,7 +6,7 @@ Rama `sonda-ui` (worktree `.claude/worktrees/sonda-ui`), desde `dev` 2cf5c314.
 |---|---|---|
 | Precondición (cierre_limpieza cerrado, dev limpio) | Hecho | — |
 | A. Diseño | Hecho | ver git log |
-| B. Sonda, sesión, CLI, buzón y pruebas | Pendiente | |
+| B. Sonda, sesión, CLI, buzón y pruebas | Hecho | ver git log |
 | C. MCP y skill | Pendiente | |
 | D. Accesibilidad | Pendiente | |
 | E. Verificación en vivo | Pendiente | |

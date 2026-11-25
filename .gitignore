@@ -62,3 +62,8 @@ docs/informes/**/*.log
 src/autoclave/cycles/user/fabrica_vistos.lst
 # Modo fábrica (DF-06): programas de fábrica borrados en FÁBRICA (la escribe el programa)
 src/autoclave/cycles/user/fabrica_borrados.lst
+# sonda de interacción con la UI (SUI, 25-nov): sesión, buzón y mandos del M31 simulado
+/_sonda_ui/
+/_sonda_buzon/
+/_rv_m31.json
+/_rv_detener.txt

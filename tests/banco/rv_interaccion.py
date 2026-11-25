@@ -32,10 +32,8 @@ import traceback
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-
-# controles que nunca se accionan (se reportan «no accionado por seguridad»)
-PROHIBIDOS = ("apagar", "reiniciar", "restaurar", "configurarModulo", "redModulo", "respaldo",
-              "instalacion", "fechaHora", "enviarCorreo", "botonEnviar")
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
 
 
 def _args():
@@ -64,10 +62,17 @@ os.environ.setdefault("AUTOCLAVE_REINICIO_PC", "0")
 SALIDA = Path(A.salida)
 SALIDA.mkdir(parents=True, exist_ok=True)
 
-from PySide6.QtCore import QPointF, Qt, qInstallMessageHandler  # noqa: E402
+from PySide6.QtCore import Qt, qInstallMessageHandler  # noqa: E402
 from PySide6.QtGui import QGuiApplication, QWindow  # noqa: E402
 from PySide6.QtQuick import QQuickItem, QQuickWindow  # noqa: E402,F401
 from PySide6.QtTest import QTest  # noqa: E402
+
+# SUI (25-nov): la lógica del árbol de ítems vive en tools/sonda_ui/arbol.py,
+# compartida con la sonda; el comportamiento del arnés no cambia
+from tools.sonda_ui import arbol  # noqa: E402
+
+# controles que nunca se accionan (se reportan «no accionado por seguridad»)
+PROHIBIDOS = arbol.PROHIBIDOS_RV
 
 AVISOS = []
 
@@ -107,17 +112,10 @@ class Arnes:
 
     # búsqueda
     def items(self, raiz=None):
-        pila = [raiz or self.v.contentItem()]
-        while pila:
-            it = pila.pop()
-            yield it
-            pila.extend(it.childItems())
+        return arbol.items(raiz or self.v.contentItem())
 
     def visible(self, it):
-        if not it.isVisible() or it.opacity() <= 0.01 or it.width() <= 0 or it.height() <= 0:
-            return False
-        c = it.mapToScene(QPointF(it.width() / 2, it.height() / 2))
-        return 0 <= c.x() <= A.ancho and 0 <= c.y() <= A.alto
+        return arbol.visible(it, A.ancho, A.alto)
 
     def buscar(self, nombre=None, texto=None, prefijo=None, todos=False):
         hallados = []
@@ -161,46 +159,13 @@ class Arnes:
 
     # ítem que recibe el toque en (x, y): el más alto que acepta botones
     def receptor(self, x, y):
-        def rec(it):
-            hijos = sorted(it.childItems(), key=lambda h: h.z())
-            for h in reversed(hijos):
-                if not h.isVisible() or h.opacity() <= 0.01 or not h.isEnabled():
-                    continue
-                p = h.mapFromScene(QPointF(x, y))
-                if h.clip() and not h.contains(p):
-                    continue
-                r = rec(h)
-                if r is not None:
-                    return r
-                if h.contains(p) and h.acceptedMouseButtons() != Qt.NoButton:
-                    return h
-            return None
-        return rec(self.v.contentItem())
+        return arbol.receptor(self.v.contentItem(), x, y)
 
     def _relacionados(self, a, b):
-        # una MouseArea hermana que cubre el control (patrón de los campos) cuenta
-        # como del control: se compara contra el subárbol del padre del control
-        if a.parentItem() is not None:
-            x = b
-            while x is not None:
-                if x == a.parentItem():
-                    return True
-                x = x.parentItem()
-        x = b
-        while x is not None:
-            if x == a:
-                return True
-            x = x.parentItem()
-        x = a
-        while x is not None:
-            if x == b:
-                return True
-            x = x.parentItem()
-        return False
+        return arbol.relacionados(a, b)
 
     def centro(self, it):
-        p = it.mapToScene(QPointF(it.width() / 2, it.height() / 2))
-        return p.x(), p.y()
+        return arbol.centro(it)
 
     # acciones
     def tocar(self, it, nombre_paso=None):
@@ -215,11 +180,7 @@ class Arnes:
         if r is not None and not self._relacionados(it, r):
             self.nota(f"toque_desviado: centro de {on or it.property('text')} lo recibe "
                       f"{type(r).__name__}:{r.objectName()} (padre {r.parentItem().objectName() if r.parentItem() else ''})")
-        pt = QPointF(x, y).toPoint()
-        QTest.mousePress(self.v, Qt.LeftButton, Qt.NoModifier, pt)
-        QTest.qWait(60)
-        QTest.mouseRelease(self.v, Qt.LeftButton, Qt.NoModifier, pt)
-        QTest.qWait(500)
+        arbol.presionar_soltar(self.v, x, y)
         return True
 
     def tocar_en(self, x, y, descripcion=""):
@@ -227,51 +188,19 @@ class Arnes:
         r = self.receptor(x, y)
         if r is None:
             self.nota(f"toque en ({x},{y}) {descripcion}: ningún ítem acepta el toque")
-        pt = QPointF(x, y).toPoint()
-        QTest.mousePress(self.v, Qt.LeftButton, Qt.NoModifier, pt)
-        QTest.qWait(60)
-        QTest.mouseRelease(self.v, Qt.LeftButton, Qt.NoModifier, pt)
-        QTest.qWait(500)
+        arbol.presionar_soltar(self.v, x, y)
 
     def arrastrar(self, it, dx, dy=0, pasos=20, soltar=True):
         x, y = self.centro(it)
-        p0 = QPointF(x, y).toPoint()
-        QTest.mousePress(self.v, Qt.LeftButton, Qt.NoModifier, p0)
-        for i in range(1, pasos + 1):
-            QTest.mouseMove(self.v, QPointF(x + dx * i / pasos, y + dy * i / pasos).toPoint())
-            QTest.qWait(25)
-        if soltar:
-            QTest.mouseRelease(self.v, Qt.LeftButton, Qt.NoModifier,
-                               QPointF(x + dx, y + dy).toPoint())
-        QTest.qWait(700)
+        arbol.arrastrar(self.v, x, y, dx, dy, pasos=pasos, soltar=soltar)
 
     def _tecla(self, ch):
-        for it in self.items():
-            t = it.property("texto")
-            if isinstance(t, str) and len(t) == 1 and t.lower() == ch.lower() and self.visible(it):
-                return it
-        return None
+        return arbol.tecla(self.v.contentItem(), ch, A.ancho, A.alto)
 
     def teclear(self, texto):
         """Escribe con el teclado en pantalla: busca la tecla por su texto; si no
         está, cambia de capa (?123/ABC); si la mayúscula no coincide, toca Aa."""
-        for ch in texto:
-            if ch == " ":
-                self.tocar(self.buscar(nombre="teclaEspacio"))
-                continue
-            tecla = self._tecla(ch)
-            if tecla is None and self.buscar(nombre="teclaCapa") is not None:
-                self.tocar(self.buscar(nombre="teclaCapa"))
-                tecla = self._tecla(ch)
-            if tecla is None:
-                vistas = sorted({it.property("texto") for it in self.items()
-                                 if isinstance(it.property("texto"), str) and self.visible(it)})
-                self.nota(f"sin tecla para {ch!r}; visibles {vistas[:40]}")
-                continue
-            if ch.isalpha() and tecla.property("texto") != ch and self.buscar(nombre="teclaAa") is not None:
-                self.tocar(self.buscar(nombre="teclaAa"))
-                tecla = self._tecla(ch) or tecla
-            self.tocar(tecla)
+        arbol.teclear(self.v.contentItem(), texto, A.ancho, A.alto, self.tocar, self.nota)
 
     def nota(self, texto):
         self.registro.append({"flujo": self.flujo, "paso": self.n, "nota": texto})
