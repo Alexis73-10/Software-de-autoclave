@@ -1,0 +1,98 @@
+[
+  {
+    "caso": "sin QT_QPA_FONTDIR",
+    "codigo_salida": 0,
+    "resultado": {
+      "QT_QPA_FONTDIR": null,
+      "n_familias": 1,
+      "add_application_font": [
+        {
+          "archivo": "Montserrat-Bold.otf",
+          "id": 0
+        },
+        {
+          "archivo": "Montserrat-Light.otf",
+          "id": 1
+        },
+        {
+          "archivo": "Montserrat-Medium.otf",
+          "id": 2
+        },
+        {
+          "archivo": "Montserrat-Regular.otf",
+          "id": 3
+        },
+        {
+          "archivo": "Montserrat-SemiBold.otf",
+          "id": 4
+        }
+      ],
+      "familias": {
+        "Montserrat": {
+          "en_base": true,
+          "qfontinfo_family": "Montserrat",
+          "ancho_px": 256.0
+        },
+        "Tahoma": {
+          "en_base": false,
+          "qfontinfo_family": "Montserrat",
+          "ancho_px": 256.0
+        },
+        "Consolas": {
+          "en_base": false,
+          "qfontinfo_family": "Montserrat",
+          "ancho_px": 256.0
+        }
+      }
+    },
+    "avisos_qt": []
+  },
+  {
+    "caso": "con QT_QPA_FONTDIR",
+    "codigo_salida": 0,
+    "resultado": {
+      "QT_QPA_FONTDIR": "C:\\WINDOWS\\Fonts",
+      "n_familias": 297,
+      "add_application_font": [
+        {
+          "archivo": "Montserrat-Bold.otf",
+          "id": 0
+        },
+        {
+          "archivo": "Montserrat-Light.otf",
+          "id": 1
+        },
+        {
+          "archivo": "Montserrat-Medium.otf",
+          "id": 2
+        },
+        {
+          "archivo": "Montserrat-Regular.otf",
+          "id": 3
+        },
+        {
+          "archivo": "Montserrat-SemiBold.otf",
+          "id": 4
+        }
+      ],
+      "familias": {
+        "Montserrat": {
+          "en_base": true,
+          "qfontinfo_family": "Montserrat",
+          "ancho_px": 256.0
+        },
+        "Tahoma": {
+          "en_base": true,
+          "qfontinfo_family": "Tahoma",
+          "ancho_px": 236.0
+        },
+        "Consolas": {
+          "en_base": true,
+          "qfontinfo_family": "Consolas",
+          "ancho_px": 294.0
+        }
+      }
+    },
+    "avisos_qt": []
+  }
+]

@@ -1,0 +1,240 @@
+{
+ "1200x1920_es/resumen_claro.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {
+   "b_ciclo_pantalla_completa": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Temperatura de referencia",
+        "tipo": "texto",
+        "rect": [
+         445,
+         134,
+         265,
+         20
+        ]
+       },
+       "b": {
+        "clase": "Texto",
+        "obj": "",
+        "texto": "23 nov  -  2026",
+        "tipo": "texto",
+        "rect": [
+         513,
+         118,
+         174,
+         26
+        ]
+       },
+       "area": 1658,
+       "zona": [
+        513,
+        134,
+        174,
+        10
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Temperatura de referencia",
+        "tipo": "texto",
+        "rect": [
+         445,
+         134,
+         265,
+         20
+        ]
+       },
+       "b": {
+        "clase": "Texto",
+        "obj": "",
+        "texto": "23 nov  -  2026",
+        "tipo": "texto",
+        "rect": [
+         507,
+         119,
+         186,
+         26
+        ]
+       },
+       "area": 2052,
+       "zona": [
+        507,
+        134,
+        186,
+        11
+       ]
+      }
+     ]
+    }
+   },
+   "e_main_sin_conexion": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Sin conexión con el equipo: no se pueden",
+        "tipo": "texto",
+        "rect": [
+         203,
+         43,
+         794,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "03:29",
+        "tipo": "texto",
+        "rect": [
+         458,
+         21,
+         283,
+         97
+        ]
+       },
+       "area": 7358,
+       "zona": [
+        458,
+        43,
+        283,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "cuentaRegresivaSesion",
+        "texto": "La sesión se cerrará en 0:12 si no vuelv",
+        "tipo": "texto",
+        "rect": [
+         301,
+         81,
+         598,
+         24
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "03:29",
+        "tipo": "texto",
+        "rect": [
+         458,
+         21,
+         283,
+         97
+        ]
+       },
+       "area": 6792,
+       "zona": [
+        458,
+        81,
+        283,
+        24
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Sin conexión con el equipo: no se pueden",
+        "tipo": "texto",
+        "rect": [
+         203,
+         43,
+         794,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "04:28",
+        "tipo": "texto",
+        "rect": [
+         459,
+         25,
+         280,
+         97
+        ]
+       },
+       "area": 7280,
+       "zona": [
+        459,
+        43,
+        280,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "cuentaRegresivaSesion",
+        "texto": "La sesión se cerrará en 0:12 si no vuelv",
+        "tipo": "texto",
+        "rect": [
+         301,
+         81,
+         598,
+         24
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "04:28",
+        "tipo": "texto",
+        "rect": [
+         459,
+         25,
+         280,
+         97
+        ]
+       },
+       "area": 6720,
+       "zona": [
+        459,
+        81,
+        280,
+        24
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "totales": {
+   "nuevo": {
+    "problemas": 37,
+    "fuera": 24,
+    "solapes": 34
+   },
+   "base": {
+    "problemas": 37,
+    "fuera": 24,
+    "solapes": 34
+   }
+  }
+ }
+}

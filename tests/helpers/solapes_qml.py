@@ -195,7 +195,12 @@ from PySide6.QtTest import QTest
 from PySide6.QtQuick import QQuickWindow  # noqa: F401
 sys.path.insert(0, sys.argv[3])
 from tests.helpers.solapes_qml import FUNCION_SOLAPES, ANIMADOS, INSIGNIAS
+# FOF: importar app fija QT_QPA_FONTDIR en offscreen (Windows) antes de crear
+# la QGuiApplication; _cargar_fuentes() agrega Montserrat
+from autoclave.ui_qml.app import _cargar_fuentes, fuentes_faltantes
 app = QGuiApplication([])
+_cargar_fuentes()
+print("FUENTES_FALTANTES=" + json.dumps(fuentes_faltantes()))
 eng = QQmlApplicationEngine()
 eng.loadData(sys.argv[1].encode("utf-8"), QUrl.fromLocalFile(sys.argv[2] + "/_rv.qml"))
 win = eng.rootObjects()[0]
@@ -222,6 +227,12 @@ def revisar_qml(qml: str, carpeta: str) -> list:
     env = {**os.environ, "QT_QPA_PLATFORM": "offscreen"}
     p = subprocess.run([sys.executable, "-X", "utf8", "-c", _GUION, qml, carpeta, raiz],
                        capture_output=True, text=True, encoding="utf-8", env=env, timeout=120)
+    faltantes = []
+    for linea in p.stdout.splitlines():
+        if linea.startswith("FUENTES_FALTANTES="):
+            faltantes = json.loads(linea[len("FUENTES_FALTANTES="):])
+    # FOF: con fuentes faltantes la tinta de los textos se mide con otra letra
+    assert not faltantes, f"fuentes faltantes {faltantes}: la revisión de solapes no es válida"
     for linea in p.stdout.splitlines():
         if linea.startswith("SOLAPES="):
             return json.loads(linea[len("SOLAPES="):])

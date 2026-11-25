@@ -73,7 +73,10 @@ AVISOS = []
 
 
 def _manejador(tipo, contexto, texto):
-    if "Binding loop" in texto or "QFontDatabase" in texto or "no longer ships fonts" in texto:
+    # FOF: ya no se filtra «QFontDatabase: Cannot find font directory ... Qt no
+    # longer ships fonts»; con QT_QPA_FONTDIR fijado por app.py no aparece y,
+    # si vuelve, debe verse en los avisos
+    if "Binding loop" in texto:
         return
     AVISOS.append(texto)
 
@@ -307,6 +310,13 @@ def ejecutar_flujos(app):
     ventana = [w for w in QGuiApplication.topLevelWindows() if isinstance(w, QQuickWindow)][0]
     h = Arnes(ventana)
     QTest.qWait(1500)
+    # FOF: app.main() ya cargó Montserrat; con familias faltantes los textos se
+    # miden y dibujan con otra letra y la revisión no es válida
+    from autoclave.ui_qml.app import fuentes_faltantes
+    faltantes = fuentes_faltantes()
+    (SALIDA / "fuentes.json").write_text(json.dumps({"fuentes_faltantes": faltantes}), encoding="utf-8")
+    if faltantes:
+        print(f"AVISO: fuentes faltantes {faltantes}; la revisión NO es válida", file=sys.stderr)
     if A.espejo:
         disparo = SALIDA / "_disparo"
         disparo.mkdir(exist_ok=True)
@@ -330,10 +340,13 @@ def ejecutar_flujos(app):
         except Exception:  # noqa: BLE001
             h.nota("excepción del arnés: " + traceback.format_exc()[-800:])
             h.captura("excepcion", ok=False)
+        registro = [r for r in h.registro if r["flujo"] == h.flujo]
+        if faltantes:
+            registro.insert(0, {"flujo": h.flujo, "fuentes_faltantes": faltantes,
+                                "nota": "revisión NO válida: fuentes faltantes"})
         (SALIDA / f"registro_{h.flujo}.json").write_text(
-            json.dumps([r for r in h.registro if r["flujo"] == h.flujo], ensure_ascii=False, indent=1),
-            encoding="utf-8")
-    return 0
+            json.dumps(registro, ensure_ascii=False, indent=1), encoding="utf-8")
+    return 1 if faltantes else 0
 
 
 QGuiApplication.exec = lambda self: ejecutar_flujos(self)

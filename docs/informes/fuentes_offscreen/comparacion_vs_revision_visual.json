@@ -1,0 +1,6204 @@
+{
+ "1024x1638/resumen_i4_en.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {},
+  "totales": {
+   "nuevo": {
+    "problemas": 0,
+    "solapes": 0
+   },
+   "base": {
+    "problemas": 0,
+    "solapes": 0
+   }
+  }
+ },
+ "1024x1638/resumen_i4_es.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {},
+  "totales": {
+   "nuevo": {
+    "problemas": 0,
+    "solapes": 0
+   },
+   "base": {
+    "problemas": 0,
+    "solapes": 0
+   }
+  }
+ },
+ "1200x1920_en/resumen_claro.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {
+   "b_ciclo_pantalla_completa": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Reference temperature",
+        "tipo": "texto",
+        "rect": [
+         433,
+         134,
+         234,
+         20
+        ]
+       },
+       "b": {
+        "clase": "Texto",
+        "obj": "",
+        "texto": "23 Nov  -  2026",
+        "tipo": "texto",
+        "rect": [
+         512,
+         118,
+         177,
+         26
+        ]
+       },
+       "area": 1479,
+       "zona": [
+        512,
+        134,
+        155,
+        10
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Reference temperature",
+        "tipo": "texto",
+        "rect": [
+         433,
+         134,
+         234,
+         20
+        ]
+       },
+       "b": {
+        "clase": "Texto",
+        "obj": "",
+        "texto": "19 Nov  -  2026",
+        "tipo": "texto",
+        "rect": [
+         508,
+         119,
+         184,
+         26
+        ]
+       },
+       "area": 1750,
+       "zona": [
+        508,
+        134,
+        159,
+        11
+       ]
+      }
+     ]
+    }
+   },
+   "menu_historial_destino": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         417,
+         694,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         659,
+         1035,
+         76
+        ]
+       },
+       "area": 11040,
+       "zona": [
+        417,
+        694,
+        368,
+        30
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         417,
+         694,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         585,
+         684,
+         199,
+         24
+        ]
+       },
+       "area": 2787,
+       "zona": [
+        585,
+        694,
+        199,
+        14
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         417,
+         694,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         471,
+         684,
+         53,
+         24
+        ]
+       },
+       "area": 742,
+       "zona": [
+        471,
+        694,
+        53,
+        14
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "resultado_2829",
+        "texto": "Failed",
+        "tipo": "texto",
+        "rect": [
+         889,
+         837,
+         76,
+         24
+        ]
+       },
+       "area": 1781,
+       "zona": [
+        889,
+        837,
+        76,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         585,
+         837,
+         241,
+         24
+        ]
+       },
+       "area": 5647,
+       "zona": [
+        585,
+        837,
+        241,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "2829",
+        "tipo": "texto",
+        "rect": [
+         167,
+         837,
+         59,
+         24
+        ]
+       },
+       "area": 147,
+       "zona": [
+        219,
+        837,
+        6,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         471,
+         837,
+         67,
+         24
+        ]
+       },
+       "area": 1570,
+       "zona": [
+        471,
+        837,
+        67,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         837,
+         122,
+         24
+        ]
+       },
+       "area": 2858,
+       "zona": [
+        290,
+        837,
+        122,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "resultado_2830",
+        "texto": "Cancelled",
+        "tipo": "texto",
+        "rect": [
+         889,
+         760,
+         124,
+         24
+        ]
+       },
+       "area": 2217,
+       "zona": [
+        889,
+        760,
+        92,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "02 · Instrumental 134",
+        "tipo": "texto",
+        "rect": [
+         585,
+         760,
+         248,
+         24
+        ]
+       },
+       "area": 5952,
+       "zona": [
+        585,
+        760,
+        248,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "2830",
+        "tipo": "texto",
+        "rect": [
+         167,
+         760,
+         60,
+         24
+        ]
+       },
+       "area": 175,
+       "zona": [
+        219,
+        760,
+        7,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "10:05",
+        "tipo": "texto",
+        "rect": [
+         471,
+         760,
+         60,
+         24
+        ]
+       },
+       "area": 1440,
+       "zona": [
+        471,
+        760,
+        60,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         760,
+         122,
+         24
+        ]
+       },
+       "area": 2928,
+       "zona": [
+        290,
+        760,
+        122,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Administrativo",
+        "tipo": "texto",
+        "rect": [
+         251,
+         775,
+         201,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         735,
+         1035,
+         76
+        ]
+       },
+       "area": 5226,
+       "zona": [
+        251,
+        775,
+        201,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Administrativo",
+        "tipo": "texto",
+        "rect": [
+         251,
+         775,
+         201,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         760,
+         122,
+         24
+        ]
+       },
+       "area": 1182,
+       "zona": [
+        290,
+        775,
+        122,
+        10
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "ventasmantenimiento.especifika@gmail.com",
+        "tipo": "texto",
+        "rect": [
+         251,
+         810,
+         497,
+         22
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         811,
+         1035,
+         76
+        ]
+       },
+       "area": 10471,
+       "zona": [
+        251,
+        811,
+        497,
+        21
+       ]
+      }
+     ],
+     "desaparecen": []
+    }
+   },
+   "reportes_correo": {
+    "fuera": {
+     "nuevos": [],
+     "desaparecen": [
+      {
+       "obj": "seccionMantenimiento|",
+       "x": 54,
+       "y": -33,
+       "w": 352,
+       "h": 1506
+      },
+      {
+       "obj": "seccionAlarmas|",
+       "x": 422,
+       "y": -33,
+       "w": 352,
+       "h": 1506
+      },
+      {
+       "obj": "seccionOperadores|",
+       "x": 791,
+       "y": -33,
+       "w": 352,
+       "h": 1506
+      }
+     ]
+    }
+   },
+   "e_main_sin_conexion": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "No connection with the equipment: change",
+        "tipo": "texto",
+        "rect": [
+         185,
+         43,
+         830,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "03:43",
+        "tipo": "texto",
+        "rect": [
+         458,
+         21,
+         283,
+         97
+        ]
+       },
+       "area": 7358,
+       "zona": [
+        458,
+        43,
+        283,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "cuentaRegresivaSesion",
+        "texto": "The session will close in 0:12 if the co",
+        "tipo": "texto",
+        "rect": [
+         246,
+         81,
+         708,
+         24
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "03:43",
+        "tipo": "texto",
+        "rect": [
+         458,
+         21,
+         283,
+         97
+        ]
+       },
+       "area": 6792,
+       "zona": [
+        458,
+        81,
+        283,
+        24
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "No connection with the equipment: change",
+        "tipo": "texto",
+        "rect": [
+         185,
+         43,
+         830,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "20:53",
+        "tipo": "texto",
+        "rect": [
+         468,
+         25,
+         262,
+         97
+        ]
+       },
+       "area": 6812,
+       "zona": [
+        468,
+        43,
+        262,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "cuentaRegresivaSesion",
+        "texto": "The session will close in 0:12 if the co",
+        "tipo": "texto",
+        "rect": [
+         246,
+         81,
+         708,
+         24
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "20:53",
+        "tipo": "texto",
+        "rect": [
+         468,
+         25,
+         262,
+         97
+        ]
+       },
+       "area": 6288,
+       "zona": [
+        468,
+        81,
+        262,
+        24
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "totales": {
+   "nuevo": {
+    "problemas": 27,
+    "fuera": 24,
+    "solapes": 34
+   },
+   "base": {
+    "problemas": 27,
+    "fuera": 27,
+    "solapes": 18
+   }
+  }
+ },
+ "1200x1920_en/resumen_oscuro.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {
+   "intro": {
+    "solapes": {
+     "nuevos": [],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickImage",
+        "obj": "",
+        "texto": "",
+        "tipo": "imagen",
+        "rect": [
+         660,
+         558,
+         168,
+         336
+        ]
+       },
+       "b": {
+        "clase": "QQuickImage",
+        "obj": "",
+        "texto": "",
+        "tipo": "imagen",
+        "rect": [
+         540,
+         535,
+         168,
+         336
+        ]
+       },
+       "area": 15060,
+       "zona": [
+        660,
+        558,
+        48,
+        314
+       ]
+      }
+     ]
+    }
+   },
+   "menu_historial_destino": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         417,
+         694,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         659,
+         1035,
+         76
+        ]
+       },
+       "area": 11040,
+       "zona": [
+        417,
+        694,
+        368,
+        30
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         417,
+         694,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         585,
+         684,
+         199,
+         24
+        ]
+       },
+       "area": 2787,
+       "zona": [
+        585,
+        694,
+        199,
+        14
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         417,
+         694,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         471,
+         684,
+         53,
+         24
+        ]
+       },
+       "area": 742,
+       "zona": [
+        471,
+        694,
+        53,
+        14
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "resultado_2829",
+        "texto": "Failed",
+        "tipo": "texto",
+        "rect": [
+         889,
+         837,
+         76,
+         24
+        ]
+       },
+       "area": 1781,
+       "zona": [
+        889,
+        837,
+        76,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         585,
+         837,
+         241,
+         24
+        ]
+       },
+       "area": 5647,
+       "zona": [
+        585,
+        837,
+        241,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "2829",
+        "tipo": "texto",
+        "rect": [
+         167,
+         837,
+         59,
+         24
+        ]
+       },
+       "area": 147,
+       "zona": [
+        219,
+        837,
+        6,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         471,
+         837,
+         67,
+         24
+        ]
+       },
+       "area": 1570,
+       "zona": [
+        471,
+        837,
+        67,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         837,
+         122,
+         24
+        ]
+       },
+       "area": 2858,
+       "zona": [
+        290,
+        837,
+        122,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "resultado_2830",
+        "texto": "Cancelled",
+        "tipo": "texto",
+        "rect": [
+         889,
+         760,
+         124,
+         24
+        ]
+       },
+       "area": 2217,
+       "zona": [
+        889,
+        760,
+        92,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "02 · Instrumental 134",
+        "tipo": "texto",
+        "rect": [
+         585,
+         760,
+         248,
+         24
+        ]
+       },
+       "area": 5952,
+       "zona": [
+        585,
+        760,
+        248,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "2830",
+        "tipo": "texto",
+        "rect": [
+         167,
+         760,
+         60,
+         24
+        ]
+       },
+       "area": 175,
+       "zona": [
+        219,
+        760,
+        7,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "10:05",
+        "tipo": "texto",
+        "rect": [
+         471,
+         760,
+         60,
+         24
+        ]
+       },
+       "area": 1440,
+       "zona": [
+        471,
+        760,
+        60,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         760,
+         122,
+         24
+        ]
+       },
+       "area": 2928,
+       "zona": [
+        290,
+        760,
+        122,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Administrativo",
+        "tipo": "texto",
+        "rect": [
+         251,
+         775,
+         201,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         735,
+         1035,
+         76
+        ]
+       },
+       "area": 5226,
+       "zona": [
+        251,
+        775,
+        201,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Administrativo",
+        "tipo": "texto",
+        "rect": [
+         251,
+         775,
+         201,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         760,
+         122,
+         24
+        ]
+       },
+       "area": 1182,
+       "zona": [
+        290,
+        775,
+        122,
+        10
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "ventasmantenimiento.especifika@gmail.com",
+        "tipo": "texto",
+        "rect": [
+         251,
+         810,
+         497,
+         22
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         811,
+         1035,
+         76
+        ]
+       },
+       "area": 10471,
+       "zona": [
+        251,
+        811,
+        497,
+        21
+       ]
+      }
+     ],
+     "desaparecen": []
+    }
+   },
+   "reportes_correo": {
+    "fuera": {
+     "nuevos": [],
+     "desaparecen": [
+      {
+       "obj": "seccionMantenimiento|",
+       "x": 54,
+       "y": -33,
+       "w": 352,
+       "h": 1506
+      },
+      {
+       "obj": "seccionAlarmas|",
+       "x": 422,
+       "y": -33,
+       "w": 352,
+       "h": 1506
+      },
+      {
+       "obj": "seccionOperadores|",
+       "x": 791,
+       "y": -33,
+       "w": 352,
+       "h": 1506
+      }
+     ]
+    }
+   }
+  },
+  "totales": {
+   "nuevo": {
+    "problemas": 27,
+    "fuera": 24,
+    "solapes": 16
+   },
+   "base": {
+    "problemas": 27,
+    "fuera": 27,
+    "solapes": 1
+   }
+  }
+ },
+ "1200x1920_es/resumen_claro.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {
+   "b_ciclo_pantalla_completa": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Temperatura de referencia",
+        "tipo": "texto",
+        "rect": [
+         445,
+         134,
+         265,
+         20
+        ]
+       },
+       "b": {
+        "clase": "Texto",
+        "obj": "",
+        "texto": "23 nov  -  2026",
+        "tipo": "texto",
+        "rect": [
+         513,
+         118,
+         174,
+         26
+        ]
+       },
+       "area": 1658,
+       "zona": [
+        513,
+        134,
+        174,
+        10
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Temperatura de referencia",
+        "tipo": "texto",
+        "rect": [
+         445,
+         134,
+         265,
+         20
+        ]
+       },
+       "b": {
+        "clase": "Texto",
+        "obj": "",
+        "texto": "19 nov  -  2026",
+        "tipo": "texto",
+        "rect": [
+         510,
+         119,
+         181,
+         26
+        ]
+       },
+       "area": 1996,
+       "zona": [
+        510,
+        134,
+        181,
+        11
+       ]
+      }
+     ]
+    }
+   },
+   "menu_historial_destino": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         486,
+         694,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         659,
+         1035,
+         76
+        ]
+       },
+       "area": 6870,
+       "zona": [
+        486,
+        694,
+        229,
+        30
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         486,
+         694,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         585,
+         684,
+         199,
+         24
+        ]
+       },
+       "area": 1820,
+       "zona": [
+        585,
+        694,
+        130,
+        14
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         486,
+         694,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         471,
+         684,
+         53,
+         24
+        ]
+       },
+       "area": 531,
+       "zona": [
+        486,
+        694,
+        38,
+        14
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "resultado_2829",
+        "texto": "Fallo",
+        "tipo": "texto",
+        "rect": [
+         889,
+         837,
+         60,
+         24
+        ]
+       },
+       "area": 1406,
+       "zona": [
+        889,
+        837,
+        60,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         585,
+         837,
+         241,
+         24
+        ]
+       },
+       "area": 5647,
+       "zona": [
+        585,
+        837,
+        241,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "2829",
+        "tipo": "texto",
+        "rect": [
+         167,
+         837,
+         59,
+         24
+        ]
+       },
+       "area": 147,
+       "zona": [
+        219,
+        837,
+        6,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         471,
+         837,
+         67,
+         24
+        ]
+       },
+       "area": 1570,
+       "zona": [
+        471,
+        837,
+        67,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         837,
+         122,
+         24
+        ]
+       },
+       "area": 2858,
+       "zona": [
+        290,
+        837,
+        122,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "resultado_2830",
+        "texto": "Cancelado",
+        "tipo": "texto",
+        "rect": [
+         889,
+         760,
+         133,
+         24
+        ]
+       },
+       "area": 2217,
+       "zona": [
+        889,
+        760,
+        92,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "02 · Instrumental 134",
+        "tipo": "texto",
+        "rect": [
+         585,
+         760,
+         248,
+         24
+        ]
+       },
+       "area": 5952,
+       "zona": [
+        585,
+        760,
+        248,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "2830",
+        "tipo": "texto",
+        "rect": [
+         167,
+         760,
+         60,
+         24
+        ]
+       },
+       "area": 175,
+       "zona": [
+        219,
+        760,
+        7,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "10:05",
+        "tipo": "texto",
+        "rect": [
+         471,
+         760,
+         60,
+         24
+        ]
+       },
+       "area": 1440,
+       "zona": [
+        471,
+        760,
+        60,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         760,
+         122,
+         24
+        ]
+       },
+       "area": 2928,
+       "zona": [
+        290,
+        760,
+        122,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Administrativo",
+        "tipo": "texto",
+        "rect": [
+         251,
+         775,
+         201,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         735,
+         1035,
+         76
+        ]
+       },
+       "area": 5226,
+       "zona": [
+        251,
+        775,
+        201,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Administrativo",
+        "tipo": "texto",
+        "rect": [
+         251,
+         775,
+         201,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         760,
+         122,
+         24
+        ]
+       },
+       "area": 1182,
+       "zona": [
+        290,
+        775,
+        122,
+        10
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "ventasmantenimiento.especifika@gmail.com",
+        "tipo": "texto",
+        "rect": [
+         251,
+         810,
+         497,
+         22
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         811,
+         1035,
+         76
+        ]
+       },
+       "area": 10471,
+       "zona": [
+        251,
+        811,
+        497,
+        21
+       ]
+      }
+     ],
+     "desaparecen": []
+    }
+   },
+   "reportes_correo": {
+    "fuera": {
+     "nuevos": [],
+     "desaparecen": [
+      {
+       "obj": "seccionMantenimiento|",
+       "x": 54,
+       "y": -38,
+       "w": 352,
+       "h": 1511
+      },
+      {
+       "obj": "seccionAlarmas|",
+       "x": 422,
+       "y": -38,
+       "w": 352,
+       "h": 1511
+      },
+      {
+       "obj": "seccionOperadores|",
+       "x": 791,
+       "y": -38,
+       "w": 352,
+       "h": 1511
+      }
+     ]
+    }
+   },
+   "e_main_sin_conexion": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Sin conexión con el equipo: no se pueden",
+        "tipo": "texto",
+        "rect": [
+         203,
+         43,
+         794,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "03:29",
+        "tipo": "texto",
+        "rect": [
+         458,
+         21,
+         283,
+         97
+        ]
+       },
+       "area": 7358,
+       "zona": [
+        458,
+        43,
+        283,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "cuentaRegresivaSesion",
+        "texto": "La sesión se cerrará en 0:12 si no vuelv",
+        "tipo": "texto",
+        "rect": [
+         301,
+         81,
+         598,
+         24
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "03:29",
+        "tipo": "texto",
+        "rect": [
+         458,
+         21,
+         283,
+         97
+        ]
+       },
+       "area": 6792,
+       "zona": [
+        458,
+        81,
+        283,
+        24
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Sin conexión con el equipo: no se pueden",
+        "tipo": "texto",
+        "rect": [
+         203,
+         43,
+         794,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "20:53",
+        "tipo": "texto",
+        "rect": [
+         468,
+         25,
+         262,
+         97
+        ]
+       },
+       "area": 6812,
+       "zona": [
+        468,
+        43,
+        262,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "cuentaRegresivaSesion",
+        "texto": "La sesión se cerrará en 0:12 si no vuelv",
+        "tipo": "texto",
+        "rect": [
+         301,
+         81,
+         598,
+         24
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "20:53",
+        "tipo": "texto",
+        "rect": [
+         468,
+         25,
+         262,
+         97
+        ]
+       },
+       "area": 6288,
+       "zona": [
+        468,
+        81,
+        262,
+        24
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "totales": {
+   "nuevo": {
+    "problemas": 37,
+    "fuera": 24,
+    "solapes": 34
+   },
+   "base": {
+    "problemas": 37,
+    "fuera": 27,
+    "solapes": 18
+   }
+  }
+ },
+ "1200x1920_es/resumen_oscuro.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {
+   "intro": {
+    "solapes": {
+     "nuevos": [],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickImage",
+        "obj": "",
+        "texto": "",
+        "tipo": "imagen",
+        "rect": [
+         660,
+         558,
+         168,
+         336
+        ]
+       },
+       "b": {
+        "clase": "QQuickImage",
+        "obj": "",
+        "texto": "",
+        "tipo": "imagen",
+        "rect": [
+         540,
+         536,
+         168,
+         336
+        ]
+       },
+       "area": 15038,
+       "zona": [
+        660,
+        558,
+        48,
+        313
+       ]
+      }
+     ]
+    }
+   },
+   "menu_historial_destino": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         486,
+         694,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         659,
+         1035,
+         76
+        ]
+       },
+       "area": 6870,
+       "zona": [
+        486,
+        694,
+        229,
+        30
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         486,
+         694,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         585,
+         684,
+         199,
+         24
+        ]
+       },
+       "area": 1820,
+       "zona": [
+        585,
+        694,
+        130,
+        14
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         486,
+         694,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         471,
+         684,
+         53,
+         24
+        ]
+       },
+       "area": 531,
+       "zona": [
+        486,
+        694,
+        38,
+        14
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "resultado_2829",
+        "texto": "Fallo",
+        "tipo": "texto",
+        "rect": [
+         889,
+         837,
+         60,
+         24
+        ]
+       },
+       "area": 1406,
+       "zona": [
+        889,
+        837,
+        60,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         585,
+         837,
+         241,
+         24
+        ]
+       },
+       "area": 5647,
+       "zona": [
+        585,
+        837,
+        241,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "2829",
+        "tipo": "texto",
+        "rect": [
+         167,
+         837,
+         59,
+         24
+        ]
+       },
+       "area": 147,
+       "zona": [
+        219,
+        837,
+        6,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         471,
+         837,
+         67,
+         24
+        ]
+       },
+       "area": 1570,
+       "zona": [
+        471,
+        837,
+        67,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         837,
+         122,
+         24
+        ]
+       },
+       "area": 2858,
+       "zona": [
+        290,
+        837,
+        122,
+        23
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "resultado_2830",
+        "texto": "Cancelado",
+        "tipo": "texto",
+        "rect": [
+         889,
+         760,
+         133,
+         24
+        ]
+       },
+       "area": 2217,
+       "zona": [
+        889,
+        760,
+        92,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "02 · Instrumental 134",
+        "tipo": "texto",
+        "rect": [
+         585,
+         760,
+         248,
+         24
+        ]
+       },
+       "area": 5952,
+       "zona": [
+        585,
+        760,
+        248,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "2830",
+        "tipo": "texto",
+        "rect": [
+         167,
+         760,
+         60,
+         24
+        ]
+       },
+       "area": 175,
+       "zona": [
+        219,
+        760,
+        7,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "10:05",
+        "tipo": "texto",
+        "rect": [
+         471,
+         760,
+         60,
+         24
+        ]
+       },
+       "area": 1440,
+       "zona": [
+        471,
+        760,
+        60,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         219,
+         748,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         760,
+         122,
+         24
+        ]
+       },
+       "area": 2928,
+       "zona": [
+        290,
+        760,
+        122,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Administrativo",
+        "tipo": "texto",
+        "rect": [
+         251,
+         775,
+         201,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         735,
+         1035,
+         76
+        ]
+       },
+       "area": 5226,
+       "zona": [
+        251,
+        775,
+        201,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Administrativo",
+        "tipo": "texto",
+        "rect": [
+         251,
+         775,
+         201,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "23/11/2026",
+        "tipo": "texto",
+        "rect": [
+         290,
+         760,
+         122,
+         24
+        ]
+       },
+       "area": 1182,
+       "zona": [
+        290,
+        775,
+        122,
+        10
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "ventasmantenimiento.especifika@gmail.com",
+        "tipo": "texto",
+        "rect": [
+         251,
+         810,
+         497,
+         22
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         811,
+         1035,
+         76
+        ]
+       },
+       "area": 10471,
+       "zona": [
+        251,
+        811,
+        497,
+        21
+       ]
+      }
+     ],
+     "desaparecen": []
+    }
+   },
+   "reportes_correo": {
+    "fuera": {
+     "nuevos": [],
+     "desaparecen": [
+      {
+       "obj": "seccionMantenimiento|",
+       "x": 54,
+       "y": -38,
+       "w": 352,
+       "h": 1511
+      },
+      {
+       "obj": "seccionAlarmas|",
+       "x": 422,
+       "y": -38,
+       "w": 352,
+       "h": 1511
+      },
+      {
+       "obj": "seccionOperadores|",
+       "x": 791,
+       "y": -38,
+       "w": 352,
+       "h": 1511
+      }
+     ]
+    }
+   }
+  },
+  "totales": {
+   "nuevo": {
+    "problemas": 37,
+    "fuera": 24,
+    "solapes": 16
+   },
+   "base": {
+    "problemas": 37,
+    "fuera": 27,
+    "solapes": 1
+   }
+  }
+ },
+ "1920x1200_en/resumen_claro.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {
+   "menu_historial_destino": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         777,
+         334,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "rotuloPeriodo",
+        "texto": "Monday 23 Nov 2026",
+        "tipo": "texto",
+        "rect": [
+         809,
+         333,
+         304,
+         28
+        ]
+       },
+       "area": 8137,
+       "zona": [
+        809,
+        334,
+        304,
+        27
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         902,
+         710,
+         241,
+         24
+        ]
+       },
+       "area": 5784,
+       "zona": [
+        902,
+        710,
+        241,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         710,
+         67,
+         24
+        ]
+       },
+       "area": 1608,
+       "zona": [
+        701,
+        710,
+        67,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "02 · Instrumental 134",
+        "tipo": "texto",
+        "rect": [
+         902,
+         633,
+         248,
+         24
+        ]
+       },
+       "area": 1192,
+       "zona": [
+        902,
+        652,
+        248,
+        5
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "10:05",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         60,
+         24
+        ]
+       },
+       "area": 288,
+       "zona": [
+        701,
+        652,
+        60,
+        5
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "All saved recipients",
+        "tipo": "texto",
+        "rect": [
+         611,
+         695,
+         264,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         684,
+         1755,
+         76
+        ]
+       },
+       "area": 6864,
+       "zona": [
+        611,
+        695,
+        264,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "All saved recipients",
+        "tipo": "texto",
+        "rect": [
+         611,
+         695,
+         264,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         710,
+         67,
+         24
+        ]
+       },
+       "area": 800,
+       "zona": [
+        701,
+        710,
+        67,
+        12
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         520,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         902,
+         557,
+         199,
+         24
+        ]
+       },
+       "area": 4776,
+       "zona": [
+        902,
+        557,
+        199,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         520,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         701,
+         557,
+         53,
+         24
+        ]
+       },
+       "area": 1272,
+       "zona": [
+        701,
+        557,
+        53,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Mantenimiento",
+        "tipo": "texto",
+        "rect": [
+         611,
+         547,
+         209,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 5434,
+       "zona": [
+        611,
+        547,
+        209,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Mantenimiento",
+        "tipo": "texto",
+        "rect": [
+         611,
+         547,
+         209,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         701,
+         557,
+         53,
+         24
+        ]
+       },
+       "area": 848,
+       "zona": [
+        701,
+        557,
+        53,
+        16
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "ingenieria.ccubides@gmail.com",
+        "tipo": "texto",
+        "rect": [
+         611,
+         583,
+         353,
+         22
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 7766,
+       "zona": [
+        611,
+        583,
+        353,
+        22
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         388,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "Program",
+        "tipo": "texto",
+        "rect": [
+         902,
+         493,
+         90,
+         20
+        ]
+       },
+       "area": 596,
+       "zona": [
+        902,
+        493,
+        90,
+        7
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         388,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "Time",
+        "tipo": "texto",
+        "rect": [
+         701,
+         493,
+         51,
+         20
+        ]
+       },
+       "area": 338,
+       "zona": [
+        701,
+        493,
+        51,
+        7
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         777,
+         533,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 11040,
+       "zona": [
+        777,
+        533,
+        368,
+        30
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         777,
+         533,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         902,
+         557,
+         241,
+         24
+        ]
+       },
+       "area": 1445,
+       "zona": [
+        902,
+        557,
+        241,
+        6
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         587,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         902,
+         633,
+         199,
+         24
+        ]
+       },
+       "area": 4776,
+       "zona": [
+        902,
+        633,
+        199,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         587,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         67,
+         24
+        ]
+       },
+       "area": 1608,
+       "zona": [
+        701,
+        633,
+        67,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Other email…",
+        "tipo": "texto",
+        "rect": [
+         611,
+         630,
+         181,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         608,
+         1755,
+         76
+        ]
+       },
+       "area": 4706,
+       "zona": [
+        611,
+        630,
+        181,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Other email…",
+        "tipo": "texto",
+        "rect": [
+         611,
+         630,
+         181,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         67,
+         24
+        ]
+       },
+       "area": 1495,
+       "zona": [
+        701,
+        633,
+        67,
+        22
+       ]
+      }
+     ]
+    }
+   },
+   "e_main_sin_conexion": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "No connection with the equipment: change",
+        "tipo": "texto",
+        "rect": [
+         545,
+         43,
+         830,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "04:11",
+        "tipo": "texto",
+        "rect": [
+         818,
+         21,
+         283,
+         97
+        ]
+       },
+       "area": 7358,
+       "zona": [
+        818,
+        43,
+        283,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "cuentaRegresivaSesion",
+        "texto": "The session will close in 0:12 if the co",
+        "tipo": "texto",
+        "rect": [
+         606,
+         81,
+         708,
+         24
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "04:11",
+        "tipo": "texto",
+        "rect": [
+         818,
+         21,
+         283,
+         97
+        ]
+       },
+       "area": 6792,
+       "zona": [
+        818,
+        81,
+        283,
+        24
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "No connection with the equipment: change",
+        "tipo": "texto",
+        "rect": [
+         545,
+         43,
+         830,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "20:53",
+        "tipo": "texto",
+        "rect": [
+         828,
+         25,
+         262,
+         97
+        ]
+       },
+       "area": 6812,
+       "zona": [
+        828,
+        43,
+        262,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "cuentaRegresivaSesion",
+        "texto": "The session will close in 0:12 if the co",
+        "tipo": "texto",
+        "rect": [
+         606,
+         81,
+         708,
+         24
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "20:53",
+        "tipo": "texto",
+        "rect": [
+         828,
+         25,
+         262,
+         97
+        ]
+       },
+       "area": 6288,
+       "zona": [
+        828,
+        81,
+        262,
+        24
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "totales": {
+   "nuevo": {
+    "problemas": 23,
+    "fuera": 34,
+    "solapes": 29
+   },
+   "base": {
+    "problemas": 23,
+    "fuera": 34,
+    "solapes": 21
+   }
+  }
+ },
+ "1920x1200_en/resumen_oscuro.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {
+   "intro": {
+    "solapes": {
+     "nuevos": [],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickImage",
+        "obj": "",
+        "texto": "",
+        "tipo": "imagen",
+        "rect": [
+         1020,
+         161,
+         168,
+         336
+        ]
+       },
+       "b": {
+        "clase": "QQuickImage",
+        "obj": "",
+        "texto": "",
+        "tipo": "imagen",
+        "rect": [
+         900,
+         137,
+         168,
+         336
+        ]
+       },
+       "area": 14988,
+       "zona": [
+        1020,
+        161,
+        48,
+        312
+       ]
+      }
+     ]
+    }
+   },
+   "menu_historial_destino": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         777,
+         334,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "rotuloPeriodo",
+        "texto": "Monday 23 Nov 2026",
+        "tipo": "texto",
+        "rect": [
+         809,
+         333,
+         304,
+         28
+        ]
+       },
+       "area": 8137,
+       "zona": [
+        809,
+        334,
+        304,
+        27
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         902,
+         710,
+         241,
+         24
+        ]
+       },
+       "area": 5784,
+       "zona": [
+        902,
+        710,
+        241,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         710,
+         67,
+         24
+        ]
+       },
+       "area": 1608,
+       "zona": [
+        701,
+        710,
+        67,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "02 · Instrumental 134",
+        "tipo": "texto",
+        "rect": [
+         902,
+         633,
+         248,
+         24
+        ]
+       },
+       "area": 1192,
+       "zona": [
+        902,
+        652,
+        248,
+        5
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "10:05",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         60,
+         24
+        ]
+       },
+       "area": 288,
+       "zona": [
+        701,
+        652,
+        60,
+        5
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "All saved recipients",
+        "tipo": "texto",
+        "rect": [
+         611,
+         695,
+         264,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         684,
+         1755,
+         76
+        ]
+       },
+       "area": 6864,
+       "zona": [
+        611,
+        695,
+        264,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "All saved recipients",
+        "tipo": "texto",
+        "rect": [
+         611,
+         695,
+         264,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         710,
+         67,
+         24
+        ]
+       },
+       "area": 800,
+       "zona": [
+        701,
+        710,
+        67,
+        12
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         520,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         902,
+         557,
+         199,
+         24
+        ]
+       },
+       "area": 4776,
+       "zona": [
+        902,
+        557,
+        199,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         520,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         701,
+         557,
+         53,
+         24
+        ]
+       },
+       "area": 1272,
+       "zona": [
+        701,
+        557,
+        53,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Mantenimiento",
+        "tipo": "texto",
+        "rect": [
+         611,
+         547,
+         209,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 5434,
+       "zona": [
+        611,
+        547,
+        209,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Mantenimiento",
+        "tipo": "texto",
+        "rect": [
+         611,
+         547,
+         209,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         701,
+         557,
+         53,
+         24
+        ]
+       },
+       "area": 848,
+       "zona": [
+        701,
+        557,
+        53,
+        16
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "ingenieria.ccubides@gmail.com",
+        "tipo": "texto",
+        "rect": [
+         611,
+         583,
+         353,
+         22
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 7766,
+       "zona": [
+        611,
+        583,
+        353,
+        22
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         388,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "Program",
+        "tipo": "texto",
+        "rect": [
+         902,
+         493,
+         90,
+         20
+        ]
+       },
+       "area": 596,
+       "zona": [
+        902,
+        493,
+        90,
+        7
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         388,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "Time",
+        "tipo": "texto",
+        "rect": [
+         701,
+         493,
+         51,
+         20
+        ]
+       },
+       "area": 338,
+       "zona": [
+        701,
+        493,
+        51,
+        7
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         777,
+         533,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 11040,
+       "zona": [
+        777,
+        533,
+        368,
+        30
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Choose the destination",
+        "tipo": "texto",
+        "rect": [
+         777,
+         533,
+         368,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         902,
+         557,
+         241,
+         24
+        ]
+       },
+       "area": 1445,
+       "zona": [
+        902,
+        557,
+        241,
+        6
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         587,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         902,
+         633,
+         199,
+         24
+        ]
+       },
+       "area": 4776,
+       "zona": [
+        902,
+        633,
+        199,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         587,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         67,
+         24
+        ]
+       },
+       "area": 1608,
+       "zona": [
+        701,
+        633,
+        67,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Other email…",
+        "tipo": "texto",
+        "rect": [
+         611,
+         630,
+         181,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         608,
+         1755,
+         76
+        ]
+       },
+       "area": 4706,
+       "zona": [
+        611,
+        630,
+        181,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Other email…",
+        "tipo": "texto",
+        "rect": [
+         611,
+         630,
+         181,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         67,
+         24
+        ]
+       },
+       "area": 1495,
+       "zona": [
+        701,
+        633,
+        67,
+        22
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "totales": {
+   "nuevo": {
+    "problemas": 23,
+    "fuera": 34,
+    "solapes": 16
+   },
+   "base": {
+    "problemas": 23,
+    "fuera": 34,
+    "solapes": 9
+   }
+  }
+ },
+ "1920x1200_es/resumen_claro.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {
+   "menu_historial_destino": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         846,
+         334,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "rotuloPeriodo",
+        "texto": "Lunes 23 nov 2026",
+        "tipo": "texto",
+        "rect": [
+         825,
+         333,
+         271,
+         28
+        ]
+       },
+       "area": 6130,
+       "zona": [
+        846,
+        334,
+        229,
+        27
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         902,
+         710,
+         241,
+         24
+        ]
+       },
+       "area": 5784,
+       "zona": [
+        902,
+        710,
+        241,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         710,
+         67,
+         24
+        ]
+       },
+       "area": 1608,
+       "zona": [
+        701,
+        710,
+        67,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "02 · Instrumental 134",
+        "tipo": "texto",
+        "rect": [
+         902,
+         633,
+         248,
+         24
+        ]
+       },
+       "area": 1192,
+       "zona": [
+        902,
+        652,
+        248,
+        5
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "10:05",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         60,
+         24
+        ]
+       },
+       "area": 288,
+       "zona": [
+        701,
+        652,
+        60,
+        5
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Todos los guardados",
+        "tipo": "texto",
+        "rect": [
+         611,
+         695,
+         280,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         684,
+         1755,
+         76
+        ]
+       },
+       "area": 7280,
+       "zona": [
+        611,
+        695,
+        280,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Todos los guardados",
+        "tipo": "texto",
+        "rect": [
+         611,
+         695,
+         280,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         710,
+         67,
+         24
+        ]
+       },
+       "area": 800,
+       "zona": [
+        701,
+        710,
+        67,
+        12
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         520,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         902,
+         557,
+         199,
+         24
+        ]
+       },
+       "area": 4776,
+       "zona": [
+        902,
+        557,
+        199,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         520,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         701,
+         557,
+         53,
+         24
+        ]
+       },
+       "area": 1272,
+       "zona": [
+        701,
+        557,
+        53,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Mantenimiento",
+        "tipo": "texto",
+        "rect": [
+         611,
+         547,
+         209,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 5434,
+       "zona": [
+        611,
+        547,
+        209,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Mantenimiento",
+        "tipo": "texto",
+        "rect": [
+         611,
+         547,
+         209,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         701,
+         557,
+         53,
+         24
+        ]
+       },
+       "area": 848,
+       "zona": [
+        701,
+        557,
+        53,
+        16
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "ingenieria.ccubides@gmail.com",
+        "tipo": "texto",
+        "rect": [
+         611,
+         583,
+         353,
+         22
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 7766,
+       "zona": [
+        611,
+        583,
+        353,
+        22
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         388,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "Programa",
+        "tipo": "texto",
+        "rect": [
+         902,
+         493,
+         102,
+         20
+        ]
+       },
+       "area": 676,
+       "zona": [
+        902,
+        493,
+        102,
+        7
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         388,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "Hora",
+        "tipo": "texto",
+        "rect": [
+         701,
+         493,
+         49,
+         20
+        ]
+       },
+       "area": 325,
+       "zona": [
+        701,
+        493,
+        49,
+        7
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         388,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "textoBusquedaCarga",
+        "texto": "Buscar los ciclos de un lote o de un ele",
+        "tipo": "texto",
+        "rect": [
+         82,
+         416,
+         502,
+         22
+        ]
+       },
+       "area": 110,
+       "zona": [
+        579,
+        416,
+        5,
+        22
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         846,
+         533,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 6870,
+       "zona": [
+        846,
+        533,
+        229,
+        30
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         846,
+         533,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         902,
+         557,
+         241,
+         24
+        ]
+       },
+       "area": 1038,
+       "zona": [
+        902,
+        557,
+        173,
+        6
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         587,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         902,
+         633,
+         199,
+         24
+        ]
+       },
+       "area": 4776,
+       "zona": [
+        902,
+        633,
+        199,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         587,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         67,
+         24
+        ]
+       },
+       "area": 1608,
+       "zona": [
+        701,
+        633,
+        67,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Otro correo…",
+        "tipo": "texto",
+        "rect": [
+         611,
+         630,
+         176,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         608,
+         1755,
+         76
+        ]
+       },
+       "area": 4576,
+       "zona": [
+        611,
+        630,
+        176,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Otro correo…",
+        "tipo": "texto",
+        "rect": [
+         611,
+         630,
+         176,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         67,
+         24
+        ]
+       },
+       "area": 1495,
+       "zona": [
+        701,
+        633,
+        67,
+        22
+       ]
+      }
+     ]
+    }
+   },
+   "e_main_sin_conexion": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Sin conexión con el equipo: no se pueden",
+        "tipo": "texto",
+        "rect": [
+         563,
+         43,
+         794,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "03:57",
+        "tipo": "texto",
+        "rect": [
+         818,
+         21,
+         283,
+         97
+        ]
+       },
+       "area": 7358,
+       "zona": [
+        818,
+        43,
+        283,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "cuentaRegresivaSesion",
+        "texto": "La sesión se cerrará en 0:12 si no vuelv",
+        "tipo": "texto",
+        "rect": [
+         661,
+         81,
+         598,
+         24
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "03:57",
+        "tipo": "texto",
+        "rect": [
+         818,
+         21,
+         283,
+         97
+        ]
+       },
+       "area": 6792,
+       "zona": [
+        818,
+        81,
+        283,
+        24
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Sin conexión con el equipo: no se pueden",
+        "tipo": "texto",
+        "rect": [
+         563,
+         43,
+         794,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "20:53",
+        "tipo": "texto",
+        "rect": [
+         828,
+         25,
+         262,
+         97
+        ]
+       },
+       "area": 6812,
+       "zona": [
+        828,
+        43,
+        262,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "cuentaRegresivaSesion",
+        "texto": "La sesión se cerrará en 0:12 si no vuelv",
+        "tipo": "texto",
+        "rect": [
+         661,
+         81,
+         598,
+         24
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "horaMenu",
+        "texto": "20:53",
+        "tipo": "texto",
+        "rect": [
+         828,
+         25,
+         262,
+         97
+        ]
+       },
+       "area": 6288,
+       "zona": [
+        828,
+        81,
+        262,
+        24
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "totales": {
+   "nuevo": {
+    "problemas": 20,
+    "fuera": 36,
+    "solapes": 30
+   },
+   "base": {
+    "problemas": 20,
+    "fuera": 36,
+    "solapes": 21
+   }
+  }
+ },
+ "1920x1200_es/resumen_oscuro.json": {
+  "sin_base": false,
+  "fuentes_faltantes": null,
+  "escenarios": {
+   "intro": {
+    "solapes": {
+     "nuevos": [],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickImage",
+        "obj": "",
+        "texto": "",
+        "tipo": "imagen",
+        "rect": [
+         1020,
+         158,
+         168,
+         336
+        ]
+       },
+       "b": {
+        "clase": "QQuickImage",
+        "obj": "",
+        "texto": "",
+        "tipo": "imagen",
+        "rect": [
+         900,
+         136,
+         168,
+         336
+        ]
+       },
+       "area": 15067,
+       "zona": [
+        1020,
+        158,
+        48,
+        314
+       ]
+      }
+     ]
+    }
+   },
+   "menu_historial_destino": {
+    "solapes": {
+     "nuevos": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         846,
+         334,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "rotuloPeriodo",
+        "texto": "Lunes 23 nov 2026",
+        "tipo": "texto",
+        "rect": [
+         825,
+         333,
+         271,
+         28
+        ]
+       },
+       "area": 6130,
+       "zona": [
+        846,
+        334,
+        229,
+        27
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         902,
+         710,
+         241,
+         24
+        ]
+       },
+       "area": 5784,
+       "zona": [
+        902,
+        710,
+        241,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         710,
+         67,
+         24
+        ]
+       },
+       "area": 1608,
+       "zona": [
+        701,
+        710,
+        67,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "02 · Instrumental 134",
+        "tipo": "texto",
+        "rect": [
+         902,
+         633,
+         248,
+         24
+        ]
+       },
+       "area": 1192,
+       "zona": [
+        902,
+        652,
+        248,
+        5
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         652,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "10:05",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         60,
+         24
+        ]
+       },
+       "area": 288,
+       "zona": [
+        701,
+        652,
+        60,
+        5
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Todos los guardados",
+        "tipo": "texto",
+        "rect": [
+         611,
+         695,
+         280,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         684,
+         1755,
+         76
+        ]
+       },
+       "area": 7280,
+       "zona": [
+        611,
+        695,
+        280,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Todos los guardados",
+        "tipo": "texto",
+        "rect": [
+         611,
+         695,
+         280,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         710,
+         67,
+         24
+        ]
+       },
+       "area": 800,
+       "zona": [
+        701,
+        710,
+        67,
+        12
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         520,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         902,
+         557,
+         199,
+         24
+        ]
+       },
+       "area": 4776,
+       "zona": [
+        902,
+        557,
+        199,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         520,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         701,
+         557,
+         53,
+         24
+        ]
+       },
+       "area": 1272,
+       "zona": [
+        701,
+        557,
+        53,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Mantenimiento",
+        "tipo": "texto",
+        "rect": [
+         611,
+         547,
+         209,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 5434,
+       "zona": [
+        611,
+        547,
+        209,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Mantenimiento",
+        "tipo": "texto",
+        "rect": [
+         611,
+         547,
+         209,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "13:10",
+        "tipo": "texto",
+        "rect": [
+         701,
+         557,
+         53,
+         24
+        ]
+       },
+       "area": 848,
+       "zona": [
+        701,
+        557,
+        53,
+        16
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "ingenieria.ccubides@gmail.com",
+        "tipo": "texto",
+        "rect": [
+         611,
+         583,
+         353,
+         22
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 7766,
+       "zona": [
+        611,
+        583,
+        353,
+        22
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         388,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "Programa",
+        "tipo": "texto",
+        "rect": [
+         902,
+         493,
+         102,
+         20
+        ]
+       },
+       "area": 676,
+       "zona": [
+        902,
+        493,
+        102,
+        7
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         388,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "Hora",
+        "tipo": "texto",
+        "rect": [
+         701,
+         493,
+         49,
+         20
+        ]
+       },
+       "area": 325,
+       "zona": [
+        701,
+        493,
+        49,
+        7
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         388,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "QQuickText",
+        "obj": "textoBusquedaCarga",
+        "texto": "Buscar los ciclos de un lote o de un ele",
+        "tipo": "texto",
+        "rect": [
+         82,
+         416,
+         502,
+         22
+        ]
+       },
+       "area": 110,
+       "zona": [
+        579,
+        416,
+        5,
+        22
+       ]
+      }
+     ],
+     "desaparecen": [
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         846,
+         533,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         532,
+         1755,
+         76
+        ]
+       },
+       "area": 6870,
+       "zona": [
+        846,
+        533,
+        229,
+        30
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Elija el destino",
+        "tipo": "texto",
+        "rect": [
+         846,
+         533,
+         229,
+         30
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "03 · Instrumental 121",
+        "tipo": "texto",
+        "rect": [
+         902,
+         557,
+         241,
+         24
+        ]
+       },
+       "area": 1038,
+       "zona": [
+        902,
+        557,
+        173,
+        6
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         587,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "01 · Bowie & Dick",
+        "tipo": "texto",
+        "rect": [
+         902,
+         633,
+         199,
+         24
+        ]
+       },
+       "area": 4776,
+       "zona": [
+        902,
+        633,
+        199,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         579,
+         587,
+         763,
+         112
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         67,
+         24
+        ]
+       },
+       "area": 1608,
+       "zona": [
+        701,
+        633,
+        67,
+        24
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Otro correo…",
+        "tipo": "texto",
+        "rect": [
+         611,
+         630,
+         176,
+         26
+        ]
+       },
+       "b": {
+        "clase": "QQuickMouseArea",
+        "obj": "",
+        "texto": "",
+        "tipo": "control",
+        "rect": [
+         82,
+         608,
+         1755,
+         76
+        ]
+       },
+       "area": 4576,
+       "zona": [
+        611,
+        630,
+        176,
+        26
+       ]
+      },
+      {
+       "tipo": "solape",
+       "a": {
+        "clase": "QQuickText",
+        "obj": "",
+        "texto": "Otro correo…",
+        "tipo": "texto",
+        "rect": [
+         611,
+         630,
+         176,
+         26
+        ]
+       },
+       "b": {
+        "clase": "Celda",
+        "obj": "",
+        "texto": "07:00",
+        "tipo": "texto",
+        "rect": [
+         701,
+         633,
+         67,
+         24
+        ]
+       },
+       "area": 1495,
+       "zona": [
+        701,
+        633,
+        67,
+        22
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "totales": {
+   "nuevo": {
+    "problemas": 20,
+    "fuera": 36,
+    "solapes": 17
+   },
+   "base": {
+    "problemas": 20,
+    "fuera": 36,
+    "solapes": 9
+   }
+  }
+ }
+}

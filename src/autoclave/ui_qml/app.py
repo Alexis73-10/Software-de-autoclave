@@ -19,6 +19,27 @@ import logging
 import os
 import sys
 
+
+def preparar_fuentes_offscreen(entorno=None, plataforma=None) -> None:
+    """FOF: en Windows, la plataforma ``offscreen`` de Qt no usa la base de
+    fuentes de Windows sino la de FreeType, que busca en ``QT_QPA_FONTDIR``
+    (por defecto ``<PySide6>/lib/fonts``, que no existe). Sin esto faltan
+    Tahoma y Consolas y las capturas y detectores miden con otra letra.
+    Solo afecta a ``offscreen`` en Windows (pruebas y bancos); nunca pisa un
+    ``QT_QPA_FONTDIR`` ya fijado. Debe correr antes de crear la
+    ``QGuiApplication``; se llama al importar este módulo."""
+    entorno = os.environ if entorno is None else entorno
+    plataforma = sys.platform if plataforma is None else plataforma
+    if plataforma != "win32":
+        return
+    if not (entorno.get("QT_QPA_PLATFORM") or "").strip().lower().startswith("offscreen"):
+        return
+    windir = entorno.get("WINDIR") or entorno.get("SystemRoot") or r"C:\Windows"
+    entorno.setdefault("QT_QPA_FONTDIR", os.path.join(windir, "Fonts"))
+
+
+preparar_fuentes_offscreen()
+
 from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QFontDatabase, QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
@@ -104,6 +125,21 @@ def elegir_pantalla(pantallas, indice: int, primaria):
     logger.warning("Monitor %d no existe (%d detectados) — se usa el primario",
                    indice, len(pantallas))
     return primaria
+
+
+# Familias de Tema/Tipografia.qml (familia, familiaReloj, familiaMono); la
+# prueba test_fof_fuentes_offscreen las compara con el QML.
+FAMILIAS_TIPOGRAFIA = ("Montserrat", "Tahoma", "Consolas")
+
+
+def fuentes_faltantes(familias_requeridas=None) -> list[str]:
+    """Familias requeridas (por defecto las de Tipografia.qml) que no están en
+    ``QFontDatabase.families()``. Requiere una ``QGuiApplication`` creada y,
+    para Montserrat, haber llamado a ``_cargar_fuentes()``. Una revisión
+    visual con faltantes no es válida (FOF)."""
+    requeridas = FAMILIAS_TIPOGRAFIA if familias_requeridas is None else familias_requeridas
+    disponibles = set(QFontDatabase.families())
+    return [f for f in requeridas if f not in disponibles]
 
 
 def _cargar_fuentes() -> None:

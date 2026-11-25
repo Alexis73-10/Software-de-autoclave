@@ -231,6 +231,9 @@ _SCRIPT = textwrap.dedent(r'''
     try:
         qapp = QGuiApplication([])
         _cargar_fuentes()
+        # FOF: el ejecutor informa las fuentes faltantes (revisión no válida)
+        from autoclave.ui_qml.app import fuentes_faltantes as _ff
+        print("FUENTES_FALTANTES=" + json.dumps(_ff()))
         engine = QQmlApplicationEngine()
         avisos = []
         engine.warnings.connect(lambda ws: avisos.extend(w.toString() for w in ws))
@@ -276,6 +279,19 @@ _SCRIPT = textwrap.dedent(r'''
 ''')
 
 
+def _exigir_fuentes(salida: str, resultado: dict) -> dict:
+    """FOF: si el ejecutor informó fuentes faltantes, la medición de textos se
+    hizo con otra letra y no vale; las pruebas fallan con las familias."""
+    faltantes = []
+    for l in salida.splitlines():
+        if l.startswith("FUENTES_FALTANTES="):
+            faltantes = json.loads(l[len("FUENTES_FALTANTES="):])
+    if faltantes:
+        resultado["fuentes_faltantes"] = faltantes
+    assert not faltantes, f"fuentes faltantes {faltantes}: la revisión de textos no es válida"
+    return resultado
+
+
 def revisar(pantalla: str, idioma: str, ancho: int = 1024, alto: int = 1638,
             puente: dict | None = None, pasos: list | None = None,
             sesion: str | None = None, dialogos: list | tuple | None = None) -> dict:
@@ -301,7 +317,7 @@ def revisar(pantalla: str, idioma: str, ancho: int = 1024, alto: int = 1638,
                        timeout=180)
     linea = next((l for l in p.stdout.splitlines() if l.startswith("RESULTADO=")), None)
     assert linea, pantalla + "\n" + p.stdout[-2000:] + p.stderr[-3000:]
-    return json.loads(linea[len("RESULTADO="):])
+    return _exigir_fuentes(p.stdout, json.loads(linea[len("RESULTADO="):]))
 
 
 # ── U10b: Main.qml completo, con UiBridge sobre un backend simulado ─────────
@@ -349,6 +365,9 @@ _SCRIPT_MAIN = textwrap.dedent(r'''
 
     qapp = QGuiApplication([])
     _cargar_fuentes()
+    # FOF: el ejecutor informa las fuentes faltantes (revisión no válida)
+    from autoclave.ui_qml.app import fuentes_faltantes as _ff
+    print("FUENTES_FALTANTES=" + json.dumps(_ff()))
     sesion = sesion_backend.SesionVentana(transporte=transporte, ejecutar=lambda t: t(),
                                           cierre_s=0.8, intervalo_ms=50)
     sesion_backend.instalar(sesion)
@@ -452,7 +471,7 @@ def revisar_main(idioma: str, ancho: int = 1024, alto: int = 1638, pasos: list |
                        timeout=240)
     linea = next((l for l in p.stdout.splitlines() if l.startswith("RESULTADO=")), None)
     assert linea, "Main\n" + p.stdout[-2000:] + p.stderr[-3000:]
-    return json.loads(linea[len("RESULTADO="):])
+    return _exigir_fuentes(p.stdout, json.loads(linea[len("RESULTADO="):]))
 
 
 # ── U10b: Menú Principal con datos de ejemplo y sus ventanas flotantes ─────
@@ -486,6 +505,9 @@ _SCRIPT_MENU = textwrap.dedent(r'''
 
     qapp = QGuiApplication([])
     _cargar_fuentes()
+    # FOF: el ejecutor informa las fuentes faltantes (revisión no válida)
+    from autoclave.ui_qml.app import fuentes_faltantes as _ff
+    print("FUENTES_FALTANTES=" + json.dumps(_ff()))
     from datetime import date
     hoy = lambda: date(2026, 10, 22)      # día con 3 ciclos de ejemplo (uno con fallo)
     backend = ejemplo.BackendEjemplo(sin_conexion=False, hoy=hoy)
@@ -563,7 +585,7 @@ def revisar_menu(idioma: str, ancho: int = 1024, alto: int = 1638, ventanas=VENT
                        timeout=240)
     linea = next((l for l in p.stdout.splitlines() if l.startswith("RESULTADO=")), None)
     assert linea, "Menu\n" + p.stdout[-2000:] + p.stderr[-3000:]
-    return json.loads(linea[len("RESULTADO="):])
+    return _exigir_fuentes(p.stdout, json.loads(linea[len("RESULTADO="):]))
 
 
 # ── Reportes (etapa E del dashboard): pantalla completa con datos de ejemplo ─
@@ -598,6 +620,9 @@ _SCRIPT_REPORTES = textwrap.dedent(r'''
     i18n_qml.instancia._consultar = lambda: None
     qapp = QGuiApplication([])
     _cargar_fuentes()
+    # FOF: el ejecutor informa las fuentes faltantes (revisión no válida)
+    from autoclave.ui_qml.app import fuentes_faltantes as _ff
+    print("FUENTES_FALTANTES=" + json.dumps(_ff()))
 
     def config():
         c = ejemplo.config_correo_ejemplo()
@@ -703,7 +728,7 @@ def revisar_reportes(idioma: str, ancho: int = 1024, alto: int = 1638, estados=E
                        timeout=420)
     linea = next((l for l in p.stdout.splitlines() if l.startswith("RESULTADO=")), None)
     assert linea, "Reportes\n" + p.stdout[-2000:] + p.stderr[-3000:]
-    return json.loads(linea[len("RESULTADO="):])
+    return _exigir_fuentes(p.stdout, json.loads(linea[len("RESULTADO="):]))
 
 
 # ── T21 (FC-10): componentes sueltos con sus textos reales ─────────────────
@@ -776,6 +801,9 @@ _SCRIPT_COMPONENTES = textwrap.dedent(r'''
     try:
         qapp = QGuiApplication([])
         _cargar_fuentes()
+        # FOF: el ejecutor informa las fuentes faltantes (revisión no válida)
+        from autoclave.ui_qml.app import fuentes_faltantes as _ff
+        print("FUENTES_FALTANTES=" + json.dumps(_ff()))
         engine = QQmlApplicationEngine()
         avisos = []
         engine.warnings.connect(lambda ws: avisos.extend(w.toString() for w in ws))
@@ -815,4 +843,4 @@ def revisar_componentes(casos: list, idioma: str, ancho_pantalla: int = 1024) ->
                        timeout=240)
     linea = next((l for l in p.stdout.splitlines() if l.startswith("RESULTADO=")), None)
     assert linea, "componentes\n" + p.stdout[-2000:] + p.stderr[-3000:]
-    return json.loads(linea[len("RESULTADO="):])
+    return _exigir_fuentes(p.stdout, json.loads(linea[len("RESULTADO="):]))

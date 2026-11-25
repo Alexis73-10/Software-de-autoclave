@@ -104,6 +104,8 @@ _SCRIPT = textwrap.dedent(r'''
     try:
         qapp = QGuiApplication([])
         _cargar_fuentes()
+        from autoclave.ui_qml.app import fuentes_faltantes   # FOF
+        FALTANTES = fuentes_faltantes()
         engine = QQmlApplicationEngine()
         avisos = []
         engine.warnings.connect(lambda ws: avisos.extend(w.toString() for w in ws))
@@ -133,12 +135,15 @@ _SCRIPT = textwrap.dedent(r'''
                                                           Q_ARG("QVariant", list(INSIGNIAS))))
     if cfg.get("captura"):
         w.grabWindow().save(cfg["captura"])
-    print("RESULTADO=" + json.dumps({"malos": malos, "solapes": solapes, "vistos": vistos, "avisos": avisos[:20]}, ensure_ascii=False))
+    print("RESULTADO=" + json.dumps({"malos": malos, "solapes": solapes, "vistos": vistos, "avisos": avisos[:20],
+                                     "fuentes_faltantes": FALTANTES}, ensure_ascii=False))
 ''')
 
 
 def revisar(pantalla: str, idioma: str, captura: bool = False, carpeta: Path | None = None,
-            prefijo: str = "I4") -> dict:
+            prefijo: str = "I4", exigir_fuentes: bool = True) -> dict:
+    """Con `exigir_fuentes` (pruebas automáticas) unas fuentes faltantes son un
+    fallo (FOF): medir con otra letra no es una revisión válida."""
     # V8b (tanda 8): carpeta y prefijo de la captura configurables
     archivo = str((carpeta or CAPTURAS) / f"{prefijo}_{idioma}_{pantalla}.png") if captura else ""
     cfg = {"pantalla": pantalla, "idioma": idioma, "ancho": ANCHO, "alto": ALTO, "captura": archivo}
@@ -149,7 +154,11 @@ def revisar(pantalla: str, idioma: str, captura: bool = False, carpeta: Path | N
                        timeout=180)
     linea = next((l for l in p.stdout.splitlines() if l.startswith("RESULTADO=")), None)
     assert linea, pantalla + "\n" + p.stdout[-2000:] + p.stderr[-3000:]
-    return json.loads(linea[len("RESULTADO="):])
+    r = json.loads(linea[len("RESULTADO="):])
+    if exigir_fuentes:
+        assert not r.get("fuentes_faltantes"), (
+            f"{pantalla}: fuentes faltantes {r['fuentes_faltantes']}; la revisión de textos no es válida")
+    return r
 
 
 if __name__ == "__main__":
@@ -162,14 +171,24 @@ if __name__ == "__main__":
     carpeta = Path(a.destino) if a.destino else None
     if carpeta:
         carpeta.mkdir(parents=True, exist_ok=True)
+    rc = 0
     for idioma in a.idiomas:
         resumen = {}
+        faltantes = set()
         for nombre in PANTALLAS:
-            r = revisar(nombre, idioma, captura=True, carpeta=carpeta)
+            r = revisar(nombre, idioma, captura=True, carpeta=carpeta, exigir_fuentes=False)
             resumen[nombre] = {"malos": r["malos"], "solapes": r.get("solapes", []),
                                "avisos": r["avisos"]}
+            faltantes.update(r.get("fuentes_faltantes") or [])
             print(idioma, nombre, json.dumps(r["malos"], ensure_ascii=False),
                   len(r.get("solapes", [])), "solapes")
+        if faltantes:
+            # FOF: el resumen queda marcado y no cuenta como revisión válida
+            resumen["fuentes_faltantes"] = sorted(faltantes)
+            print(f"AVISO: {idioma}: fuentes faltantes {sorted(faltantes)}; revisión NO válida",
+                  file=sys.stderr)
+            rc = 1
         if carpeta:
             (carpeta / f"resumen_i4_{idioma}.json").write_text(
                 json.dumps(resumen, ensure_ascii=False, indent=1), encoding="utf-8")
+    sys.exit(rc)
