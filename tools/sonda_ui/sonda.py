@@ -416,6 +416,9 @@ class Sonda(QObject):
             for c in hijos:
                 if not c.isVisible() or c.opacity() <= 0.01 or not c.isEnabled():
                     continue
+                if not arbol.habilitado(c):
+                    rec(c, recorte)       # una MouseArea apagada no recibe, sus hijos sí
+                    continue
                 x0, y0, w, hh = arbol.rectangulo(c)
                 rect = (x0, y0, x0 + w, y0 + hh)
                 propio = (max(rect[0], recorte[0]), max(rect[1], recorte[1]),

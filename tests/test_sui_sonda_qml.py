@@ -50,6 +50,9 @@ Window {
         onTouchUpdated: function(pts) { maxDedos = Math.max(maxDedos, pts.length) } }
     Rectangle { objectName: "alternar"; x: 10; y: 220; width: 120; height: 50
         MouseArea { anchors.fill: parent; onClicked: cargador.active = !cargador.active } }
+    // MouseArea apagada a pantalla completa (como detectorToques de Ciclo en
+    // curso): MouseArea.enabled no es Item.enabled; no recibe el toque
+    MouseArea { objectName: "apagada"; anchors.fill: parent; z: 50; enabled: false }
     Loader { id: cargador; x: 10; y: 300
         sourceComponent: Rectangle { objectName: "efimero"; width: 100; height: 40
             MouseArea { anchors.fill: parent } } }
@@ -174,6 +177,8 @@ def test_instantanea_solo_interactivos_con_rol_y_nombre(r):
     boton = [n for n in nodos if n.get("ctx") == "boton"][0]
     assert boton["rol"] == "Button" and boton["nom"] == "Sumar" and boton["tx"] == "Sumar 0"
     assert boton["r"] == [10, 10, 120, 50]
+    assert "desv" not in boton
+    assert not any(n.get("on") == "apagada" for n in nodos)
     # la manija con DragHandler y la zona multitáctil también son interactivas
     assert any(n.get("on") == "manija" for n in nodos)
     assert any(n.get("on") == "pinza" for n in nodos)

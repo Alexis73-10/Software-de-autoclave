@@ -86,10 +86,19 @@ def es_texto(it):
         return False
 
 
+def habilitado(it):
+    """MouseArea tiene su propia propiedad `enabled` (no la de Item): con
+    `enabled: false` isEnabled() sigue en True pero no recibe toques."""
+    try:
+        return it.isEnabled() and it.property("enabled") is not False
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def acepta_toques(it):
     """True si el ítem recibe toques: botones del ratón, eventos táctiles o un
     manejador de puntero propio (sin contar los Text)."""
-    if es_texto(it):
+    if es_texto(it) or not habilitado(it):
         return False
     try:
         if it.acceptedMouseButtons() != Qt.NoButton:
@@ -117,7 +126,7 @@ def receptor(raiz, x, y, con_manejadores=False):
             r = rec(h)
             if r is not None:
                 return r
-            if con_manejadores and es_texto(h):
+            if con_manejadores and (es_texto(h) or not habilitado(h)):
                 continue
             if h.contains(p) and (h.acceptedMouseButtons() != Qt.NoButton
                                   or (con_manejadores and manejadores(h))):
