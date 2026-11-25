@@ -1,0 +1,5 @@
+Trabajo fuentes_offscreen (FOF) cerrado el 24-nov-2026.
+Rama: fuentes-offscreen (desde dev d0367ef2), worktree C:\Users\tecni\Documents\codigo_autoclave_fof. Sin merge a dev y sin compilar.
+Último commit de la rama antes de este archivo: 0ce4b444 (FOF etapa E: informe final, CLAUDE.md y resultado de la suite).
+Suite completa: 13 132 pruebas en dos tramos (tope de 2 h del proceso en segundo plano). Tramo 1 (sin paralelo, hasta test_t30_03_usuarios): 10 820 pasan, 25 fallan, 6 errores, 10 saltadas, 4 xfail; los 6 errores y 20 fallos son los preexistentes de docs/informes/modo_fabrica/suite_base.txt y los otros 5 pasan corridos solos (dependen del orden). Tramo 2 (-n 4, resto): 2276 pasan, 1 saltada, 11 xfail. Ninguna regresión.
+Informe: docs/informes/fuentes_offscreen/R_informe.md; hallazgos FOF-01 (MEDIA), FOF-02 y FOF-03 (BAJA) en hallazgos.md, para decisión de Cristian.

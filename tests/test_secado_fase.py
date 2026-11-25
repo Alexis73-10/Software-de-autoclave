@@ -202,7 +202,7 @@ def test_sin_vacio_real_falla_tras_timeout_pulso(modo, monkeypatch):
     assert fase.update() == FaseResult.EN_CURSO
     reloj[0] += 11
     assert fase.update() == FaseResult.FALLO
-    assert "sin vacío real" in estado.motivo_fallo
+    assert "no entró en vacío" in estado.motivo_fallo
     set_do.bomba_vacio_off.assert_called()
 
 

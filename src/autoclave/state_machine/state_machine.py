@@ -109,6 +109,19 @@ class StateMachine:
             self.estado.set_machine_state(GlobalState.PREPARACION)
         return True
 
+    # Avisos del ciclo sin condición propia de despeje (22-nov)
+    AVISOS_DEL_CICLO = ("CIC-09", "SEN-11")
+
+    def _resolver_avisos_del_ciclo(self):
+        """Quita CIC-09 y SEN-11 (todas sus sondas) al salir de CICLO. Nunca
+        lanza: un error deja el aviso en pantalla, no afecta al control."""
+        try:
+            for inst in self.alarm_manager.activas():
+                if inst.codigo in self.AVISOS_DEL_CICLO:
+                    self.alarm_manager.resolver(inst.codigo, inst.origen)
+        except Exception:
+            logger.exception("StateMachine: no se pudieron quitar los avisos del ciclo")
+
     def _finalizar_protocolo_ciclo(self) -> None:
         """Hotfix ES: al salir de CICLO tras FALLO o CANCELADO se cierran las
         válvulas del protocolo de fallo del ciclo; el estado siguiente maneja
@@ -232,6 +245,12 @@ class StateMachine:
                 logger.warning("StateMachine: ciclo cancelado → PREPARADO")
                 self._finalizar_protocolo_ciclo()
                 self.estado.set_machine_state(GlobalState.PREPARADO)
+
+            # 22-nov (pedido de Cristian): CIC-09 y SEN-11 son avisos del ciclo
+            # que nada resolvía; al salir de CICLO se quitan (la observación
+            # sigue en el ticket, el PDF y el historial)
+            if resultado in ("COMPLETADO", "FALLO", "CANCELADO"):
+                self._resolver_avisos_del_ciclo()
 
             # "EN_CURSO" o "ESPERANDO_CONFIRMACION" → no hacer nada, seguir en CICLO
 

@@ -56,20 +56,40 @@ _ACCIONES_POR_MOTIVO = {
 
 
 def _campo_accion(definicion, valores) -> str | None:
-    """Campo de la acción variante por la causa, o None (la del catálogo)."""
+    """Campo de la acción variante por la causa, o None (la del catálogo).
+
+    22-nov (pedido de Cristian): un fallo de fase (CIC-01..06) con motivo de
+    fase usa alarmas.<código>.accion_<código del motivo> si existe en español
+    (p. ej. prevacío sin presión alta → suministro de vapor y su válvula, no
+    la bomba de vacío). Sin esa entrada, la acción general del código."""
     try:
         motivo = (valores or {}).get("motivo")
-        return _ACCIONES_POR_MOTIVO.get((definicion.codigo, clave_motivo_bloqueo(motivo)))
+        campo = _ACCIONES_POR_MOTIVO.get((definicion.codigo, clave_motivo_bloqueo(motivo)))
+        if campo:
+            return campo
+        codigo_motivo = (valores or {}).get("motivo_codigo")
+        if isinstance(codigo_motivo, str) and codigo_motivo:
+            campo = f"accion_{codigo_motivo}"
+            if i18n.existe(f"alarmas.{definicion.codigo}.{campo}", i18n.IDIOMA_BASE):
+                return campo
+        return None
     except Exception:
         return None
 
 
 def accion(definicion, valores) -> str:
     """Acción en español de la alarma para estos valores: la del catálogo,
-    salvo la variante por causa (T10: CIC-10 sin presión de cámara)."""
-    if _campo_accion(definicion, valores) == "accion_sin_presion":
+    salvo la variante por causa (T10: CIC-10 sin presión de cámara; 22-nov:
+    acción por motivo de fase)."""
+    campo = _campo_accion(definicion, valores)
+    if campo == "accion_sin_presion":
         from autoclave.state_machine.alarms.catalogo import CIC_10_ACCION_SIN_PRESION
         return CIC_10_ACCION_SIN_PRESION
+    if campo:
+        try:
+            return i18n.t(f"alarmas.{definicion.codigo}.{campo}", i18n.IDIOMA_BASE)
+        except Exception:
+            pass
     return definicion.accion
 
 

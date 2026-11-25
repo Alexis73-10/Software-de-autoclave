@@ -37,6 +37,10 @@ PREFIJO_VALOR = "motivo_v_"
 # Códigos usados por las fases. La prueba de X9 verifica que cada uno tenga
 # texto en es y en, con los mismos placeholders.
 CODIGOS = (
+    # 22-nov (pedido de Cristian): precalentamiento y prevacío con causa propia
+    # (antes abortaban sin motivo: "el motivo detallado aún no se registra")
+    "pre_tiempo_limite", "pre_tiempo_limite_sostenimiento",
+    "prv_sin_vacio", "prv_sin_presion_alta",
     "cal_tiempo_limite", "cal_tiempo_limite_sostenimiento", "cal_no_sostuvo",
     "est_comunicacion", "est_temp_alta", "est_temp_baja", "est_pres_alta", "est_pres_baja",
     "est_timeout_f0",

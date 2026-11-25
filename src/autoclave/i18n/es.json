@@ -1196,22 +1196,34 @@
     "CIC-01": {
       "titulo": "Fallo en precalentamiento",
       "plantilla": "{motivo}",
-      "accion": "Revise el suministro de vapor de la chaqueta."
+      "accion": "Revise el suministro de vapor de la chaqueta.",
+      "accion_pre_tiempo_limite": "Revise el suministro de vapor de la chaqueta: presión del generador y que la válvula de vapor de chaqueta abra.",
+      "accion_pre_tiempo_limite_sostenimiento": "Revise el cable de red y la alimentación del módulo E/S. Si se repite, llame a servicio técnico."
     },
     "CIC-02": {
       "titulo": "Fallo en prevacío",
       "plantilla": "{motivo}",
-      "accion": "Revise la bomba de vacío y su agua de sello."
+      "accion": "Revise la bomba de vacío y su agua de sello.",
+      "accion_prv_sin_vacio": "Revise la bomba de vacío, su agua de sello y que la válvula de vacío de cámara abra. Revise también el empaque y el cierre de la puerta.",
+      "accion_prv_sin_presion_alta": "Revise el suministro de vapor (presión del generador y válvula de suministro) y que la válvula de vapor de cámara abra."
     },
     "CIC-03": {
       "titulo": "Fallo en calentamiento",
       "plantilla": "{motivo}",
-      "accion": "Revise el suministro de vapor y la presión del generador."
+      "accion": "Revise el suministro de vapor y la presión del generador.",
+      "accion_cal_tiempo_limite": "Revise el suministro de vapor (presión del generador) y que la válvula de vapor abra.",
+      "accion_cal_tiempo_limite_sostenimiento": "Revise el cable de red y la alimentación del módulo E/S. Si se repite, llame a servicio técnico.",
+      "accion_cal_no_sostuvo": "Revise la regulación del vapor de suministro y que la válvula de vapor abra y cierre bien."
     },
     "CIC-04": {
       "titulo": "Fallo en esterilización",
       "plantilla": "{motivo}",
-      "accion": "La carga NO está estéril. Revise el suministro de vapor y repita el ciclo."
+      "accion": "La carga NO está estéril. Revise el suministro de vapor y repita el ciclo.",
+      "accion_est_temp_alta": "La carga NO está estéril. Revise que la válvula de vapor cierre bien y la regulación del vapor de suministro, y repita el ciclo.",
+      "accion_est_pres_alta": "La carga NO está estéril. Revise que la válvula de vapor cierre bien y la regulación del vapor de suministro, y repita el ciclo.",
+      "accion_est_temp_baja": "La carga NO está estéril. Revise el suministro de vapor y que la válvula de vapor abra, y repita el ciclo.",
+      "accion_est_pres_baja": "La carga NO está estéril. Revise el suministro de vapor y que la válvula de vapor abra, y repita el ciclo.",
+      "accion_est_timeout_f0": "La carga NO está estéril. La temperatura no alcanzó para llegar al F0 objetivo: revise el suministro de vapor y la ubicación de la sonda Principal, y repita el ciclo."
     },
     "CIC-05": {
       "titulo": "Fallo en descompresión",
@@ -1221,7 +1233,12 @@
     "CIC-06": {
       "titulo": "Fallo en secado",
       "plantilla": "{motivo}",
-      "accion": "Revise la bomba de vacío. La carga puede salir húmeda."
+      "accion": "Revise la bomba de vacío. La carga puede salir húmeda.",
+      "accion_sec_vacio_perdido": "Revise fugas: empaque y cierre de la puerta, y que la válvula de aire de cámara no quede abierta. Revise también la bomba de vacío. La carga puede salir húmeda.",
+      "accion_sec_sin_vacio": "Revise la bomba de vacío, su agua de sello y que la válvula de vacío de cámara abra. La carga puede salir húmeda.",
+      "accion_sec_termino_sin_vacio": "Revise la bomba de vacío, su agua de sello y que la válvula de vacío de cámara abra. La carga puede salir húmeda.",
+      "accion_sec_modo3_vacio_bajo": "Revise la bomba de vacío, su agua de sello y que la válvula de vacío de cámara abra. La carga puede salir húmeda.",
+      "accion_sec_modo3_aire_alto": "Revise que la válvula de entrada de aire de cámara abra y que su filtro no esté obstruido. La carga puede salir húmeda."
     },
     "CIC-07": {
       "titulo": "Enfriamiento demorado",
@@ -2252,6 +2269,10 @@
     "sonda_liquido_sellada": "Sensor Principal sin lectura con carga líquida: cámara sellada hasta que las sondas confirmen la temperatura o venza la espera"
   },
   "motivos_fase": {
+    "pre_tiempo_limite": "La chaqueta no llegó a {pres_objetivo} en {minutos} min (presión de chaqueta: {pres})",
+    "pre_tiempo_limite_sostenimiento": "Tiempo límite de precalentamiento ({minutos} min) en el sostenimiento: la espera se alargó {segundos} s por cortes de comunicación con el módulo E/S",
+    "prv_sin_vacio": "Pulso {pulso}: la cámara no bajó a {pres_objetivo} en {minutos} min (presión de cámara: {pres})",
+    "prv_sin_presion_alta": "Pulso {pulso}: la cámara no subió a {pres_objetivo} en {minutos} min con vapor (presión de cámara: {pres})",
     "cal_tiempo_limite": "Tiempo límite de calentamiento: no se alcanzó el objetivo en {minutos} min",
     "cal_tiempo_limite_sostenimiento": "Tiempo límite de calentamiento ({minutos} min) durante el sostenimiento: la ventana de estabilidad se alargó {segundos} s por tramos sin datos del módulo E/S",
     "cal_no_sostuvo": "No se logró sostener condición estable en {minutos} min",
@@ -2260,17 +2281,17 @@
     "est_temp_baja": "Temperatura baja: {temp} < {temp_limite}",
     "est_pres_alta": "Presión alta: {pres} > {pres_limite}",
     "est_pres_baja": "Presión baja: {pres} < {pres_limite}",
-    "est_timeout_f0": "ESTERILIZACION_TIMEOUT_F0: F0 no alcanzado tras {minutos} min (F0={f0}/{f0_objetivo} min)",
-    "est_aire": "Aire o gases no condensables: Tsat(P) {temp_sat} supera en {dt} K al Principal {temp}",
-    "est_aire_kpa": "Aire o gases no condensables: la presión de cámara supera en {exceso} kPa la saturación del Principal {temp} (máximo {limite} kPa; Tsat(P) {temp_sat})",
-    "est_sobrecalentado": "Vapor sobrecalentado o falla de la sonda: Principal {temp} supera en {dt} K a Tsat(P) {temp_sat}",
+    "est_timeout_f0": "F0 no alcanzado: tras {minutos} min el F0 llegó a {f0} de {f0_objetivo} min",
+    "est_aire": "Aire o gases no condensables: la temperatura de saturación que corresponde a la presión de cámara ({temp_sat}) supera en {dt} K a la sonda Principal ({temp})",
+    "est_aire_kpa": "Aire o gases no condensables: la presión de cámara supera en {exceso} kPa la del vapor saturado a la temperatura de la sonda Principal ({temp}); máximo {limite} kPa. Temperatura de saturación de la presión de cámara: {temp_sat}",
+    "est_sobrecalentado": "Vapor sobrecalentado o falla de la sonda: la sonda Principal ({temp}) supera en {dt} K a la temperatura de saturación que corresponde a la presión de cámara ({temp_sat})",
     "est_excursion_referencia": "{sensor} fuera de banda por más de {minutos} min",
     "ais_sostenida": "Cámara aislada por sobrepresión más de {minutos} min sin bajar del techo {pres_techo}",
     "ais_recurrente": "{cantidad} aislamientos de cámara por sobrepresión en {minutos} min",
     "est_tope_reinicios": "{sensor} fuera de banda otra vez tras {reinicios} reinicios de la exposición (máximo {maximo})",
-    "desc_tiempo_limite": "Tiempo límite de {etapa} del modo {modo} (T={temp}, P={pres})",
+    "desc_tiempo_limite": "Tiempo límite de {etapa} del modo {modo} (temperatura {temp}, presión {pres})",
     "sec_vacio_perdido": "Secado modo {modo}: se perdió el vacío ({pres} ≥ {pres_umbral})",
-    "sec_sin_vacio": "Secado modo {modo}: sin vacío real (la presión no bajó de {pres_umbral} a tiempo); revise la bomba de vacío",
+    "sec_sin_vacio": "Secado modo {modo}: la cámara no entró en vacío (la presión no bajó de {pres_umbral} a tiempo)",
     "sec_termino_sin_vacio": "Secado modo {modo}: terminó sin alcanzar vacío real",
     "sec_modo3_vacio_bajo": "Secado modo 3: no se alcanzó la presión baja de vacío a tiempo",
     "sec_modo3_aire_alto": "Secado modo 3: no se alcanzó la presión alta de aire a tiempo",
