@@ -1,0 +1,6 @@
+{"ok":true,"estado":"lista","error":null,"bitacora":"C:\\Users\\tecni\\Documents
+cobertura p1 preciclo: {"id":"c77af4d2f3a4","ok":true,"r":{"interactivos":12,"sin_rol_o_nombre":0,"cobertura":1.0,"faltan":[]}}
+cobertura p1 selector: {"id":"8a4011b0a6a4","ok":true,"r":{"interactivos":20,"sin_rol_o_nombre":0,"cobertura":1.0,"faltan":[]}}
+cobertura p1 login_teclado: {"id":"f0e982c69374","ok":true,"r":{"interactivos":44,"sin_rol_o_nombre":1,"cobertura":0.977,"faltan":[{"ref":"p1e31","t":"TextField","on":"campoClave","tx":"Contraseña","r":[278,908,644,80]}]}}
+cobertura p1 opciones: {"id":"ee0ed45c7b7d","ok":true,"r":{"interactivos":31,"sin_rol_o_nombre":0,"cobertura":1.0,"faltan":[]}}
+{"ok":true,"estado":"detenida","s":1.0}

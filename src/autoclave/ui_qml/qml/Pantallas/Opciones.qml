@@ -380,6 +380,8 @@ Item {
         Flickable {
             id: riel
             objectName: "rielOpciones"
+            Accessible.role: Accessible.List
+            Accessible.name: I18n.t("accesible.opciones_secciones", I18n.lang)
             anchors.fill: parent
             contentHeight: columnaRiel.height
             clip: true

@@ -1,0 +1,122 @@
+
+## 0 sesión
+{"ok":true,"estado":"lista","error":null,"bitacora":"C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\docs\\informes\\sonda_ui\\sesi
+{"id":"aea6d6eb4eff","ok":true,"r":[{"ref":"p1e1","t":"Loader","on":"introArranque","r":[0,0,1200,1920],"ruta":"introArranque"}]}
+{"id":"c06162f9465c","ok":true,"r":[{"ref":"p1e1","t":"Loader","on":"introArranque","r":[0,0,1200,1920],"ruta":"introArranque"}]}
+
+## 1 condiciones con el M31 simulado: suministros, chaqueta 350 kPa, empaques 300 kPa
+{"id":"285c247a7970","ok":true,"r":{"orden":{"di":{"0":true}},"aplicada":true}}
+{"id":"7a27fb5060ec","ok":true,"r":{"orden":{"di":{"1":true}},"aplicada":true}}
+{"id":"2e08e2f2b965","ok":true,"r":{"orden":{"di":{"8":true}},"aplicada":true}}
+{"id":"73ad766d624a","ok":true,"r":{"orden":{"di":{"9":true}},"aplicada":true}}
+{"id":"afcd622560aa","ok":true,"r":{"orden":{"di":{"12":true}},"aplicada":true}}
+{"id":"c98f8a9ca2e1","ok":true,"r":{"orden":{"di":{"13":true}},"aplicada":true}}
+{"id":"2e4546b9e24f","ok":true,"r":{"orden":{"corrientes":{"1":18000}},"aplicada":true}}
+{"id":"a0a25b79af09","ok":true,"r":{"orden":{"corrientes":{"2":16000}},"aplicada":true}}
+{"id":"dfc79aa85812","ok":true,"r":{"orden":{"corrientes":{"3":16000}},"aplicada":true}}
+{"id":"adf3226c5cc3","ok":true,"r":{"cumplida":true,"valor":"PREPARADO","s":0.03}}
+{"id":"c95d5b73b802","ok":true,"r":{"machine_state":"PREPARADO","fase_ciclo":"","doors":{"Puerta 1":"CERRADO","Puerta 2":"CERRANDO"},"test_mode_active":false,"modo_fabrica":false,"no_abrir":false,"vaciado_chaqueta":"INACTIVO","alarmas":["SIS-04","PUE-05|Puerta 2"]}}
+
+## 2 arranque: Reposo o Preciclo en las dos puertas
+{"id":"eaf4ddf1ed9b","ok":true,"r":{"puerta":1,"w":1200,"h":1920,"n":12,"nodos":[{"ref":"p1e2","t":"MouseArea","rol":"Button","nom":"NOTIFICACIONES","r":[873,40,90,95],"i":1},{"ref":"p1e3","t":"MouseArea","rol":"Button","nom":"OPCIONES","r":[1028,45,95,95],"i":1},{"ref":"p1e4","t":"MouseArea","on":"zonaProgramaTocable","rol":"Button","nom":"PROGRAMA: BOWIE & DICK","des":"Toque para cambiar de ciclo","r":[352,220,490,166],"i":1},{"ref":"p1e5","t":"MouseArea","on":"zonaNumeroTocable","rol":"Button","nom":"CICLO ACTIVO: 01","des":"Toque para cambiar de ciclo","r":[34,220,318,166],"i":1},{"ref":"p1e6","t":"ListView","on":"listaAlarmasPreciclo","tx":"Cierre en modo seguro · Mantenimiento vencido - Solicite se~","r":[81,741,1038,862],"val":{"currentIndex":0},"i":1},{"ref":"p1e7","t":"MouseArea","on":"areaFilaAlarmaPreciclo","tx":"Mantenimiento vencido - Solicite servicio técnico","rol":"Button","nom":"Mantenimiento vencido - Solicite servicio técnico","r":[81,741,1038,72],"i":1},{"ref":"p1e8","t":"MouseArea","on":"areaFilaAlarmaPreciclo","tx":"Cierre en modo seguro","rol":"Button","nom":"Cierre en modo seguro","r":[81,814,1038,72],"i":1},{"ref":"p1e9","t":"MouseArea","ctx":"botonPuertaPreciclo","tx":"ABRIR PUERTA","rol":"Button","nom":"ABRIR PUERTA","r":[41,1620,299,110],"i":1},{"ref":"p1e10","t":"MouseArea","ctx":"botonCargaPreciclo","tx":"Carga: sin registrar · CARGA","rol":"Button","nom":"Carga","r":[366,1620,426,110],"i":1},{"ref":"p1e11","t":"Item","on":"manijaDeslizadorInicio","tx":"INICIANDO · INICIAR","rol":"Slider","nom":"INICIAR","r":[823,1627,99,99],"i":1},{"ref":"p1e12","t":"MouseArea","ctx":"botonEquipoPreciclo","tx":"Serie: SN45121 · Modelo: Spk180","rol":"Button","nom":"INFORMACIÓN DEL EQUIPO","r":[19,1748,323,139],"i":1},{"ref":"p1e13","t":"MouseArea","ctx":"avatarPreciclo","rol":"Button","nom":"Sesión de usuario","r":[844,1748,338,139],"i":1}]}}
+cobertura p1 reposo_o_preciclo: {"id":"844558957af3","ok":true,"r":{"interactivos":12,"sin_rol_o_nombre":1,"cobertura":0.917,"faltan":[{"ref":"p1e6","t":"ListView","on":"listaAlarmasPreciclo","tx":"Cierre en modo seguro · Mantenimiento vencido - Solicite se~","r":[81,741,1038,862]}]}}
+{"id":"2b757495b3ba","ok":true,"r":[]}
+{"id":"eccab327a252","ok":true,"r":{"x":600,"y":960,"receptor":"ListView:listaAlarmasPreciclo"}}
+{"id":"221f6aae2b0f","ok":true,"r":{"x":600,"y":960,"receptor":"ListView:listaAlarmasPreciclo"}}
+{"id":"bd3a2e753166","ok":true,"r":{"cumplida":true,"s":0.03}}
+{"id":"ee15806d575b","ok":true,"r":{"cumplida":true,"s":0.02}}
+cobertura p1 preciclo: {"id":"a9831ab6ea09","ok":true,"r":{"interactivos":11,"sin_rol_o_nombre":1,"cobertura":0.909,"faltan":[{"ref":"p1e6","t":"ListView","on":"listaAlarmasPreciclo","tx":"Mantenimiento vencido - Solicite servicio técnico","r":[81,741,1038,862]}]}}
+cobertura p2 preciclo: {"id":"8e1707860b3e","ok":true,"r":{"interactivos":10,"sin_rol_o_nombre":1,"cobertura":0.9,"faltan":[{"ref":"p2e6","t":"ListView","on":"listaAlarmasPreciclo","tx":"Mantenimiento vencido - Solicite servicio técnico","r":[81,741,1038,862]}]}}
+
+## 3 buzón (SUI-06): instantánea y toque del engranaje por archivos
+{"id":"e7a266ab4323","ok":true,"r":{"puerta":1,"w":1200,"h":1920,"n":6,"nodos":[{"ref":"p1e2","t":"MouseArea","rol":"Button","nom":"NOTIFICACIONES","r":[873,40,90,95],"i":1},{"ref":"p1e3","t":"MouseArea","rol":"Button","nom":"OPCIONES","r":[1028,45,95,95],"i":1},{"ref":"p1e4","t":"MouseArea","on":"zonaProgramaTocable","rol":"Button","nom":"PROGRAMA: BOWIE & DICK","des":"Toque para cambiar de ciclo
+{"id":"a5e63a31de9c","ok":true,"r":[{"ref":"p1e3","t":"MouseArea","rol":"Button","nom":"OPCIONES","r":[1028,45,95,95],"i":1,"ruta":""}]}
+
+## 4 login con la cuenta de prueba del worktree
+{"id":"20e71ae39cc0","ok":true,"r":{"ref":"p1e3","x":1076,"y":93,"via":"ref"}}
+{"id":"69eb6329a5d2","ok":true,"r":{"cumplida":true,"s":0.03}}
+cobertura p1 menu: {"id":"eaa4cd9536b5","ok":true,"r":{"interactivos":10,"sin_rol_o_nombre":0,"cobertura":1.0,"faltan":[]}}
+{"id":"b2009f9e3466","ok":true,"r":{"ref":"p1e27","x":413,"y":661,"via":"objectName"}}
+{"id":"e985ce1714fe","ok":true,"r":{"cumplida":true,"s":0.03}}
+{"id":"4838b07b0a62","ok":true,"r":{"ref":"p1e29","x":626,"y":832,"via":"objectName"}}
+{"id":"96917d664008","ok":true,"r":{"cumplida":true,"s":0.04}}
+cobertura p1 login_teclado: {"id":"cde60b5aa14c","ok":true,"r":{"interactivos":44,"sin_rol_o_nombre":2,"cobertura":0.955,"faltan":[{"ref":"p1e29","t":"TextField","on":"campoUsuario","tx":"Nombre de usuario","r":[278,792,696,80]},{"ref":"p1e33","t":"TextField","on":"campoClave","tx":"Contraseña","r":[278,908,644,80]}]}}
+{"id":"36d9d55ceb6b","ok":true,"r":{"n":8,"notas":[]}}
+{"id":"aa5420d61050","ok":true,"r":{"ref":"p1e74","x":1022,"y":1836,"via":"objectName"}}
+{"id":"a110cd78ac88","ok":true,"r":{"ref":"p1e33","x":600,"y":948,"via":"objectName"}}
+{"id":"526bab7f5bd9","ok":true,"r":{"cumplida":true,"s":0.04}}
+{"id":"15d3bd5004d3","ok":true,"r":{"n":9,"notas":[]}}
+{"id":"2cc1575cd28f","ok":true,"r":{"ref":"p1e74","x":1022,"y":1836,"via":"objectName"}}
+{"id":"cbd0dd2d5a20","ok":true,"r":{"cumplida":true,"s":0.04}}
+{"id":"c39dc6c50e14","ok":true,"r":[]}
+{"id":"8e2e232ba3e9","ok":false,"error":"no_encontrado","detalle":"objectName botonIniciarSesion"}
+{"id":"0b13fc89c732","ok":true,"r":{"cumplida":true,"s":0.04}}
+cobertura p1 opciones: {"id":"878f2c46dcf4","ok":true,"r":{"interactivos":31,"sin_rol_o_nombre":2,"cobertura":0.935,"faltan":[{"ref":"p1e79","t":"Flickable","on":"vistaPrograma","tx":"Para crear, duplicar, habilitar, deshabilitar o borrar prog~","r":[181,339,965,1379]},{"ref":"p1e94","t":"Flickable","on":"rielOpciones","r":[54,331,96,1387]}]}}
+{"id":"854a989b7b91","ok":true,"r":{"n":1,"avisos":["FT_New_Face failed with index 0 : 2"]}}
+
+## 5 Preciclo en la puerta 1 y selección de programa
+{"id":"7f575c2c5eed","ok":true,"r":{"ref":null,"x":1013,"y":1818,"via":"objectName"}}
+{"id":"dbe23ef8023b","ok":true,"r":{"cumplida":true,"s":0.03}}
+{"id":"326a4710869a","ok":true,"r":{"ref":"p1e108","x":597,"y":303,"via":"objectName"}}
+{"id":"487bced666b8","ok":true,"r":{"cumplida":true,"s":0.03}}
+cobertura p1 selector_programa: {"id":"8d3676f17060","ok":true,"r":{"interactivos":20,"sin_rol_o_nombre":2,"cobertura":0.9,"faltan":[{"ref":"p1e113","t":"ListView","on":"listaAlarmasPreciclo","tx":"Mantenimiento vencido - Solicite servicio técnico","r":[81,741,1038,862]},{"ref":"p1e123","t":"ListView","on":"listaSelectorCiclo","tx":"121 °C · 15 min · Instrumental 121°C · 3 · 134.5 °C · 3.9 m~","r":[82,559,1035,917]}]}}
+{"id":"7222c3eec4d7","ok":true,"r":{"ref":"p1e124","x":600,"y":621,"via":"ref"}}
+{"id":"a2d6dc7e25d3","ok":true,"r":{"cumplida":true,"s":0.03}}
+{"id":"105bcd1b58ac","ok":true,"r":[{"ref":"p1e108","t":"MouseArea","on":"zonaProgramaTocable","rol":"Button","nom":"PROGRAMA: INSTRUMENTAL 134°C","des":"Toque para cambiar de ciclo","r":[352,220,490,166],"i":1,"ruta":"zonaProgramaTocable"}]}
+
+## 6 ventana de carga: abrir y cerrar
+{"id":"4d98a76074f2","ok":true,"r":{"ref":"p1e129","x":579,"y":1676,"via":"objectName"}}
+{"id":"7983a62ed309","ok":true,"r":{"cumplida":true,"s":0.04}}
+cobertura p1 ventana_carga: {"id":"c7c5660c85e7","ok":true,"r":{"interactivos":17,"sin_rol_o_nombre":1,"cobertura":0.941,"faltan":[{"ref":"p1e113","t":"ListView","on":"listaAlarmasPreciclo","tx":"Mantenimiento vencido - Solicite servicio técnico","r":[81,741,1038,862]}]}}
+{"id":"68c46e85f592","ok":true,"r":{"ref":"p1e137","x":951,"y":1728,"via":"ref"}}
+{"id":"fa43ca25fd5a","ok":true,"r":{"cumplida":true,"s":0.03}}
+{"id":"e299d2bb56ac","ok":true,"r":{"archivo":"C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\docs\\informes\\sonda_ui\\sesiones\\20261125-042259\\capturas\\p1_042422_788379_preciclo_listo.png"}}
+
+## 7 iniciar con el deslizador
+{"id":"3e4711403db1","ok":true,"r":{"desde":[873,1677],"hasta":[1188,1677],"via":"ref"}}
+{"id":"a2b6c2d8d21b","ok":true,"r":{"cumplida":false,"s":2.16}}
+{"id":"c57b464db7f4","ok":true,"r":{"cumplida":true,"valor":"CICLO","s":0.03}}
+{"id":"3d849b0383fc","ok":true,"r":{"cumplida":true,"s":0.04}}
+
+## 8 Ciclo en curso visto también desde la puerta 2
+{"id":"cb985fcb3c29","ok":true,"r":{"cumplida":true,"s":0.03}}
+{"id":"3e5fd0a5a629","ok":true,"r":{"puerta":2,"w":1200,"h":1920,"n":9,"nodos":[{"ref":"p2e13","t":"MouseArea","rol":"Button","nom":"NOTIFICACIONES","r":[873,40,90,95],"i":1},{"ref":"p2e14","t":"MouseArea","rol":"Button","nom":"OPCIONES","r":[1028,45,95,95],"i":1},{"ref":"p2e15","t":"MouseArea","ctx":"graficaCicloEnCurso","tx":"Tiempos","rol":"Button","nom":"Tiempos","r":[892,850,155,58],"i":1},{"ref":"p2e16","t":"MouseArea","ctx":"graficaCicloEnCurso","rol":"Button","nom":"Pantalla completa","r":[1074,850,58,58],"i":1},{"ref":"p2e17","t":"MouseArea","ctx":"graficaCicloEnCurso","tx":"Tiempo (min) · 1 · 0 · 100","rol":"Chart","nom":"GRÁFICA DEL CICLO","r":[101,1067,994,448],"i":1},{"ref":"p2e18","t":"MultiPointTouchArea","on":"toqueGraficaMultitactil","tx":"Tiempo (min) · 1 · 0 · 100","rol":"Chart","nom":"GRÁFICA DEL CICLO","r":[101,1067,994,448],"i":1},{"ref":"p2e19","t":"MouseArea","ctx":"botonEquipoCiclo","tx":"Serie: SN45121 · Modelo: Spk180","rol":"Button","nom":"INFORMACIÓN DEL EQUIPO","r":[19,1748,323,139],"i":1},{"ref":"p2e20","t":"MouseArea","ctx":"avatarCiclo","rol":"Button","nom":"Sesión de usuario","r":[532,1765,122,105],"i":1},{"ref":"p2e21","t":"Item","on":"manijaDeslizadorInicio","tx":"Cancelando… · CANCELAR CICLO","rol":"Slider","nom":"Deslizar para cancelar el ciclo","r":[861,1775,79,79],"i":1}]}}
+cobertura p1 ciclo_en_curso: {"id":"899d4aac38fd","ok":true,"r":{"interactivos":9,"sin_rol_o_nombre":0,"cobertura":1.0,"faltan":[]}}
+cobertura p2 ciclo_en_curso: {"id":"9e8265095730","ok":true,"r":{"interactivos":9,"sin_rol_o_nombre":0,"cobertura":1.0,"faltan":[]}}
+{"id":"8cf982a2c487","ok":true,"r":{"archivo":"C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\docs\\informes\\sonda_ui\\sesiones\\20261125-042259\\capturas\\p2_042443_922092_ciclo_en_curso_p2.png"}}
+
+## 9 zoom de dos dedos en la gráfica (puerta 1) y lupa
+{"id":"5eb432ba5507","ok":true,"r":[]}
+{"id":"5cf9883e46b7","ok":true,"r":{"a":[[598,1241],[598,1091]],"b":[[598,1341],[598,1491]],"via":"ref"}}
+{"id":"100358d1e867","ok":true,"r":{"cumplida":true,"s":0.03}}
+{"id":"3f71cd5a0415","ok":true,"r":{"archivo":"C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\docs\\informes\\sonda_ui\\sesiones\\20261125-042259\\capturas\\p1_042446_300708_grafica_con_zoom.png"}}
+{"id":"cbd692a7f27b","ok":true,"r":{"ref":"p1e148","x":1062,"y":1121,"via":"ref"}}
+{"id":"64e079e0aeb7","ok":true,"r":{"cumplida":true,"s":0.03}}
+
+## 10 cancelar con el deslizador de cancelar (puerta 1)
+{"id":"d56fd720a191","ok":true,"r":[{"ref":"p1e149","t":"DeslizadorInicio","on":"deslizadorCancelarCiclo","rol":"Slider","nom":"Deslizar para cancelar el ciclo","r":[856,1771,236,88],"ruta":"barraInferiorCicloEnCurso/deslizadorCancelarCiclo"}]}
+{"id":"464e57a7faa2","ok":true,"r":[{"ref":"p1e147","t":"Item","on":"manijaDeslizadorInicio","tx":"Cancelando… · CANCELAR CICLO","rol":"Slider","nom":"Deslizar para cancelar el ciclo","r":[861,1775,79,79],"i":1,"ruta":"barraInferiorCicloEnCurso/deslizadorCancelarCiclo/manijaDeslizadorInicio"}]}
+{"id":"d8b3c9cd3cc7","ok":true,"r":{"desde":[900,1815],"hasta":[1100,1815],"via":"ref"}}
+{"id":"a24c83f02408","ok":true,"r":{"cumplida":true,"valor":"CANCELADO","s":0.03}}
+{"id":"4114fcc58923","ok":true,"r":{"machine_state":"CICLO","fase_ciclo":"CANCELADO","doors":{"Puerta 1":"CERRADO","Puerta 2":"CERRADO"},"test_mode_active":false,"modo_fabrica":false,"no_abrir":true,"vaciado_chaqueta":"INACTIVO","alarmas":["SIS-04"]}}
+cobertura p1 fin_de_ciclo: {"id":"d5cf81a30651","ok":true,"r":{"interactivos":8,"sin_rol_o_nombre":0,"cobertura":1.0,"faltan":[]}}
+{"id":"4710e09bc9c6","ok":true,"r":{"puerta":1,"w":1200,"h":1920,"n":8,"nodos":[{"ref":"p1e139","t":"MouseArea","rol":"Button","nom":"NOTIFICACIONES","r":[873,40,90,95],"i":1},{"ref":"p1e140","t":"MouseArea","rol":"Button","nom":"OPCIONES","r":[1028,45,95,95],"i":1},{"ref":"p1e150","t":"MouseArea","ctx":"panelFinCiclo","tx":"No hubo alarmas ni avisos durante el ciclo. · ALARMAS Y AVI~","rol":"Pane","nom":"CARGA NO ESTÉRIL","des":"Ciclo 02 cancelado a las 04:24","r":[33,807,1133,793],"i":1},{"ref":"p1e151","t":"MouseArea","ctx":"botonVerGrafica","tx":"Ver gráfica","rol":"Button","nom":"Ver gráfica","r":[926,841,200,66],"i":1},{"ref":"p1e152","t":"Flickable","on":"desplazablePanelFinCiclo","tx":"No hubo alarmas ni avisos durante el ciclo. · ALARMAS Y AVI~","rol":"Pane","nom":"CARGA NO ESTÉRIL","des":"Ciclo 02 cancelado a las 04:24","r":[81,958,1036,618],"i":1},{"ref":"p1e153","t":"MouseArea","on":"areaFila","tx":"Fase: Vacío · 25-nov-2026 04:24:49 · La carga NO está estér~","rol":"ListItem","nom":"Ciclo cancelado por el operador","r":[81,958,1036,220],"i":1},{"ref":"p1e145","t":"MouseArea","ctx":"botonEquipoCiclo","tx":"Serie: SN45121 · Modelo: Spk180","rol":"Button","nom":"INFORMACIÓN DEL EQUIPO","r":[19,1748,323,139],"i":1},{"ref":"p1e146","t":"MouseArea","ctx":"avatarCiclo","rol":"Button","nom":"Sesión de usuario","r":[532,1765,122,105],"i":1}]}}
+
+## 11 confirmar (tras el secado tras fallo A13 y la entrega de la cámara)
+{"id":"e0f7d91b672b","ok":true,"r":{"cumplida":false,"s":30.13}}
+{"id":"7e0ac32483a4","ok":true,"r":{"cumplida":true,"s":27.06}}
+{"id":"0c6970d1a708","ok":true,"r":{"machine_state":"CICLO","fase_ciclo":"CANCELADO","doors":{"Puerta 1":"CERRADO","Puerta 2":"CERRADO"},"test_mode_active":false,"modo_fabrica":false,"no_abrir":false,"vaciado_chaqueta":"INACTIVO","alarmas":["SIS-04","CIC-21"]}}
+{"id":"bf2fa3362c75","ok":true,"r":[{"ref":"p1e154","t":"Text","ctx":"botonCancelarCiclo","tx":"CONFIRMAR","r":[951,1806,84,16],"ruta":"barraInferiorCicloEnCurso/botonCancelarCiclo"}]}
+{"id":"7f3644e4b52a","ok":true,"r":{"ref":"p1e154","x":993,"y":1814,"via":"ref"}}
+{"id":"ba7ebc57f103","ok":true,"r":{"cumplida":true,"s":0.03}}
+cobertura p1 modal_confirmar: {"id":"4e0fb8437698","ok":true,"r":{"interactivos":15,"sin_rol_o_nombre":0,"cobertura":1.0,"faltan":[]}}
+{"id":"89bcdffdf209","ok":true,"r":{"ref":"p1e163","x":790,"y":1083,"via":"objectName"}}
+{"id":"c1301ef4f294","ok":true,"r":{"cumplida":true,"valor":"PREPARADO","s":0.05}}
+{"id":"67c0b823fb2d","ok":true,"r":{"cumplida":true,"s":0.04}}
+{"id":"c86cdc4a5d57","ok":true,"r":{"cumplida":true,"s":0.03}}
+{"id":"7cf863a81e4c","ok":true,"r":{"machine_state":"PREPARADO","fase_ciclo":"CANCELADO","doors":{"Puerta 1":"CERRADO","Puerta 2":"CERRADO"},"test_mode_active":false,"modo_fabrica":false,"no_abrir":false,"vaciado_chaqueta":"INACTIVO","alarmas":["SIS-04","CIC-21"]}}
+
+## 12 avisos QML y cierre
+{"id":"25c25d9844c1","ok":true,"r":{"n":0,"avisos":[]}}
+{"id":"8b686b6683f1","ok":true,"r":{"n":2,"avisos":["file:///C:/Users/tecni/Documents/codigo_autoclave/.claude/worktrees/sonda-ui/src/autoclave/ui_qml/qml/Main.qml: Could not set initial property registroCarga","FT_New_Face failed with index 0 : 2"]}}
+{"ok":true,"estado":"detenida","s":0.5}

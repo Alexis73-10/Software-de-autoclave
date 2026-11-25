@@ -215,6 +215,8 @@ Item {
                             TextField {
                                 id: campoUsuario
                                 objectName: "campoUsuario"
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: I18n.t("formulario.nombre_usuario", I18n.lang)
                                 readOnly: true   // se escribe con el teclado en pantalla
                                 text: raiz.textoCampo("usuario")
                                 // colores fijos: con Windows en modo oscuro, el estilo Basic
@@ -284,6 +286,8 @@ Item {
                             TextField {
                                 id: campoClave
                                 objectName: "campoClave"
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: I18n.t("formulario.contrasena", I18n.lang)
                                 readOnly: true   // se escribe con el teclado en pantalla
                                 text: raiz.textoCampo("clave")
                                 color: Colores.textoPrimario

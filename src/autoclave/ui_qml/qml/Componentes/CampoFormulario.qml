@@ -11,7 +11,6 @@ Item {
     Accessible.role: Accessible.EditableText
     Accessible.name: etiqueta
     Accessible.description: mensajeError
-    Accessible.passwordEdit: oculto
 
     property string etiqueta: ""
     property string marcador: ""

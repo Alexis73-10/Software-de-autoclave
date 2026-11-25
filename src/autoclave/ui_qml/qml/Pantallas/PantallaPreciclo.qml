@@ -704,6 +704,8 @@ Item {
         ListView {
             id: listaAlarmas
             objectName: "listaAlarmasPreciclo"
+            Accessible.role: Accessible.List
+            Accessible.name: I18n.t("ciclo.alarmas_titulo", I18n.lang)
             anchors.top: seguridadPreciclo.bottom
             anchors.bottom: parent.bottom
             width: parent.width
@@ -1214,6 +1216,8 @@ Item {
         }
         ListView {
             objectName: "listaSelectorCiclo"
+            Accessible.role: Accessible.List
+            Accessible.name: I18n.t("selector_ciclo.titulo", I18n.lang)
             anchors.top: avisoSelector.visible ? avisoSelector.bottom : parent.top
             anchors.topMargin: avisoSelector.visible ? raiz.m(12) : 0
             anchors.bottom: parent.bottom

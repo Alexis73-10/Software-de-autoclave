@@ -9,7 +9,7 @@ Rama `sonda-ui` (worktree `.claude/worktrees/sonda-ui`), desde `dev` 2cf5c314.
 | B. Sonda, sesión, CLI, buzón y pruebas | Hecho | ver git log |
 | C. MCP y skill | Hecho | ver git log |
 | D. Accesibilidad | Hecho | ver git log |
-| E. Verificación en vivo | Pendiente | |
+| E. Verificación en vivo | Hecho | ver git log |
 | F. Revisor y suite completa | Pendiente | |
 | K. Informe final, CLAUDE.md, riesgos, trazabilidad, CERRADO.txt | Pendiente | |
 

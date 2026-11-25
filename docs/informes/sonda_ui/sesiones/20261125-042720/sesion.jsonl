@@ -1,0 +1,10 @@
+{"ts": "2026-11-25T04:28:08.752", "origen": "cli", "op": "m31", "args": {"tipo": "di", "canal": 1, "valor": true}, "ok": true, "ms": 504, "r": {"orden": {"di": {"0": true}}, "aplicada": true}, "error": null}
+{"ts": "2026-11-25T04:28:09.246", "origen": "cli", "op": "m31", "args": {"tipo": "di", "canal": 2, "valor": true}, "ok": true, "ms": 302, "r": {"orden": {"di": {"1": true}}, "aplicada": true}, "error": null}
+{"ts": "2026-11-25T04:28:09.747", "origen": "cli", "op": "m31", "args": {"tipo": "di", "canal": 9, "valor": true}, "ok": true, "ms": 302, "r": {"orden": {"di": {"8": true}}, "aplicada": true}, "error": null}
+{"ts": "2026-11-25T04:28:10.264", "origen": "cli", "op": "m31", "args": {"tipo": "di", "canal": 10, "valor": true}, "ok": true, "ms": 302, "r": {"orden": {"di": {"9": true}}, "aplicada": true}, "error": null}
+{"ts": "2026-11-25T04:28:10.755", "origen": "cli", "op": "m31", "args": {"tipo": "di", "canal": 13, "valor": true}, "ok": true, "ms": 303, "r": {"orden": {"di": {"12": true}}, "aplicada": true}, "error": null}
+{"ts": "2026-11-25T04:28:11.263", "origen": "cli", "op": "m31", "args": {"tipo": "di", "canal": 14, "valor": true}, "ok": true, "ms": 302, "r": {"orden": {"di": {"13": true}}, "aplicada": true}, "error": null}
+{"ts": "2026-11-25T04:28:11.765", "origen": "cli", "op": "m31", "args": {"tipo": "ai", "canal": 2, "kpa": 350}, "ok": true, "ms": 302, "r": {"orden": {"corrientes": {"1": 18000}}, "aplicada": true}, "error": null}
+{"ts": "2026-11-25T04:28:12.275", "origen": "cli", "op": "m31", "args": {"tipo": "ai", "canal": 3, "kpa": 300}, "ok": true, "ms": 303, "r": {"orden": {"corrientes": {"2": 16000}}, "aplicada": true}, "error": null}
+{"ts": "2026-11-25T04:28:12.719", "origen": "cli", "op": "m31", "args": {"tipo": "ai", "canal": 4, "kpa": 300}, "ok": true, "ms": 202, "r": {"orden": {"corrientes": {"3": 16000}}, "aplicada": true}, "error": null}
+{"ts": "2026-11-25T04:28:12.937", "origen": "cli", "op": "esperar", "args": {"campo": "machine_state", "igual": "PREPARADO", "tope": 20}, "ok": true, "ms": 26, "r": {"cumplida": true, "valor": "PREPARADO", "s": 0.03}, "error": null}

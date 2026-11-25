@@ -358,6 +358,8 @@ Item {
     // ======================= vista: programa (§5.1) =======================
     Flickable {
         objectName: "vistaPrograma"
+        Accessible.role: Accessible.Pane
+        Accessible.name: I18n.t("opciones.secciones.parametros_ciclo", I18n.lang)
         opacity: raiz.vista === "programa" ? 1 : 0
         visible: opacity > 0
         enabled: raiz.vista === "programa"
