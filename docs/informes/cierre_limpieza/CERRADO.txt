@@ -1,0 +1,6 @@
+Cerrado: 2026-11-25
+Último commit de dev antes de este archivo: 27712eeb (merges: ajustes-22nov 3c8307be, fuentes-offscreen dcf81ca7)
+Suite completa sobre dev (dcf81ca7, -n 4): 22 failed, 13113 passed, 11 skipped, 15 xfailed, 6 errors; ninguna regresión de las uniones (test_t27_sin_esp32 corregida en 07ef8b5d; el resto, de base o intermitente).
+Desvíos: tanda28 no se borró (A7 no está en dev, D-01); worktree codigo_autoclave_cmp conservado (D-03); .claude/worktrees/agent-ad265c7339bc98e37 sin permiso (D-07).
+Entrega NO compilada (python tools/entrega/compilar_entrega.py desde dev limpio). Sin push.
+Informe: docs/informes/cierre_limpieza/R_informe.md
