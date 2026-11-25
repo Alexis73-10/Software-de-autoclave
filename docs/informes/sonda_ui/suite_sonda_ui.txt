@@ -1,0 +1,1188 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+.....ss................x..x.x........................................... [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+..s..................................................................... [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................F............... [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+..........................................x............................. [ 35%]
+........................................................................ [ 35%]
+................................................................EEE...EE [ 36%]
+E....................................................................... [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+.................................s...................................... [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+.......................................................................s [ 47%]
+................F....................................................... [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+..........................F............................................. [ 53%]
+........................................................................ [ 54%]
+...........................................................FFF.......... [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+..............F................F........................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+............................s........................................... [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+...............................FFF.F......................s............. [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+...............................................s........................ [ 68%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+..............................F......................................... [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+.......FFFFFFFFFFFF..................................................... [ 77%]
+.................s...................................................... [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+.........................................s.............................. [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+..................................x..................................... [ 82%]
+...........x............................................................ [ 83%]
+..........x............................................................. [ 83%]
+..................................x..........x........x................. [ 84%]
+..................................x.......x....x.....x.................. [ 84%]
+................................................................x....... [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+..............................................................s......... [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+........................................................................ [ 99%]
+......                                                                   [100%]
+=================================== ERRORS ====================================
+____________ ERROR at setup of test_ningun_texto_pasa_su_caja[es] _____________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+request = <SubRequest 'medida' for <Function test_ningun_texto_pasa_su_caja[es]>>
+
+    @pytest.fixture(scope="module", params=["es", "en"])
+    def medida(request):
+>       return request.param, _medir(request.param)
+                              ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hor_b_textos_contraste_qml.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+idioma = 'es'
+
+    def _medir(idioma):
+        env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_ENABLE_HIGHDPI_SCALING": "0",
+               "PYTHONPATH": str(RAIZ / "src") + os.pathsep + os.environ.get("PYTHONPATH", "")}
+        p = subprocess.run([sys.executable, "-X", "utf8", "-c", _GUION, idioma, LARGO],
+                           capture_output=True, text=True, encoding="utf-8", env=env, cwd=RAIZ, timeout=300)
+        for linea in p.stdout.splitlines():
+            if linea.startswith("SALIDA="):
+                return json.loads(linea[len("SALIDA="):])
+>       raise AssertionError(p.stderr[-3000:])
+E       AssertionError: Traceback (most recent call last):
+E         File "<string>", line 67, in <module>
+E           w = eng.rootObjects()[0]
+E               ~~~~~~~~~~~~~~~~~^^^
+E       IndexError: list index out of range
+
+tests\test_hor_b_textos_contraste_qml.py:140: AssertionError
+_________ ERROR at setup of test_reconocer_falla_cabe_en_su_boton[es] _________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+request = <SubRequest 'medida' for <Function test_ningun_texto_pasa_su_caja[es]>>
+
+    @pytest.fixture(scope="module", params=["es", "en"])
+    def medida(request):
+>       return request.param, _medir(request.param)
+                              ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hor_b_textos_contraste_qml.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+idioma = 'es'
+
+    def _medir(idioma):
+        env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_ENABLE_HIGHDPI_SCALING": "0",
+               "PYTHONPATH": str(RAIZ / "src") + os.pathsep + os.environ.get("PYTHONPATH", "")}
+        p = subprocess.run([sys.executable, "-X", "utf8", "-c", _GUION, idioma, LARGO],
+                           capture_output=True, text=True, encoding="utf-8", env=env, cwd=RAIZ, timeout=300)
+        for linea in p.stdout.splitlines():
+            if linea.startswith("SALIDA="):
+                return json.loads(linea[len("SALIDA="):])
+>       raise AssertionError(p.stderr[-3000:])
+E       AssertionError: Traceback (most recent call last):
+E         File "<string>", line 67, in <module>
+E           w = eng.rootObjects()[0]
+E               ~~~~~~~~~~~~~~~~~^^^
+E       IndexError: list index out of range
+
+tests\test_hor_b_textos_contraste_qml.py:140: AssertionError
+________ ERROR at setup of test_programa_largo_entre_los_divisores[es] ________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+request = <SubRequest 'medida' for <Function test_ningun_texto_pasa_su_caja[es]>>
+
+    @pytest.fixture(scope="module", params=["es", "en"])
+    def medida(request):
+>       return request.param, _medir(request.param)
+                              ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hor_b_textos_contraste_qml.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+idioma = 'es'
+
+    def _medir(idioma):
+        env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_ENABLE_HIGHDPI_SCALING": "0",
+               "PYTHONPATH": str(RAIZ / "src") + os.pathsep + os.environ.get("PYTHONPATH", "")}
+        p = subprocess.run([sys.executable, "-X", "utf8", "-c", _GUION, idioma, LARGO],
+                           capture_output=True, text=True, encoding="utf-8", env=env, cwd=RAIZ, timeout=300)
+        for linea in p.stdout.splitlines():
+            if linea.startswith("SALIDA="):
+                return json.loads(linea[len("SALIDA="):])
+>       raise AssertionError(p.stderr[-3000:])
+E       AssertionError: Traceback (most recent call last):
+E         File "<string>", line 67, in <module>
+E           w = eng.rootObjects()[0]
+E               ~~~~~~~~~~~~~~~~~^^^
+E       IndexError: list index out of range
+
+tests\test_hor_b_textos_contraste_qml.py:140: AssertionError
+____________ ERROR at setup of test_ningun_texto_pasa_su_caja[en] _____________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+request = <SubRequest 'medida' for <Function test_ningun_texto_pasa_su_caja[en]>>
+
+    @pytest.fixture(scope="module", params=["es", "en"])
+    def medida(request):
+>       return request.param, _medir(request.param)
+                              ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hor_b_textos_contraste_qml.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+idioma = 'en'
+
+    def _medir(idioma):
+        env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_ENABLE_HIGHDPI_SCALING": "0",
+               "PYTHONPATH": str(RAIZ / "src") + os.pathsep + os.environ.get("PYTHONPATH", "")}
+        p = subprocess.run([sys.executable, "-X", "utf8", "-c", _GUION, idioma, LARGO],
+                           capture_output=True, text=True, encoding="utf-8", env=env, cwd=RAIZ, timeout=300)
+        for linea in p.stdout.splitlines():
+            if linea.startswith("SALIDA="):
+                return json.loads(linea[len("SALIDA="):])
+>       raise AssertionError(p.stderr[-3000:])
+E       AssertionError: Traceback (most recent call last):
+E         File "<string>", line 67, in <module>
+E           w = eng.rootObjects()[0]
+E               ~~~~~~~~~~~~~~~~~^^^
+E       IndexError: list index out of range
+
+tests\test_hor_b_textos_contraste_qml.py:140: AssertionError
+_________ ERROR at setup of test_reconocer_falla_cabe_en_su_boton[en] _________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+request = <SubRequest 'medida' for <Function test_ningun_texto_pasa_su_caja[en]>>
+
+    @pytest.fixture(scope="module", params=["es", "en"])
+    def medida(request):
+>       return request.param, _medir(request.param)
+                              ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hor_b_textos_contraste_qml.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+idioma = 'en'
+
+    def _medir(idioma):
+        env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_ENABLE_HIGHDPI_SCALING": "0",
+               "PYTHONPATH": str(RAIZ / "src") + os.pathsep + os.environ.get("PYTHONPATH", "")}
+        p = subprocess.run([sys.executable, "-X", "utf8", "-c", _GUION, idioma, LARGO],
+                           capture_output=True, text=True, encoding="utf-8", env=env, cwd=RAIZ, timeout=300)
+        for linea in p.stdout.splitlines():
+            if linea.startswith("SALIDA="):
+                return json.loads(linea[len("SALIDA="):])
+>       raise AssertionError(p.stderr[-3000:])
+E       AssertionError: Traceback (most recent call last):
+E         File "<string>", line 67, in <module>
+E           w = eng.rootObjects()[0]
+E               ~~~~~~~~~~~~~~~~~^^^
+E       IndexError: list index out of range
+
+tests\test_hor_b_textos_contraste_qml.py:140: AssertionError
+________ ERROR at setup of test_programa_largo_entre_los_divisores[en] ________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+request = <SubRequest 'medida' for <Function test_ningun_texto_pasa_su_caja[en]>>
+
+    @pytest.fixture(scope="module", params=["es", "en"])
+    def medida(request):
+>       return request.param, _medir(request.param)
+                              ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hor_b_textos_contraste_qml.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+idioma = 'en'
+
+    def _medir(idioma):
+        env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_ENABLE_HIGHDPI_SCALING": "0",
+               "PYTHONPATH": str(RAIZ / "src") + os.pathsep + os.environ.get("PYTHONPATH", "")}
+        p = subprocess.run([sys.executable, "-X", "utf8", "-c", _GUION, idioma, LARGO],
+                           capture_output=True, text=True, encoding="utf-8", env=env, cwd=RAIZ, timeout=300)
+        for linea in p.stdout.splitlines():
+            if linea.startswith("SALIDA="):
+                return json.loads(linea[len("SALIDA="):])
+>       raise AssertionError(p.stderr[-3000:])
+E       AssertionError: Traceback (most recent call last):
+E         File "<string>", line 67, in <module>
+E           w = eng.rootObjects()[0]
+E               ~~~~~~~~~~~~~~~~~^^^
+E       IndexError: list index out of range
+
+tests\test_hor_b_textos_contraste_qml.py:140: AssertionError
+================================== FAILURES ===================================
+_________ test_usuario_con_valores_fuera_de_catalogo_no_es_ejecutable _________
+[gw1] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+exe = (WindowsPath('C:/Users/tecni/AppData/Local/Temp/pytest-of-tecni/pytest-220/popen-gw1/test_usuario_con_valores_fuera0/m...('C:/Users/tecni/AppData/Local/Temp/pytest-of-tecni/pytest-220/popen-gw1/test_usuario_con_valores_fuera0/ProgramData'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B293223690>
+
+    def test_usuario_con_valores_fuera_de_catalogo_no_es_ejecutable(exe, monkeypatch):
+        _, datos = exe
+        CycleManager().load_all_cycles()
+        usuario = _persistente(datos, "user", "liquidos.json")
+        d = json.loads(usuario.read_text(encoding="utf-8"))
+        d["parameters"]["esterilizacion"]["temperatura_esterilizacion"]["value"] = 999
+        usuario.write_text(json.dumps(d), encoding="utf-8")
+        bak = usuario.with_name(usuario.name + ".bak")
+        if bak.exists():
+            bak.unlink()
+        _reiniciar_proceso(monkeypatch)
+        cm = CycleManager()
+        cm.load_all_cycles()
+>       assert cm.cycles["liquidos"].danado            # nunca a un ciclo inválido: queda marcado
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert []
+E        +  where [] = <autoclave.core.managers.cycle_manager.Cycle object at 0x000002B293253D40>.danado
+
+tests\test_c2_programas_persistentes.py:125: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:1207 Programa bowe_dick: advertencia aviso_chaqueta_abierta: presion_chaqueta + rango_presion_chaqueta = 375 kPa sobre el suministro (350 kPa): en preparación la válvula de vapor de chaqueta quedará abierta
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:1207 Programa 134_instrumental: advertencia aviso_chaqueta_abierta: presion_chaqueta + rango_presion_chaqueta = 375 kPa sobre el suministro (350 kPa): en preparación la válvula de vapor de chaqueta quedará abierta
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:1207 Programa prion: advertencia aviso_chaqueta_abierta: presion_chaqueta + rango_presion_chaqueta = 375 kPa sobre el suministro (350 kPa): en preparación la válvula de vapor de chaqueta quedará abierta
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:1207 Programa bowe_dick: advertencia aviso_chaqueta_abierta: presion_chaqueta + rango_presion_chaqueta = 375 kPa sobre el suministro (350 kPa): en preparación la válvula de vapor de chaqueta quedará abierta
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:1207 Programa 134_instrumental: advertencia aviso_chaqueta_abierta: presion_chaqueta + rango_presion_chaqueta = 375 kPa sobre el suministro (350 kPa): en preparación la válvula de vapor de chaqueta quedará abierta
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[31m[1mERROR   [0m autoclave.core.managers.cycle_manager:cycle_manager.py:1238 Programa liquidos fuera del catálogo (esterilizacion.temperatura_esterilizacion: 'temperatura_esterilizacion' fuera de rango (máximo 140)); se usa liquidos.json.bak
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:1207 Programa prion: advertencia aviso_chaqueta_abierta: presion_chaqueta + rango_presion_chaqueta = 375 kPa sobre el suministro (350 kPa): en preparación la válvula de vapor de chaqueta quedará abierta
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+____________________________ test_hay_10_perfiles _____________________________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+    def test_hay_10_perfiles():
+>       assert len(PERFILES) == 10
+E       AssertionError: assert 12 == 10
+E        +  where 12 = len([WindowsPath('C:/Users/tecni/Documents/codigo_autoclave/.claude/worktrees/sonda-ui/src/autoclave/cycles/factory/bowe_d...C:/Users/tecni/Documents/codigo_autoclave/.claude/worktrees/sonda-ui/src/autoclave/cycles/factory/textiles.json'), ...])
+
+tests\test_q1_r1p3_rango_calentamiento.py:48: AssertionError
+__________________________ test_son_los_10_programas __________________________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+    def test_son_los_10_programas():
+>       assert len(PROGRAMAS) == 10
+E       AssertionError: assert 12 == 10
+E        +  where 12 = len(['C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\factory\\bowe_d...tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\factory\\textiles.json', ...])
+
+tests\test_t12_c07_c13_json.py:23: AssertionError
+_____________ test_referencia_sin_senal_no_bloquea_la_ventana[0] ______________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+valor = 0
+
+    @pytest.mark.parametrize("valor", [0, 0.0, math.nan])
+    def test_referencia_sin_senal_no_bloquea_la_ventana(valor):
+        fase = _ventana(_UNA_REF, {"temp_ref": valor})
+>       assert fase._timer_sostenido_desde is not None
+E       assert None is not None
+E        +  where None = <autoclave.state_machine.cycle_phases.calentamiento.CalentamientoFase object at 0x0000013DEB52CA50>._timer_sostenido_desde
+
+tests\test_t12_v12_ventana_referencia_en_cero.py:15: AssertionError
+____________ test_referencia_sin_senal_no_bloquea_la_ventana[0.0] _____________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+valor = 0.0
+
+    @pytest.mark.parametrize("valor", [0, 0.0, math.nan])
+    def test_referencia_sin_senal_no_bloquea_la_ventana(valor):
+        fase = _ventana(_UNA_REF, {"temp_ref": valor})
+>       assert fase._timer_sostenido_desde is not None
+E       assert None is not None
+E        +  where None = <autoclave.state_machine.cycle_phases.calentamiento.CalentamientoFase object at 0x0000013DEB52D1D0>._timer_sostenido_desde
+
+tests\test_t12_v12_ventana_referencia_en_cero.py:15: AssertionError
+____________ test_referencia_sin_senal_no_bloquea_la_ventana[nan] _____________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+valor = nan
+
+    @pytest.mark.parametrize("valor", [0, 0.0, math.nan])
+    def test_referencia_sin_senal_no_bloquea_la_ventana(valor):
+        fase = _ventana(_UNA_REF, {"temp_ref": valor})
+>       assert fase._timer_sostenido_desde is not None
+E       assert None is not None
+E        +  where None = <autoclave.state_machine.cycle_phases.calentamiento.CalentamientoFase object at 0x0000013DEB52D950>._timer_sostenido_desde
+
+tests\test_t12_v12_ventana_referencia_en_cero.py:15: AssertionError
+_________ test_camara_sin_lectura_run_no_queda_lista[preparado_state] _________
+[gw1] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+io_completo = None
+clase = <class 'autoclave.state_machine.states.preparado.preparado_state'>
+
+    @pytest.mark.parametrize("clase", _ESTADOS)
+    def test_camara_sin_lectura_run_no_queda_lista(io_completo, clase):
+        obj, am, set_do = _make(clase, None, pres_camara=None)
+        assert obj.run() is False
+>       set_do.aire_admosferico_camara_on.assert_not_called()
+
+tests\test_s1_sen01_fuera_de_ciclo.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='mock.aire_admosferico_camara_on' id='2965936626992'>
+
+    def assert_not_called(self):
+        """assert that the mock was never called.
+        """
+        if self.call_count != 0:
+            msg = ("Expected '%s' to not have been called. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'aire_admosferico_camara_on' to not have been called. Called 1 times.
+E           Calls: [call()].
+
+C:\Users\tecni\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py:946: AssertionError
+___ test_fase_iniciada_o_terminada_rige_desde_el_siguiente[estabilizacion] ____
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+seccion = 'estabilizacion'
+
+    @pytest.mark.parametrize("seccion", ["precalentamiento", "prevacio",        # terminadas
+                                         "calentamiento", "estabilizacion"])   # en curso
+    def test_fase_iniciada_o_terminada_rige_desde_el_siguiente(seccion):
+        ciclo, programa = _ciclo(fase_idx=2)
+>       path, _, aplico = _editar(ciclo, programa, seccion)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_t17_copia_programa.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_t17_copia_programa.py:56: in _editar
+    path, nuevo = _parametro(programa, seccion)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+programa = <autoclave.core.managers.cycle_manager.Cycle object at 0x0000013DE69C8E60>
+seccion = 'estabilizacion'
+
+    def _parametro(programa: Cycle, seccion: str):
+        """Primer parámetro editable de la sección y un valor nuevo válido."""
+>       for nombre, hoja in programa.parameters[seccion].items():
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'estabilizacion'
+
+tests\test_t17_copia_programa.py:29: KeyError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.state_machine.states.ciclo:ciclo.py:666 CicloState: advertencia del programa: presion_chaqueta + rango_presion_chaqueta = 375 kPa sobre el suministro (350 kPa): en preparación la válvula de vapor de chaqueta quedará abierta
+___________________ test_ensayo_s9[arranque_sin_presion-1] ____________________
+[gw1] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+programas = {1: <autoclave.core.managers.cycle_manager.Cycle object at 0x000002B29465CB90>, 2: <autoclave.core.managers.cycle_mana...ycle object at 0x000002B29465CE60>, 4: <autoclave.core.managers.cycle_manager.Cycle object at 0x000002B29465F980>, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B2FFD257F0>
+numero = 1, celda = 'arranque_sin_presion'
+
+    @pytest.mark.parametrize("numero", sorted(PROGRAMAS))
+    @pytest.mark.parametrize("celda", list(_CELDAS))
+    def test_ensayo_s9(programas, monkeypatch, numero, celda):  # noqa: F811
+        a = _equipo(programas[numero], monkeypatch, programas)
+        r = _CELDAS[celda](a, programas_fabrica=programas)
+        RESULTADOS[(numero, celda)] = r
+        liquido = programas[numero].get_param("globals", "tipo_carga", default=None) in (None, "liquido")
+        # Hotfix ES: nunca hay protocolo automático
+        assert r["protocolo_activo"] is False, r
+        if celda != "paro_real_en_arranque":
+            assert r["confirmacion_pedida"] is False, r
+            assert "paro_liberado" not in r["causas"], r
+        assert r["listo_con_camara_no_segura"] is False, r
+        assert r["ticks_aire_abierto_con_presion"] == 0, r        # SAF-03, por tick
+        if celda in ("arranque_presurizado", "paro_real_en_arranque", "modo_prueba_en_arranque"):
+            venteo = "descompresion_lenta" if liquido else "descompresion_rapida"
+            assert venteo in r["salidas_abiertas"], r
+            if liquido:
+                assert not set(r["salidas_abiertas"]) & set(VALVULAS_PROHIBIDAS_LIQUIDO), r
+            assert r["lenta_en_vacio"] is False, r
+            assert r["presion_nivelada"] is True, r
+        if celda == "arranque_vacio":
+            assert "aire_admosferico_camara" in r["salidas_abiertas"], r
+            assert r["lenta_en_vacio"] is False, r
+            assert r["presion_nivelada"] is True, r
+        if celda == "arranque_sin_presion":
+>           assert not set(r["salidas_abiertas"]) & {"descompresion_lenta", "descompresion_rapida",
+                                                     "aire_admosferico_camara", "vapor_camara"}, r
+E           AssertionError: {'P_final': 75.0, 'T_final': 25.0, 'alarmas': ['PRE-02', 'SEN-06'], 'cambio_programa_permitido': True, ...}
+E           assert not ({'aire_admosferico_camara', 'vapor_chaqueta'} & {'aire_admosferico_camara', 'descompresion_lenta', 'descompresion_rapida', 'vapor_camara'})
+E            +  where {'aire_admosferico_camara', 'vapor_chaqueta'} = set(['aire_admosferico_camara', 'vapor_chaqueta'])
+
+tests\test_s9_planta_simulada.py:310: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.services.domain.loop.control_loop:control_loop.py:475 ControlLoop: arranque tras un ciclo interrumpido con la cámara no segura (Sin lectura válida de presión de cámara) — sin protocolo automático; PREPARACION nivela la cámara y NO ABRIR sigue hasta que sea segura
+[31m[1mERROR   [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma SEN-06|Presión de cámara: Sensor de presión de cámara sin lectura — No abrir la puerta — Sensor de presión de cámara sin lectura: llame a servicio.
+[33mWARNING [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma PRE-01: Presión de chaqueta baja — La chaqueta está en 75 kPa, por debajo del mínimo de 250 kPa (objetivo 300 ± 50).
+[33mWARNING [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma PRE-02: Presión de chaqueta alta — La chaqueta está en 375 kPa, por encima del máximo de 350 kPa (objetivo 300 ± 50).
+___________________ test_ensayo_s9[arranque_sin_presion-2] ____________________
+[gw1] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+programas = {1: <autoclave.core.managers.cycle_manager.Cycle object at 0x000002B29465CB90>, 2: <autoclave.core.managers.cycle_mana...ycle object at 0x000002B29465CE60>, 4: <autoclave.core.managers.cycle_manager.Cycle object at 0x000002B29465F980>, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B2946FDEF0>
+numero = 2, celda = 'arranque_sin_presion'
+
+    @pytest.mark.parametrize("numero", sorted(PROGRAMAS))
+    @pytest.mark.parametrize("celda", list(_CELDAS))
+    def test_ensayo_s9(programas, monkeypatch, numero, celda):  # noqa: F811
+        a = _equipo(programas[numero], monkeypatch, programas)
+        r = _CELDAS[celda](a, programas_fabrica=programas)
+        RESULTADOS[(numero, celda)] = r
+        liquido = programas[numero].get_param("globals", "tipo_carga", default=None) in (None, "liquido")
+        # Hotfix ES: nunca hay protocolo automático
+        assert r["protocolo_activo"] is False, r
+        if celda != "paro_real_en_arranque":
+            assert r["confirmacion_pedida"] is False, r
+            assert "paro_liberado" not in r["causas"], r
+        assert r["listo_con_camara_no_segura"] is False, r
+        assert r["ticks_aire_abierto_con_presion"] == 0, r        # SAF-03, por tick
+        if celda in ("arranque_presurizado", "paro_real_en_arranque", "modo_prueba_en_arranque"):
+            venteo = "descompresion_lenta" if liquido else "descompresion_rapida"
+            assert venteo in r["salidas_abiertas"], r
+            if liquido:
+                assert not set(r["salidas_abiertas"]) & set(VALVULAS_PROHIBIDAS_LIQUIDO), r
+            assert r["lenta_en_vacio"] is False, r
+            assert r["presion_nivelada"] is True, r
+        if celda == "arranque_vacio":
+            assert "aire_admosferico_camara" in r["salidas_abiertas"], r
+            assert r["lenta_en_vacio"] is False, r
+            assert r["presion_nivelada"] is True, r
+        if celda == "arranque_sin_presion":
+>           assert not set(r["salidas_abiertas"]) & {"descompresion_lenta", "descompresion_rapida",
+                                                     "aire_admosferico_camara", "vapor_camara"}, r
+E           AssertionError: {'P_final': 75.0, 'T_final': 25.0, 'alarmas': ['PRE-02', 'SEN-06'], 'cambio_programa_permitido': True, ...}
+E           assert not ({'aire_admosferico_camara', 'vapor_chaqueta'} & {'aire_admosferico_camara', 'descompresion_lenta', 'descompresion_rapida', 'vapor_camara'})
+E            +  where {'aire_admosferico_camara', 'vapor_chaqueta'} = set(['aire_admosferico_camara', 'vapor_chaqueta'])
+
+tests\test_s9_planta_simulada.py:310: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.services.domain.loop.control_loop:control_loop.py:475 ControlLoop: arranque tras un ciclo interrumpido con la cámara no segura (Sin lectura válida de presión de cámara) — sin protocolo automático; PREPARACION nivela la cámara y NO ABRIR sigue hasta que sea segura
+[31m[1mERROR   [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma SEN-06|Presión de cámara: Sensor de presión de cámara sin lectura — No abrir la puerta — Sensor de presión de cámara sin lectura: llame a servicio.
+[33mWARNING [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma PRE-01: Presión de chaqueta baja — La chaqueta está en 75 kPa, por debajo del mínimo de 250 kPa (objetivo 300 ± 50).
+[33mWARNING [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma PRE-02: Presión de chaqueta alta — La chaqueta está en 375 kPa, por encima del máximo de 350 kPa (objetivo 300 ± 50).
+___________________ test_ensayo_s9[arranque_sin_presion-3] ____________________
+[gw1] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+programas = {1: <autoclave.core.managers.cycle_manager.Cycle object at 0x000002B29465CB90>, 2: <autoclave.core.managers.cycle_mana...ycle object at 0x000002B29465CE60>, 4: <autoclave.core.managers.cycle_manager.Cycle object at 0x000002B29465F980>, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B2946FC0C0>
+numero = 3, celda = 'arranque_sin_presion'
+
+    @pytest.mark.parametrize("numero", sorted(PROGRAMAS))
+    @pytest.mark.parametrize("celda", list(_CELDAS))
+    def test_ensayo_s9(programas, monkeypatch, numero, celda):  # noqa: F811
+        a = _equipo(programas[numero], monkeypatch, programas)
+        r = _CELDAS[celda](a, programas_fabrica=programas)
+        RESULTADOS[(numero, celda)] = r
+        liquido = programas[numero].get_param("globals", "tipo_carga", default=None) in (None, "liquido")
+        # Hotfix ES: nunca hay protocolo automático
+        assert r["protocolo_activo"] is False, r
+        if celda != "paro_real_en_arranque":
+            assert r["confirmacion_pedida"] is False, r
+            assert "paro_liberado" not in r["causas"], r
+        assert r["listo_con_camara_no_segura"] is False, r
+        assert r["ticks_aire_abierto_con_presion"] == 0, r        # SAF-03, por tick
+        if celda in ("arranque_presurizado", "paro_real_en_arranque", "modo_prueba_en_arranque"):
+            venteo = "descompresion_lenta" if liquido else "descompresion_rapida"
+            assert venteo in r["salidas_abiertas"], r
+            if liquido:
+                assert not set(r["salidas_abiertas"]) & set(VALVULAS_PROHIBIDAS_LIQUIDO), r
+            assert r["lenta_en_vacio"] is False, r
+            assert r["presion_nivelada"] is True, r
+        if celda == "arranque_vacio":
+            assert "aire_admosferico_camara" in r["salidas_abiertas"], r
+            assert r["lenta_en_vacio"] is False, r
+            assert r["presion_nivelada"] is True, r
+        if celda == "arranque_sin_presion":
+>           assert not set(r["salidas_abiertas"]) & {"descompresion_lenta", "descompresion_rapida",
+                                                     "aire_admosferico_camara", "vapor_camara"}, r
+E           AssertionError: {'P_final': 75.0, 'T_final': 25.0, 'alarmas': ['PRE-02', 'SEN-06'], 'cambio_programa_permitido': True, ...}
+E           assert not ({'aire_admosferico_camara', 'vapor_chaqueta'} & {'aire_admosferico_camara', 'descompresion_lenta', 'descompresion_rapida', 'vapor_camara'})
+E            +  where {'aire_admosferico_camara', 'vapor_chaqueta'} = set(['aire_admosferico_camara', 'vapor_chaqueta'])
+
+tests\test_s9_planta_simulada.py:310: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.services.domain.loop.control_loop:control_loop.py:475 ControlLoop: arranque tras un ciclo interrumpido con la cámara no segura (Sin lectura válida de presión de cámara) — sin protocolo automático; PREPARACION nivela la cámara y NO ABRIR sigue hasta que sea segura
+[31m[1mERROR   [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma SEN-06|Presión de cámara: Sensor de presión de cámara sin lectura — No abrir la puerta — Sensor de presión de cámara sin lectura: llame a servicio.
+[33mWARNING [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma PRE-01: Presión de chaqueta baja — La chaqueta está en 75 kPa, por debajo del mínimo de 250 kPa (objetivo 300 ± 50).
+[33mWARNING [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma PRE-02: Presión de chaqueta alta — La chaqueta está en 375 kPa, por encima del máximo de 350 kPa (objetivo 300 ± 50).
+___________________ test_ensayo_s9[arranque_sin_presion-4] ____________________
+[gw1] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+programas = {1: <autoclave.core.managers.cycle_manager.Cycle object at 0x000002B29465CB90>, 2: <autoclave.core.managers.cycle_mana...ycle object at 0x000002B29465CE60>, 4: <autoclave.core.managers.cycle_manager.Cycle object at 0x000002B29465F980>, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B2946FD860>
+numero = 4, celda = 'arranque_sin_presion'
+
+    @pytest.mark.parametrize("numero", sorted(PROGRAMAS))
+    @pytest.mark.parametrize("celda", list(_CELDAS))
+    def test_ensayo_s9(programas, monkeypatch, numero, celda):  # noqa: F811
+        a = _equipo(programas[numero], monkeypatch, programas)
+        r = _CELDAS[celda](a, programas_fabrica=programas)
+        RESULTADOS[(numero, celda)] = r
+        liquido = programas[numero].get_param("globals", "tipo_carga", default=None) in (None, "liquido")
+        # Hotfix ES: nunca hay protocolo automático
+        assert r["protocolo_activo"] is False, r
+        if celda != "paro_real_en_arranque":
+            assert r["confirmacion_pedida"] is False, r
+            assert "paro_liberado" not in r["causas"], r
+        assert r["listo_con_camara_no_segura"] is False, r
+        assert r["ticks_aire_abierto_con_presion"] == 0, r        # SAF-03, por tick
+        if celda in ("arranque_presurizado", "paro_real_en_arranque", "modo_prueba_en_arranque"):
+            venteo = "descompresion_lenta" if liquido else "descompresion_rapida"
+            assert venteo in r["salidas_abiertas"], r
+            if liquido:
+                assert not set(r["salidas_abiertas"]) & set(VALVULAS_PROHIBIDAS_LIQUIDO), r
+            assert r["lenta_en_vacio"] is False, r
+            assert r["presion_nivelada"] is True, r
+        if celda == "arranque_vacio":
+            assert "aire_admosferico_camara" in r["salidas_abiertas"], r
+            assert r["lenta_en_vacio"] is False, r
+            assert r["presion_nivelada"] is True, r
+        if celda == "arranque_sin_presion":
+>           assert not set(r["salidas_abiertas"]) & {"descompresion_lenta", "descompresion_rapida",
+                                                     "aire_admosferico_camara", "vapor_camara"}, r
+E           AssertionError: {'P_final': 75.0, 'T_final': 25.0, 'alarmas': ['PRE-02', 'SEN-06'], 'cambio_programa_permitido': True, ...}
+E           assert not ({'aire_admosferico_camara', 'vapor_chaqueta'} & {'aire_admosferico_camara', 'descompresion_lenta', 'descompresion_rapida', 'vapor_camara'})
+E            +  where {'aire_admosferico_camara', 'vapor_chaqueta'} = set(['aire_admosferico_camara', 'vapor_chaqueta'])
+
+tests\test_s9_planta_simulada.py:310: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.services.domain.loop.control_loop:control_loop.py:475 ControlLoop: arranque tras un ciclo interrumpido con la cámara no segura (Sin lectura válida de presión de cámara) — sin protocolo automático; PREPARACION nivela la cámara y NO ABRIR sigue hasta que sea segura
+[31m[1mERROR   [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma SEN-06|Presión de cámara: Sensor de presión de cámara sin lectura — No abrir la puerta — Sensor de presión de cámara sin lectura: llame a servicio.
+[33mWARNING [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma PRE-01: Presión de chaqueta baja — La chaqueta está en 75 kPa, por debajo del mínimo de 250 kPa (objetivo 300 ± 50).
+[33mWARNING [0m autoclave.state_machine.alarms.alarm_manager:alarm_manager.py:91 Alarma PRE-02: Presión de chaqueta alta — La chaqueta está en 375 kPa, por encima del máximo de 350 kPa (objetivo 300 ± 50).
+_________________ test_main_con_espera_no_arranca_al_escuchar _________________
+[gw0] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013DEBDE54E0>
+
+    @pytest.mark.req("ARQ-D1")
+    def test_main_con_espera_no_arranca_al_escuchar(monkeypatch):
+        from autoclave.backend import main
+        monkeypatch.delenv("AUTOCLAVE_ESPERA_INTERFAZ", raising=False)
+        srv = MagicMock()
+        servidor = MagicMock()
+        import sys
+        with patch.dict(sys.modules, {"autoclave.backend.server": srv}), \
+                patch("autoclave.backend.server", srv, create=True), \
+                patch.object(main.uvicorn, "Server", return_value=servidor), \
+                patch.object(main.threading, "Thread") as hilo:
+>           main.main()
+
+tests\test_t26_arq_retencion.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def main():
+        _configurar_logging_archivo()
+        from autoclave._version import version_completa
+        logger.info("Autoclave %s: backend iniciado desde %s", version_completa(), __file__)   # VER-05
+        completar_cierre_fabrica()
+        from autoclave.backend import server
+    
+        server.preparar_arranque()   # 503 en todo salvo /arranque hasta tener el control
+        servidor = uvicorn.Server(uvicorn.Config(
+            server.app,
+            # Fijo, sin configuración (planeacion_backend_autenticacion.md, decisión 1):
+            # solo procesos de este PC; las escrituras exigen además token.
+            host=HOST,
+            port=PUERTO,
+            log_level="info",
+        ))
+        threading.Thread(target=latido_y_ticket, args=(server,),
+                         name="latido-ticket", daemon=True).start()
+        # Tanda 26 (ARQ-D1): el backend abre el puerto y espera POST
+        # /arranque/iniciar de la UI. Solo sin espera (AUTOCLAVE_ESPERA_INTERFAZ=0
+        # fuera del compilado, ARQ-D7) arranca en cuanto el puerto escucha.
+        from autoclave.backend.arranque import retencion
+        if retencion.espera_interfaz_activa():
+            logger.info("Arranque en espera: las etapas corren al recibir POST /arranque/iniciar")
+        else:
+            threading.Thread(target=arrancar_cuando_escuche, args=(servidor, server.iniciar_arranque),
+                             name="arranque-espera-puerto", daemon=True).start()
+        # R8 (D8-5.12): una reasignación de E/S se aplica reiniciando este proceso.
+        # Solo si hay quien lo relance (SAF-06/TMG-03 de la revisión R8): el
+        # lanzador del ejecutable único marca así al backend que vigila. Sin esa
+        # marca la reasignación se guarda y rige al próximo arranque.
+        from autoclave.backend import reinicio
+        if os.environ.get(reinicio.VARIABLE_RELANZABLE) == "1":
+            reinicio.registrar(lambda: setattr(servidor, "should_exit", True))
+        else:
+            logger.info("Sin lanzador que relance el backend: la reasignación de E/S rige al reiniciar a mano")
+        servidor.run()
+        if reinicio.solicitado():
+            # R11: CODIGO_REINICIO (solo el backend) o CODIGO_REINICIO_SOFTWARE (todo)
+            codigo = reinicio.codigo_salida()
+            logger.warning("Backend detenido para reiniciarse (código %d)", codigo)
+>           sys.exit(codigo)
+E           SystemExit: 75
+
+..\..\..\src\autoclave\backend\main.py:182: SystemExit
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.backend.main:main.py:181 Backend detenido para reiniciarse (código 75)
+_ test_programas_del_repo_con_el_parametro_y_validos[factory/bowe_dick.json] __
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\factory\\bowe_dick.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+_ test_programas_del_repo_con_el_parametro_y_validos[factory/instrumental_121.json] _
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\factory\\instrumental_121.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+_ test_programas_del_repo_con_el_parametro_y_validos[factory/instrumental_134.json] _
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\factory\\instrumental_134.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+__ test_programas_del_repo_con_el_parametro_y_validos[factory/liquidos.json] __
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\factory\\liquidos.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+___ test_programas_del_repo_con_el_parametro_y_validos[factory/prion.json] ____
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\factory\\prion.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+__ test_programas_del_repo_con_el_parametro_y_validos[factory/textiles.json] __
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\factory\\textiles.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+___ test_programas_del_repo_con_el_parametro_y_validos[user/bowe_dick.json] ___
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\user\\bowe_dick.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+_ test_programas_del_repo_con_el_parametro_y_validos[user/instrumental_121.json] _
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\user\\instrumental_121.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+_ test_programas_del_repo_con_el_parametro_y_validos[user/instrumental_134.json] _
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\user\\instrumental_134.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+___ test_programas_del_repo_con_el_parametro_y_validos[user/liquidos.json] ____
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\user\\liquidos.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+_____ test_programas_del_repo_con_el_parametro_y_validos[user/prion.json] _____
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\user\\prion.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+___ test_programas_del_repo_con_el_parametro_y_validos[user/textiles.json] ____
+[gw3] win32 -- Python 3.14.3 C:\Users\tecni\AppData\Local\Programs\Python\Python314\python.exe
+
+ruta = 'C:\\Users\\tecni\\Documents\\codigo_autoclave\\.claude\\worktrees\\sonda-ui\\src\\autoclave\\cycles\\user\\textiles.json'
+
+    @pytest.mark.parametrize("ruta", sorted(str(p) for p in CICLOS.glob("*/*.json")),
+                             ids=lambda r: "/".join(Path(r).parts[-2:]))
+    def test_programas_del_repo_con_el_parametro_y_validos(ruta):
+        p = json.loads(Path(ruta).read_text(encoding="utf-8"))["parameters"]
+        h = p["descompresion"]["presion_fin_descompresion"]
+        assert (h["value"], h["type"], h["unit"], h["clase"], h["min"], h["max"]) == \
+            (10.0, "float", "kPa", "diferencia", 2, 20)
+        assert cp.errores_programa(p) == []
+        agregadas, corr = [], []
+        migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
+>       assert agregadas == [] and corr == []
+E       AssertionError: assert ([{'anterior':...e Psat', ...}] == []
+E         
+E         Left contains one more item: [0m{[33m'[39;49;00m[33manterior[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33mfase[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mesterilizacion[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnuevo[39;49;00m[33m'[39;49;00m: [94m1.5[39;49;00m, [33m'[39;49;00m[33morigen[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mmigración CRI: brecha_segura_presion medida sobre Psat[39;49;00m[33m'[39;49;00m, ...}[90m[39;49;00m
+E         Use -v to get more diff)
+
+tests\test_t29_descompresion_fin_modo_solido.py:133: AssertionError
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m autoclave.core.managers.cycle_manager:cycle_manager.py:589 Programa con esterilizacion.brecha_segura_presion = 1.5 kPa: el valor se conserva, ahora se mide sobre Psat (migración CRI: brecha_segura_presion medida sobre Psat)
+============================== warnings summary ===============================
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\qfluentwidgets\common\image_utils.py:11
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\qfluentwidgets\common\image_utils.py:11
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\qfluentwidgets\common\image_utils.py:11
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\qfluentwidgets\common\image_utils.py:11
+  C:\Users\tecni\AppData\Local\Programs\Python\Python314\Lib\site-packages\qfluentwidgets\common\image_utils.py:11: DeprecationWarning: Please import `gaussian_filter` from the `scipy.ndimage` namespace; the `scipy.ndimage.filters` namespace is deprecated and will be removed in SciPy 2.0.0.
+    from scipy.ndimage.filters import gaussian_filter
+
+tests/test_io_temp_pres_clickable.py::test_temp_card_click_navega_con_payload_correcto
+tests/test_io_temp_pres_clickable.py::test_pres_card_click_navega_con_payload_correcto
+  C:\Users\tecni\Documents\codigo_autoclave\.claude\worktrees\sonda-ui\tests\test_io_temp_pres_clickable.py:16: DeprecationWarning: Function: 'QMouseEvent.QMouseEvent(QEvent.Type type, const QPointF &localPos, Qt.MouseButton button, QFlags<Qt.MouseButton> buttons, QFlags<Qt.KeyboardModifier> modifiers, const QPointingDevice *device)' is marked as deprecated, please check the documentation for more information.
+    event = QMouseEvent(
+
+tests/test_p1_rutas_build_congelado.py::test_instalado_guarda_todo_en_programdata_y_sobrevive_reinicio_y_actualizacion
+  C:\Users\tecni\AppData\Local\Programs\Python\Python314\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-484 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\tecni\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\tecni\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1024, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\tecni\AppData\Local\Programs\Python\Python314\Lib\subprocess.py", line 1613, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf3 in position 11: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_home_view.py::test_home_view_tarjeta_impresion_general_navega_a_impresion_menu
+  C:\Users\tecni\Documents\codigo_autoclave\.claude\worktrees\sonda-ui\tests\test_home_view.py:28: DeprecationWarning: Function: 'QMouseEvent.QMouseEvent(QEvent.Type type, const QPointF &localPos, Qt.MouseButton button, QFlags<Qt.MouseButton> buttons, QFlags<Qt.KeyboardModifier> modifiers, const QPointingDevice *device)' is marked as deprecated, please check the documentation for more information.
+    event = QMouseEvent(
+
+tests/test_t19_s2_calibracion.py::test_compilado_modbus_siembra_su_propia_copia_en_data
+  C:\Users\tecni\AppData\Local\Programs\Python\Python314\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-1010 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\tecni\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Users\tecni\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1024, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\tecni\AppData\Local\Programs\Python\Python314\Lib\subprocess.py", line 1613, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "<frozen codecs>", line 325, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf3 in position 11: invalid continuation byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_storage.py::test_save_falla_si_bloqueado_y_existe
+  C:\Users\tecni\Documents\codigo_autoclave\.claude\worktrees\sonda-ui\tests\test_storage.py:47: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    created_at=datetime.utcnow(),
+
+tests/test_storage.py::test_delete_luego_save_funciona
+  C:\Users\tecni\Documents\codigo_autoclave\.claude\worktrees\sonda-ui\tests\test_storage.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    created_at=datetime.utcnow(),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_c2_programas_persistentes.py::test_usuario_con_valores_fuera_de_catalogo_no_es_ejecutable
+FAILED tests/test_q1_r1p3_rango_calentamiento.py::test_hay_10_perfiles - Asse...
+FAILED tests/test_t12_c07_c13_json.py::test_son_los_10_programas - AssertionE...
+FAILED tests/test_t12_v12_ventana_referencia_en_cero.py::test_referencia_sin_senal_no_bloquea_la_ventana[0]
+FAILED tests/test_t12_v12_ventana_referencia_en_cero.py::test_referencia_sin_senal_no_bloquea_la_ventana[0.0]
+FAILED tests/test_t12_v12_ventana_referencia_en_cero.py::test_referencia_sin_senal_no_bloquea_la_ventana[nan]
+FAILED tests/test_s1_sen01_fuera_de_ciclo.py::test_camara_sin_lectura_run_no_queda_lista[preparado_state]
+FAILED tests/test_t17_copia_programa.py::test_fase_iniciada_o_terminada_rige_desde_el_siguiente[estabilizacion]
+FAILED tests/test_s9_planta_simulada.py::test_ensayo_s9[arranque_sin_presion-1]
+FAILED tests/test_s9_planta_simulada.py::test_ensayo_s9[arranque_sin_presion-2]
+FAILED tests/test_s9_planta_simulada.py::test_ensayo_s9[arranque_sin_presion-3]
+FAILED tests/test_s9_planta_simulada.py::test_ensayo_s9[arranque_sin_presion-4]
+FAILED tests/test_t26_arq_retencion.py::test_main_con_espera_no_arranca_al_escuchar
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[factory/bowe_dick.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[factory/instrumental_121.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[factory/instrumental_134.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[factory/liquidos.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[factory/prion.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[factory/textiles.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[user/bowe_dick.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[user/instrumental_121.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[user/instrumental_134.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[user/liquidos.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[user/prion.json]
+FAILED tests/test_t29_descompresion_fin_modo_solido.py::test_programas_del_repo_con_el_parametro_y_validos[user/textiles.json]
+ERROR tests/test_hor_b_textos_contraste_qml.py::test_ningun_texto_pasa_su_caja[es]
+ERROR tests/test_hor_b_textos_contraste_qml.py::test_reconocer_falla_cabe_en_su_boton[es]
+ERROR tests/test_hor_b_textos_contraste_qml.py::test_programa_largo_entre_los_divisores[es]
+ERROR tests/test_hor_b_textos_contraste_qml.py::test_ningun_texto_pasa_su_caja[en]
+ERROR tests/test_hor_b_textos_contraste_qml.py::test_reconocer_falla_cabe_en_su_boton[en]
+ERROR tests/test_hor_b_textos_contraste_qml.py::test_programa_largo_entre_los_divisores[en]
+25 failed, 13269 passed, 11 skipped, 15 xfailed, 11 warnings, 6 errors in 2063.25s (0:34:23)
