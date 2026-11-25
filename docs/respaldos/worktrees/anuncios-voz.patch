@@ -1,0 +1,3806 @@
+diff --git a/data/autoclave.db b/data/autoclave.db
+index e0acf33759cdbe242ce4a12d5882396f90a33c49..d7cd54c5937ce94c6e4602002a20312abf33155e 100644
+GIT binary patch
+delta 6904
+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
+
+delta 229
+zcmZoTz}nEjIzgJ1kAZ<fWTJvSBj3h^CH!2B{J(($4BY&`H}g$+%fI=z{4Rb*mdV@n
+z4UBAn;#`b5smUd!yiClpOkh?~Vlm@1R-g<U|2>dK5&qx&-}pc9zv6$we{Zuyz%l;G
+z_w3b}r?KX2W_QqK-q>itv^mFhh8D98$KJ{81(ll>6>K>sXO#19K2>4G&TPXsYchKS
+zNK}e%^Q^usL1rl?xykGcOgA<@V%#jZ=vgff3ttoi|15qrz5{$wKy_Yx+oSXtS1~fn
+Wacr2*Zop^@6wBe*zQKYqfE@r!9z@vy
+
+diff --git a/data/autoclave.db-shm b/data/autoclave.db-shm
+index 6dcf867004f3420dc2e2f670fda7b3bb14d51f06..fe9ac2845eca6fe6da8a63cd096d9cf9e24ece10 100644
+GIT binary patch
+delta 98
+zcmZo@U}|V!;+1%$%K!t6lM`8_MJ?DR*i0wi=ERUufXTqr|3?Fx6IqIFHy5y^fQXGO
+E0F=ofD*ylh
+
+literal 32768
+zcmeI*Wl&W?7{>9xfL(}%h23IecMEoRcXxMpcXxMpx7gi*-6+b8U(~(Ky)y{%L1%D;
+z`|Qk~-F;`z&c44rpZB=>xML|XO^pD~{-#Y}YK%dVD!QHY&4j0i_b$J0F6k3`CFu9y
+z`xn<goNty2D1PSoBT%u1xoqt?nl_55QB93*s%0F})OhOuGY6Y{T&sCVZAj;2zMp_|
+zb26>v?BZL;w!US3%Nz%5+_sM8d$XN)(02mIZS(ZruU`MNi#b{q2}nQ!5|DrdBp?9^
+zNI(J-kbndvAOQ(TKmrnwfCMBU0SQPz0uqpb1SB8<2}nQ!5|DrdBp?9^NI(J-kbndv
+zAOQ(TKmrnwfCMBU0SQPz0(L7fgmFw_4hvYtI(D#!W1KQKEnMdzKD@)%Ze@Zd-i`i2
+zLmErKP6P(nNuEkm0>K3$m^*5sn7f8z5y#vzl#s+EBL%5RM@F)cjhy5r9|b8waY|7Z
+zFDg=n>eQkx4QNbrTGE=fw5K!O>CHffGJ?^JXEM{6$y^q)gypPeJ)79dPWEzu!yM-{
+z=eWQXZg87>JmM)Yc+Go0@g?{+6_G$F2=oYrHMOJ!!iGR3bI)81V&h`&D03wVZloj)
+z>B)pU*~vv7@>7VSl%O=_C{HD-QiIymqajV`LQncIjFF6C3e%azB9^j(4Qyr``#8uE
+z&fv{OZgPkFJmV#A_{`U^fumhYKmrnwfCMBE&IBCjz#t|tk2UP#1Xp>?hj5mo(viUL
+z1sv(fU?wu3we033*LcFm-%nLk0uqpb1j31c6V2#Ezi^U`(vW}zBp?9^NI(J-kbndv
+zAOQ(TKmrnwfCMBU0SVZrKnq&YhIaOuyt1})fyhKN|MYeyuKAmHB9fAvRHP*XnaN5H
+zJjhD{3R8@dl);k<RHhm=sY87l(Uh)suBY_Fwm>iXGMrJ2Whyh6&0?0Zl8tO(JNr4r
+aQO<InOWfiv4|vWi-r|RU*iQPdcK;LUy{HQS
+
+diff --git a/data/autoclave.db-wal b/data/autoclave.db-wal
+index ef2da5234bfee265d28fae28a050a940cb29f966..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 100644
+GIT binary patch
+literal 0
+HcmV?d00001
+
+literal 1013552
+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
+AV*mgE
+
+diff --git a/data/preferences.json b/data/preferences.json
+new file mode 100644
+index 00000000..185ade56
+--- /dev/null
++++ b/data/preferences.json
+@@ -0,0 +1,6 @@
++{
++  "audio": {
++    "enabled": false,
++    "volume": 80
++  }
++}
+\ No newline at end of file
+diff --git a/docs/superpowers/plans/2026-08-12-anuncios-voz.md b/docs/superpowers/plans/2026-08-12-anuncios-voz.md
+new file mode 100644
+index 00000000..02a14d92
+--- /dev/null
++++ b/docs/superpowers/plans/2026-08-12-anuncios-voz.md
+@@ -0,0 +1,1892 @@
++# Subsistema de anuncios por voz — Plan de implementación
++
++> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
++
++**Goal:** Implementar el subsistema de anuncios por voz descrito en `docs/mis_plans/planeacion_anuncios_voz.md`: reproducción de WAV pregenerados con cola de prioridad, un observador de flancos sobre `EstadoAutoclave`, persistencia de preferencias, endpoints REST y una vista de configuración en PySide6.
++
++**Architecture:** `ControlLoop._tick()` gana un paso 8 no bloqueante (`AnnouncerObserver.update(estado)`) que solo *lee* estado ya publicado y llama a `Announcer.say(event_id)`. `Announcer` encola en un `heapq` protegido por `threading.Condition` y un hilo worker daemon reproduce con `sounddevice`/`soundfile`, aplicando ganancia cuadrática. Los WAV y su manifiesto de metadatos se generan en build-time (`tools/generar_audio.py`) y se cargan una sola vez en memoria al arrancar el backend.
++
++**Tech Stack:** Python 3.11, `sounddevice`, `soundfile`, `numpy` (ya presente de forma transitiva — `numpy==2.3.5` en `requirements.lock.txt`), FastAPI, PySide6/qfluentwidgets.
++
++## Global Constraints
++
++- Ningún archivo Clase C (`ciclo.py`, `state_machine.py`, `alarm_manager.py`, `ser_puertas.py`) recibe llamadas de audio — ver spec §2.2. Hay dos excepciones autorizadas, ambas puramente de publicación (nunca leídas por ninguna ruta de decisión): (1) el atributo `camara_segura_confirmada` en `EstadoAutoclave`/`ProtocoloFallo` (Task 5), en el mismo patrón ya usado por `fase_en_sostenimiento`/`prevacio_progreso`/`f0_acumulado`; (2) `estado.Alarmas_activas.append(...)` vía `AlarmManager.report()` cuando el subsistema de audio se autodeshabilita (Task 7's `_reportar_audio_no_disponible`), llamado también desde el hilo worker de `Announcer` — confirmado benigno en la revisión final (append es atómico bajo GIL, la alarma es no bloqueante, ningún path de decisión consume esa lista para audio).
++- `Announcer.say()` nunca bloquea (spec §3.3). Ningún test de `Announcer` debe poder colgarse esperando al worker real: los tests parchean `sounddevice`.
++- Timers de audio (cooldown, debounce) usan `time.monotonic()`, nunca `time.time()` (convención del repo, ver CLAUDE.md).
++- Todos los textos anunciados están fijados por el catálogo (spec §4) — ningún texto se genera dinámicamente en código.
++- El buzzer de hardware (`devices/buzer/buzer.py`) no se modifica.
++- No existe endpoint `/audio/announce` genérico (spec §8.1) — solo los 4 endpoints listados.
++- **Discrepancia de spec detectada:** §4 dice "Total: 33 archivos WAV" pero la suma real de las tablas §4.2–§4.7 da **32** eventos (5+4+4+10+4+3+2). Este plan implementa los 32 eventos con `event_id`/texto definidos explícitamente en la tabla; no se inventa un evento 33 sin especificar. Confirmar con el usuario si falta un evento en el catálogo antes de aprobar los textos definitivos (ítem V-06, no bloqueante).
++- **Generación de audio real diferida:** por decisión del usuario, este plan genera WAV *placeholder* (tono sintético, no voz) vía `tools/generar_audio.py`. Sustituir por locución real (Piper TTS u otra) es un paso posterior fuera de este plan — el script y el manifiesto ya quedan listos para regenerarse con archivos reales sin cambiar ningún otro módulo.
++- **Hallazgo de investigación (V-03) que ajusta el spec:** `CicloResultado` (COMPLETADO/FALLO) es un valor de retorno local de `CicloState.run()` (`state_machine/states/ciclo.py:40-46`) — **nunca se publica** en `EstadoAutoclave`. `AnnouncerObserver` deriva `cic_completado`/`fal_ciclo_abortado` combinando `estado.get_machine_state()` (transición `GlobalState`) con `estado.fase_ciclo`, sin tocar `ciclo.py`/`state_machine.py`. Igual hallazgo aplica a `fal_camara_segura` (buzzer de `protocolo_fallo.py`), resuelto en Task 5.
++
++---
++
++### Task 1: Persistencia de preferencias de audio
++
++**Files:**
++- Create: `src/autoclave/config/preferences.py`
++- Test: `tests/test_preferences.py`
++
++**Interfaces:**
++- Consumes: nada (módulo base, sin dependencias del proyecto).
++- Produces: `load_preferences(path: Path | None = None) -> dict` devuelve siempre `{"audio": {"enabled": bool, "volume": int}}` (con defaults `enabled=True, volume=80` si el archivo falta, está corrupto o tiene valores inválidos). `save_preferences(preferences: dict, path: Path | None = None) -> None` escribe atómicamente (tempfile + `os.replace`). `DEFAULT_PREFERENCES_PATH: Path` apunta a `<repo_root>/data/preferences.json` (mismo nivel que `_TICKETS_DIR` en `backend/server.py:19`, verificado: `Path(__file__).resolve().parents[3] / "data"`).
++
++- [ ] **Step 1: Escribir los tests que fallan**
++
++```python
++# tests/test_preferences.py
++import json
++
++from autoclave.config.preferences import load_preferences, save_preferences
++
++
++def test_carga_defaults_si_no_existe_archivo(tmp_path):
++    prefs = load_preferences(tmp_path / "no_existe.json")
++    assert prefs == {"audio": {"enabled": True, "volume": 80}}
++
++
++def test_carga_defaults_si_json_corrupto(tmp_path):
++    path = tmp_path / "preferences.json"
++    path.write_text("{esto no es json", encoding="utf-8")
++    prefs = load_preferences(path)
++    assert prefs == {"audio": {"enabled": True, "volume": 80}}
++
++
++def test_volumen_fuera_de_rango_usa_default(tmp_path):
++    path = tmp_path / "preferences.json"
++    path.write_text(json.dumps({"audio": {"enabled": False, "volume": 500}}), encoding="utf-8")
++    prefs = load_preferences(path)
++    assert prefs == {"audio": {"enabled": False, "volume": 80}}
++
++
++def test_guardar_y_recargar_conserva_valores(tmp_path):
++    path = tmp_path / "preferences.json"
++    save_preferences({"audio": {"enabled": False, "volume": 42}}, path)
++    assert load_preferences(path) == {"audio": {"enabled": False, "volume": 42}}
++
++
++def test_guardar_es_atomico_no_deja_archivos_temporales(tmp_path):
++    path = tmp_path / "preferences.json"
++    save_preferences({"audio": {"enabled": True, "volume": 10}}, path)
++    restantes = list(tmp_path.iterdir())
++    assert restantes == [path]
++```
++
++- [ ] **Step 2: Ejecutar y confirmar que fallan**
++
++Run: `pytest tests/test_preferences.py -v`
++Expected: FAIL con `ModuleNotFoundError: No module named 'autoclave.config.preferences'`
++
++- [ ] **Step 3: Implementar `preferences.py`**
++
++```python
++# src/autoclave/config/preferences.py
++import json
++import os
++import tempfile
++from pathlib import Path
++
++DEFAULT_PREFERENCES_PATH = Path(__file__).resolve().parents[3] / "data" / "preferences.json"
++
++_DEFAULTS = {"enabled": True, "volume": 80}
++
++
++def load_preferences(path: Path | None = None) -> dict:
++    path = path or DEFAULT_PREFERENCES_PATH
++    try:
++        with open(path, "r", encoding="utf-8") as f:
++            data = json.load(f)
++    except (FileNotFoundError, json.JSONDecodeError, OSError):
++        data = {}
++
++    audio = data.get("audio", {}) if isinstance(data, dict) else {}
++    enabled = audio.get("enabled", _DEFAULTS["enabled"])
++    volume = audio.get("volume", _DEFAULTS["volume"])
++
++    if not isinstance(enabled, bool):
++        enabled = _DEFAULTS["enabled"]
++    if not isinstance(volume, int) or isinstance(volume, bool) or not (0 <= volume <= 100):
++        volume = _DEFAULTS["volume"]
++
++    return {"audio": {"enabled": enabled, "volume": volume}}
++
++
++def save_preferences(preferences: dict, path: Path | None = None) -> None:
++    path = path or DEFAULT_PREFERENCES_PATH
++    path.parent.mkdir(parents=True, exist_ok=True)
++
++    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=".preferences_", suffix=".tmp")
++    try:
++        with os.fdopen(fd, "w", encoding="utf-8") as f:
++            json.dump(preferences, f, indent=2, ensure_ascii=False)
++        os.replace(tmp_name, path)
++    except BaseException:
++        if os.path.exists(tmp_name):
++            os.remove(tmp_name)
++        raise
++```
++
++- [ ] **Step 4: Ejecutar y confirmar que pasan**
++
++Run: `pytest tests/test_preferences.py -v`
++Expected: 5 passed
++
++- [ ] **Step 5: Commit**
++
++```bash
++git add src/autoclave/config/preferences.py tests/test_preferences.py
++git commit -m "feat(audio): persistencia atomica de preferencias de audio"
++```
++
++---
++
++### Task 2: Carga y validación del manifiesto de audio
++
++**Files:**
++- Create: `src/autoclave/devices/audio/__init__.py` (vacío)
++- Create: `src/autoclave/devices/audio/manifest.py`
++- Test: `tests/test_audio_manifest.py`
++
++**Interfaces:**
++- Consumes: nada del proyecto (usa `soundfile`, stdlib).
++- Produces: `EventoAudio` (dataclass: `event_id: str`, `prioridad: int`, `cooldown_s: float`, `texto: str`, `samples` (`numpy.ndarray` float32 mono), `sample_rate: int`). `load_manifest(manifest_path: Path, idioma: str = "es") -> dict[str, EventoAudio]`. `class ManifestError(Exception)`.
++
++- [ ] **Step 1: Escribir los tests que fallan**
++
++```python
++# tests/test_audio_manifest.py
++import hashlib
++import json
++
++import numpy as np
++import pytest
++import soundfile as sf
++
++from autoclave.devices.audio.manifest import ManifestError, load_manifest
++
++
++def _escribir_wav(path, duracion_s=0.1, sample_rate=22050):
++    t = np.linspace(0, duracion_s, int(sample_rate * duracion_s), endpoint=False)
++    onda = (0.1 * np.sin(2 * np.pi * 440 * t)).astype(np.float32)
++    sf.write(path, onda, sample_rate, subtype="PCM_16")
++    return path
++
++
++def _manifest_valido(tmp_path):
++    audio_dir = tmp_path / "es"
++    audio_dir.mkdir()
++    wav_path = _escribir_wav(audio_dir / "evt_test.wav")
++    sha256 = hashlib.sha256(wav_path.read_bytes()).hexdigest()
++    manifest = {
++        "version": "1.0",
++        "idioma_default": "es",
++        "eventos": {
++            "evt_test": {
++                "prioridad": 3,
++                "cooldown_s": 5,
++                "texto": "Evento de prueba.",
++                "archivos": {"es": "es/evt_test.wav"},
++                "sha256": {"es": sha256},
++            }
++        },
++    }
++    manifest_path = tmp_path / "manifest.json"
++    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
++    return manifest_path
++
++
++def test_carga_evento_valido(tmp_path):
++    eventos = load_manifest(_manifest_valido(tmp_path))
++    assert set(eventos) == {"evt_test"}
++    evt = eventos["evt_test"]
++    assert evt.event_id == "evt_test"
++    assert evt.prioridad == 3
++    assert evt.cooldown_s == 5
++    assert evt.texto == "Evento de prueba."
++    assert evt.sample_rate == 22050
++    assert len(evt.samples) > 0
++
++
++def test_manifest_inexistente_lanza_manifest_error(tmp_path):
++    with pytest.raises(ManifestError):
++        load_manifest(tmp_path / "no_existe.json")
++
++
++def test_wav_faltante_lanza_manifest_error(tmp_path):
++    manifest_path = _manifest_valido(tmp_path)
++    (tmp_path / "es" / "evt_test.wav").unlink()
++    with pytest.raises(ManifestError):
++        load_manifest(manifest_path)
++
++
++def test_sha256_incorrecto_lanza_manifest_error(tmp_path):
++    manifest_path = _manifest_valido(tmp_path)
++    data = json.loads(manifest_path.read_text(encoding="utf-8"))
++    data["eventos"]["evt_test"]["sha256"]["es"] = "0" * 64
++    manifest_path.write_text(json.dumps(data), encoding="utf-8")
++    with pytest.raises(ManifestError):
++        load_manifest(manifest_path)
++```
++
++- [ ] **Step 2: Ejecutar y confirmar que fallan**
++
++Run: `pytest tests/test_audio_manifest.py -v`
++Expected: FAIL con `ModuleNotFoundError: No module named 'autoclave.devices.audio'`
++
++- [ ] **Step 3: Implementar `manifest.py`**
++
++```python
++# src/autoclave/devices/audio/manifest.py
++import hashlib
++import json
++from dataclasses import dataclass
++from pathlib import Path
++
++import soundfile as sf
++
++
++class ManifestError(Exception):
++    pass
++
++
++@dataclass
++class EventoAudio:
++    event_id: str
++    prioridad: int
++    cooldown_s: float
++    texto: str
++    samples: object
++    sample_rate: int
++
++
++def load_manifest(manifest_path: Path, idioma: str = "es") -> dict:
++    try:
++        with open(manifest_path, "r", encoding="utf-8") as f:
++            data = json.load(f)
++    except (FileNotFoundError, json.JSONDecodeError, OSError) as exc:
++        raise ManifestError(f"No se pudo leer el manifiesto: {exc}") from exc
++
++    eventos = {}
++    base_dir = Path(manifest_path).parent
++
++    for event_id, meta in data.get("eventos", {}).items():
++        archivo = meta.get("archivos", {}).get(idioma)
++        if not archivo:
++            raise ManifestError(f"Evento sin archivo para idioma '{idioma}': {event_id}")
++
++        wav_path = base_dir / archivo
++        try:
++            raw = wav_path.read_bytes()
++        except OSError as exc:
++            raise ManifestError(f"Archivo faltante para '{event_id}': {wav_path}") from exc
++
++        sha_esperado = meta.get("sha256", {}).get(idioma)
++        sha_real = hashlib.sha256(raw).hexdigest()
++        if sha_esperado and sha_real != sha_esperado:
++            raise ManifestError(f"SHA-256 no coincide para '{event_id}'")
++
++        try:
++            samples, sample_rate = sf.read(wav_path, dtype="float32")
++        except Exception as exc:
++            raise ManifestError(f"No se pudo decodificar '{event_id}': {exc}") from exc
++
++        eventos[event_id] = EventoAudio(
++            event_id=event_id,
++            prioridad=int(meta["prioridad"]),
++            cooldown_s=float(meta["cooldown_s"]),
++            texto=meta.get("texto", ""),
++            samples=samples,
++            sample_rate=sample_rate,
++        )
++
++    return eventos
++```
++
++- [ ] **Step 4: Ejecutar y confirmar que pasan**
++
++Run: `pytest tests/test_audio_manifest.py -v`
++Expected: 4 passed
++
++- [ ] **Step 5: Commit**
++
++```bash
++git add src/autoclave/devices/audio/__init__.py src/autoclave/devices/audio/manifest.py tests/test_audio_manifest.py
++git commit -m "feat(audio): carga y validacion de manifiesto de audio"
++```
++
++---
++
++### Task 3: `Announcer` — cola de prioridad, worker, ganancia
++
++**Files:**
++- Create: `src/autoclave/devices/audio/announcer.py`
++- Test: `tests/test_announcer.py`
++
++**Interfaces:**
++- Consumes: `EventoAudio`/`load_manifest` de Task 2 (por su forma: `dict[str, EventoAudio]` con `.prioridad`, `.cooldown_s`, `.samples`, `.sample_rate`).
++- Produces: `class Announcer(eventos: dict, get_volume: Callable[[], int], get_enabled: Callable[[], bool], on_fallo_persistente: Callable[[], None] | None = None)` con métodos `.start()`, `.stop()`, `.say(event_id: str) -> None` (no bloqueante), `.disable_now() -> None` (vacía cola y aborta reproducción en curso). Usado por `AnnouncerObserver` (Task 6) y por los endpoints (Task 8).
++
++- [ ] **Step 1: Escribir los tests que fallan**
++
++```python
++# tests/test_announcer.py
++import time
++from unittest.mock import MagicMock, patch
++
++from autoclave.devices.audio.announcer import Announcer
++
++
++def _evento(event_id, prioridad, cooldown_s=5.0):
++    ev = MagicMock()
++    ev.event_id = event_id
++    ev.prioridad = prioridad
++    ev.cooldown_s = cooldown_s
++    ev.samples = [0.0, 0.0]
++    ev.sample_rate = 22050
++    return ev
++
++
++def _make_announcer(eventos, enabled=True, volume=80):
++    return Announcer(
++        eventos={e.event_id: e for e in eventos},
++        get_volume=lambda: volume,
++        get_enabled=lambda: enabled,
++    )
++
++
++@patch("autoclave.devices.audio.announcer.sd")
++def test_say_retorna_de_inmediato_sin_bloquear(mock_sd):
++    ev = _evento("a", prioridad=4)
++    announcer = _make_announcer([ev])
++    inicio = time.monotonic()
++    announcer.say("a")
++    assert time.monotonic() - inicio < 0.05
++
++
++@patch("autoclave.devices.audio.announcer.sd")
++def test_reproduce_evento_encolado(mock_sd):
++    ev = _evento("a", prioridad=4)
++    announcer = _make_announcer([ev])
++    announcer.start()
++    try:
++        announcer.say("a")
++        time.sleep(0.2)
++        assert mock_sd.play.called
++    finally:
++        announcer.stop()
++
++
++@patch("autoclave.devices.audio.announcer.sd")
++def test_evento_desconocido_se_ignora(mock_sd):
++    announcer = _make_announcer([])
++    announcer.say("no_existe")  # no debe lanzar
++
++
++@patch("autoclave.devices.audio.announcer.sd")
++def test_deshabilitado_no_encola(mock_sd):
++    ev = _evento("a", prioridad=4)
++    announcer = _make_announcer([ev], enabled=False)
++    announcer.start()
++    try:
++        announcer.say("a")
++        time.sleep(0.2)
++        assert not mock_sd.play.called
++    finally:
++        announcer.stop()
++
++
++@patch("autoclave.devices.audio.announcer.sd")
++def test_cooldown_descarta_repeticion_inmediata(mock_sd):
++    ev = _evento("a", prioridad=4, cooldown_s=60.0)
++    announcer = _make_announcer([ev])
++    announcer.start()
++    try:
++        announcer.say("a")
++        time.sleep(0.15)
++        mock_sd.play.reset_mock()
++        announcer.say("a")
++        time.sleep(0.15)
++        assert not mock_sd.play.called
++    finally:
++        announcer.stop()
++
++
++@patch("autoclave.devices.audio.announcer.sd")
++def test_evento_mas_urgente_interrumpe_al_que_suena(mock_sd):
++    lento = _evento("lento", prioridad=3)
++    urgente = _evento("urgente", prioridad=0)
++    announcer = _make_announcer([lento, urgente])
++
++    # Simula reproducción en curso: sd.wait() no retorna hasta que el test lo libere
++    liberar = __import__("threading").Event()
++    mock_sd.wait.side_effect = lambda: liberar.wait(2)
++
++    announcer.start()
++    try:
++        announcer.say("lento")
++        time.sleep(0.15)  # da tiempo a que el worker entre a sd.play/sd.wait
++        announcer.say("urgente")
++        time.sleep(0.05)
++        assert mock_sd.stop.called
++    finally:
++        liberar.set()
++        announcer.stop()
++
++
++@patch("autoclave.devices.audio.announcer.sd")
++def test_ganancia_cuadratica_se_aplica_al_volumen(mock_sd):
++    import numpy as np
++    ev = _evento("a", prioridad=4)
++    ev.samples = np.array([1.0, 1.0], dtype=np.float32)
++    announcer = _make_announcer([ev], volume=50)
++    announcer.start()
++    try:
++        announcer.say("a")
++        time.sleep(0.2)
++        muestras_enviadas = mock_sd.play.call_args[0][0]
++        assert abs(muestras_enviadas[0] - (0.5 ** 2.0)) < 1e-6
++    finally:
++        announcer.stop()
++```
++
++- [ ] **Step 2: Ejecutar y confirmar que fallan**
++
++Run: `pytest tests/test_announcer.py -v`
++Expected: FAIL con `ModuleNotFoundError: No module named 'autoclave.devices.audio.announcer'`
++
++- [ ] **Step 3: Implementar `announcer.py`**
++
++```python
++# src/autoclave/devices/audio/announcer.py
++import heapq
++import itertools
++import logging
++import threading
++import time
++
++import sounddevice as sd
++
++logger = logging.getLogger(__name__)
++
++_MAX_COLA = 10
++
++
++class Announcer:
++    def __init__(self, eventos, get_volume, get_enabled, on_fallo_persistente=None):
++        self._eventos = eventos
++        self._get_volume = get_volume
++        self._get_enabled = get_enabled
++        self._on_fallo_persistente = on_fallo_persistente
++
++        self._lock = threading.Lock()
++        self._cond = threading.Condition(self._lock)
++        self._cola = []
++        self._encolados = set()
++        self._contador = itertools.count()
++        self._ultimo_reproducido = {}
++        self._prioridad_sonando = None
++        self._fallos_consecutivos = 0
++
++        self._detener = threading.Event()
++        self._worker = threading.Thread(target=self._run, name="Announcer", daemon=True)
++
++    def start(self):
++        self._worker.start()
++
++    def stop(self):
++        self._detener.set()
++        with self._cond:
++            self._cond.notify_all()
++        sd.stop()
++        if self._worker.is_alive():
++            self._worker.join(timeout=2)
++
++    def say(self, event_id: str) -> None:
++        evento = self._eventos.get(event_id)
++        if evento is None or not self._get_enabled():
++            return
++
++        now = time.monotonic()
++        with self._cond:
++            ultimo = self._ultimo_reproducido.get(event_id)
++            if ultimo is not None and now - ultimo < evento.cooldown_s:
++                return
++            if event_id in self._encolados:
++                return
++
++            if self._prioridad_sonando is not None and evento.prioridad < self._prioridad_sonando:
++                sd.stop()
++
++            if len(self._cola) >= _MAX_COLA:
++                peor = max(self._cola)
++                if evento.prioridad < peor[0]:
++                    self._cola.remove(peor)
++                    self._encolados.discard(peor[2])
++                    heapq.heapify(self._cola)
++                    logger.warning("Announcer: cola llena, se descarta %s", peor[2])
++                else:
++                    logger.warning("Announcer: cola llena, se descarta %s", event_id)
++                    return
++
++            heapq.heappush(self._cola, (evento.prioridad, next(self._contador), event_id))
++            self._encolados.add(event_id)
++            self._cond.notify_all()
++
++    def disable_now(self) -> None:
++        with self._cond:
++            for _, _, event_id in self._cola:
++                self._encolados.discard(event_id)
++            self._cola.clear()
++        sd.stop()
++
++    def _run(self):
++        while not self._detener.is_set():
++            with self._cond:
++                while not self._cola and not self._detener.is_set():
++                    self._cond.wait()
++                if self._detener.is_set():
++                    return
++                prioridad, _, event_id = heapq.heappop(self._cola)
++                self._encolados.discard(event_id)
++                self._prioridad_sonando = prioridad
++                self._ultimo_reproducido[event_id] = time.monotonic()
++
++            evento = self._eventos[event_id]
++            try:
++                volumen = max(0, min(100, self._get_volume()))
++                ganancia = (volumen / 100) ** 2.0
++                sd.play(evento.samples * ganancia, evento.sample_rate)
++                sd.wait()
++                self._fallos_consecutivos = 0
++            except Exception as exc:
++                self._fallos_consecutivos += 1
++                logger.warning("Announcer: fallo de reproduccion (%s): %s", event_id, exc)
++                if self._fallos_consecutivos >= 3 and self._on_fallo_persistente:
++                    self._on_fallo_persistente()
++            finally:
++                with self._cond:
++                    self._prioridad_sonando = None
++```
++
++- [ ] **Step 4: Ejecutar y confirmar que pasan**
++
++Run: `pytest tests/test_announcer.py -v`
++Expected: 7 passed
++
++- [ ] **Step 5: Commit**
++
++```bash
++git add src/autoclave/devices/audio/announcer.py tests/test_announcer.py
++git commit -m "feat(audio): cola de prioridad Announcer con worker no bloqueante"
++```
++
++---
++
++### Task 4: Generación de audios placeholder y manifiesto real
++
++**Files:**
++- Create: `conftest.py` (en la raíz del repo — no existe todavía; `tools/` tampoco tiene `__init__.py` hoy y nunca se importó como paquete en un test, así que sin esto `from tools.generar_audio import ...` no es fiable: no hay instalación editable que cubra `tools/`, solo `src/` vía `[tool.setuptools.packages.find] where = ["src"]` en `pyproject.toml`, y ni `tests/` ni la raíz tienen otro mecanismo que agregue la raíz del repo a `sys.path`)
++- Create: `tools/__init__.py` (vacío — convierte `tools/` en paquete explícito; hoy es un directorio plano con scripts sueltos)
++- Create: `tools/generar_audio.py`
++- Test: `tests/test_generar_audio.py`
++
++**Interfaces:**
++- Consumes: `numpy`, `soundfile` (stdlib + libs ya usadas por Task 2/3).
++- Produces: `CATALOGO: list[tuple[str, int, str]]` (event_id, prioridad, texto — los 32 eventos de spec §4.2-§4.7, ver nota de discrepancia en Global Constraints). `generar(output_dir: Path) -> None` escribe `output_dir/es/<event_id>.wav` y `output_dir/manifest.json`, consumibles directamente por `load_manifest` de Task 2.
++
++- [ ] **Step 0: Hacer que la raíz del repo sea importable como paquete para los tests**
++
++```python
++# conftest.py (raíz del repo)
++import sys
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++```
++
++```python
++# tools/__init__.py
++```
++
++Run: `pytest tests/test_control_loop_f0.py -v` (cualquier suite existente, solo para confirmar que agregar `conftest.py` en la raíz no rompe nada ya en verde)
++Expected: passed, sin cambios respecto al comportamiento previo.
++
++- [ ] **Step 1: Escribir el test que falla**
++
++```python
++# tests/test_generar_audio.py
++import json
++
++from tools.generar_audio import CATALOGO, generar
++from autoclave.devices.audio.manifest import load_manifest
++
++_PRIORIDADES_VALIDAS = {0, 1, 2, 3, 4, 5}
++
++
++def test_catalogo_tiene_32_eventos_unicos():
++    ids = [event_id for event_id, _, _ in CATALOGO]
++    assert len(ids) == 32
++    assert len(set(ids)) == 32
++
++
++def test_catalogo_prioridades_validas():
++    for _, prioridad, _ in CATALOGO:
++        assert prioridad in _PRIORIDADES_VALIDAS
++
++
++def test_generar_produce_manifiesto_cargable(tmp_path):
++    generar(tmp_path)
++    eventos = load_manifest(tmp_path / "manifest.json")
++    assert set(eventos) == {event_id for event_id, _, _ in CATALOGO}
++
++
++def test_generar_produce_archivos_wav_para_cada_evento(tmp_path):
++    generar(tmp_path)
++    for event_id, _, _ in CATALOGO:
++        assert (tmp_path / "es" / f"{event_id}.wav").exists()
++
++
++def test_manifest_tiene_texto_por_evento(tmp_path):
++    generar(tmp_path)
++    data = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
++    for event_id, _, texto in CATALOGO:
++        assert data["eventos"][event_id]["texto"] == texto
++```
++
++- [ ] **Step 2: Ejecutar y confirmar que falla**
++
++Run: `pytest tests/test_generar_audio.py -v`
++Expected: FAIL con `ModuleNotFoundError: No module named 'tools.generar_audio'`
++
++- [ ] **Step 3: Implementar `tools/generar_audio.py`**
++
++```python
++# tools/generar_audio.py
++#
++# Genera WAV placeholder (tono sintetico, NO locucion real) y el
++# manifest.json correspondiente. Sustituir por locucion real (Piper TTS
++# u otra) es un paso posterior: basta con reemplazar los .wav y volver a
++# correr este script para regenerar el manifiesto con los sha256 nuevos.
++import hashlib
++import json
++from pathlib import Path
++
++import numpy as np
++import soundfile as sf
++
++SAMPLE_RATE = 22050
++
++_COOLDOWN_POR_PRIORIDAD = {0: 60, 1: 60, 2: 60, 3: 5, 4: 5, 5: 5}
++
++# (event_id, prioridad, texto) — catalogo de spec docs/mis_plans/planeacion_anuncios_voz.md §4
++CATALOGO = [
++    ("emg_paro_emergencia", 0, "Paro de emergencia activado."),
++    ("emg_fallo_electrico", 0, "Fallo de suministro electrico."),
++    ("emg_sensor_ausente", 0, "Sensor critico ausente. Ciclo abortado."),
++    ("emg_puerta_1_atrapada", 0, "Atrapamiento en puerta uno."),
++    ("emg_puerta_2_atrapada", 0, "Atrapamiento en puerta dos."),
++    ("fal_ciclo_abortado", 1, "Ciclo abortado por fallo."),
++    ("fal_camara_segura", 1, "Camara en condiciones seguras."),
++    ("fal_puerta_1_error", 1, "Fallo en puerta uno."),
++    ("fal_puerta_2_error", 1, "Fallo en puerta dos."),
++    ("alr_sum_agua_bomba", 2, "Falta suministro de agua de bomba."),
++    ("alr_sum_agua_generador", 2, "Falta suministro de agua de generador."),
++    ("alr_sum_aire_comprimido", 2, "Falta suministro de aire comprimido."),
++    ("alr_sum_electrico", 2, "Alerta de suministro electrico."),
++    ("alr_ai_pres_camara", 2, "Error en sensor de presion de camara."),
++    ("alr_ai_pres_chaqueta", 2, "Error en sensor de presion de chaqueta."),
++    ("alr_ai_pres_empaque_1", 2, "Error en sensor de presion de empaque uno."),
++    ("alr_ai_pres_empaque_2", 2, "Error en sensor de presion de empaque dos."),
++    ("alr_ai_temp_camara", 2, "Error en sensor de temperatura de camara."),
++    ("alr_ai_temp_2_camara", 2, "Error en sensor de temperatura de camara dos."),
++    ("alr_ai_temp_ref", 2, "Error en sensor de temperatura de referencia."),
++    ("alr_ai_temp_chaqueta", 2, "Error en sensor de temperatura de chaqueta."),
++    ("alr_ai_temp_drenaje_cam", 2, "Error en sensor de temperatura de drenaje de camara."),
++    ("alr_ai_temp_drenaje", 2, "Error en sensor de temperatura de drenaje."),
++    ("pta_1_abierta", 3, "Puerta uno abierta."),
++    ("pta_1_cerrada", 3, "Puerta uno cerrada."),
++    ("pta_2_abierta", 3, "Puerta dos abierta."),
++    ("pta_2_cerrada", 3, "Puerta dos cerrada."),
++    ("cic_iniciado", 4, "Ciclo iniciado."),
++    ("cic_completado", 4, "Ciclo completado."),
++    ("equipo_preparado", 4, "Equipo preparado."),
++    ("sys_bienvenida", 5, "Bienvenido. Autoclave Especifika."),
++    ("sys_prueba_audio", 5, "Prueba de audio correcta."),
++]
++
++
++def _tono_placeholder(duracion_s: float = 0.4):
++    t = np.linspace(0, duracion_s, int(SAMPLE_RATE * duracion_s), endpoint=False)
++    return (0.2 * np.sin(2 * np.pi * 440.0 * t)).astype(np.float32)
++
++
++def generar(output_dir: Path) -> None:
++    audio_dir = output_dir / "es"
++    audio_dir.mkdir(parents=True, exist_ok=True)
++
++    eventos = {}
++    onda = _tono_placeholder()
++    for event_id, prioridad, texto in CATALOGO:
++        wav_path = audio_dir / f"{event_id}.wav"
++        sf.write(wav_path, onda, SAMPLE_RATE, subtype="PCM_16")
++        sha256 = hashlib.sha256(wav_path.read_bytes()).hexdigest()
++        eventos[event_id] = {
++            "prioridad": prioridad,
++            "cooldown_s": _COOLDOWN_POR_PRIORIDAD[prioridad],
++            "texto": texto,
++            "archivos": {"es": f"es/{event_id}.wav"},
++            "sha256": {"es": sha256},
++        }
++
++    manifest = {"version": "1.0", "idioma_default": "es", "eventos": eventos}
++    (output_dir / "manifest.json").write_text(
++        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
++    )
++
++
++if __name__ == "__main__":
++    destino = Path(__file__).resolve().parents[1] / "src" / "autoclave" / "assets" / "audio"
++    generar(destino)
++    print(f"Generados {len(CATALOGO)} audios placeholder en {destino}")
++```
++
++- [ ] **Step 4: Ejecutar y confirmar que pasan**
++
++Run: `pytest tests/test_generar_audio.py -v`
++Expected: 5 passed
++
++- [ ] **Step 5: Generar los assets reales del repositorio**
++
++Run: `python tools/generar_audio.py`
++Expected: imprime `Generados 32 audios placeholder en .../src/autoclave/assets/audio`, y crea `src/autoclave/assets/audio/manifest.json` + 32 archivos en `src/autoclave/assets/audio/es/`.
++
++- [ ] **Step 6: Commit**
++
++```bash
++git add conftest.py tools/__init__.py tools/generar_audio.py tests/test_generar_audio.py src/autoclave/assets/audio/
++git commit -m "feat(audio): generador de audios placeholder y manifiesto real (32 eventos)"
++```
++
++---
++
++### Task 5: Publicar `camara_segura_confirmada` en `EstadoAutoclave`
++
++**Files:**
++- Modify: `src/autoclave/core/runtime/status.py` (agregar atributo, junto a `fase_en_sostenimiento`/`prevacio_progreso`, línea ~107-110)
++- Modify: `src/autoclave/state_machine/cycle_phases/protocolo_fallo.py:36,46,212` (publicar el flag en el mismo punto donde hoy se marca `_buzzer_emitido`)
++- Test: `tests/test_protocolo_fallo_camara_segura.py`
++
++**Interfaces:**
++- Consumes: `EstadoAutoclave` (Task no crea clase nueva, solo agrega atributo).
++- Produces: `estado.camara_segura_confirmada: bool` — `False` por defecto y en cada `ProtocoloFallo.reset()`/`__init__`, pasa a `True` en el mismo tick en que se emite el buzzer de condiciones seguras (`protocolo_fallo.py:211-212`). Consumido por `AnnouncerObserver` (Task 6) para disparar `fal_camara_segura`.
++
++**Por qué esto no es una excepción real a "no tocar Clase C":** es exactamente el mismo patrón que ya usa el propio `protocolo_fallo.py`/`ciclo.py` para `fase_en_sostenimiento`, `prevacio_progreso`, `sub_estado_ciclo`, `f0_acumulado` — un atributo *solo publicado*, nunca leído por ninguna ruta de decisión de la fase. No cambia cuándo se dispara el buzzer ni ninguna otra salida.
++
++- [ ] **Step 1: Escribir el test que falla**
++
++```python
++# tests/test_protocolo_fallo_camara_segura.py
++from unittest.mock import MagicMock
++
++from autoclave.state_machine.cycle_phases.protocolo_fallo import ProtocoloFallo
++
++
++def _make_protocolo(pres=101.3, temp=30.0, pres_atm=101.3, rango=3.0, temp_max=40.0):
++    estado = MagicMock()
++    estado.camara_segura_confirmada = False
++    estado.sensores_pres = {"pres_camara": pres}
++    estado.sensores_temp = {"temp_camara": temp}
++
++    set_do = MagicMock()
++    cycle = MagicMock()
++    cycle.get_param.side_effect = lambda seccion, nombre, default=None: {
++        ("protocolo_fallo", "temp_max_apertura"): temp_max,
++    }.get((seccion, nombre), default)
++
++    return ProtocoloFallo(estado=estado, set_do=set_do, cycle=cycle, config=MagicMock()), estado
++
++
++def test_estado_inicia_sin_confirmar():
++    _, estado = _make_protocolo()
++    assert estado.camara_segura_confirmada is False
++
++
++def test_reset_vuelve_a_dejar_el_flag_en_false():
++    protocolo, estado = _make_protocolo()
++    estado.camara_segura_confirmada = True
++    protocolo.reset()
++    assert estado.camara_segura_confirmada is False
++```
++
++- [ ] **Step 2: Ejecutar y confirmar que fallan (o pasan trivialmente si el atributo aún no existe en el mock)**
++
++Run: `pytest tests/test_protocolo_fallo_camara_segura.py -v`
++Expected: puede pasar trivialmente contra el `MagicMock` (no verifica aún la escritura real) — este test se completa junto con el de integración del Step 4. Continuar.
++
++- [ ] **Step 3: Modificar `status.py`**
++
++En `src/autoclave/core/runtime/status.py`, dentro de `EstadoAutoclave.__init__`, junto a `self.fase_en_sostenimiento`:
++
++```python
++        # True cuando ProtocoloFallo confirmo que la camara alcanzo
++        # condiciones seguras (mismo tick en que emite el buzzer de fallo).
++        # Se reinicia a False en ProtocoloFallo.reset()/__init__.
++        self.camara_segura_confirmada: bool = False
++```
++
++- [ ] **Step 4: Modificar `protocolo_fallo.py`**
++
++En `__init__` (línea 36) y en `reset()` (línea 46), junto a `self._buzzer_emitido = False`:
++
++```python
++        self._buzzer_emitido  = False
++        self.estado.camara_segura_confirmada = False
++```
++
++(aplicar el mismo agregado en las dos ubicaciones — `__init__` y `reset()`).
++
++En el punto donde se marca el buzzer como emitido (línea 212):
++
++```python
++                self.set_do.buzer_fallo()
++                self._buzzer_emitido = True
++                self.estado.camara_segura_confirmada = True
++```
++
++- [ ] **Step 5: Añadir el test de integración (edita el archivo de Step 1, agrega esta función) y ejecutar**
++
++```python
++def test_publica_camara_segura_confirmada_al_emitir_buzzer():
++    protocolo, estado = _make_protocolo(pres=101.3, temp=30.0)
++    protocolo.ejecutar()
++    protocolo.update()  # segun la firma real de update() en protocolo_fallo.py — ajustar args si difiere
++    assert estado.camara_segura_confirmada is True
++```
++
++Run: `pytest tests/test_protocolo_fallo_camara_segura.py tests/test_protocolo_fallo_reintento.py -v`
++Expected: todos pasan (el segundo archivo es la suite existente de la fase — confirma que no se rompió nada).
++
++Nota para quien ejecute esta tarea: revisar la firma exacta de `ProtocoloFallo.update()` (no confirmada en la investigación previa — solo se confirmó `ejecutar()` y el bloque interno de la línea ~200) y ajustar los argumentos del test de integración según corresponda antes de darlo por bueno.
++
++- [ ] **Step 6: Commit**
++
++```bash
++git add src/autoclave/core/runtime/status.py src/autoclave/state_machine/cycle_phases/protocolo_fallo.py tests/test_protocolo_fallo_camara_segura.py
++git commit -m "feat(audio): publicar camara_segura_confirmada para el anunciador de voz"
++```
++
++---
++
++### Task 6: `AnnouncerObserver` — detección de flancos
++
++**Files:**
++- Create: `src/autoclave/services/domain/audio/__init__.py` (vacío)
++- Create: `src/autoclave/services/domain/audio/announcer_observer.py`
++- Test: `tests/test_announcer_observer.py`
++
++**Interfaces:**
++- Consumes: `Announcer.say(event_id: str)` de Task 3. Lee `estado.Alarmas_activas` (lista de objetos con `.id`), `estado.estado_puertas` (dict `str -> DoorState`), `estado.get_machine_state() -> GlobalState`, `estado.fase_ciclo: str`, `estado.camara_segura_confirmada: bool` de Task 5.
++- Produces: `class AnnouncerObserver(announcer)` con `.update(estado) -> None`, llamado desde `ControlLoop._tick()` (Task 7).
++
++- [ ] **Step 1: Escribir los tests que fallan**
++
++```python
++# tests/test_announcer_observer.py
++from unittest.mock import MagicMock
++
++from autoclave.devices.puertas.advanced_door import DoorState
++from autoclave.state_machine.machine.enum_global import GlobalState
++from autoclave.services.domain.audio.announcer_observer import AnnouncerObserver
++
++
++class _Alarma:
++    def __init__(self, alarm_id):
++        self.id = alarm_id
++
++
++def _estado(machine_state=GlobalState.PREPARADO, fase_ciclo="", alarmas=None,
++            puertas=None, camara_segura=False):
++    e = MagicMock()
++    e.get_machine_state.return_value = machine_state
++    e.fase_ciclo = fase_ciclo
++    e.Alarmas_activas = alarmas or []
++    e.estado_puertas = puertas or {"Puerta 1": DoorState.CERRADO, "Puerta 2": DoorState.CERRADO}
++    e.camara_segura_confirmada = camara_segura
++    return e
++
++
++def test_primer_tick_no_anuncia_nada():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado())
++    announcer.say.assert_not_called()
++
++
++def test_alarma_nueva_dispara_evento_mapeado():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado())  # siembra
++    obs.update(_estado(alarmas=[_Alarma("SUMINISTRO_AGUA_BOMBA")]))
++    announcer.say.assert_called_once_with("alr_sum_agua_bomba")
++
++
++def test_alarma_sin_mapeo_no_dispara_nada():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado())
++    obs.update(_estado(alarmas=[_Alarma("NO_HAY_CONEXION")]))
++    announcer.say.assert_not_called()
++
++
++def test_alarma_que_sigue_activa_no_repite():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado())
++    obs.update(_estado(alarmas=[_Alarma("SENSOR_AUSENTE")]))
++    announcer.say.reset_mock()
++    obs.update(_estado(alarmas=[_Alarma("SENSOR_AUSENTE")]))
++    announcer.say.assert_not_called()
++
++
++def test_puerta_abriendo_a_abierto_anuncia_una_vez():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado(puertas={"Puerta 1": DoorState.CERRADO, "Puerta 2": DoorState.CERRADO}))
++    obs.update(_estado(puertas={"Puerta 1": DoorState.ABRIENDO, "Puerta 2": DoorState.CERRADO}))
++    announcer.say.assert_not_called()  # transitorio, D-07
++    obs.update(_estado(puertas={"Puerta 1": DoorState.ABIERTO, "Puerta 2": DoorState.CERRADO}))
++    announcer.say.assert_called_once_with("pta_1_abierta")
++
++
++def test_puerta_atrapada_dispara_emergencia():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado())
++    obs.update(_estado(puertas={"Puerta 1": DoorState.CERRADO, "Puerta 2": DoorState.ATRAPADA}))
++    announcer.say.assert_called_once_with("emg_puerta_2_atrapada")
++
++
++def test_transicion_a_ciclo_anuncia_ciclo_iniciado():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado(machine_state=GlobalState.PREPARADO))
++    obs.update(_estado(machine_state=GlobalState.CICLO))
++    announcer.say.assert_called_once_with("cic_iniciado")
++
++
++def test_ciclo_completado_anuncia_equipo_preparado_y_cic_completado():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado(machine_state=GlobalState.CICLO, fase_ciclo="COMPLETADO"))
++    obs.update(_estado(machine_state=GlobalState.PREPARADO, fase_ciclo="COMPLETADO"))
++    llamados = {c.args[0] for c in announcer.say.call_args_list}
++    assert llamados == {"equipo_preparado", "cic_completado"}
++
++
++def test_ciclo_cancelado_no_anuncia_cic_completado():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado(machine_state=GlobalState.CICLO, fase_ciclo="CANCELADO"))
++    obs.update(_estado(machine_state=GlobalState.PREPARADO, fase_ciclo="CANCELADO"))
++    llamados = {c.args[0] for c in announcer.say.call_args_list}
++    assert llamados == {"equipo_preparado"}
++
++
++def test_transicion_ciclo_a_falla_anuncia_fallo_de_ciclo():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado(machine_state=GlobalState.CICLO))
++    obs.update(_estado(machine_state=GlobalState.FALLA))
++    announcer.say.assert_called_once_with("fal_ciclo_abortado")
++
++
++def test_camara_segura_confirmada_dispara_una_vez():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado(camara_segura=False))
++    obs.update(_estado(camara_segura=True))
++    announcer.say.assert_called_once_with("fal_camara_segura")
++    announcer.say.reset_mock()
++    obs.update(_estado(camara_segura=True))
++    announcer.say.assert_not_called()
++
++
++def test_equipo_de_una_puerta_no_dispara_eventos_de_puerta_2():
++    announcer = MagicMock()
++    obs = AnnouncerObserver(announcer)
++    obs.update(_estado(puertas={"Puerta 1": DoorState.CERRADO}))
++    obs.update(_estado(puertas={"Puerta 1": DoorState.ABIERTO}))
++    llamados = [c.args[0] for c in announcer.say.call_args_list]
++    assert all("puerta_2" not in nombre for nombre in llamados)
++```
++
++- [ ] **Step 2: Ejecutar y confirmar que fallan**
++
++Run: `pytest tests/test_announcer_observer.py -v`
++Expected: FAIL con `ModuleNotFoundError: No module named 'autoclave.services.domain.audio'`
++
++- [ ] **Step 3: Implementar `announcer_observer.py`**
++
++```python
++# src/autoclave/services/domain/audio/announcer_observer.py
++from autoclave.devices.puertas.advanced_door import DoorState
++from autoclave.state_machine.machine.enum_global import GlobalState
++
++_ALARMA_A_EVENTO = {
++    "PARO_EMERGENCIA": "emg_paro_emergencia",
++    "FALLO_SUMINISTRO_ELECTRICO": "emg_fallo_electrico",
++    "SENSOR_AUSENTE": "emg_sensor_ausente",
++    "SUMINISTRO_AGUA_BOMBA": "alr_sum_agua_bomba",
++    "SUMINISTRO_AGUA_GENERADOR": "alr_sum_agua_generador",
++    "SUMINISTRO_AIRE_COMPRIMIDO": "alr_sum_aire_comprimido",
++    "SUMINISTRO_ELECTRICO": "alr_sum_electrico",
++    "ERROR_AI_PRES_CAMARA": "alr_ai_pres_camara",
++    "ERROR_AI_PRES_CHAQUETA": "alr_ai_pres_chaqueta",
++    "ERROR_AI_PRES_EMPAQUE_1": "alr_ai_pres_empaque_1",
++    "ERROR_AI_PRES_EMPAQUE_2": "alr_ai_pres_empaque_2",
++    "ERROR_AI_TEMP_CAMARA": "alr_ai_temp_camara",
++    "ERROR_AI_TEMP_2_CAMARA": "alr_ai_temp_2_camara",
++    "ERROR_AI_TEMP_REF": "alr_ai_temp_ref",
++    "ERROR_AI_TEMP_CHAQUETA": "alr_ai_temp_chaqueta",
++    "ERROR_AI_TEMP_DRENAJE_CAM": "alr_ai_temp_drenaje_cam",
++    "ERROR_AI_TEMP_DRENAJE": "alr_ai_temp_drenaje",
++}
++
++_PUERTA_A_SUFIJO = {"Puerta 1": "1", "Puerta 2": "2"}
++_ESTADOS_TERMINALES_PUERTA = {DoorState.ABIERTO: "abierta", DoorState.CERRADO: "cerrada"}
++
++
++class AnnouncerObserver:
++    def __init__(self, announcer):
++        self._announcer = announcer
++        self._alarmas_vistas = None
++        self._puertas_previas = None
++        self._machine_state_previo = None
++        self._camara_segura_previo = None
++
++    def update(self, estado) -> None:
++        if self._alarmas_vistas is None:
++            self._sembrar(estado)
++            return
++
++        self._detectar_alarmas(estado)
++        self._detectar_puertas(estado)
++        self._detectar_maquina(estado)
++        self._detectar_camara_segura(estado)
++
++    def _sembrar(self, estado) -> None:
++        self._alarmas_vistas = {a.id for a in estado.Alarmas_activas}
++        self._puertas_previas = dict(estado.estado_puertas)
++        self._machine_state_previo = estado.get_machine_state()
++        self._camara_segura_previo = bool(getattr(estado, "camara_segura_confirmada", False))
++
++    def _detectar_alarmas(self, estado) -> None:
++        activas = {a.id for a in estado.Alarmas_activas}
++        for alarm_id in activas - self._alarmas_vistas:
++            event_id = _ALARMA_A_EVENTO.get(alarm_id)
++            if event_id:
++                self._announcer.say(event_id)
++        self._alarmas_vistas = activas
++
++    def _detectar_puertas(self, estado) -> None:
++        for puerta, sufijo in _PUERTA_A_SUFIJO.items():
++            if puerta not in estado.estado_puertas:
++                continue
++            actual = estado.estado_puertas.get(puerta)
++            previo = self._puertas_previas.get(puerta)
++            if actual != previo:
++                if actual == DoorState.ATRAPADA:
++                    self._announcer.say(f"emg_puerta_{sufijo}_atrapada")
++                elif actual == DoorState.ERROR:
++                    self._announcer.say(f"fal_puerta_{sufijo}_error")
++                elif actual in _ESTADOS_TERMINALES_PUERTA:
++                    self._announcer.say(f"pta_{sufijo}_{_ESTADOS_TERMINALES_PUERTA[actual]}")
++            self._puertas_previas[puerta] = actual
++
++    def _detectar_maquina(self, estado) -> None:
++        actual = estado.get_machine_state()
++        previo = self._machine_state_previo
++        if actual != previo:
++            if actual == GlobalState.CICLO:
++                self._announcer.say("cic_iniciado")
++            elif actual == GlobalState.PREPARADO:
++                self._announcer.say("equipo_preparado")
++                if previo == GlobalState.CICLO and estado.fase_ciclo == "COMPLETADO":
++                    self._announcer.say("cic_completado")
++            elif actual == GlobalState.FALLA and previo == GlobalState.CICLO:
++                self._announcer.say("fal_ciclo_abortado")
++        self._machine_state_previo = actual
++
++    def _detectar_camara_segura(self, estado) -> None:
++        actual = bool(getattr(estado, "camara_segura_confirmada", False))
++        if actual and not self._camara_segura_previo:
++            self._announcer.say("fal_camara_segura")
++        self._camara_segura_previo = actual
++```
++
++- [ ] **Step 4: Ejecutar y confirmar que pasan**
++
++Run: `pytest tests/test_announcer_observer.py -v`
++Expected: 11 passed
++
++- [ ] **Step 5: Commit**
++
++```bash
++git add src/autoclave/services/domain/audio/__init__.py src/autoclave/services/domain/audio/announcer_observer.py tests/test_announcer_observer.py
++git commit -m "feat(audio): AnnouncerObserver con deteccion de flancos sobre EstadoAutoclave"
++```
++
++---
++
++### Task 7: Integración en `context.py` y `ControlLoop._tick()`
++
++**Files:**
++- Modify: `src/autoclave/backend/context.py`
++- Modify: `src/autoclave/services/domain/loop/control_loop.py`
++- Test: `tests/test_control_loop_audio_step.py`
++
++**Interfaces:**
++- Consumes: `Announcer`/`AnnouncerObserver` (Tasks 3/6), `load_manifest` (Task 2), `load_preferences`/`save_preferences` (Task 1), `ProtocoloFallo`/`camara_segura_confirmada` (Task 5).
++- Produces: `ControlLoop.__init__(..., announcer_observer=None)` — parámetro nuevo, con default `None` para no romper las instanciaciones existentes en tests (`test_control_loop_f0.py` y similares no pasan este argumento). `BackendContext.announcer: Announcer`, `BackendContext.audio_preferences: dict` — usados por los endpoints (Task 8).
++
++**Decisión de diseño (no especificada explícitamente en el spec, documentada aquí):** el paso 8 se pausa durante `_test_mode` igual que los pasos 3/5/7 — evita que el modo de validación en banco (`/io/test/*`) dispare anuncios de voz por manipulación manual de salidas/sensores.
++
++- [ ] **Step 1: Escribir el test que falla**
++
++```python
++# tests/test_control_loop_audio_step.py
++from unittest.mock import MagicMock, patch
++
++from autoclave.state_machine.machine.enum_global import GlobalState
++
++
++class _FakeEstado:
++    def __init__(self):
++        self._state = GlobalState.PREPARADO
++        self.fase_ciclo = ""
++        self.Alarmas_activas = []
++        self.estado_puertas = {}
++        self.camara_segura_confirmada = False
++        self.sensores_di = {}
++        self.sensores_temp = {}
++        self.sensores_pres = {}
++        self.salidas_do = {}
++        self.flags = {}
++
++    def get_machine_state(self):
++        return self._state
++
++    def get_flag(self, flag):
++        return False
++
++    def update(self, datos):
++        pass
++
++
++def _make_loop(announcer_observer):
++    from autoclave.services.domain.loop.control_loop import ControlLoop
++
++    estado = _FakeEstado()
++    cycle = MagicMock()
++    cycle.get_param.return_value = False
++    cycle_manager = MagicMock()
++    cycle_manager.get_selected_cycle.return_value = cycle
++
++    link = MagicMock()
++    link.is_connected.return_value = True
++
++    with patch("autoclave.services.domain.loop.control_loop.StateMachine"):
++        loop = ControlLoop(
++            units=MagicMock(get_all=MagicMock(return_value={})),
++            door_service=MagicMock(),
++            doors=[],
++            estado=estado,
++            link=link,
++            set_do=MagicMock(),
++            alarm_manager=MagicMock(),
++            cycle_manager=cycle_manager,
++            config_manager=MagicMock(),
++            announcer_observer=announcer_observer,
++        )
++    return loop
++
++
++def test_tick_llama_al_observador_de_audio_cuando_no_esta_en_modo_prueba():
++    observer = MagicMock()
++    loop = _make_loop(observer)
++    loop._tick()
++    observer.update.assert_called_once_with(loop.estado)
++
++
++def test_tick_no_llama_al_observador_en_modo_prueba():
++    observer = MagicMock()
++    loop = _make_loop(observer)
++    loop._test_mode.set()
++    loop._tick()
++    observer.update.assert_not_called()
++
++
++def test_tick_no_falla_si_no_hay_observador_de_audio():
++    loop = _make_loop(None)
++    loop._tick()  # no debe lanzar
++```
++
++- [ ] **Step 2: Ejecutar y confirmar que falla**
++
++Run: `pytest tests/test_control_loop_audio_step.py -v`
++Expected: FAIL — `TypeError: __init__() got an unexpected keyword argument 'announcer_observer'`
++
++- [ ] **Step 3: Modificar `control_loop.py`**
++
++En `__init__` (línea 39-41), agregar el parámetro:
++
++```python
++    def __init__(self, units, door_service, doors, estado, link, set_do,
++                 alarm_manager, cycle_manager, config_manager,
++                 cycle_logger=None, interval=0.5, cap=None, realtime_printer=None,
++                 announcer_observer=None):
++```
++
++Y guardarlo junto a los demás colaboradores (línea 56-57):
++
++```python
++        self.realtime_printer = realtime_printer
++        self.cap             = cap
++        self.announcer_observer = announcer_observer
++```
++
++En `_tick()`, después del paso 7 (línea 195-196), agregar el paso 8:
++
++```python
++        # 8. Anuncios por voz — observador no bloqueante, solo lee estado ya
++        # publicado. Pausado en modo prueba por la misma razon que 3/5/7:
++        # no debe reaccionar a manipulacion manual de /io/test/*.
++        if not self._test_mode.is_set() and self.announcer_observer is not None:
++            self.announcer_observer.update(self.estado)
++```
++
++- [ ] **Step 4: Ejecutar y confirmar que pasan (incluyendo la suite de F0 existente, para confirmar que no se rompió nada)**
++
++Run: `pytest tests/test_control_loop_audio_step.py tests/test_control_loop_f0.py tests/test_control_loop_test_mode.py -v`
++Expected: todos pasan.
++
++- [ ] **Step 5: Modificar `context.py`**
++
++Agregar los imports:
++
++```python
++from autoclave.config.preferences import load_preferences, save_preferences
++from autoclave.devices.audio.manifest import load_manifest, ManifestError
++from autoclave.devices.audio.announcer import Announcer
++from autoclave.services.domain.audio.announcer_observer import AnnouncerObserver
++from autoclave.state_machine.alarms.alarm import Alarm
++from autoclave.state_machine.alarms.alarm_types import AlarmType
++from autoclave.utils.resources import resource_path
++```
++
++En `BackendContext.__init__`, antes de construir `self.control_loop` (línea 85), agregar:
++
++```python
++        # Anuncios por voz — deshabilitado en caliente si el manifiesto no
++        # carga (archivo faltante/corrupto); el equipo sigue operando (D-14).
++        self.audio_preferences = load_preferences()
++        try:
++            eventos_audio = load_manifest(resource_path("autoclave/assets/audio/manifest.json"))
++            self._audio_disponible = True
++        except ManifestError as exc:
++            logger.warning("Anuncios por voz deshabilitados: %s", exc)
++            eventos_audio = {}
++            self._audio_disponible = False
++
++        def _reportar_audio_no_disponible():
++            self._audio_disponible = False
++            self.alarm_manager.report(Alarm(
++                alarm_id="AUDIO_NO_DISPONIBLE",
++                alarm_type=AlarmType.ALERTA,
++                source_state="ANNOUNCER",
++                description="Subsistema de anuncios por voz no disponible.",
++                recoverable=True,
++                blocks_operation=False,
++            ))
++
++        if not self._audio_disponible:
++            _reportar_audio_no_disponible()
++
++        self.announcer = Announcer(
++            eventos=eventos_audio,
++            get_volume=lambda: self.audio_preferences["audio"]["volume"],
++            get_enabled=lambda: self.audio_preferences["audio"]["enabled"] and self._audio_disponible,
++            on_fallo_persistente=_reportar_audio_no_disponible,
++        )
++        self.announcer.start()
++        announcer_observer = AnnouncerObserver(self.announcer)
++```
++
++Y pasar `announcer_observer=announcer_observer` al constructor de `ControlLoop` (junto a los demás kwargs, línea 85-98).
++
++- [ ] **Step 6: Ejecutar toda la suite de tests de backend para confirmar que la app sigue arrancando**
++
++Run: `pytest tests/test_backend_calibration_endpoints.py tests/test_io_endpoints.py tests/test_status_endpoint_alarms.py -v`
++Expected: todos pasan (estos tests parchean `BackendContext` completo, así que no deberían verse afectados, pero confirman que el import no rompe la carga del módulo `server.py`).
++
++- [ ] **Step 7: Commit**
++
++```bash
++git add src/autoclave/backend/context.py src/autoclave/services/domain/loop/control_loop.py tests/test_control_loop_audio_step.py
++git commit -m "feat(audio): integrar Announcer/AnnouncerObserver en ControlLoop y BackendContext"
++```
++
++---
++
++### Task 8: Endpoints REST (`/audio/*`)
++
++**Files:**
++- Modify: `src/autoclave/backend/server.py`
++- Test: `tests/test_audio_endpoints.py`
++
++**Interfaces:**
++- Consumes: `context.announcer` (`Announcer.say`/`disable_now`), `context.audio_preferences`, `context._audio_disponible` (Task 7), `save_preferences` (Task 1).
++- Produces: 4 endpoints según spec §8.1.
++
++- [ ] **Step 1: Escribir los tests que fallan**
++
++```python
++# tests/test_audio_endpoints.py
++import sys
++import importlib
++from unittest.mock import MagicMock, patch
++
++import pytest
++
++
++@pytest.fixture
++def audio_client(tmp_path):
++    mock_ctx = MagicMock()
++    mock_ctx.audio_preferences = {"audio": {"enabled": True, "volume": 80}}
++    mock_ctx._audio_disponible = True
++    mock_ctx.announcer = MagicMock()
++
++    for key in list(sys.modules):
++        if "autoclave.backend.server" in key:
++            del sys.modules[key]
++
++    with patch("autoclave.backend.context.BackendContext", return_value=mock_ctx):
++        with patch("autoclave.config.preferences.DEFAULT_PREFERENCES_PATH", tmp_path / "preferences.json"):
++            srv = importlib.import_module("autoclave.backend.server")
++
++    from fastapi.testclient import TestClient
++    return TestClient(srv.app), mock_ctx
++
++
++def test_get_audio_config(audio_client):
++    client, ctx = audio_client
++    resp = client.get("/audio/config")
++    assert resp.status_code == 200
++    assert resp.json() == {"enabled": True, "volume": 80, "available": True}
++
++
++def test_patch_audio_config_actualiza_volumen(audio_client):
++    client, ctx = audio_client
++    resp = client.patch("/audio/config", json={"volume": 42})
++    assert resp.status_code == 200
++    assert ctx.audio_preferences["audio"]["volume"] == 42
++
++
++def test_patch_audio_config_volumen_fuera_de_rango_422(audio_client):
++    client, ctx = audio_client
++    resp = client.patch("/audio/config", json={"volume": 150})
++    assert resp.status_code == 422
++    assert ctx.audio_preferences["audio"]["volume"] == 80
++
++
++def test_patch_audio_config_deshabilitar_vacia_cola(audio_client):
++    client, ctx = audio_client
++    resp = client.patch("/audio/config", json={"enabled": False})
++    assert resp.status_code == 200
++    ctx.announcer.disable_now.assert_called_once()
++
++
++def test_post_audio_test_reproduce_evento(audio_client):
++    client, ctx = audio_client
++    resp = client.post("/audio/test")
++    assert resp.status_code == 200
++    ctx.announcer.say.assert_called_once_with("sys_prueba_audio")
++
++
++def test_post_audio_test_reintenta_tras_fallo_previo(audio_client):
++    """§7.2: tras autodeshabilitarse por 3 fallos consecutivos, el botón de
++    prueba es el mecanismo de reintento — debe volver a intentar reproducir
++    aunque _audio_disponible esté en False."""
++    client, ctx = audio_client
++    ctx._audio_disponible = False
++    resp = client.post("/audio/test")
++    assert resp.status_code == 200
++    assert ctx._audio_disponible is True
++    ctx.announcer.say.assert_called_once_with("sys_prueba_audio")
++
++
++def test_post_audio_ui_ready_es_idempotente(audio_client):
++    client, ctx = audio_client
++    resp1 = client.post("/audio/ui-ready")
++    resp2 = client.post("/audio/ui-ready")
++    assert resp1.status_code == 200 and resp2.status_code == 200
++    ctx.announcer.say.assert_called_once_with("sys_bienvenida")
++```
++
++- [ ] **Step 2: Ejecutar y confirmar que fallan**
++
++Run: `pytest tests/test_audio_endpoints.py -v`
++Expected: FAIL — `404 Not Found` en todos (los endpoints no existen aún).
++
++- [ ] **Step 3: Implementar los endpoints en `server.py`**
++
++Agregar al final de `server.py`:
++
++```python
++_ui_ready_emitido = False
++
++
++@app.get("/audio/config")
++def get_audio_config():
++    audio = context.audio_preferences["audio"]
++    return {"enabled": audio["enabled"], "volume": audio["volume"], "available": context._audio_disponible}
++
++
++@app.patch("/audio/config")
++def update_audio_config(body: dict = Body(...)):
++    audio = context.audio_preferences["audio"]
++
++    if "volume" in body:
++        volume = body["volume"]
++        if not isinstance(volume, int) or isinstance(volume, bool) or not (0 <= volume <= 100):
++            raise HTTPException(status_code=422, detail="volume debe ser un entero entre 0 y 100")
++        audio["volume"] = volume
++
++    if "enabled" in body:
++        enabled = body["enabled"]
++        if not isinstance(enabled, bool):
++            raise HTTPException(status_code=422, detail="enabled debe ser booleano")
++        audio["enabled"] = enabled
++        if not enabled:
++            context.announcer.disable_now()
++
++    from autoclave.config.preferences import save_preferences
++    save_preferences(context.audio_preferences)
++
++    return {"ok": True, "enabled": audio["enabled"], "volume": audio["volume"]}
++
++
++@app.post("/audio/test")
++def test_audio():
++    # El botón de prueba es el mecanismo de reintento de campo (spec §7.2):
++    # si el subsistema se autodeshabilitó por 3 fallos consecutivos, esta
++    # llamada vuelve a habilitar el intento de reproducción.
++    context._audio_disponible = True
++    context.announcer.say("sys_prueba_audio")
++    return {"ok": True}
++
++
++@app.post("/audio/ui-ready")
++def audio_ui_ready():
++    global _ui_ready_emitido
++    if not _ui_ready_emitido:
++        context.announcer.say("sys_bienvenida")
++        _ui_ready_emitido = True
++    return {"ok": True}
++```
++
++- [ ] **Step 4: Ejecutar y confirmar que pasan**
++
++Run: `pytest tests/test_audio_endpoints.py -v`
++Expected: 7 passed
++
++- [ ] **Step 5: Commit**
++
++```bash
++git add src/autoclave/backend/server.py tests/test_audio_endpoints.py
++git commit -m "feat(audio): endpoints REST /audio/config, /audio/test, /audio/ui-ready"
++```
++
++---
++
++### Task 9: Vista de configuración en PySide6
++
++**Files:**
++- Create: `src/autoclave/ui_pyside/views/audio_config.py`
++- Modify: `src/autoclave/ui_pyside/main_window.py`
++- Test: `tests/test_audio_config_view.py`
++
++**Interfaces:**
++- Consumes: `BackendClient` (`src/autoclave/ui/service_ui/backend_client.py:6-56` — `.get(path)`, `.patch(path, body)`, `.post(path, body=None)`, todos lanzan `requests.HTTPError`/`requests.RequestException`, patrón ya usado en `params_ciclo.py:317-335`). Patrón de vista `View(nav_callback)` de `home.py`/`params_ciclo.py`.
++- Produces: `class AudioConfigView(QWidget)` registrada en `MainWindowFluent._stack` como `"audio"` en el diccionario de `navigate_to`.
++
++- [ ] **Step 1: Escribir el test que falla**
++
++```python
++# tests/test_audio_config_view.py
++import sys
++from unittest.mock import patch
++
++import pytest
++
++
++@pytest.fixture(scope="session", autouse=True)
++def qapp():
++    from PySide6.QtWidgets import QApplication
++    app = QApplication.instance() or QApplication(sys.argv)
++    yield app
++
++
++def test_carga_config_inicial_desde_el_backend():
++    from autoclave.ui_pyside.views.audio_config import AudioConfigView
++
++    with patch(
++        "autoclave.ui_pyside.views.audio_config.BackendClient.get",
++        return_value={"enabled": False, "volume": 42, "available": True},
++    ):
++        view = AudioConfigView(nav_callback=lambda *_: None)
++
++    assert view._chk_enabled.isChecked() is False
++    assert view._slider_volume.value() == 42
++    assert "disponible" in view._lbl_available.text().lower()
++
++
++def test_cambiar_slider_hace_patch_de_volumen():
++    from autoclave.ui_pyside.views.audio_config import AudioConfigView
++
++    with patch(
++        "autoclave.ui_pyside.views.audio_config.BackendClient.get",
++        return_value={"enabled": True, "volume": 80, "available": True},
++    ):
++        view = AudioConfigView(nav_callback=lambda *_: None)
++
++    with patch("autoclave.ui_pyside.views.audio_config.BackendClient.patch") as mock_patch:
++        view._slider_volume.setValue(30)
++        view._on_volume_released()
++        mock_patch.assert_called_once_with("/audio/config", {"volume": 30})
++
++
++def test_boton_probar_llama_al_endpoint_de_prueba():
++    from autoclave.ui_pyside.views.audio_config import AudioConfigView
++
++    with patch(
++        "autoclave.ui_pyside.views.audio_config.BackendClient.get",
++        return_value={"enabled": True, "volume": 80, "available": True},
++    ):
++        view = AudioConfigView(nav_callback=lambda *_: None)
++
++    with patch("autoclave.ui_pyside.views.audio_config.BackendClient.post") as mock_post:
++        view._on_test_clicked()
++        mock_post.assert_called_once_with("/audio/test")
++
++
++def test_backend_no_disponible_no_lanza_excepcion():
++    from autoclave.ui_pyside.views.audio_config import AudioConfigView
++    import requests
++
++    with patch(
++        "autoclave.ui_pyside.views.audio_config.BackendClient.get",
++        side_effect=requests.RequestException("sin conexion"),
++    ):
++        view = AudioConfigView(nav_callback=lambda *_: None)  # no debe lanzar
++
++    assert "sin conexión" in view._lbl_available.text().lower()
++```
++
++- [ ] **Step 2: Ejecutar y confirmar que falla**
++
++Run: `pytest tests/test_audio_config_view.py -v`
++Expected: FAIL — `ModuleNotFoundError: No module named 'autoclave.ui_pyside.views.audio_config'`
++
++- [ ] **Step 3: Implementar `audio_config.py`**
++
++```python
++# src/autoclave/ui_pyside/views/audio_config.py
++import logging
++
++from PySide6.QtCore import Qt, QTimer
++from PySide6.QtWidgets import (
++    QCheckBox,
++    QHBoxLayout,
++    QLabel,
++    QPushButton,
++    QSlider,
++    QVBoxLayout,
++    QWidget,
++)
++import requests
++
++from autoclave.ui.service_ui.backend_client import BackendClient
++
++logger = logging.getLogger(__name__)
++
++_BACKEND_URL = "http://localhost:8000"
++
++
++class AudioConfigView(QWidget):
++    def __init__(self, nav_callback):
++        super().__init__()
++        self._nav = nav_callback
++        self._client = BackendClient(_BACKEND_URL)
++        self._cargando = False
++
++        layout = QVBoxLayout(self)
++        layout.setContentsMargins(40, 30, 40, 30)
++        layout.setSpacing(20)
++
++        title = QLabel("Anuncios por voz")
++        title.setStyleSheet("font-size: 20px; font-weight: bold;")
++        layout.addWidget(title)
++
++        self._chk_enabled = QCheckBox("Anuncios por voz habilitados")
++        self._chk_enabled.stateChanged.connect(self._on_enabled_changed)
++        layout.addWidget(self._chk_enabled)
++
++        vol_row = QHBoxLayout()
++        vol_row.addWidget(QLabel("Volumen"))
++        self._slider_volume = QSlider(Qt.Orientation.Horizontal)
++        self._slider_volume.setRange(0, 100)
++        self._slider_volume.sliderReleased.connect(self._on_volume_released)
++        vol_row.addWidget(self._slider_volume, stretch=1)
++        self._lbl_volume = QLabel("--")
++        self._slider_volume.valueChanged.connect(lambda v: self._lbl_volume.setText(str(v)))
++        vol_row.addWidget(self._lbl_volume)
++        layout.addLayout(vol_row)
++
++        self._lbl_available = QLabel("Estado del dispositivo: —")
++        layout.addWidget(self._lbl_available)
++
++        btn_row = QHBoxLayout()
++        btn_test = QPushButton("Probar")
++        btn_test.clicked.connect(self._on_test_clicked)
++        btn_row.addWidget(btn_test)
++
++        btn_back = QPushButton("Volver")
++        btn_back.clicked.connect(lambda: self._nav("home"))
++        btn_row.addWidget(btn_back)
++        btn_row.addStretch()
++        layout.addLayout(btn_row)
++
++        layout.addStretch()
++
++        self._refresh_timer = QTimer(self)
++        self._refresh_timer.timeout.connect(self._refresh_status)
++        self._refresh_timer.start(5000)
++        self._refresh_status()
++
++    def _refresh_status(self) -> None:
++        try:
++            data = self._client.get("/audio/config")
++        except requests.RequestException:
++            self._lbl_available.setText("Estado del dispositivo: sin conexión con el backend")
++            return
++
++        self._cargando = True
++        self._chk_enabled.setChecked(bool(data.get("enabled", True)))
++        self._slider_volume.setValue(int(data.get("volume", 80)))
++        self._lbl_volume.setText(str(int(data.get("volume", 80))))
++        self._cargando = False
++
++        disponible = bool(data.get("available", True))
++        self._lbl_available.setText(
++            "Estado del dispositivo: disponible" if disponible
++            else "Estado del dispositivo: NO disponible"
++        )
++
++    def _on_enabled_changed(self, _state) -> None:
++        if self._cargando:
++            return
++        try:
++            self._client.patch("/audio/config", {"enabled": self._chk_enabled.isChecked()})
++        except requests.RequestException as e:
++            logger.warning("No se pudo actualizar 'enabled' de audio: %s", e)
++
++    def _on_volume_released(self) -> None:
++        if self._cargando:
++            return
++        try:
++            self._client.patch("/audio/config", {"volume": self._slider_volume.value()})
++        except requests.RequestException as e:
++            logger.warning("No se pudo actualizar 'volume' de audio: %s", e)
++
++    def _on_test_clicked(self) -> None:
++        try:
++            self._client.post("/audio/test")
++        except requests.RequestException as e:
++            logger.warning("No se pudo probar el audio: %s", e)
++```
++
++- [ ] **Step 4: Ejecutar y confirmar que pasan**
++
++Run: `pytest tests/test_audio_config_view.py -v`
++Expected: 4 passed
++
++- [ ] **Step 5: Registrar la vista en `main_window.py`**
++
++Agregar el import junto a los demás (línea 51):
++
++```python
++        from autoclave.ui_pyside.views.audio_config import AudioConfigView
++```
++
++Instanciar junto a las demás vistas (línea 65-66):
++
++```python
++        self._audio_config = AudioConfigView(nav_callback=self.navigate_to)
++```
++
++Agregar a la tupla de `addWidget` (línea 68-71) y al diccionario de `navigate_to` (línea 178-180):
++
++```python
++        views = {
++            "home":         self._home,
++            "audio":        self._audio_config,
++            ...
++        }
++```
++
++- [ ] **Step 6: Ejecutar la suite de navegación existente para confirmar que no se rompió nada**
++
++Run: `pytest tests/test_main_window_navigate_payload.py -v`
++Expected: passed
++
++- [ ] **Step 7: Commit**
++
++```bash
++git add src/autoclave/ui_pyside/views/audio_config.py src/autoclave/ui_pyside/main_window.py tests/test_audio_config_view.py
++git commit -m "feat(audio): vista de configuracion de anuncios por voz en PySide6"
++```
++
++---
++
++### Task 10: Bienvenida al arrancar la UI
++
++**Files:**
++- Modify: `src/autoclave/main.py`
++- Test: `tests/test_main_hardware_wait.py` (extender la suite existente en vez de crear una nueva — ya cubre el flujo de arranque de `main.py`)
++
++**Interfaces:**
++- Consumes: `BACKEND_URL` ya definido en `main.py:20`, endpoint `POST /audio/ui-ready` (Task 8).
++
++- [ ] **Step 1: Escribir el test que falla**
++
++`tests/test_main_hardware_wait.py` ya sigue el patrón `patch("autoclave.main.requests.get", ...)` para las funciones de arranque existentes (`_hardware_connected`); el test nuevo usa el mismo patrón con `requests.post`.
++
++```python
++# agregar a tests/test_main_hardware_wait.py
++from unittest.mock import patch
++
++from autoclave import main as main_module
++
++
++@patch("autoclave.main.requests.post")
++def test_ui_ready_se_llama_tras_construir_la_ventana(mock_post):
++    main_module.notify_ui_ready()
++    mock_post.assert_called_once_with(f"{main_module.BACKEND_URL}/audio/ui-ready", timeout=2)
++```
++
++- [ ] **Step 2: Ejecutar y confirmar que falla**
++
++Run: `pytest tests/test_main_hardware_wait.py::test_ui_ready_se_llama_tras_construir_la_ventana -v`
++Expected: FAIL — `AttributeError: module 'autoclave.main' has no attribute 'notify_ui_ready'`
++
++- [ ] **Step 3: Implementar `notify_ui_ready()` en `main.py` y llamarlo tras construir la ventana**
++
++Agregar la función junto a `is_backend_alive`/`wait_for_backend` (línea ~28):
++
++```python
++def notify_ui_ready():
++    try:
++        requests.post(f"{BACKEND_URL}/audio/ui-ready", timeout=2)
++    except requests.RequestException:
++        logger.warning("No se pudo notificar ui-ready al backend (sin audio de bienvenida)")
++```
++
++Llamarla en `main()`, después de que `app` (la ventana principal) está construida (línea 194, antes de `app.protocol(...)`):
++
++```python
++    logger.info("UI Autoclave iniciada")
++    notify_ui_ready()
++    app.protocol("WM_DELETE_WINDOW", on_close)
++```
++
++- [ ] **Step 4: Ejecutar y confirmar que pasa**
++
++Run: `pytest tests/test_main_hardware_wait.py -v`
++Expected: todos pasan (incluidos los tests preexistentes del archivo).
++
++- [ ] **Step 5: Commit**
++
++```bash
++git add src/autoclave/main.py tests/test_main_hardware_wait.py
++git commit -m "feat(audio): notificar ui-ready al backend tras construir la ventana principal"
++```
++
++---
++
++### Task 11: Dependencias del proyecto
++
++**Files:**
++- Modify: `pyproject.toml`
++- Modify: `requirements.lock.txt` (regenerar, no editar a mano)
++
++**Interfaces:** ninguna — tarea de empaquetado.
++
++**Hallazgo de investigación (ajusta spec §10.2):** el spec dice "modificar `requirements.txt`", pero ese archivo **no existe** en el repo. Las dependencias reales del paquete se declaran en `pyproject.toml:16-29` (`[project].dependencies`); `requirements.lock.txt` es un lock generado (formato UTF-16, ver su contenido actual) que hay que regenerar con la herramienta que ya usa el proyecto para producirlo, no editar a mano.
++
++- [ ] **Step 1: Agregar las dependencias a `pyproject.toml`**
++
++En el bloque `dependencies` (línea 16-29), agregar junto a `"pyserial"`:
++
++```toml
++dependencies = [
++  "pyserial",
++  "tk",
++  "pillow",
++  "PyYAML",
++  "ruamel.yaml",
++  "SQLAlchemy",
++  "pydantic",
++  "PySide6",
++  "PySide6-Fluent-Widgets[full]",
++  "pyqtgraph",
++  "keyring",
++  "pywin32",
++  "sounddevice",
++  "soundfile",
++]
++```
++
++- [ ] **Step 2: Instalar y verificar que ambas librerías cargan en este entorno Windows**
++
++Run: `pip install sounddevice soundfile` seguido de `python -c "import sounddevice, soundfile; print('ok')"`
++Expected: `ok` (ambas traen binarios precompilados para Windows — PortAudio y libsndfile respectivamente — no deberían requerir toolchain de compilación adicional).
++
++- [ ] **Step 3: Regenerar `requirements.lock.txt` con el mismo procedimiento que generó el archivo actual**
++
++Identificar primero cómo se generó el lock existente (buscar en `docs/`, `Makefile`, scripts de build, o preguntar al usuario si no hay evidencia clara en el repo — no se encontró el comando durante la investigación de este plan). Sea cual sea el comando, correrlo para que `sounddevice`/`soundfile` (y `numpy`, que pasa de transitiva-por-pyqtgraph a también-transitiva-por-soundfile, sin cambio real) queden reflejados con versión fijada.
++
++- [ ] **Step 4: Ejecutar la suite completa de tests para confirmar que no se rompió nada con el cambio de dependencias**
++
++Run: `pytest -q`
++Expected: mismo resultado que antes de este plan (0 regresiones) más todos los tests nuevos de las Tasks 1-10 en verde.
++
++- [ ] **Step 5: Commit**
++
++```bash
++git add pyproject.toml requirements.lock.txt
++git commit -m "chore(audio): declarar dependencias sounddevice y soundfile"
++```
++
++---
++
++## Verificación en campo (no automatizable, pendiente tras integrar hardware)
++
++Corresponde a T-05 del spec (§11): confirmar audibilidad del parlante amplificado sobre el ruido ambiente de la sala de autoclaves, a la distancia habitual de trabajo del operador. Fuera del alcance de este plan de código.
++
++## Ítems que quedan explícitamente abiertos tras este plan
++
++- **V-06** (spec §12): aprobación del catálogo de textos por Calidad regulatoria — permite avanzar con los WAV placeholder de Task 4, pero los textos deben confirmarse (incluida la discrepancia de conteo 32 vs. 33) antes de generar locución real.
++- **V-07**: confirmación formal de la clasificación IEC 62304 Clase A por el responsable de calidad regulatoria — este plan no cambia esa clasificación, pero tampoco la confirma.
++- Sustitución de los WAV placeholder por locución real (Piper TTS u otra) — el manifiesto y `tools/generar_audio.py` ya quedan preparados para regenerarse sin tocar el resto del subsistema.
+diff --git a/src/autoclave.egg-info/PKG-INFO b/src/autoclave.egg-info/PKG-INFO
+index 17b9d614..64f81a38 100644
+--- a/src/autoclave.egg-info/PKG-INFO
++++ b/src/autoclave.egg-info/PKG-INFO
+@@ -17,3 +17,5 @@ Requires-Dist: PySide6-Fluent-Widgets[full]
+ Requires-Dist: pyqtgraph
+ Requires-Dist: keyring
+ Requires-Dist: pywin32
++Requires-Dist: sounddevice
++Requires-Dist: soundfile
+diff --git a/src/autoclave.egg-info/SOURCES.txt b/src/autoclave.egg-info/SOURCES.txt
+index aa0083b1..8067b6a7 100644
+--- a/src/autoclave.egg-info/SOURCES.txt
++++ b/src/autoclave.egg-info/SOURCES.txt
+@@ -12,13 +12,18 @@ src/autoclave/backend/main.py
+ src/autoclave/backend/server.py
+ src/autoclave/config/__init__.py
+ src/autoclave/config/calibration_writer.py
++src/autoclave/config/preferences.py
+ src/autoclave/config/schema.py
+ src/autoclave/core/managers/__init__.py
+ src/autoclave/core/managers/config_manager.py
+ src/autoclave/core/managers/cycle_manager.py
+ src/autoclave/core/runtime/__init__.py
++src/autoclave/core/runtime/letalidad.py
+ src/autoclave/core/runtime/status.py
+ src/autoclave/core/runtime/steam.py
++src/autoclave/devices/audio/__init__.py
++src/autoclave/devices/audio/announcer.py
++src/autoclave/devices/audio/manifest.py
+ src/autoclave/devices/buzer/buzer.py
+ src/autoclave/devices/factory/factory.py
+ src/autoclave/devices/io/set_io.py
+@@ -55,6 +60,8 @@ src/autoclave/protocols/__init__.py
+ src/autoclave/protocols/device_reset.py
+ src/autoclave/protocols/serial_link.py
+ src/autoclave/services/__init__.py
++src/autoclave/services/domain/audio/__init__.py
++src/autoclave/services/domain/audio/announcer_observer.py
+ src/autoclave/services/domain/logging/__init__.py
+ src/autoclave/services/domain/logging/cycle_logger.py
+ src/autoclave/services/domain/logging/cycle_params_audit.py
+@@ -73,16 +80,17 @@ src/autoclave/state_machine/cycle_phases/__init__.py
+ src/autoclave/state_machine/cycle_phases/base_fase.py
+ src/autoclave/state_machine/cycle_phases/calentamiento.py
+ src/autoclave/state_machine/cycle_phases/descompresion.py
+-src/autoclave/state_machine/cycle_phases/estabilizacion.py
+ src/autoclave/state_machine/cycle_phases/esterilizacion.py
+ src/autoclave/state_machine/cycle_phases/precalentamiento.py
+ src/autoclave/state_machine/cycle_phases/prevacio.py
+ src/autoclave/state_machine/cycle_phases/protocolo_fallo.py
+ src/autoclave/state_machine/cycle_phases/purga.py
+ src/autoclave/state_machine/cycle_phases/secado.py
++src/autoclave/state_machine/cycle_phases/valvula_reposo.py
+ src/autoclave/state_machine/machine/enum_global.py
+ src/autoclave/state_machine/machine/parametros_globales.py
+ src/autoclave/state_machine/states/ciclo.py
++src/autoclave/state_machine/states/control_banda.py
+ src/autoclave/state_machine/states/emergencia.py
+ src/autoclave/state_machine/states/falla.py
+ src/autoclave/state_machine/states/hibernacion.py
+@@ -110,6 +118,7 @@ src/autoclave/ui_pyside/services/session_manager.py
+ src/autoclave/ui_pyside/views/__init__.py
+ src/autoclave/ui_pyside/views/_email_dialog.py
+ src/autoclave/ui_pyside/views/admin_menu.py
++src/autoclave/ui_pyside/views/audio_config.py
+ src/autoclave/ui_pyside/views/ciclos.py
+ src/autoclave/ui_pyside/views/home.py
+ src/autoclave/ui_pyside/views/impresion_menu.py
+@@ -125,46 +134,65 @@ src/autoclave/ui_pyside/views/entrdas_salidas/io_temp.py
+ src/autoclave/ui_pyside/views/params_ciclo/__init__.py
+ src/autoclave/ui_pyside/views/params_ciclo/params_ciclo.py
+ src/autoclave/utils/__init__.py
++src/autoclave/utils/git_autocommit.py
+ src/autoclave/utils/logging.py
+ src/autoclave/utils/resources.py
+ tests/test_activation.py
+ tests/test_advanced_door.py
+ tests/test_advanced_door_safe_mode.py
++tests/test_announcer.py
++tests/test_announcer_observer.py
++tests/test_audio_config_view.py
++tests/test_audio_endpoints.py
++tests/test_audio_manifest.py
+ tests/test_backend_calibration_endpoints.py
+ tests/test_backend_client_calibration.py
++tests/test_backend_cycle_parameter_endpoint.py
++tests/test_backend_cycle_select_endpoint.py
+ tests/test_backend_guard.py
+-tests/test_calentamiento_caps.py
+ tests/test_calentamiento_fase.py
+ tests/test_calibracion_sensor_view.py
+ tests/test_calibration_tools.py
+ tests/test_calibration_writer.py
++tests/test_ciclo_apertura_automatica.py
+ tests/test_ciclo_chaqueta.py
+ tests/test_ciclo_desconexion.py
++tests/test_ciclo_drenaje.py
++tests/test_ciclo_drenaje_espera_confirmacion.py
++tests/test_ciclo_reset_f0.py
+ tests/test_ciclo_sensores.py
+ tests/test_ciclo_suministro.py
++tests/test_ciclo_valvula_reposo.py
++tests/test_ciclos_f0_objetivo.py
+ tests/test_ciclos_print.py
+ tests/test_clock_guard.py
+ tests/test_config.py
+ tests/test_connectivity_ticket.py
++tests/test_control_banda.py
++tests/test_control_loop_audio_step.py
+ tests/test_control_loop_connectivity_ticket.py
+ tests/test_control_loop_desconexion_ciclo.py
++tests/test_control_loop_f0.py
+ tests/test_control_loop_resilience.py
++tests/test_control_loop_set_active_cycle.py
+ tests/test_control_loop_test_mode.py
+ tests/test_converters_realistic.py
+ tests/test_converters_smoothing.py
+ tests/test_cycle_logger_printer.py
+ tests/test_cycle_params_audit.py
++tests/test_cycle_set_param.py
+ tests/test_descompresion_fase.py
+ tests/test_device_reset.py
+ tests/test_door_from_profile.py
+ tests/test_email_dialog.py
+ tests/test_enviar_comando.py
+ tests/test_equipment.py
+-tests/test_estabilizacion_fase.py
+-tests/test_esterilizacion_caps.py
++tests/test_estado_autoclave_f0.py
+ tests/test_esterilizacion_fase.py
+ tests/test_flujo_unidades.py
+ tests/test_generador_db.py
++tests/test_generar_audio.py
++tests/test_git_autocommit.py
+ tests/test_heartbeat.py
+ tests/test_home_view.py
+ tests/test_impresion_menu.py
+@@ -173,18 +201,30 @@ tests/test_io_endpoints.py
+ tests/test_io_temp_pres_clickable.py
+ tests/test_io_test_mode_endpoints.py
+ tests/test_io_views.py
++tests/test_letalidad.py
+ tests/test_main_hardware_wait.py
+ tests/test_main_window_navigate_payload.py
+ tests/test_one_euro_filter.py
+ tests/test_patch_cycle_parameters.py
+ tests/test_precalentamiento_fase.py
++tests/test_preferences.py
+ tests/test_preparacion_alarm_wording.py
+ tests/test_preparacion_chaqueta.py
++tests/test_preparacion_drenaje.py
++tests/test_preparacion_ejecutor_paralelo.py
++tests/test_preparacion_presion_camara.py
+ tests/test_preparacion_suministro.py
++tests/test_preparacion_temperatura_drenaje.py
+ tests/test_preparado_chaqueta.py
++tests/test_preparado_drenaje.py
++tests/test_preparado_presion_camara.py
+ tests/test_preparado_suministro.py
++tests/test_prevacio_apagado_escalonado.py
+ tests/test_prevacio_caps.py
++tests/test_prevacio_descompresion_lenta.py
++tests/test_prevacio_sub_estado_ciclo.py
+ tests/test_profile_validation.py
++tests/test_protocolo_fallo_camara_segura.py
+ tests/test_protocolo_fallo_modo_descompresion.py
+ tests/test_protocolo_fallo_reintento.py
+ tests/test_pump.py
+@@ -205,6 +245,8 @@ tests/test_storage.py
+ tests/test_suministro_electrico.py
+ tests/test_ticket_formatter.py
+ tests/test_ui_layout.py
++tests/test_ui_service_backend_cycle_select.py
+ tests/test_units_reload_calibration.py
+ tests/test_usuarios_db.py
++tests/test_valvula_reposo.py
+ tests/test_win32_printer.py
+\ No newline at end of file
+diff --git a/src/autoclave.egg-info/requires.txt b/src/autoclave.egg-info/requires.txt
+index 26f95bc4..a0eb4b5c 100644
+--- a/src/autoclave.egg-info/requires.txt
++++ b/src/autoclave.egg-info/requires.txt
+@@ -10,3 +10,5 @@ PySide6-Fluent-Widgets[full]
+ pyqtgraph
+ keyring
+ pywin32
++sounddevice
++soundfile

@@ -1,0 +1,764 @@
+diff --git a/docs/mis_plans/planeacion_mejora_secado.md b/docs/mis_plans/planeacion_mejora_secado.md
+new file mode 100644
+index 00000000..8a91f74b
+--- /dev/null
++++ b/docs/mis_plans/planeacion_mejora_secado.md
+@@ -0,0 +1,250 @@
++# Planeación: mejora del secado y precalentamiento de la carga
++
++Fecha: 20-nov-2026. Estado: borrador para revisión de Cristian. Sin implementación.
++Alcance: revisión física del equipo desde el ingreso de vapor hasta el secado, mejoras de software y una fase de precalentamiento de la carga al inicio del ciclo.
++Equipos objetivo: equipos de piso (chaqueta, bomba de anillo líquido). Los de mesa se tratan aparte.
++
++## 0. Problema y criterio de éxito
++
++Hoy, con contenedores rígidos e instrumental pesado, el secado validado es de 30 min. Con 20 min la carga sale húmeda y los contenedores gotean al girarlos. El agua del sello entra a 20-24 °C, viene de la red, pasa por un tanque y va a drenaje. El intercambiador del vacío se enfría con agua de red.
++
++Aclaración de Cristian (20-nov): los 12 kPa medidos en el secado con carga corresponden a la bomba usada del equipo de pruebas y no representan un equipo nuevo; no se usan como dato de diseño. Aun con una bomba nueva, el secado es la etapa que más alarga el ciclo. Por eso el plan apunta a mejoras generales (calor a la carga, condensación, pulsos, precalentamiento y fin por criterio) y no solo a corregir una bomba.
++
++Criterio de éxito: bajar el tiempo de secado sin cambiar la exposición, con la carga patrón seca. Carga seca significa:
++- humedad residual de 0,2 % como máximo en metal (EN 285),
++- contenedores sin agua visible ni goteo al girarlos.
++
++Todo tiempo nuevo exige revalidar el programa.
++
++## 1. Teoría de base (resumen)
++
++Secar es evaporar el agua y sacar el vapor. Lo limita lo más débil de tres cosas:
++- cuánta agua hay en la carga,
++- cuánto calor le llega a esa agua (unos 2300 kJ por kg),
++- qué tan rápido sale el vapor (a 12 kPa, 1 kg de vapor ocupa unos 12 m³; lo saca sobre todo el condensador, no la bomba).
++
++Cómo leer la curva del secado:
++- La presión se queda alta con la carga caliente: el límite es sacar el vapor (condensador, línea o bomba).
++- La presión baja rápido pero la carga sigue mojada: el límite es el calor (la carga se enfrió).
++
++La carga no aprovecha su propio calor por debajo de la temperatura de ebullición del vacío alcanzado (unos 49 °C a 12 kPa y unos 33 °C a 5 kPa). Aun con un vacío profundo, en cargas pesadas el límite final es el calor: sin aporte de la chaqueta la carga se enfría y la evaporación se detiene.
++
++## 1b. Contenedores rígidos: el caso crítico
++
++Aclaración de Cristian (20-nov): los textiles secan rápido; el problema son los contenedores rígidos con instrumental pesado.
++
++Por qué cuestan más:
++- Mucha masa metálica dentro de una caja casi cerrada: se forma mucho condensado y se acumula en el fondo y en la tapa.
++- El vapor solo sale por el filtro o la válvula del contenedor. Con vacío continuo, cuando la presión de adentro iguala la de la cámara, el intercambio casi se detiene y el vapor sale lento por difusión.
++- El agua acumulada en el fondo recibe poco calor: el aire de adentro aísla y en vacío no hay convección.
++- Los contenedores de polímero guardan poco calor y secan peor que los de aluminio.
++
++Qué ataca cada punto:
++- Pulsos de presión (modo 3) son la medida principal. Cada vacío saca el vapor de adentro por el filtro y cada ruptura mete aire nuevo y seco. El contenedor "respira" en cada pulso. El vacío continuo no logra esto.
++- Aire caliente en las rupturas (serpentín): el aire que entra al contenedor le lleva calor al interior en vez de enfriarlo.
++- Chaqueta caliente durante el secado (S1): calienta las paredes del contenedor por radiación y, con aire, por convección.
++- Precalentamiento de la carga (sección 5): menos condensado de entrada.
++- Prácticas de carga: contenedores en los niveles de abajo y sin apilar, absorbente no tejido en el fondo, instrumental repartido en bandejas perforadas, peso máximo por set. Seguir las instrucciones de uso del fabricante del contenedor (tiempo mínimo de secado, tipo de filtro).
++- Después del ciclo: dejar enfriar la carga en un carro de malla, lejos de superficies frías y corrientes de aire acondicionado, para evitar que vuelva a condensar.
++
++Programa propio: un programa «Contenedores» con secado pulsado, chaqueta caliente y precalentamiento, separado del de textiles. Así los textiles mantienen su secado corto y el tiempo largo solo lo pagan los contenedores. El software ya permite parámetros de secado por programa; el programa nuevo requiere validación propia.
++
++## 1c. El problema es de la industria, no de un equipo
++
++Aclaración de Cristian (20-nov): en los equipos de otros fabricantes a los que les ha hecho mantenimiento, sin importar la marca ni la antigüedad, pasa lo mismo con los contenedores, aunque ya hacen pulsos de vacío y tienen la chaqueta cerca de 380 kPa.
++
++Lectura: el límite está dentro del contenedor, no en la cámara.
++- El agua del fondo solo recibe calor de las paredes del contenedor. En vacío casi no hay convección, y cada pulso de evaporación enfría esas paredes.
++- La única entrada de gas es el filtro, lo que limita el intercambio.
++- Meter vapor durante el secado para recalentar no sirve: el agua que condensa es la misma que su calor puede evaporar después; el balance es cero.
++- Los fabricantes de contenedores suelen indicar tiempos de secado de 20 a 30 min. Los 30 min validados están en ese rango.
++
++Palancas que sí cambian el balance (a probar en el banco, sin prometer cifras):
++- Prevenir el condensado: precalentamiento de la carga (sección 5). Es la única que reduce el agua en lugar de sacarla.
++- Recalentar entre vacíos con tiempo: rupturas con aire caliente y un sostenimiento en la presión alta, para que la convección recaliente las paredes del contenedor antes del siguiente vacío. Los perfiles habituales pasan muy poco tiempo en la parte alta del pulso.
++- Calor por conducción en el fondo: estantes o bandejas calentados con vapor de la chaqueta, para dar calor justo donde se acumula el agua. Es una idea a evaluar; los contenedores apoyan en patas pequeñas, lo que limita el contacto.
++- Última ruptura con vacío profundo y aire caliente: evita que el vapor que queda dentro del contenedor condense al final.
++- Fin del secado por criterio: la carga pesada seguirá necesitando su tiempo, pero las demás no pagarán ese tiempo.
++- Verificar si el agua que gotea se formó durante el ciclo o después, al enfriarse la carga en el carro (recondensación). Las dos tienen solución distinta.
++
++## 2. Medición base (antes de cambiar nada)
++
++El pesaje no es para cada carga. Se hace solo en las pruebas de banco y de validación, con una carga patrón que representa el peor caso (contenedores rígidos e instrumental pesado). Lo que esas pruebas demuestran queda fijo en los parámetros del programa. En la operación diaria la verificación es general y automática (ver 2.1).
++
++M1. Definir una carga patrón por modelo: número y tipo de contenedores rígidos, masa del instrumental, posición en la cámara. Se usa igual en todas las pruebas.
++
++M2. Pesar cada contenedor antes del ciclo y al sacarlo, siempre en el mismo tiempo después de abrir.
++
++M3. Datalogger durante todo el ciclo:
++- presión de cámara;
++- presión justo antes de la bomba de vacío (después de la válvula y del intercambiador);
++- presión de chaqueta;
++- temperatura del agua del sello a la entrada y a la salida de la bomba;
++- temperatura del agua de enfriamiento del intercambiador a la entrada y a la salida, y su caudal (con un balde y un cronómetro basta);
++- temperatura en el fondo de un contenedor (termopar dentro de la carga).
++
++M4. Correr el ciclo validado con 30 min de secado y otro con 20 min. Registrar la curva de presión del secado y los pesos.
++
++M5. Vacío final con la cámara vacía y fría (sin carga) y prueba de fugas (vacío sostenido; criterio EN 285: 0,13 kPa/min como máximo).
++
++Estos datos dicen qué límite manda en cada modelo y sirven de base para los cálculos de dimensionamiento.
++
++### 2.1 Verificación de rutina, sin pesar
++
++- **Automática:** al final del secado, el equipo aísla la cámara entre 30 y 60 s y mide la subida de presión. Una carga mojada sigue evaporando y la presión sube; una seca casi no la mueve. El umbral se fija una vez por modelo en el banco, comparándolo con el pesaje de la carga patrón. Después corre solo en cada ciclo, queda en el registro y en el ticket, y da un aviso si no cumple. Es la misma medición de S5, primero solo como verificación y más adelante como criterio de fin.
++- **Automática:** vacío mínimo alcanzado en el secado contra el valor de referencia del modelo (S6 y S7).
++- **Del operador:** inspección visual al descargar (sin gotas en los contenedores ni en el empaque, envolturas sin manchas de humedad). Es la práctica normal de la central de esterilización.
++
++## 3. Revisión del equipo, en el orden del recorrido del vapor
++
++### 3.1 Suministro de vapor (caldera o generador)
++
++- Calidad del vapor. Referencia EN 285: sequedad de 0,95 como mínimo, gases no condensables de 3,5 % como máximo, sobrecalentamiento de 25 K como máximo. El vapor húmedo moja la carga desde la esterilización.
++- Separador de humedad con trampa en la entrada del equipo, antes del regulador de 40 psi. Revisar si existe y si su trampa descarga.
++- Trampas y purgas de la línea de alimentación; línea aislada; tramos largos sin purga.
++- Generador interno: verificar arrastre de agua (nivel de llenado al 70 %, espuma por agua con mucha conductividad o sin purga).
++
++### 3.2 Chaqueta
++
++- La trampa de la chaqueta descarga condensado y no deja pasar vapor vivo.
++- Aislamiento completo, sin tramos expuestos.
++- Presión real contra el transductor (calibración de pres_chaqueta, ya pendiente por HAZ-CAS-02).
++- Termografía de las paredes de la cámara en el secado, para encontrar zonas frías (marco de la puerta, bridas, soportes).
++
++### 3.3 Ingreso de vapor a la cámara (vapor_camara se toma de la chaqueta)
++
++- El punto de toma está en la parte alta de la chaqueta y no arrastra condensado.
++- Hay un deflector a la entrada de la cámara para que el chorro no golpee la carga directo.
++
++### 3.4 Cámara
++
++- Piso con pendiente hacia el drenaje, y drenaje en el punto más bajo.
++- Drenaje de la cámara con trampa durante la exposición, para que el condensado salga y no se acumule bajo la carga. Revisar cómo está hoy.
++- Puerta y marco aislados (confirmado por Cristian); revisar empaque y marco como superficies frías.
++- Bandejas y rieles: preferir malla; las bandejas lisas acumulan agua.
++
++### 3.5 Línea de vacío
++
++- Diámetro de la tubería, longitud, codos y Kv de la válvula de asiento inclinado del vacío.
++- Comparar la presión de cámara con la presión antes de la bomba durante el secado. Una diferencia grande indica que la línea o la válvula son el cuello de botella.
++
++### 3.6 Intercambiador o condensador del vacío
++
++- Tipo (de superficie), área, caudal y temperatura del agua de red. El calor que se lleva sale de la diferencia de temperatura del agua de enfriamiento por su caudal.
++- Confirmado por Cristian (20-nov): es un solo intercambiador físico para el vacío y para el drenaje (en software, la salida agua_intercambiador, AJ-02). Su capacidad se reparte entre condensar el vapor del vacío y enfriar el drenaje, y probablemente se dimensionó para el drenaje. Conviene verificar en un equipo nuevo si limita la velocidad de evacuación en el secado.
++- Prueba que lo confirma o lo descarta: temperatura del agua de enfriamiento a la salida durante el secado. Si sale caliente (más de unos 40 °C), el intercambiador está saturado. Si sale fría y la presión sigue alta, el límite está en la línea o en la bomba.
++- Opciones: un condensador propio para la línea de vacío, separado del drenaje, o el condensador de mezcla descrito abajo.
++- Alternativa o complemento: condensador de mezcla, es decir, inyección de agua fría rociada en la línea de vacío antes de la bomba. Es barato y muy efectivo; consume más agua.
++
++### 3.7 Bomba de vacío de anillo líquido
++
++- Confirmado por Cristian (20-nov): el tanque del sello recibe solo agua de red. El sello entra frío y no es la causa principal del vacío pobre; falta confirmar la temperatura de salida y el caudal.
++- Temperatura del agua del sello a la entrada y a la salida, y caudal del sello contra el que pide el fabricante.
++- Vacío final con la cámara vacía (M5). Con agua a unos 20 °C debería llegar a 3-5 kPa.
++- Estado de la bomba: desgaste, ruido de cavitación, incrustaciones.
++- Opcional: un eyector de aire antes de la bomba para un vacío más profundo, o una bomba de mayor caudal para el volumen de la cámara.
++
++### 3.8 Ingreso de aire (rupturas de vacío)
++
++- Filtro bacteriológico: ubicación, tipo (membrana PTFE, temperatura admisible, esterilizable con vapor), pérdida de carga y frecuencia de cambio.
++- Propuesta: serpentín de calentamiento del aire en contacto con la chaqueta, sin consumo eléctrico. Recorrido: toma de aire, serpentín, filtro, check, cámara.
++  - El filtro va después del serpentín y lo más cerca posible de la cámara. Así el vapor de la cámara lo esteriliza en cada ciclo y el aire caliente lo mantiene seco.
++  - El aire aporta poco calor propio. Su valor es permitir la convección pared → carga sin enfriar la carga en cada pulso.
++
++### 3.9 Carga (manual de uso)
++
++- Contenedores pesados en los niveles de abajo.
++- Absorbente no tejido dentro de los contenedores.
++- Peso máximo por set (referencia habitual: unos 11 kg).
++- Canastas de malla, sin apilar contenedores sin separación.
++
++## 4. Mejoras de software
++
++### S1. Chaqueta a temperatura de esterilización en el secado (hallazgo)
++
++Hoy los 6 programas de fábrica tienen presion_chaqueta_secado en 200 kPa y rango_chaqueta_secado en 30. _tick_chaqueta solo enciende bajo 170 kPa, es decir, unos 115 °C de saturación. En un ciclo de 134 °C la chaqueta queda más fría que la carga.
++
++Propuesta: en el secado, consigna de chaqueta igual a la del ciclo (consigna_chaqueta, la misma de CicloState._mantener_chaqueta) o un parámetro con un defecto ligado a T_est, con una banda de ±10 kPa. Siempre bajo D-CHQ (presion_max_chaqueta_control) y respetando el corte de chaqueta.
++
++PRECALENTAMIENTO tiene el mismo defecto de 200 kPa.
++
++### S2. Modo de secado pulsado (modo 3) para cargas pesadas
++
++- Hoy todos los programas usan el modo 1 (vacío continuo). El modo 3 no se ha usado en campo.
++- timeout_pulso por defecto vale 10 s. Con carga mojada, bajar a presion_baja_secado (20 kPa) en 10 s es poco probable y daría FALLO sec_modo3_vacio_bajo. Revisar el defecto y medirlo.
++- Agregar tiempos de sostenimiento en vacío y en aire, para dar tiempo a la evaporación y a la convección.
++- Ajustar en el banco la profundidad del vacío, la presión de ruptura y el número de pulsos con la carga patrón.
++
++### S3. Empalme descompresión → secado en sólidos
++
++Medir cuánto tarda hoy DESCOMPRESION en sólidos. Entrar al vacío con la carga lo más caliente posible: descompresión rápida y paso inmediato al secado.
++
++### S4. Precalentamiento de la carga (ver sección 5)
++
++### S5. Fin del secado por criterio (secado adaptativo, candidato de la v1.1)
++
++- Con tiempo mínimo y tiempo máximo, aislar la cámara entre 30 y 60 s y medir la subida de presión. Si sube menos que un umbral, la carga está seca.
++- Requiere validación propia. El tiempo fijo se conserva para los programas validados así.
++
++### S6. Registro del secado
++
++Guardar en cada ciclo, y mostrarlos en el reporte:
++- la curva de presión del secado,
++- el vacío mínimo alcanzado,
++- la subida medida en la prueba de aislamiento.
++
++### S7. Tendencia del vacío para mantenimiento
++
++Llevar la tendencia del vacío mínimo del prevacío y del secado. Si empeora, dar un aviso de mantenimiento (bomba, sello, fuga, intercambiador). Se conecta con el mantenimiento predictivo.
++
++### S8. Agua del intercambiador
++
++El intercambiador es el mismo del drenaje. Hoy el agua solo abre con vacio_camara abierta o por la petición del drenaje. En el secado pulsado conviene mantenerla abierta durante todo el secado, para que el intercambiador esté frío al empezar cada vacío. Si se agrega un condensador propio, tendría su propia salida.
++
++## 5. Precalentamiento de la carga al inicio del ciclo
++
++Objetivo: que la carga entre más caliente al primer pulso de vapor, para que condense menos agua. El condensado es proporcional a T_est menos la temperatura inicial de la carga. A 134 °C, una carga que entra a 60 °C en vez de 25 °C condensa cerca de un 32 % menos.
++
++Base existente: la fase PRECALENTAMIENTO ya existe, pero hoy solo calienta la chaqueta. Está desactivada (tiempo_precalentamiento = 0) y su presión por defecto es de 200 kPa.
++
++### 5.1 Propuesta funcional
++
++1. Con la puerta sellada y antes del primer vacío, llevar la chaqueta a la presión de esterilización del programa.
++2. Sostener un tiempo de calentamiento de carga con la cámara cerrada y aire a presión atmosférica, sin vapor a la cámara. La carga se calienta por radiación y por convección natural desde las paredes.
++3. Variante a probar: pulsos suaves de aire caliente durante el precalentamiento (vacío poco profundo y ruptura con aire del serpentín). Renuevan el aire dentro de los contenedores y calientan el interior por convección forzada. Es una hipótesis: hay que medirla.
++
++### 5.2 Limitaciones
++
++- El aire aísla. El interior de los contenedores rígidos se calienta lento. Hay que medir, con el termopar en el fondo del contenedor, cuánto sube en 5, 10 y 15 min.
++- El aire de la cámara cerrada se expande al calentarse: de 20 a 100 °C sube la presión cerca de un 27 % (en Bogotá, de 75 a unos 95 kPa abs). Hay que decidir si la cámara queda cerrada o con el escape lento abierto.
++- Se suma al tiempo total. Solo vale si cada minuto de precalentamiento ahorra más de un minuto de secado (o mejora la sequedad con el mismo tiempo).
++
++### 5.3 Cambios de software (cuando se decida)
++
++- Defecto de presion_precalentamiento ligado a T_est en lugar de 200 kPa.
++- Parámetro nuevo: tiempo de calentamiento de carga, contado desde que la chaqueta llega a la consigna.
++- Sin vapor_camara en esta fase; respetar D-CHQ y el corte de chaqueta.
++- Publicar la fase en la barra de fases y en el ticket.
++- Bowie & Dick y prueba de fugas sin precalentamiento de carga.
++
++### 5.4 Normativa
++
++Es un cambio del ciclo validado. Requiere solicitud de cambio (IEC 62304), análisis de riesgo, actualización de la trazabilidad y revalidación de los programas que lo usen.
++
++## 6. Orden de ejecución propuesto
++
++- Etapa A. Medición base (sección 2) en el equipo de pruebas.
++- Etapa B. Correcciones baratas: S1 (chaqueta en el secado), agua del sello fría y de un solo paso, trampas y separador, prácticas de carga. Repetir la medición.
++- Etapa C. Pruebas de banco: modo 3 ajustado (S2), empalme (S3) y precalentamiento de carga (sección 5), cada uno por separado contra la base.
++- Etapa D. Hardware según lo que muestren las mediciones: condensador de mezcla o intercambiador más grande, línea de vacío, serpentín de aire caliente, drenaje con trampa en la cámara.
++- Etapa E. Secado adaptativo (S5) y registro (S6, S7), para la v1.1.
++- Etapa F. Revalidación de los programas con los tiempos nuevos.
++
++## 7. Preguntas abiertas para Cristian
++
++P1. Resuelta (20-nov): el sello usa solo agua de red.
++P2. Resuelta (20-nov): un solo intercambiador para el vacío y el drenaje.
++P3. ¿La cámara tiene drenaje con trampa en el punto más bajo durante la exposición?
++P4. ¿En qué punto de la chaqueta se toma el vapor de la cámara, y la entrada a la cámara tiene deflector?
++P5. ¿Qué tipo de filtro bacteriológico se usa (material, temperatura admisible) y dónde está?
++P6. Por modelo: volumen de la cámara, caudal y modelo de la bomba, y la carga patrón para las pruebas.
+diff --git a/docs/mis_plans/planeacion_registro_carga.md b/docs/mis_plans/planeacion_registro_carga.md
+new file mode 100644
+index 00000000..43adc1a3
+--- /dev/null
++++ b/docs/mis_plans/planeacion_registro_carga.md
+@@ -0,0 +1,139 @@
++# Planeación: registro de la carga con lector de código de barras (RCB)
++
++Fecha: 19-nov-2026. Estado: decisiones de Cristian del 19-nov (respuestas 1 a 14). Lo que no se decidió y se tomó por criterio propio va marcado `DECISIÓN SIN CONFIRMAR`.
++
++Origen: pedido de un cliente, comprometido por la empresa. El equipo debe registrar qué carga se esterilizó en cada ciclo (lote y elementos) leyéndola con un lector de código de barras, imprimirla en la tirilla según la configuración del programa y guardarla en la base de datos para el informe y el reporte.
++
++Alcance: trazabilidad de la carga. No toca el control del ciclo, ni las fases, ni las salidas, ni la seguridad de la cámara. El software sigue siendo clase C, así que lleva requisitos, riesgos, pruebas y migración de esquema como cualquier cambio.
++
++## 1. Decisiones de Cristian (19-nov)
++
++- RCB-D1: lector USB elegido por Especifika.
++- RCB-D2: se conecta a la pantalla del lado de carga (puerta 1).
++- RCB-D3: catálogo código → nombre en el equipo (opción A), sujeto a confirmación del cliente. Un código fuera del catálogo se guarda como texto crudo, marcado «sin catálogo».
++- RCB-D4: el catálogo lo mantienen el ingeniero y el admin desde Opciones, con alta manual (leyendo el código con el lector) y carga desde CSV en USB.
++- RCB-D5: la cantidad de un elemento es el número de veces que se lee su código.
++- RCB-D6: el lote tiene su propio código de barras y se lee con el lector. El equipo no genera el número de lote.
++- RCB-D7: la carga se registra en Preciclo antes de INICIAR y queda cerrada al iniciar.
++- RCB-D8: el registro es obligatorio u opcional según el programa.
++- RCB-D9: si el ciclo falla o se cancela, la carga queda ligada a ese ciclo con su resultado y la tirilla y el reporte dicen que no está estéril. La carga no pasa sola al ciclo siguiente.
++- RCB-D10: por programa se elige qué se imprime: nada, solo el lote, o el lote y los elementos. La base guarda siempre todo.
++- RCB-D11: la tirilla imprime hasta un máximo de elementos y luego «y N más (ver reporte)». El PDF y el correo llevan siempre la lista completa.
++- RCB-D12: aparece en el PDF, el correo, el historial y el detalle del ciclo, y hay búsqueda inversa en Historial por lote o por código.
++- RCB-D13: sin exportación a sistemas del hospital por ahora.
++- RCB-D14: va en una sola tanda.
++
++## 2. Hardware y captura (RCB-01)
++
++- RCB-01.1: lector USB en modo teclado (HID), con sufijo Enter. Sin driver ni librería nueva, sin SOUP nuevo.
++- RCB-01.2: la lectura solo se acepta con la ventana «Carga del ciclo» abierta en la pantalla de carga. Mientras está abierta, un campo de captura invisible conserva el foco; cada Enter cierra una lectura. Fuera de esa ventana el software no interpreta lecturas del lector. Si el foco cae en otro campo de texto, el código se escribe ahí como si fuera teclado: es el riesgo HAZ-RCB-03.
++- RCB-01.3: validación de la lectura en la UI y otra vez en el backend: se quitan los espacios de los extremos; de 1 a 64 caracteres ASCII imprimibles (0x20–0x7E); sin el carácter `|`. Una lectura inválida se rechaza con un aviso y no se agrega nada.
++- RCB-01.4: entrada manual de respaldo para etiquetas dañadas, con el teclado en pantalla (`abrirAlfanumericoAccion`), sujeta a la misma validación. Queda marcada como «manual» en la base. `DECISIÓN SIN CONFIRMAR`.
++- RCB-01.5 (pendiente de hardware, no de código): el lector debe configurarse con la distribución de teclado de la estación (español Latinoamérica) o usar códigos solo alfanuméricos. Con un lector en US y Windows en español, símbolos como `-`, `/` o `_` llegan cambiados. Va en el banco (RCB-B2).
++- RCB-01.6: equipos de dos puertas: el botón «Carga» solo aparece en la ventana de la puerta 1. En equipos de una puerta aparece en su única pantalla. `DECISIÓN SIN CONFIRMAR`: la puerta 1 es la de carga.
++
++## 3. Lote y elementos (RCB-02)
++
++- RCB-02.1: la ventana trabaja en dos pasos. Paso 1, «Lea el código del lote»: la primera lectura válida que no esté en el catálogo es el lote. Si la lectura está en el catálogo activo, se rechaza con el aviso «Ese código es un elemento; lea primero el lote». Paso 2, «Lea los elementos»: toda lectura es un elemento.
++- RCB-02.2: un lote por ciclo. «Cambiar lote» lo borra y vuelve al paso 1 sin borrar los elementos.
++- RCB-02.3: cada lectura de un elemento suma 1 a la cantidad de su código (RCB-D5). La lista muestra cantidad, nombre (o el código con la marca «sin catálogo») y el código. Cada fila tiene un botón «−1»; con cantidad 1 la fila desaparece. «Vaciar» limpia todo, con confirmación.
++- RCB-02.4: máximo 200 códigos distintos y 999 de cantidad por código; pasado el límite, la lectura se rechaza con aviso. `DECISIÓN SIN CONFIRMAR`.
++- RCB-02.5: el borrador vive solo en la UI de la pantalla de carga. Se limpia al iniciar el ciclo con éxito, con «Vaciar» y al entrar en standby. No se guarda en disco antes del inicio. `DECISIÓN SIN CONFIRMAR`.
++- RCB-02.6: el nombre del catálogo se copia a la carga del ciclo al iniciar. Si después se edita o se da de baja el elemento del catálogo, la historia no cambia (HAZ-RCB-04).
++
++## 4. Configuración por programa (RCB-03)
++
++Dos parámetros nuevos en `parameters.globals` de los 6 programas de fábrica y de usuario, con rótulos y ayuda es/en, visibles en Opciones › Parámetros del ciclo:
++
++- `registro_carga_obligatorio`: bool. Defecto false en todos (RCB-D8).
++- `impresion_carga`: enum `ninguna` | `lote` | `lote_elementos` (RCB-D10). Defecto `lote_elementos`, salvo en Bowie & Dick (`bowe_dick.json`), donde es `ninguna`. `DECISIÓN SIN CONFIRMAR`.
++
++Migración al cargar, igual que las anteriores: agrega los faltantes con sus defectos, deja una fila de auditoría `param_ciclo_cambio` con origen «registro de carga (RCB)», crea `.bak`, es idempotente y no emite SIS-06.
++
++## 5. Inicio del ciclo con la carga (RCB-04)
++
++- RCB-04.1: la carga viaja en el mismo `POST /cycle/start`, como campo opcional `carga: {"lote": str, "elementos": [{"codigo": str, "cantidad": int, "manual": bool}]}`. No hay una ruta aparte para la carga: así es imposible que la carga quede en un ciclo distinto del que se inició (HAZ-RCB-01).
++- RCB-04.2: el backend valida todo otra vez (formato RCB-01.3, límites RCB-02.4, elementos con lote). Si algo falla, responde 422 `carga_invalida`. Si el programa tiene `registro_carga_obligatorio` y falta el lote o no hay al menos un elemento, responde 409 `carga_requerida`. Las dos validaciones se hacen dentro de `bloqueo_maquina()`, junto a `_validar_inicio`, antes de `START_CICLO`, y en todos los casos fallan cerradas (sin ciclo).
++- RCB-04.3: sigue el mismo camino que el operador de T30-01 (`rutas/ciclo.py`, `estado.operador_inicio`). Bajo el mismo lock, el backend resuelve los nombres contra el catálogo activo y deja la carga ya resuelta en `estado.carga_inicio`, junto con `impresion_carga` del programa. `CycleLogger` la escribe en `crear_ciclo`, en la misma transacción que la fila del ciclo, y en el respaldo y el ticket. Si la base falla, rige el comportamiento que ya existe para todo el ciclo: el ciclo sigue, y la carga queda en el respaldo y el ticket y se restaura al reimportar. `estado.carga_inicio` se limpia donde se limpia `operador_inicio`.
++- RCB-04.4: el respaldo del ciclo (archivo de respaldo de `CycleLogger`) lleva la carga en el registro de inicio, para que la reimportación la restaure.
++- RCB-04.5: sin carga y con el programa en opcional, el ciclo arranca como hoy y no se imprime nada de carga.
++- RCB-04.6: la bitácora del inicio de ciclo agrega `lote` y `n_elementos` al detalle. No va la lista completa.
++- RCB-04.7: la carga no se puede modificar después del inicio, ni por API ni por UI.
++
++## 6. Base de datos (RCB-05)
++
++Migración v15 (`db_manager._migracion_v15`), aditiva e idempotente:
++
++- `catalogo_carga(id INTEGER PK, codigo TEXT UNIQUE NOT NULL, nombre TEXT NOT NULL, activo INTEGER NOT NULL DEFAULT 1, creado TEXT, modificado TEXT, modificado_por TEXT)`. La baja es lógica: un código dado de baja no se reutiliza para otro nombre; si se vuelve a dar de alta, se reactiva con su nombre nuevo.
++- `ciclos.lote_carga TEXT` (NULL si el ciclo no tiene carga).
++- `ciclo_carga(id INTEGER PK, ciclo_id INTEGER NOT NULL REFERENCES ciclos(id), codigo TEXT NOT NULL, nombre TEXT, en_catalogo INTEGER NOT NULL, cantidad INTEGER NOT NULL, manual INTEGER NOT NULL DEFAULT 0, orden INTEGER NOT NULL)`, con índices por `ciclo_id` y por `codigo`. `nombre` es la copia del catálogo al iniciar; NULL si el código no estaba en el catálogo.
++- Índice en `ciclos(lote_carga)`.
++
++## 7. Tirilla (RCB-06)
++
++- RCB-06.1: bloque «CARGA» en la cabecera del ticket, después de la línea «Unidades» y antes de las columnas de lecturas, según `impresion_carga` (el operador va en el pie, así que la carga no puede ir junto a él). Con `ninguna` no se imprime nada. Con `lote` se imprime «Lote: X». Con `lote_elementos` se imprime el lote y luego una línea por elemento, «Nx nombre» o «Nx código (sin catálogo)», partida al ancho del ticket (`ANCHO_TICKET` = 24) con el mismo criterio de partir líneas que ya usa `ticket_formatter`, sin recortar. El código de un elemento con catálogo no se imprime en la tirilla, por el ancho; sí va en el PDF. `DECISIÓN SIN CONFIRMAR`.
++- RCB-06.2: máximo 15 elementos (`MAX_ELEMENTOS_CARGA_TICKET`); si hay más, una línea «… y N más (ver reporte)». `DECISIÓN SIN CONFIRMAR` (el plan del chat decía 20 líneas; con 24 columnas un nombre suele ocupar 2).
++- RCB-06.3: el pie del ticket de un ciclo que no termina en COMPLETADO (FALLO, CANCELADO o interrumpido) y que tiene carga lleva la línea «CARGA NO ESTÉRIL» (RCB-D9), en todos los modos de impresión salvo `ninguna`. `DECISIÓN SIN CONFIRMAR`: con `ninguna` tampoco se imprime.
++- RCB-06.4: la reimpresión respeta la configuración vigente del ciclo al iniciar, no la actual. Para eso `impresion_carga` se guarda con el ciclo (columna `ciclos.impresion_carga TEXT` en la misma migración v15).
++
++## 8. Informe y reporte (RCB-07)
++
++- RCB-07.1: el PDF y el correo del ciclo llevan una sección «Carga» con el lote y la lista completa (cantidad, nombre, código, marcas «sin catálogo» y «manual»), sin importar `impresion_carga`. Si el ciclo no terminó en COMPLETADO, la sección incluye el aviso «Carga no estéril».
++- RCB-07.2: el detalle del ciclo en Historial muestra lo mismo.
++- RCB-07.3: búsqueda inversa en Historial: campo «Lote o código» (teclado en pantalla o lector, si la ventana de Historial está en la pantalla de carga; si no, solo teclado). Devuelve los ciclos cuyo `lote_carga` es igual al texto o que tienen ese `codigo` en `ciclo_carga`, en coincidencia exacta y sin distinguir mayúsculas. Ruta `GET /cycle/history?carga=<texto>`, mismo rol que la consulta de historial actual.
++- RCB-07.4: el dashboard de Reportes no cambia en esta tanda. `DECISIÓN SIN CONFIRMAR`.
++
++## 9. Catálogo (RCB-08)
++
++- RCB-08.1: pantalla Opciones › Catálogo de carga, para ingeniero y admin. Lista con búsqueda; acciones Alta, Editar nombre, Dar de baja / Reactivar e Importar CSV.
++- RCB-08.2: Alta: el código se lee con el lector (si la pantalla es la de carga) o se escribe con el teclado; el nombre, con el teclado. Nombre de 1 a 60 caracteres, sin control ni `|`. El código sigue la misma regla que RCB-01.3.
++- RCB-08.3: Importar CSV desde USB (mismo descubrimiento de unidades que `rutas/respaldo.py`): UTF-8 (también con BOM), separador `;` o `,` detectado por el encabezado `codigo;nombre`. Antes de aplicar se muestra una vista previa: altas, cambios de nombre y líneas rechazadas con su motivo. Se aplica todo junto o nada. Un código ya existente cambia de nombre y se reactiva. Tope: 5000 filas.
++- RCB-08.4: rutas `GET /carga/catalogo` (sin rol, solo lectura; la usa Preciclo para mostrar nombres en vivo), y `POST`, `PATCH`, `POST /carga/catalogo/importar` y `GET /carga/catalogo/usb` con rol ingeniero o admin.
++- RCB-08.5: bitácora, categoría configuración: `catalogo_carga_alta`, `catalogo_carga_editado` (nombre anterior y nuevo), `catalogo_carga_baja`, `catalogo_carga_reactivado` y `catalogo_carga_importado` (con conteos, sin la lista).
++- RCB-08.6: el respaldo y la restauración por USB del equipo incluyen el catálogo, porque va en la base.
++
++## 10. Pantalla de Preciclo (RCB-09)
++
++- RCB-09.1: botón «Carga» en la fila inferior del panel, entre el botón de la puerta y el deslizador INICIAR, solo en la pantalla de carga. Muestra el resumen: «Carga: sin registrar» o «Lote X · N elementos». Si el programa la exige y falta, el botón se marca en ámbar y el deslizador INICIAR muestra el motivo.
++- RCB-09.2: la ventana «Carga del ciclo» (`Componentes/VentanaCarga.qml`) es un modal a pantalla completa con el indicador del paso, el lote, la lista, los botones «Escribir código», «Cambiar lote», «Vaciar» y «Listo», y un aviso breve de la última lectura (aceptada o rechazada). Los textos y la lógica van en un módulo de dominio (`ui_qml/domain/registro_carga.py`) y su puente; el QML solo dibuja, como en las pantallas anteriores.
++- RCB-09.3: el inicio (`comandos_ciclo`) envía la carga del borrador en el cuerpo de `/cycle/start`. Si la respuesta es 409 `carga_requerida` o 422 `carga_invalida`, la pantalla muestra un texto propio (es/en) y no limpia el borrador.
++- RCB-09.4: con el modo prueba activo no se inicia ciclo (ya rige), y el botón «Carga» sigue disponible.
++- RCB-09.5: tema claro y oscuro solo con colores de `Tema/Colores.qml`, sin `elide` y con los textos largos que bajan de tamaño (regla D8-5.4). Todos los textos en es y en.
++
++## 11. Riesgos (para `docs/riesgos/registro_riesgos.md`)
++
++- HAZ-RCB-01 (MEDIA): la carga queda registrada en un ciclo distinto del que la esterilizó. Control: va en el mismo `/cycle/start` y en la misma transacción (RCB-04.1/04.3); el borrador se limpia al iniciar.
++- HAZ-RCB-02 (ALTA): la carga de un ciclo fallido, cancelado o interrumpido se toma como estéril. Control: «CARGA NO ESTÉRIL» en la tirilla, el PDF, el correo y el historial (RCB-06.3, RCB-07.1); el resultado del ciclo sigue mandando.
++- HAZ-RCB-03 (MEDIA): el lector escribe en otro campo de texto (por ejemplo una contraseña o un parámetro) si el foco no está en la ventana de carga. Control: la captura solo existe en la ventana; los campos de parámetros piden Confirmar. Residual: aceptación de Cristian pendiente; prueba de banco RCB-B3.
++- HAZ-RCB-04 (BAJA): editar el catálogo cambia lo que dice la historia. Control: copia del nombre al iniciar (RCB-02.6).
++- HAZ-RCB-05 (BAJA): una lectura mal decodificada por la distribución del teclado registra un código distinto. Control: configuración del lector (RCB-01.5) y la marca «sin catálogo», que lo hace visible.
++
++Trazabilidad: REQ-107 a REQ-115, uno por RCB-01 a RCB-09.
++
++## 12. Pruebas
++
++- Unidad: validación de lecturas y límites; los dos pasos lote/elementos; suma por lectura y «−1»; resolución de nombres y copia del nombre; parámetros y migración del programa (idempotente, auditoría, `.bak`); migración v15 sobre una base v14 con datos; `/cycle/start` con y sin carga, obligatorio u opcional, inválida (sin ciclo creado); la carga llega a la fila del ciclo de ese inicio y no a otro (dos inicios seguidos); respaldo y reimportación con carga.
++- Ticket: los tres modos de impresión, partición a 24 columnas sin recorte, límite de 15 con «y N más», «CARGA NO ESTÉRIL» en FALLO, CANCELADO e interrumpido, y reimpresión con el modo guardado del ciclo.
++- PDF, correo y detalle: lista completa y aviso de no estéril.
++- Historial: búsqueda por lote y por código, en coincidencia exacta y sin distinguir mayúsculas.
++- Catálogo: alta, edición, baja, reactivación, roles, bitácora, CSV válido, mixto (vista previa con rechazos) y todo o nada.
++- QML: carga de `VentanaCarga.qml` y de la pantalla del catálogo sin errores; el botón «Carga» solo en la pantalla de carga; captura con Enter simulada por eventos de teclado; textos es/en; prueba de tema sin literales.
++- Arquitectura: siguen en verde `test_arquitectura_capas.py` y `test_t15_rutas_equivalentes.py` (con la base regenerada, porque hay rutas nuevas).
++
++Banco (bloque RCB en la hoja de pruebas):
++- RCB-B1: lector real, lectura de lote y elementos.
++- RCB-B2: símbolos `-`, `/`, `_` con la distribución de la estación.
++- RCB-B3: lector con el foco en otra pantalla o campo.
++- RCB-B4: tirilla real con 20 elementos.
++- RCB-B5: CSV desde USB real.
++- RCB-B6: ciclo fallido con carga.
++
++## 13. Mockups
++
++`docs/diseno/mockups/registro_carga/`: `rcb_pantallas.png` (Preciclo, ventana de carga y catálogo, tema claro, 1080 × 1920) y `pdf_ciclo_con_carga.pdf` (generado con `pdf_ciclo.py` y `format_ticket` reales sobre un ciclo sintético, con la sección «Carga del ciclo» y el bloque de la tirilla agregados). Son referencia visual; la implementación sigue esta especificación.
++
++## 14. Pendiente de Cristian
++
++- Confirmar con el cliente la opción A (catálogo), el formato de sus etiquetas (1D/2D, si traen símbolos) y si su lote ya tiene código de barras.
++- Elegir el lector (USB HID, sufijo Enter, distribución configurable; un lector 2D lee también los 1D).
++- Revisar las `DECISIÓN SIN CONFIRMAR` del informe de la tanda.
+diff --git a/docs/mis_plans/planeacion_v1_1.md b/docs/mis_plans/planeacion_v1_1.md
+index bed09c1e..a75b8dfe 100644
+--- a/docs/mis_plans/planeacion_v1_1.md
++++ b/docs/mis_plans/planeacion_v1_1.md
+@@ -44,6 +44,8 @@ Fuera de alcance de esta propuesta: hardware nuevo, otro protocolo de E/S, nuevo
+ | P3 | V11-16 | Anuncios por voz | `planeacion_anuncios_voz.md` | M | Sí (audio) |
+ | P3 | V11-17 | `/cycle/select` con sesión | HAZ-SEN-05 (pregunta abierta) | S | No |
+ | P3 | V11-18 | Revisión de textos de seguridad por hablante nativo | HAZ-I18N-01 | S | No |
++| P2 | V11-19 | Tiempo mínimo de exposición según la temperatura de esterilización | Anotación de Cristian, 19-nov | S | No |
++| P2 | V11-20 | Profundidad automática del último vacío en líquidos según la temperatura del líquido | Anotación de Cristian, 19-nov | M | Sí (G) |
+ 
+ Prioridad: P1 = baja un residual ALTO o MEDIO de seguridad; P2 = función aplazada con planeación o pedido existente; P3 = mejora o deuda menor.
+ 
+@@ -175,6 +177,38 @@ Prioridad: P1 = baja un residual ALTO o MEDIO de seguridad; P2 = función aplaza
+ - **Alcance.** Lista de claves de seguridad (NO ABRIR, alarmas, estado seguro, fin de ciclo) a un revisor; `docs/mis_plans/revision_traducciones.md` existe como base.
+ - **Esfuerzo.** S (sin código).
+ 
++### V11-19 — Tiempo mínimo de exposición según la temperatura de esterilización (P2)
++- **Origen.** Anotación de Cristian (19-nov-2026) para la V1.1.
++- **Problema.** Hoy `esterilizacion.tiempo_esterilizacion` solo se valida contra su rango fijo del catálogo; no se relaciona con `temperatura_esterilizacion`. Se puede guardar, p. ej., 134 °C con menos de 3,5 min de exposición, que es menor al mínimo requerido para garantizar la esterilización, sin ningún aviso.
++- **Alcance (pedido).** Al configurar el tiempo de esterilización (Parámetros del ciclo), el mínimo depende de la temperatura del programa. Ejemplo dado por Cristian: a 134 °C, un tiempo menor a 3,5 min genera una alerta.
++- **Por definir con Cristian antes de planear.**
++  1. Tabla temperatura → tiempo mínimo (solo está dado el punto 134 °C → 3,5 min) y su fuente normativa (ISO 17665 / validación propia), y cómo se trata una temperatura intermedia (interpolación o escalón por debajo).
++  2. Alerta no bloqueante (advertencia al guardar, como `aviso_banda_pwm_techo`) o rechazo (`errores_coherencia`, como `COHERENCIA_RECUPERACION`).
++  3. Si aplica también a los programas ya instalados al cargarlos (aviso SIS-06) y si F0 activo cambia el criterio.
++  4. Si el mínimo es fijo de fábrica o parámetro del equipo.
++- **Riesgo.** Reduce el riesgo de carga no estéril por exposición insuficiente configurada por error. Si se hace bloqueante, introduce: un programa validado en sitio con otro criterio no se puede guardar.
++- **Pruebas.** `catalogo_parametros` (coherencia al guardar y al cargar), textos es/en.
++- **Esfuerzo.** S.
++
++### V11-20 — Profundidad automática del último vacío en líquidos según la temperatura del líquido (P2)
++- **Origen.** Anotación de Cristian (19-nov-2026) para la V1.1.
++- **Problema.** Hoy la profundidad de cada pulso de prevacío es fija por programa (`prevacio.presion_baja_pulso_<x>`, kPa abs). En líquidos, el último pulso no tiene en cuenta la temperatura del líquido: un vacío fijo puede quedarse corto con el líquido frío o hacerlo hervir con el líquido caliente.
++- **Alcance (pedido).** En el ciclo de líquidos, la profundidad del último pulso de vacío se decide sola según la temperatura del líquido. Ejemplos de Cristian:
++  - Líquido por debajo de 40 °C: vacío lo más profundo posible, hasta que la bomba no baje más; criterio de fin propuesto: la presión no baja más de 5 kPa en los últimos 10 s.
++  - Líquido a unos 70 °C: vacío a unos 35–40 kPa.
++  - Entre esos puntos, «y así sucesivamente» (curva por definir).
++- **Referencia física (para la planeación, no es decisión).** El límite natural es no bajar de la presión de saturación del líquido más un margen: `Psat(70 °C)` ≈ 31,2 kPa, coherente con los 35–40 kPa del ejemplo (margen ≈ 4–9 kPa); `Psat(40 °C)` ≈ 7,4 kPa. Una regla del tipo `P_objetivo = max(Psat(T_liq) + margen, P_que_alcance_la_bomba)` cubriría los dos ejemplos con una sola fórmula (`steam.p_saturacion_kpa`, IF97).
++- **Por definir con Cristian antes de planear.**
++  1. Qué sonda da la temperatura del líquido (Principal en la carga, `temp_2_camara`): se cruza con V11-06 y V11-07.
++  2. Curva o fórmula entre 40 y 70 °C y por encima de 70 °C, y el margen sobre Psat si se usa esa regla.
++  3. Bajo 40 °C con el criterio de la bomba: confirmar que el vacío alcanzable no queda por debajo de `Psat(T_liq)` (a 40 °C, ≈7,4 kPa) y si hace falta un piso.
++  4. Criterio de «la bomba ya no baja» (5 kPa en 10 s propuesto) y un tope de tiempo con su alarma.
++  5. Sin lectura de la temperatura del líquido: usar el valor fijo del programa o fallar cerrado.
++  6. Solo el último pulso o todos los pulsos de líquidos.
++- **Riesgo.** Reduce ebullición y rotura de envases (HAZ-LIQ-01) y aire residual en la carga (C-12). Introduce: dependencia de la sonda del líquido para decidir el vacío; una lectura alta errónea deja el vacío corto (aire), una baja errónea puede hacer hervir el líquido.
++- **Pruebas.** Planta simulada de líquidos (prevacío); `tests` de `prevacio.py` con la temperatura del líquido variable.
++- **Esfuerzo.** M. **Banco:** bloque G con vidrio real y sonda en la carga.
++
+ ---
+ 
+ ## 4. Orden propuesto (tandas)
+diff --git a/docs/mis_plans/prompt_claude_code_registro_carga.md b/docs/mis_plans/prompt_claude_code_registro_carga.md
+new file mode 100644
+index 00000000..e0638e01
+--- /dev/null
++++ b/docs/mis_plans/prompt_claude_code_registro_carga.md
+@@ -0,0 +1,26 @@
++# Tanda registro_carga: registro de la carga con lector de código de barras (RCB-01..09) (19-nov-2026)
++
++Responde e informa SOLO en español. Especificación: `docs/mis_plans/planeacion_registro_carga.md` (decisiones de Cristian del 19-nov). Léela completa antes de empezar y síguela. Las pantallas de `docs/diseno/mockups/registro_carga/` (`rcb_1_preciclo.png`, `rcb_2_ventana_carga.png`, `rcb_3_catalogo.png`) están aprobadas por Cristian (19-nov): reprodúcelas con los componentes y colores existentes; `pdf_ciclo_con_carga.pdf` es la referencia de la sección «Carga del ciclo» del PDF y del bloque de la tirilla. Ante una ambigüedad, elige lo más simple y anótalo como `DECISIÓN SIN CONFIRMAR` en el informe. Máximo 4 subagentes a la vez; los subagentes no corren la suite completa. No toques el control del ciclo, las fases, las salidas ni la seguridad de la cámara: si algo de la especificación lo exige, detente y anótalo.
++
++## Requisito previo
++- Parte de `dev` (1.0.0-beta.4). Verifica que no haya cambios pendientes en `src/`, `tests/`, `tools/` ni `packaging/`. Los de `docs/`, `AJUSTES.md`, `Hadware/`, los `.log` y `habblaud/` de Cristian no cuentan: no los toques. Si hay cambios pendientes, escribe `docs/informes/registro_carga/CERRADO.txt` con `BLOQUEADO: árbol con cambios pendientes` y termina.
++- Crea la rama `registro-carga` desde `dev`. Lleva `docs/informes/registro_carga/estado.md` al día tras cada commit; al reanudar, sigue desde el primer paso pendiente.
++
++## Pasos (un commit por paso)
++1. Base de datos: migración v15 (§6 y RCB-06.4) con su prueba sobre una base v14 con datos.
++2. Parámetros del programa (§4): los dos parámetros en los 6 programas de fábrica y de usuario, catálogo de parámetros, rótulos y ayuda es/en, y la migración al cargar (auditoría, `.bak`, idempotente, sin SIS-06).
++3. Catálogo en el backend (§9): servicio de dominio puro, rutas, roles, bitácora e importación CSV desde USB con vista previa y aplicación todo o nada.
++4. Inicio con carga (§5): validación en `rutas/ciclo.py` dentro de `bloqueo_maquina()`, `estado.carga_inicio` siguiendo el camino de `operador_inicio`, escritura en `crear_ciclo` (misma transacción), respaldo y reimportación, y detalle de la bitácora. Códigos 409 `carga_requerida` y 422 `carga_invalida`, con textos es/en en `sesion_backend.py`.
++5. Tirilla (§7), PDF, correo y detalle del ciclo (§8), con «CARGA NO ESTÉRIL» y reimpresión con el modo guardado.
++6. Historial: búsqueda inversa `GET /cycle/history?carga=` y su campo en la pantalla (RCB-07.3).
++7. UI (§10 y RCB-08.1/08.2): `ui_qml/domain/registro_carga.py` con su puente, `Componentes/VentanaCarga.qml`, el botón «Carga» en `PantallaPreciclo.qml` solo en la pantalla de carga (puerta 1), envío en `comandos_ciclo`, limpieza del borrador, y la pantalla Opciones › Catálogo de carga. Captura del lector como teclado HID con foco en un campo invisible y Enter como fin de lectura, solo con la ventana abierta. Usa `abrirAlfanumericoAccion` para la entrada manual (regla de la tanda 22). Colores solo de `Tema/Colores.qml`, sin `elide`, textos es/en.
++8. Pruebas de §12. Regenera la base de `tests/test_t15_rutas_equivalentes.py` (`docs/informes/tanda15/base/`) por las rutas nuevas y explica el cambio en el informe.
++9. Revisión (un subagente revisor) sobre HAZ-RCB-01/02/03: que la carga no pueda caer en otro ciclo, que todo ciclo no COMPLETADO con carga diga «no estéril» en las cuatro salidas (tirilla, PDF, correo, historial), y que la captura no escriba fuera de la ventana. Corrige lo que salga ALTA y MEDIA; lo BAJA va al informe.
++
++## Cierre
++- Suite completa en verde.
++- `CLAUDE.md`: sección corta «Registro de la carga con lector (RCB, 19-nov)», con rutas, tablas, parámetros, archivos y riesgos.
++- Riesgos HAZ-RCB-01..05 en `docs/riesgos/registro_riesgos.md`; trazabilidad REQ-107..REQ-115 (uno por RCB-01..09; si ya están ocupados, usa los siguientes libres y dilo en el informe); bloque RCB (RCB-B1..B6) en `docs/mis_plans/hoja_pruebas_banco_equipo_pruebas.md`.
++- Informe `docs/informes/registro_carga/R_informe.md`: cambios por RCB, migraciones, rutas nuevas, pruebas agregadas o modificadas, hallazgos del revisor y lista de `DECISIÓN SIN CONFIRMAR`.
++- Merge a `dev`. NO compiles: al cerrar, di que no se compiló y da el comando `python tools/entrega/compilar_entrega.py`.
++- Último acto: `docs/informes/registro_carga/CERRADO.txt` (fecha, commit del merge, resultado de la suite). Si un bloqueo necesita a Cristian, escríbelo igual, con `BLOQUEADO:` en la primera línea.
+diff --git a/docs/mis_plans/prompt_claude_code_revision_visual.md b/docs/mis_plans/prompt_claude_code_revision_visual.md
+new file mode 100644
+index 00000000..eedb4916
+--- /dev/null
++++ b/docs/mis_plans/prompt_claude_code_revision_visual.md
+@@ -0,0 +1,124 @@
++# Prompt para Claude Code: revisión visual, prueba de interacción de todas las pantallas y correcciones de maquetación
++
++Trabajo sin supervisión (lo lanza Cristian con `tools\tandas\lanzar_prompt.ps1 -Nombre revision_visual`). Todo en español: informes, commits, comentarios y mensajes. Usa siempre el código local de `C:\Users\tecni\Documents\codigo_autoclave`. No supongas nada sin leer el código.
++
++## Objetivo
++
++Revisar visualmente TODAS las pantallas, modales, paneles y diálogos QML del Software de Autoclave, encontrar textos o controles que se sobreponen, se tapan, se recortan, se salen de la pantalla o de su cuadro, están desalineados o no tienen contraste, y corregir los que sean ajustes de maquetación. Además, operar las pantallas como lo haría un usuario (tocar botones, deslizar, escribir con los teclados en pantalla, abrir y cerrar modales, navegar por todo el menú) y entregar un informe de lo que funciona y lo que falla. Lo que cambie el contenido, el comportamiento o la información mostrada queda para decisión de Cristian.
++
++Excepción para esta primera vez, autorizada por Cristian: se permite abrir ventanas visibles (plataforma `windows`) para la etapa B2 (íconos) y para la etapa E (interacción). Todo lo demás sigue en offscreen.
++
++## Herramienta
++
++Usa la skill `revision-visual-pantallas` (invócala con la herramienta Skill antes de empezar y síguela). Si no está disponible, sigue este resumen: capturas con `tests/banco/hor_capturas.py --plataforma offscreen` (nunca la plataforma `windows`, que abre ventana), detectores de `tests/helpers/textos_caben_qml.py` y «fuera del lienzo» en `resumen_<tema>.json`, y revisión visual de cada PNG con la herramienta Read (recortando y ampliando con Pillow cuando haga falta detalle).
++
++Limitaciones de offscreen, que no son hallazgos: `MultiEffect` no se dibuja (los íconos `IconoColor` pueden salir vacíos) y los componentes animados (`DeslizadorInicio`, `CirculoFaseLiquido`) cambian según el instante. En esta tanda los íconos se verifican con la pasada visible de la etapa B2.
++
++## Reglas de trabajo
++
++- Rama `revision-visual` creada desde `dev`. No toques los archivos sin seguimiento de otros planes (`planeacion_registro_carga.md`, `prompt_claude_code_registro_carga.md`).
++- Lleva `docs/informes/revision_visual/estado.md` (paso → Hecho/Pendiente, último commit) al día después de cada commit; al reanudar, sigue desde el primer paso pendiente.
++- Máximo 4 subagentes a la vez. Los subagentes no corren la suite completa. Un solo revisor independiente, en la etapa E.
++- Ventanas visibles solo en las etapas B2 y E; en el resto, todo proceso Qt con `QT_QPA_PLATFORM=offscreen`.
++- Sin merge a `dev` y sin compilar la entrega: Cristian confirma visualmente antes.
++
++## Etapa A: detector automático de solapes
++
++1. Crea `tests/helpers/solapes_qml.py` con una función JS reutilizable (estilo de `textos_caben_qml.py` y de `volcarGeometria` en `tests/banco/resp_geometria_igual.py`) que recorra los ítems visibles (visible y opacity > 0, dentro de la ventana) y reporte el tipo `solape`: dos elementos con contenido (Text con texto no vacío, Image/IconoColor con fuente, controles con objectName o MouseArea habilitada) cuyos rectángulos en coordenadas de la ventana se intersectan más de 4 px en ambos ejes, que no son ancestro y descendiente entre sí y que no están recortados por un clip. Excluye: un texto sobre su propio fondo (los Rectangle no cuentan como contenido), los ítems dentro de componentes animados, y lo que queda debajo de un modal o panel visible que lo cubre a propósito (cuenta solo la capa superior). Cada problema lleva clase, objectName, texto (40 caracteres), rectángulo de cada elemento y área de intersección.
++2. Intégralo en `tests/banco/hor_capturas.py` (y en `tests/banco/i4_truncado_banco.py` si es directo) para que `resumen_<tema>.json` incluya los `solape`.
++3. Prueba automática `tests/test_rv_solapes_qml.py` con un QML mínimo offscreen: dos Text encimados → 1 solape; texto dentro de su Rectangle → 0; elemento tapado por un modal visible → 0; dos Text en un ítem con clip que los separa → 0.
++4. Commit: «RV etapa A: detector de solapes en las capturas».
++
++## Etapa B: inventario y capturas base
++
++1. Compara las pantallas de `src/autoclave/ui_qml/qml/Pantallas/`, los componentes que se muestran como modal, panel o diálogo (`Componentes/`) y los estados relevantes (sin datos, sin conexión, modo prueba, alarmas activas, teclado abierto, ciclo en curso, fin de ciclo) contra los escenarios de `tests/banco/hor_escenarios_a..e.py`. Agrega los escenarios que falten, con datos de ejemplo verosímiles y textos largos en inglés donde existan. Deja la lista en `docs/informes/revision_visual/inventario.md`.
++2. Captura todo en `docs/informes/revision_visual/base/<WxH>_<idioma>/`: tamaños 1200x1920 y 1920x1200, temas claro y oscuro, idiomas es y en. Además `tests/banco/i4_truncado_banco.py` (1024 × 1638) en es y en, con captura. Lanza los procesos largos en segundo plano.
++3. Commit del inventario, los escenarios nuevos y los `resumen_*.json` (las PNG también, en la carpeta del informe).
++
++### B2: pasada visible para íconos
++
++Repite las capturas de 1200x1920 y 1920x1200, tema claro y oscuro, idioma es, con `--plataforma windows`, en `docs/informes/revision_visual/base_windows/`. Úsala solo para revisar íconos, sombras y efectos que offscreen no dibuja (íconos ausentes, deformados, de color equivocado o sin contraste en el tema oscuro).
++
++## Etapa C: revisión y hallazgos
++
++1. Lee todos los `resumen_*.json` y revisa visualmente TODAS las PNG con la lista de la skill: texto sobre texto o bajo un control, controles encimados, modales, teclado y paneles que no cubren o tapan un campo, contenido cortado en bordes, columnas desalineadas, espaciado irregular, contraste en oscuro y claro, textos en inglés que rompen el diseño, zonas táctiles pequeñas, y diferencias de posición entre claro/oscuro, es/en y vertical/horizontal del mismo escenario. Puedes repartir los grupos de escenarios entre hasta 4 subagentes; cada uno devuelve hallazgos con evidencia, y tú los consolidas sin duplicados.
++2. Escribe `docs/informes/revision_visual/hallazgos.md`, sin tablas, un hallazgo por entrada RV-NN con: pantalla y escenario, tamaño, tema, idioma, qué se ve, evidencia (PNG y zona en píxeles), origen (detector y tipo, o visual), componente QML probable (archivo y línea), severidad (ALTA si tapa información de seguridad, alarmas, NO ABRIR, valores del ciclo o un control operativo; MEDIA si afecta la lectura; BAJA si es estética) y categoría:
++   - **Categoría 1, corrección de maquetación:** se arregla con anclas, Layouts, tamaños, márgenes, z, wrapMode, fontSizeMode/minimumPixelSize o el valor oscuro de un color en `Tema/Colores.qml`, sin cambiar qué se muestra.
++   - **Categoría 2, decisión de Cristian:** cambiar o abreviar un texto o una clave i18n, quitar, mover o agregar elementos, cambiar la posición o el tamaño de un control operativo o de seguridad (deslizadores de inicio y cancelar, CONFIRMAR, paro, botones de puerta, filas de alarma), cambiar un valor claro de `Colores.qml`, o cualquier cosa que toque lógica, backend o un controlador Python.
++   - **Falso positivo:** con el motivo.
++3. Commit: «RV etapa C: hallazgos».
++
++## Etapa D: correcciones de categoría 1
++
++1. Corrige solo la categoría 1, de mayor a menor severidad, agrupando por componente. Reglas del proyecto que rigen siempre:
++   - Colores solo en `Tema/Colores.qml`; los valores claros no cambian (`tests/test_tema_oscuro.py`); alarmas iguales en los dos temas; contraste WCAG de los pares de la paleta.
++   - Textos largos: bajar la letra (`fontSizeMode`/`HorizontalFit` con mínimo legible), nunca `elide` (D8-5.4, `tests/test_v8b_textos.py`).
++   - No cambies objectNames, propiedades públicas, señales ni textos; QML solo dibuja (la lógica sigue en `ui_qml/domain` y los puentes).
++   - Respeta la geometría fijada por el mockup donde CLAUDE.md la cita (barra inferior de Ciclo en curso: celda derecha de x 800 al borde, margen 12 px; deslizador de cancelar 235 × 88 px; lupa 56 × 56).
++   - Si una corrección deja de ser solo maquetación al implementarla, detente en ese hallazgo, pásalo a la categoría 2 y sigue con el siguiente.
++2. Después de cada grupo: recaptura los escenarios afectados en todas las combinaciones de tamaño, tema e idioma, compara antes y después leyendo las PNG, corre las pruebas relacionadas (`tests/test_tema_oscuro.py`, `test_v8a_textos.py`, `test_v8b_textos.py`, `test_u10a_textos_caben_qml.py`, `test_u10b_textos_caben_qml.py`, `test_t21_textos_caben_qml.py`, `test_hor_*`, `test_rv_solapes_qml.py` y las de la pantalla tocada) y haz commit «RV etapa D: RV-NN, RV-MM (componente)». Si una prueba fija la geometría anterior a propósito, no la cambies: el hallazgo pasa a la categoría 2.
++
++## Etapa E: prueba de interacción (pantallas en uso)
++
++### E1. Seguridad del entorno (obligatorio antes de tocar nada)
++
++- Nunca se conecta al hardware real. Antes de empezar comprueba que 192.168.3.7:502 no responde (`Test-NetConnection 192.168.3.7 -Port 502`). Si responde, no uses el backend real: solo el simulador, y anótalo en el informe.
++- Backend: primero el simulador (`python -m autoclave.simulador`, en 127.0.0.1:8001; ver `ui_qml/lanzar.py`). Revisa qué rutas responde de verdad y cuáles no. Para los flujos que el simulador no cubre (inicio y cancelación de ciclo con la máquina de estados real, modo prueba, Entradas/Salidas, usuarios), puedes usar el backend real SOLO apuntado al simulador Modbus `tests/helpers/m31_simulado.py` en 127.0.0.1, con la configuración del enlace cambiada únicamente en la copia de trabajo descrita abajo. Si no puedes garantizar que el backend real no sale de 127.0.0.1, no lo uses y deja esos flujos como «no probados».
++- Datos aislados: trabaja en un worktree aparte (`git worktree add --detach ..\codigo_autoclave_rv revision-visual`, porque la rama ya está en uso en el repositorio principal; el arnés y los cambios se editan y se confirman en la rama, y el worktree solo se actualiza con `git checkout --detach revision-visual` para ejecutar) con su propia copia de `data/`. No modifiques la `data/` del repositorio principal (base de datos, usuarios, perfil, calibración, programas). Al terminar, el repositorio principal debe quedar igual que antes en todo lo que no sea la rama.
++- Variables: `AUTOCLAVE_REINICIO_PC=0` siempre.
++- Prohibido accionar, aunque estén en pantalla: Apagar equipo, Reiniciar PC o reiniciar el software con apagado del sistema, Instalación/Setup y asistente de instalación sobre datos reales, restaurar respaldos sobre `data/` real, configurar módulo, Red del módulo E/S, cambiar fecha, hora o zona horaria de Windows, scripts de `tools/estacion/`, envío real de correo (si la pantalla de correo se prueba, solo con el servidor de correo vacío o inválido y sin destinatarios reales) e impresión física. Estos controles se reportan como «no accionados por seguridad», con su captura.
++
++### E2. Arnés de interacción
++
++Crea `tests/banco/rv_interaccion.py` que levante la UI completa (las dos pantallas, puerta 1 y 2, como `ui_qml/lanzar.py`) en ventanas visibles a 1200x1920 contra el backend de E1 y la opere con eventos reales de ratón/toque y teclado de `QTest` (presionar, mover y soltar en las coordenadas de ventana del centro visible del control, buscado por objectName o texto). No llames slots ni cambies propiedades directamente para simular un toque: el objetivo es comprobar que el control recibe el toque donde se ve. Después de cada paso: espera a que la pantalla se estabilice, guarda una captura (`grabWindow`) en `docs/informes/revision_visual/interaccion/<flujo>/NN_<paso>.png`, registra las advertencias del motor QML, los errores del log de la UI y del backend, y verifica el resultado esperado (pantalla o modal que debe aparecer, texto, estado en `/status`).
++
++Si un toque en el centro de un control no llega a ese control (lo recibe otro ítem que lo tapa), es un hallazgo de solape de la etapa C.
++
++### E3. Flujos a probar (como mínimo)
++
++Para cada flujo, en es y en, tema claro (y oscuro en los que la etapa C dejó dudas):
++1. Arranque: intro, barra de progreso y llegada al Menú Principal o al Reposo.
++2. Login correcto e incorrecto, bloqueo por intentos, cerrar sesión, cambio de contraseña voluntario.
++3. Menú Principal: cada tarjeta lleva a su pantalla y se puede volver.
++4. Preciclo: selector de programa desplegable, modal de operador (con y sin operadores activos), puerta con y sin actuador, deslizador de inicio (arrastre completo, arrastre incompleto que debe regresar, deslizador oculto en modo prueba).
++5. Ciclo en curso: barra de fases, gráfica (cursor con un dedo, zoom con dos dedos, lupa que restablece), campana y tarjeta de alarmas con su detalle, deslizador de cancelar (completo e incompleto), fin de ciclo con panel, «Ver gráfica», CONFIRMAR con su modal y regreso.
++6. Opciones: cada sección, sus filtros, campos numéricos y alfanuméricos con el teclado en pantalla (escribir, borrar, cancelar, confirmar, valor fuera de rango rechazado), guardar y comprobar que el valor quedó; Usuarios (crear, cambiar rol, desactivar, eliminar con su modal); Bitácora con filtros y calendario; Parámetros del ciclo de un programa; Reasignación hasta el diálogo de Aplicar sin aplicar; Entradas/Salidas en modo prueba solo contra el simulador Modbus; selector de idioma, unidades y tema.
++7. Historial y Reportes: vistas Día, Semana, Mes y Año, calendario por programa, detalle de un ciclo, selector de destino sin enviar.
++8. Standby/Reposo: entrada por inactividad y salida al tocar.
++9. Pantalla 2 siguiendo a la pantalla 1 (idioma, tema, unidades) y comportamiento sin conexión con el backend detenido a mitad de una pantalla.
++
++Si un flujo no se puede reproducir con el backend disponible, déjalo «no probado» con el motivo; no lo simules forzando el estado desde el código.
++
++### E4. Hallazgos de interacción
++
++Agrega a `hallazgos.md` las entradas RVI-NN con: flujo y paso, qué se hizo, qué se esperaba, qué pasó, evidencia (capturas y fragmento de log), severidad (ALTA si afecta seguridad, ciclo, alarmas o un control operativo; MEDIA si impide completar una tarea; BAJA si es menor) y categoría. Solo son categoría 1 los problemas de maquetación (un control tapado, fuera de la pantalla o con zona de toque desplazada); se corrigen con las reglas de la etapa D y se vuelven a probar con el arnés. Cualquier falla de funcionamiento (el botón no hace nada, hace otra cosa, el backend responde con error, un texto o valor equivocado, una pantalla que se cuelga) es categoría 2: no se corrige, se documenta con lo necesario para reproducirla y la causa probable (archivo y línea) si la encuentras leyendo el código.
++
++Commit: «RV etapa E: prueba de interacción».
++
++## Etapa F: verificación
++
++1. Recaptura todo (las mismas combinaciones de la etapa B, offscreen) en `docs/informes/revision_visual/final/` y compara con `base/`: cada hallazgo corregido debe desaparecer y no puede aparecer ningún problema nuevo (detectores y revisión visual). Si aparece, corrígelo o revierte el cambio que lo causó.
++2. Corre la suite completa una vez (`pytest` con `QT_QPA_PLATFORM=offscreen`). Registra el resultado.
++3. Un subagente revisor independiente, que no participó en las correcciones, revisa el diff de la rama contra `dev` y las PNG de antes y después, buscando: información de seguridad que quede tapada, menos visible o con menos contraste, controles operativos movidos, textos cambiados y reglas del proyecto incumplidas. Corrige lo que encuentre o pásalo a la categoría 2.
++4. Si algún hallazgo ALTA tapaba información de seguridad, agrega su entrada en `docs/riesgos/registro_riesgos.md` (HAZ-RV-NN, estado y control) y la trazabilidad que corresponda.
++
++## Etapa G: informes
++
++Dos informes en español, sin tablas.
++
++`docs/informes/revision_visual/R_interaccion.md`: entorno usado (simulador, backend real con Modbus simulado o no, y por qué), flujos probados con resultado (funciona / falla / no probado / no accionado por seguridad), cada RVI-NN con sus pasos para reproducirlo y enlaces a las capturas, advertencias QML y errores de log agrupados, y la lista de lo que queda por probar en la estación real con los táctiles.
++
++`docs/informes/revision_visual/R_informe.md`:
++- Resumen: escenarios revisados, combinaciones, hallazgos por severidad y categoría.
++- Corregidos: cada RV-NN con el cambio hecho (archivo) y las PNG de antes y después.
++- Pendientes de decisión de Cristian: preguntas numeradas, una por hallazgo de categoría 2, con tu recomendación concreta.
++- Falsos positivos descartados y por qué.
++- Pruebas: suite completa, pruebas nuevas, resultado del revisor.
++- Limitaciones: lo que debe verse en la pantalla real de la estación (táctiles, escalado, brillo).
++
++## Cierre
++
++1. Actualiza `CLAUDE.md` con una sección breve «Revisión visual (RV)» (detector de solapes, escenarios nuevos, arnés de interacción, informes).
++2. Quita el worktree de la etapa E (`git worktree remove`) después de copiar las capturas e informes a la rama, y comprueba que la `data/` del repositorio principal no cambió.
++3. Último commit en la rama `revision-visual`, sin merge a `dev`.
++4. Escribe `docs/informes/revision_visual/CERRADO.txt` con la fecha, el último commit, el resultado de la suite y la línea: «No se compiló la entrega ni se unió a dev». Si te detiene un bloqueo que necesite a Cristian, escríbelo igual con `BLOQUEADO:` y el motivo en la primera línea.
+diff --git a/tests/test_t18_s1_escritorio_estacion.py b/tests/test_t18_s1_escritorio_estacion.py
+index 5f546e03..0885a268 100644
+--- a/tests/test_t18_s1_escritorio_estacion.py
++++ b/tests/test_t18_s1_escritorio_estacion.py
+@@ -37,6 +37,7 @@ STUCKRECTS3 = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StuckRect
+ GESTIONADOS = {
+     f"{ESCRITORIO}|WallpaperStyle", f"{ESCRITORIO}|TileWallpaper", f"{ESCRITORIO}|Wallpaper",
+     f"{WALLPAPERS}|BackgroundType", f"{AVANZADO}|HideIcons", f"{STUCKRECTS3}|Settings",
++    f"{ESCRITORIO}|TouchGestureSetting",
+ }
+ 
+ 
+@@ -107,6 +108,7 @@ def test_texto_escribe_los_tres_ajustes_con_sus_valores():
+     assert escritos[f"{WALLPAPERS}|BackgroundType"] == ("0", "DWord")        # tipo «Imagen»
+     assert escritos[f"{AVANZADO}|HideIcons"] == ("1", "DWord")
+     assert escritos[f"{STUCKRECTS3}|Settings"] == ("$nuevo", "Binary")
++    assert escritos[f"{ESCRITORIO}|TouchGestureSetting"] == ("0", "DWord")   # sin gestos de 3 y 4 dedos
+     # la lista blanca cubre exactamente lo que escribe el paso
+     assert set(escritos) == GESTIONADOS == _gestionados_usuario()
+ 
+diff --git a/tests/test_t9_e9_setup_estacion.py b/tests/test_t9_e9_setup_estacion.py
+index e868d3d3..4c9ce843 100644
+--- a/tests/test_t9_e9_setup_estacion.py
++++ b/tests/test_t9_e9_setup_estacion.py
+@@ -45,7 +45,7 @@ def test_lista_blanca_cubre_todo_lo_que_escriben_los_pasos():
+     for paso in ("01_cuenta_autologon.ps1", "02_arranque_silencioso.ps1",
+                  "04_notificaciones_actualizaciones_gestos.ps1", "05_plan_energia.ps1"):
+         escritos |= _valores_escritos(_ps(paso))
+-    assert len(escritos) == 25
++    assert len(escritos) == 26   # 20-nov: + Dsh|AllowNewsAndInterests (widgets)
+     assert escritos == _gestionados()
+ 
+ 
+diff --git a/tools/estacion/04_notificaciones_actualizaciones_gestos.ps1 b/tools/estacion/04_notificaciones_actualizaciones_gestos.ps1
+index bc5dcf4b..1e84c687 100644
+--- a/tools/estacion/04_notificaciones_actualizaciones_gestos.ps1
++++ b/tools/estacion/04_notificaciones_actualizaciones_gestos.ps1
+@@ -10,6 +10,11 @@
+     calidad 30 dias y caracteristicas 365 dias. En Home las directivas de
+     WindowsUpdate pueden ignorarse: verificarlo en la checklist.
+   - Gestos de borde de la pantalla tactil: deshabilitados (AllowEdgeSwipe=0).
++  - Widgets (panel de noticias e intereses de Windows 11, el que sale al deslizar
++    desde el borde izquierdo o desde el boton de la barra): deshabilitados con la
++    directiva "Allow widgets" (Dsh\AllowNewsAndInterests=0). Cubre el panel
++    aunque AllowEdgeSwipe no lo bloquee en alguna version de Windows 11.
++    Los gestos de 3 y 4 dedos son por usuario: paso 07.
+   Idempotente; inverso: 04_revertir_notificaciones_actualizaciones_gestos.ps1.
+ #>
+ [CmdletBinding(SupportsShouldProcess)]
+@@ -46,5 +51,8 @@ Set-RegValor -Paso $Paso -Ruta 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settin
+ # Gestos de borde
+ Set-RegValor -Paso $Paso -Ruta 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\EdgeUI' -Nombre 'AllowEdgeSwipe' -Valor 0
+ 
++# Widgets (panel de noticias)
++Set-RegValor -Paso $Paso -Ruta 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh' -Nombre 'AllowNewsAndInterests' -Valor 0
++
+ Write-Log 'Para que las directivas se apliquen ya: gpupdate /force o reiniciar.'
+ Write-Log "== Fin $Paso =="
+diff --git a/tools/estacion/04_revertir_notificaciones_actualizaciones_gestos.ps1 b/tools/estacion/04_revertir_notificaciones_actualizaciones_gestos.ps1
+index e8f01617..641a99f5 100644
+--- a/tools/estacion/04_revertir_notificaciones_actualizaciones_gestos.ps1
++++ b/tools/estacion/04_revertir_notificaciones_actualizaciones_gestos.ps1
+@@ -1,6 +1,6 @@
+ <#
+ .SYNOPSIS
+-  Inverso del paso 4: restaura notificaciones, Windows Update y gestos de borde.
++  Inverso del paso 4: restaura notificaciones, Windows Update, gestos de borde y widgets.
+ #>
+ [CmdletBinding(SupportsShouldProcess)]
+ param()
+diff --git a/tools/estacion/07_escritorio_estacion.ps1 b/tools/estacion/07_escritorio_estacion.ps1
+index 71ec9c4c..c0b4afc3 100644
+--- a/tools/estacion/07_escritorio_estacion.ps1
++++ b/tools/estacion/07_escritorio_estacion.ps1
+@@ -1,7 +1,8 @@
+ <#
+ .SYNOPSIS
+   Paso 7: escritorio de la estacion (EST-09, tanda 18): fondo de Especifika,
+-  barra de tareas con ocultar automaticamente e iconos del escritorio ocultos.
++  barra de tareas con ocultar automaticamente, iconos del escritorio ocultos
++  y sin gestos tactiles de 3 y 4 dedos (20-nov).
+ .DESCRIPTION
+   Decision EST-09 (docs/mis_plans/decisiones_tanda_18.md). El PC tiene una
+   sola cuenta: la que instala y entra con el inicio automatico. Los tres
+@@ -59,6 +60,15 @@
+        the desktop" (NoDesktop) como alternativa por usuario; DECISION SIN
+        CONFIRMAR. Surte efecto en el siguiente inicio de sesion (o al
+        reiniciar el Explorador).
++  4. Gestos tactiles de 3 y 4 dedos desactivados (pedido de Cristian, 20-nov:
++     deslizar con 3 dedos abria la vista de tareas sobre la aplicacion):
++     - HKCU\Control Panel\Desktop: TouchGestureSetting = 0 (REG_DWORD; 1 los
++       activa), el que escribe Configuracion > Bluetooth y dispositivos >
++       Entrada tactil > "Gestos tactiles con tres y cuatro dedos" (Windows 11).
++       Con 0 Windows entrega esos toques a la aplicacion. Valor no documentado
++       formalmente por Microsoft; DECISION SIN CONFIRMAR. Surte efecto en el
++       siguiente inicio de sesion. Los gestos de borde y los widgets van en el
++       paso 04 (HKLM).
+ 
+   Respaldo: respaldo_07_escritorio_estacion.json en <RutaDatos>\estacion
+   (solo Administradores y SYSTEM), con el SID de la cuenta y cada valor
+@@ -123,6 +133,9 @@ try {
+     # 3. Iconos del escritorio ocultos
+     Set-ValorUsuario -Paso $Paso -Colmena $colmena -Ruta $Avanzado -Nombre 'HideIcons' -Valor 1 -Tipo DWord
+ 
++    # 4. Sin gestos tactiles de 3 y 4 dedos (vista de tareas, escritorios)
++    Set-ValorUsuario -Paso $Paso -Colmena $colmena -Ruta $Escritorio -Nombre 'TouchGestureSetting' -Valor 0 -Tipo DWord
++
+     # 2. Barra de tareas: solo el bit 0x01 del byte 8 de StuckRects3\Settings
+     $barra = Get-ValorUsuario $colmena.Raiz $StuckRects3 'Settings'
+     if ((-not $barra.Existe) -or ($barra.Tipo -ne 'Binary') -or (@($barra.Valor).Count -lt 9)) {
+diff --git a/tools/estacion/LEEME.md b/tools/estacion/LEEME.md
+index 0ad0d5bb..01161d0c 100644
+--- a/tools/estacion/LEEME.md
++++ b/tools/estacion/LEEME.md
+@@ -19,10 +19,10 @@ Primero simular cada uno con `-WhatIf`; luego sin él. Reiniciar al final.
+ | 1 | `01_cuenta_autologon.ps1 [-Usuario operador]` | Cuenta local estándar e inicio de sesión automático (pide la contraseña) | §3.1, §4 |
+ | 2 | `02_arranque_silencioso.ps1` | Copia del BCD, `bootux disabled`, sin pantalla de bloqueo ni contraseña al reanudar | §3.3, §3.4 |
+ | 3 | `03_tarea_autoclave.ps1 [-Usuario operador] [-Ejecutable ruta]` | Tarea "al iniciar sesión" que lanza `Autoclave.exe`, 3 reintentos cada minuto | §3.2, §8 |
+-| 4 | `04_notificaciones_actualizaciones_gestos.ps1 [-HoraActivaInicio 6 -HoraActivaFin 23]` | Sin notificaciones, Windows Update sin reinicio automático y diferido, sin gestos de borde | §5 |
++| 4 | `04_notificaciones_actualizaciones_gestos.ps1 [-HoraActivaInicio 6 -HoraActivaFin 23]` | Sin notificaciones, Windows Update sin reinicio automático y diferido, sin gestos de borde ni widgets (panel de noticias, `Dsh\AllowNewsAndInterests=0`) | §5 |
+ | 5 | `05_plan_energia.ps1` | Sin suspensión, hibernación ni apagado de pantalla; botón de encendido "no hacer nada" | §7 |
+ | 6 | `06_asociar_tactiles.ps1 [-MinutosEspera 10]` | Asocia cada pantalla táctil con su monitor: abre `%windir%\System32\MultiDigitizer.exe` y pide tocar cada pantalla una vez. Solo con 2 o más monitores | D11-5 (tanda 11) |
+-| 7 | `07_escritorio_estacion.ps1 [-Usuario cuenta -Dominio equipo] [-Imagen ruta]` | Escritorio de la estación en el perfil de la cuenta del inicio automático: fondo de Especifika (Rellenar, todos los monitores, tipo «Imagen»), barra de tareas con «Ocultar automáticamente» e íconos del escritorio ocultos. Ver «Paso 7» abajo | EST-09 (tanda 18) |
++| 7 | `07_escritorio_estacion.ps1 [-Usuario cuenta -Dominio equipo] [-Imagen ruta]` | Escritorio de la estación en el perfil de la cuenta del inicio automático: fondo de Especifika (Rellenar, todos los monitores, tipo «Imagen»), barra de tareas con «Ocultar automáticamente», íconos del escritorio ocultos y sin gestos táctiles de 3 y 4 dedos (`TouchGestureSetting=0`, 20-nov). Ver «Paso 7» abajo | EST-09 (tanda 18) |
+ | 8 | `08_red_modulos.ps1 -Adaptador <MAC>` | Red del módulo E/S: el adaptador Ethernet dedicado (elegido por su MAC) queda en `192.168.3.10/24`, sin puerta de enlace ni DNS y sin DHCP. Ver «Paso 8» abajo | T20-05 (tanda 20) |
+ 
+ Ejemplo:
+diff --git a/tools/estacion/_comun.ps1 b/tools/estacion/_comun.ps1
+index 2e125694..2cbffe1e 100644
+--- a/tools/estacion/_comun.ps1
++++ b/tools/estacion/_comun.ps1
+@@ -102,6 +102,7 @@ $script:ValoresGestionados = @(
+     'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings|ActiveHoursStart',
+     'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings|ActiveHoursEnd',
+     'HKLM:\SOFTWARE\Policies\Microsoft\Windows\EdgeUI|AllowEdgeSwipe',
++    'HKLM:\SOFTWARE\Policies\Microsoft\Dsh|AllowNewsAndInterests',
+     'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power|HiberbootEnabled'
+ )
+ # Valores que nunca se escriben en el log
+@@ -279,7 +280,8 @@ $script:ValoresUsuarioGestionados = @(
+     'Control Panel\Desktop|Wallpaper',
+     'Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers|BackgroundType',
+     'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|HideIcons',
+-    'Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3|Settings'
++    'Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3|Settings',
++    'Control Panel\Desktop|TouchGestureSetting'
+ )
+ $script:ColmenaTemporal = 'EspecifikaEstacion07'
+ $script:TiposValorUsuario = @('String', 'ExpandString', 'DWord', 'QWord', 'Binary', 'MultiString')

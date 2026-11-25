@@ -1,0 +1,43 @@
+diff --git a/src/autoclave/ui_qml/qml/_hor_23224.qml b/src/autoclave/ui_qml/qml/_hor_23224.qml
+new file mode 100644
+index 00000000..e7676bf5
+--- /dev/null
++++ b/src/autoclave/ui_qml/qml/_hor_23224.qml
+@@ -0,0 +1,36 @@
++
++    import QtQuick
++    import Tema
++    import "Pantallas"
++    import "Componentes"
++    Window {
++        id: ventana
++        width: 1200; height: 1920; visible: true
++        color: Colores.fondoMarinoOscuro
++        
++        Binding { target: Escala; property: "factor"; value: Math.min(ventana.width / Escala.anchoDiseno, ventana.height / Escala.altoDiseno) }
++        Binding { target: Escala; property: "altoLienzo"; value: Math.max(Escala.altoDiseno, ventana.height / Escala.factor) }
++        
++QtObject { id: puenteFalso; objectName: "puente"; property string machineState: "PREPARADO"
++           property bool connected: true }
++
++        Item {
++            id: lienzo
++            objectName: "lienzo"
++            width: Escala.px(Escala.anchoDiseno); height: Escala.px(Escala.altoLienzo)
++            anchors.centerIn: parent; clip: true
++            
++Loader {
++    id: cargadorD
++    objectName: "cargadorD"
++    anchors.fill: parent
++    active: false
++    sourceComponent: Component {
++        Opciones { objectName: "opcionesD"; anchors.fill: parent; puente: puenteFalso; teclado: tecD }
++    }
++}
++PanelTeclado { id: tecD; objectName: "tec"; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; z: 10 }
++
++        }
++    }
++    
+\ No newline at end of file

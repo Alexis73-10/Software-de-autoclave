@@ -1,0 +1,142 @@
+diff --git a/src/autoclave/ui_qml/bridge/ui_bridge.py b/src/autoclave/ui_qml/bridge/ui_bridge.py
+index a642a3be..74525eee 100644
+--- a/src/autoclave/ui_qml/bridge/ui_bridge.py
++++ b/src/autoclave/ui_qml/bridge/ui_bridge.py
+@@ -373,6 +373,8 @@ class UiBridge(QObject):
+             # ESS-02: el motivo de NO ABRIR es solo un sensor sin lectura
+             "motivo_es_sensor": self._ui.get_campo("camara_segura_motivo_es_sensor", False),
+             "modo_prueba": self._ui.get_campo("test_mode_active", False),
++            # vaciado de chaqueta tras ciclo líquido 4/5: PENDIENTE hasta abrir la puerta
++            "vaciado_chaqueta": self._ui.get_campo("vaciado_chaqueta", "INACTIVO"),
+             # U4: solo el paro real; sin datos del módulo E/S va en "modulo_es"
+             "paro": self._ui.get_estado_flag("PARO_REAL"),
+             "modulo_es": self._ui.get_campo("estado_modulo_es", "desconectada"),
+@@ -409,6 +411,8 @@ class UiBridge(QObject):
+             # ESS-04: falla cerrada, sin el campo (o sin conexión) se muestra
+             "no_abrir_por_sensor": datos.get("motivo_es_sensor") is True,
+             "modo_prueba": datos.get("modo_prueba") is True,
++            # falla cerrada hacia "no avisar": solo el PENDIENTE explícito lo muestra
++            "vaciado_pendiente": datos.get("vaciado_chaqueta") == "PENDIENTE",
+             "paro": bool(datos.get("paro")),
+             "es_activo": es.get("activo") is True,
+             "es_confirmar": es.get("requiere_confirmacion") is True,
+@@ -516,6 +520,12 @@ class UiBridge(QObject):
+     def modoPrueba(self) -> bool:
+         return self._seguridad["modo_prueba"]
+ 
++    @Property(bool, notify=seguridadChanged)
++    def vaciadoChaquetaPendiente(self) -> bool:
++        """Ciclo líquido 4/5 confirmado: hay que abrir la puerta de descarga
++        para vaciar la chaqueta antes de otro ciclo."""
++        return self._seguridad.get("vaciado_pendiente", False)
++
+     @Property(bool, notify=seguridadChanged)
+     def paroActivo(self) -> bool:
+         return self._seguridad["paro"]
+diff --git a/src/autoclave/ui_qml/domain/detalle_aviso.py b/src/autoclave/ui_qml/domain/detalle_aviso.py
+index 618574da..75697333 100644
+--- a/src/autoclave/ui_qml/domain/detalle_aviso.py
++++ b/src/autoclave/ui_qml/domain/detalle_aviso.py
+@@ -39,6 +39,8 @@ _FILAS = {
+                                 "sistema.estado_seguro_pendiente"),
+     "no_abrir": ("NO_ABRIR", "FALLA", "media", ""),
+     "modo_prueba": ("MODO_PRUEBA", "ALERTA", "baja", "sistema.modo_prueba"),
++    "abrir_puerta_descarga": ("ABRIR_PUERTA_DESCARGA", "ALERTA", "media",
++                              "sistema.abrir_puerta_descarga"),
+     "arranque": ("ARRANQUE", "EMERGENCIA", "alta", ""),
+ }
+ CLAVES = tuple(_FILAS)
+@@ -100,6 +102,8 @@ def claves_activas(seguridad: dict, conectado: bool = True) -> set:
+         activas.add("no_abrir")
+     if s.get("modo_prueba"):
+         activas.add("modo_prueba")
++    if s.get("vaciado_pendiente"):
++        activas.add("abrir_puerta_descarga")
+     return activas
+ 
+ 
+diff --git a/src/autoclave/ui_qml/qml/Componentes/SeccionEstadoSeguro.qml b/src/autoclave/ui_qml/qml/Componentes/SeccionEstadoSeguro.qml
+index d343d5fd..c2dd2582 100644
+--- a/src/autoclave/ui_qml/qml/Componentes/SeccionEstadoSeguro.qml
++++ b/src/autoclave/ui_qml/qml/Componentes/SeccionEstadoSeguro.qml
+@@ -43,13 +43,16 @@ Column {
+     readonly property bool noAbrir: (puente?.noAbrir ?? true) && !paro && !sinDatos
+                                     && (puente?.noAbrirPorSensor ?? false) !== true
+     readonly property bool modoPrueba: puente?.modoPrueba ?? false
++    // ciclo líquido 4/5 confirmado: abrir la puerta de descarga para vaciar la
++    // chaqueta (hasta entonces la chaqueta no carga y no se puede iniciar otro ciclo)
++    readonly property bool abrirPuerta: (puente?.vaciadoChaquetaPendiente ?? false) && !paro
+     // la petición de confirmar ya salió (ComandosSistema.ocupado)
+     readonly property bool enviando: confirmar && (comandos?.ocupado ?? false)
+ 
+     // filas por grupo (cuentan en la insignia de la campana y en los grupos)
+     readonly property int conteoEmergencia: (paro || confirmar ? 1 : 0) + (sinDatos ? 1 : 0)
+     readonly property int conteoAlarma: noAbrir ? 1 : 0
+-    readonly property int conteoAviso: modoPrueba ? 1 : 0
++    readonly property int conteoAviso: (modoPrueba ? 1 : 0) + (abrirPuerta ? 1 : 0)
+     readonly property int conteoTotal: conteoEmergencia + conteoAlarma + conteoAviso
+     // filas que muestra esta instancia
+     readonly property int conteo: grupo === "emergencia" ? conteoEmergencia
+@@ -75,6 +78,7 @@ Column {
+         case "estado_seguro_pendiente": return confirmar
+         case "no_abrir": return (puente?.noAbrir ?? true) && !paro
+         case "modo_prueba": return modoPrueba
++        case "abrir_puerta_descarga": return abrirPuerta
+         }
+         return false
+     }
+@@ -323,4 +327,17 @@ Column {
+         idAlarma: "MODO_PRUEBA"
+         descripcion: I18n.t("sistema.modo_prueba", I18n.lang)
+     }
++
++    // ---- ciclo terminado: abrir la puerta de descarga (vaciado de chaqueta) ----
++    FilaAlarma {
++        objectName: "filaAbrirPuertaDescarga"
++        tocable: true
++        onPulsada: raiz.abrirDetalle("abrir_puerta_descarga")
++        visible: raiz.abrirPuerta && raiz.enGrupo("aviso")
++        width: raiz.width
++        multilinea: true
++        prioridad: "media"
++        idAlarma: "ABRIR_PUERTA_DESCARGA"
++        descripcion: I18n.t("sistema.abrir_puerta_descarga", I18n.lang)
++    }
+ }
+diff --git a/src/autoclave/ui_qml/qml/Pantallas/PantallaCicloEnCurso.qml b/src/autoclave/ui_qml/qml/Pantallas/PantallaCicloEnCurso.qml
+index 7d56e551..d92ef05b 100644
+--- a/src/autoclave/ui_qml/qml/Pantallas/PantallaCicloEnCurso.qml
++++ b/src/autoclave/ui_qml/qml/Pantallas/PantallaCicloEnCurso.qml
+@@ -904,8 +904,9 @@ Item {
+         Item {
+             objectName: "indicadorEntrega"
+             visible: raiz.esperandoEntrega
+-            x: barraInferior.mx(650 - 34); y: raiz.m(1760 - 1746)
+-            width: barraInferior.mx(1081 - 650); height: raiz.m(raiz.puedeForzar ? 50 : 100)
++            // celda derecha de la barra (entre el divisor de x 800 y el borde), con margen
++            x: barraInferior.mx(800) + raiz.m(12); y: raiz.m(1760 - 1746)
++            width: barraInferior.mx(1128 - 800) - raiz.m(24); height: raiz.m(raiz.puedeForzar ? 50 : 100)
+             Rectangle {
+                 anchors.fill: parent
+                 radius: raiz.m(14)
+@@ -930,8 +931,8 @@ Item {
+         Item {
+             objectName: "botonConfirmarForzado"
+             visible: raiz.puedeForzar
+-            x: barraInferior.mx(650 - 34); y: raiz.m(1814 - 1746)
+-            width: barraInferior.mx(1081 - 650); height: raiz.m(46)
++            x: barraInferior.mx(800) + raiz.m(12); y: raiz.m(1814 - 1746)
++            width: barraInferior.mx(1128 - 800) - raiz.m(24); height: raiz.m(46)
+             enabled: raiz.datosVigentes && !raiz.comandoOcupado
+             opacity: enabled ? 1.0 : 0.4
+             Rectangle {
+@@ -948,7 +949,8 @@ Item {
+                 font.family: Tipografia.familia
+                 font.weight: Tipografia.pesoMedium
+                 font.pixelSize: raiz.fuente(16)
+-                fontSizeMode: Text.HorizontalFit; minimumPixelSize: Escala.fuenteMinima
++                wrapMode: Text.WordWrap
++                fontSizeMode: Text.Fit; minimumPixelSize: Escala.fuenteMinima
+                 horizontalAlignment: Text.AlignHCenter
+                 verticalAlignment: Text.AlignVCenter
+             }

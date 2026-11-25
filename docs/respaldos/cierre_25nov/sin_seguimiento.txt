@@ -1,0 +1,12 @@
+docs/alarmas_y_notificaciones.txt
+docs/informes/fuentes_offscreen/CERRADO.txt
+docs/informes/fuentes_offscreen/estado.md
+docs/mis_plans/planeacion_composicion_modulos.md
+docs/mis_plans/planeacion_demo_movil.md
+docs/mis_plans/planeacion_sonda_ui.md
+docs/mis_plans/prompt_banco_composicion_modulos.txt
+docs/mis_plans/prompt_claude_code_cierre_limpieza.md
+docs/mis_plans/prompt_claude_code_fuentes_offscreen.md
+docs/mis_plans/prompt_claude_code_sonda_ui.md
+tests/test_motivos_y_acciones_por_causa.py
+tests/test_no_abrir_oculto_en_ciclo.py

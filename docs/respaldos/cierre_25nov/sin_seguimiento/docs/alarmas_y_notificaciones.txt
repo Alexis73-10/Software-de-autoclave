@@ -1,0 +1,490 @@
+ALARMAS, AVISOS, FALLAS Y NOTIFICACIONES DEL SOFTWARE DE AUTOCLAVE
+Versión 3, 22-nov-2026. Tomado del código (rama modo-fabrica).
+
+Cada entrada dice:
+  Se activa: qué la provoca.
+  Pantalla dice: el texto de "qué hacer" que aparece en el detalle de la alarma.
+  Se quita: cómo desaparece.
+Los nombres entre comillas son los parámetros tal como aparecen en Opciones.
+
+
+NIVELES Y FORMAS DE QUITARLAS
+
+Aviso: informa. Si dice "impide iniciar", no deja empezar un ciclo mientras esté activo.
+Alarma: más grave. Durante un ciclo, lo aborta.
+Fallo crítico: lo más grave. Aborta el ciclo y la cámara se descomprime solo por la válvula lenta cuando el problema es de un sensor.
+
+Formas de quitarla (se citan abajo por su letra):
+
+A. Sola: desaparece en cuanto la condición se corrige.
+
+B. Fallo de ciclo, en este orden:
+   1. El equipo descomprime la cámara por su cuenta.
+   2. En la pantalla del ciclo aparece CONFIRMAR cuando la cámara ya es segura; púlselo. Mientras no sea segura, la barra dice "Esperando cámara segura" y la fila NO ABRIR dice por qué.
+   3. En la pantalla principal aparece RECONOCER FALLA; púlselo con el paro de emergencia suelto.
+   Con eso se borran las alarmas del ciclo y el equipo vuelve a prepararse.
+
+C. Igual que B, y además: con la comunicación del módulo E/S ya restablecida, abra el detalle de la alarma y pulse DESPEJAR. Antes de que vuelva la comunicación el botón no la quita.
+
+D. No hay botón para quitarla: desaparece al reiniciar el equipo o al pulsar RECONOCER FALLA si el equipo está en falla.
+
+En pantalla, ticket, PDF y correo los códigos TARJETA_ se ven como MODULO_ES_.
+
+
+1. SISTEMA
+
+SIS-01 Paro de emergencia activado. Fallo crítico, impide iniciar.
+  Se activa: el botón de paro está pulsado o su cable está abierto. Durante un ciclo, lo aborta.
+  Pantalla dice: Verifique que no haya riesgo y libere el botón de paro.
+  Se quita: al soltar el botón aparece "Confirmar" en las notificaciones; púlselo. Si ocurrió en un ciclo, siga B.
+
+SIS-02 Historial de alarmas no disponible. Aviso.
+  Se activa: no se pudo guardar el historial de alarmas en la base de datos.
+  Pantalla dice: Avise a soporte técnico.
+  Se quita: D.
+
+SIS-03 Respaldo del ciclo no disponible. Aviso.
+  Se activa: no se pudo escribir el archivo de respaldo del ciclo (disco lleno o sin permisos).
+  Pantalla dice: Avise a servicio técnico: revise el espacio y los permisos del disco.
+  Se quita: D.
+
+SIS-04 Mantenimiento vencido. Aviso.
+  Se activa: se cumplió la fecha o el número de ciclos del mantenimiento preventivo.
+  Pantalla dice: Programe el mantenimiento con servicio técnico. El equipo puede seguir operando.
+  Se quita: A, al registrar el mantenimiento.
+
+SIS-05 Impresora no conectada. Aviso.
+  Se activa: no se detecta la impresora de tiquetes.
+  Pantalla dice: Revise el cable USB y que la impresora esté encendida. El equipo puede seguir operando.
+  Se quita: A, al reconectar la impresora.
+
+SIS-06 Programa corregido al cargarlo. Aviso.
+  Se activa: al arrancar, un programa tenía un valor por fuera del máximo permitido y el equipo lo corrigió.
+  Pantalla dice: Un técnico o ingeniero debe revisar el programa en Opciones › Parámetros del ciclo. El equipo puede seguir operando.
+  Se quita: D.
+
+SIS-07 Contraseña de fábrica vigente. Aviso. Solo la ven técnico e ingeniero.
+  Se activa: la cuenta de administrador o de ingeniero conserva la contraseña de fábrica.
+  Pantalla dice: Inicie sesión con esa cuenta y cambie la contraseña, o restablézcala en Opciones › Usuarios. El equipo puede seguir operando.
+  Se quita: A, al cambiar la contraseña.
+
+OPERANDO_SIN_BD Operando sin base de datos. Alarma.
+  Se activa: la base de datos no abrió en el arranque tras 3 intentos. Los ciclos quedan solo en el respaldo y el tiquete.
+  Pantalla dice: Llame a servicio técnico para revisar la base de datos.
+  Se quita: D, con la base de datos reparada.
+
+CONFIGURACION_INVALIDA Configuración inválida. Alarma, impide iniciar.
+  Se activa: al arrancar, los parámetros del equipo tienen valores por fuera de rango o contradictorios. El control no arranca.
+  Pantalla dice: Llame a servicio técnico para corregir la configuración.
+  Se quita: D, con la configuración corregida.
+
+
+2. SUMINISTROS
+
+SUM-01 Corte eléctrico durante el ciclo. Fallo crítico.
+  Se activa: se pierde la señal de suministro eléctrico con el ciclo en curso. Lo aborta.
+  Pantalla dice: Verifique la alimentación del equipo antes de reiniciar.
+  Se quita: B.
+
+SUM-02 Sin suministro eléctrico. Aviso, impide iniciar.
+  Se activa: señal de suministro eléctrico apagada, fuera de ciclo.
+  Pantalla dice: Verifique la alimentación del equipo.
+  Se quita: A.
+
+SUM-03 Sin agua para la bomba de vacío. Aviso, impide iniciar.
+  Se activa: el presostato del agua de la bomba no da señal, fuera de ciclo.
+  Pantalla dice: Abra la válvula de agua de la bomba y verifique la presión de la red.
+  Se quita: A.
+
+SUM-04 Sin agua para el generador. Aviso, impide iniciar.
+  Se activa: el presostato del agua del generador no da señal, fuera de ciclo.
+  Pantalla dice: Abra la válvula de agua del generador y verifique la presión de la red.
+  Se quita: A.
+
+SUM-05 Sin aire comprimido. Aviso, impide iniciar.
+  Se activa: el presostato de aire comprimido no da señal, fuera de ciclo. Durante el ciclo no se vigila directamente: la falta de aire se ve como CIC-23, CIC-24 o CIC-25.
+  Pantalla dice: Verifique el compresor y la válvula de aire.
+  Se quita: A.
+
+SUM-06 Sin suministro de vapor. Aviso.
+  Se activa: no hay señal de vapor disponible, en cualquier estado. La chaqueta queda en espera.
+  Pantalla dice: Verifique el generador y la válvula de vapor.
+  Se quita: A.
+
+
+3. PREPARACIÓN DEL EQUIPO (solo fuera de ciclo)
+
+PRE-01 Presión de chaqueta baja. Aviso, impide iniciar.
+  Se activa: la chaqueta está por debajo de "Presión de chaqueta" menos "Rango de presión de chaqueta".
+  Pantalla dice: Espere a que la chaqueta alcance presión. Si no sube, verifique el suministro de vapor.
+  Se quita: A.
+
+PRE-02 Presión de chaqueta alta. Aviso, impide iniciar.
+  Se activa: la chaqueta está por encima de "Presión de chaqueta" más "Rango de presión de chaqueta".
+  Pantalla dice: Verifique la válvula de vapor de chaqueta.
+  Se quita: A.
+
+PRE-03 Presión de cámara baja. Aviso, impide iniciar.
+  Se activa: la cámara está en vacío, por debajo de la "Presión atmosférica de referencia" menos la "Brecha de presión atmosférica", durante el "Tiempo de estabilidad para alarma".
+  Pantalla dice: Espere a que la cámara se iguale con la atmósfera.
+  Se quita: A.
+
+PRE-04 Presión de cámara alta. Aviso, impide iniciar.
+  Se activa: la cámara está por encima de la atmosférica más la brecha, durante el "Tiempo de estabilidad para alarma".
+  Pantalla dice: No abra la puerta. Espere a que la cámara descomprima.
+  Se quita: A.
+
+PRE-05 Agua residual en la cámara. Aviso, impide iniciar.
+  Se activa: el sensor de nivel detecta agua en la cámara. El equipo la drena.
+  Pantalla dice: Si no desaparece, verifique el drenaje de la cámara y la trampa de vapor.
+  Se quita: A.
+
+PRE-06 Temperatura de drenaje alta. Aviso, impide iniciar.
+  Se activa: el drenaje supera la "Temperatura segura de drenaje" más el "Rango de temperatura de drenaje". El equipo abre el agua de enfriamiento.
+  Pantalla dice: Verifique el agua del intercambiador.
+  Se quita: A.
+
+
+4. PUERTAS
+
+Cómo saber cuál puerta fue: el texto de la alarma nombra la puerta ("Puerta 1" o "Puerta 2"). Puerta 1 es la del lado de la pantalla 1 (carga). Puerta 2 es la del lado de la pantalla 2; en equipos de dos puertas es la de descarga. Si las dos fallan a la vez, se nombra solo la Puerta 1 (se revisan en orden).
+
+PUE-01 Puerta abierta. Aviso, impide iniciar.
+  Se activa: el sensor de puerta cerrada de esa puerta no da señal, con el equipo listo.
+  Pantalla dice: Cierre la puerta.
+  Se quita: A.
+
+PUE-02 Puerta abierta durante el ciclo. Alarma.
+  Se activa: el sensor de puerta cerrada de esa puerta deja de dar señal con el ciclo en curso. Lo aborta.
+  Pantalla dice: Verifique el sensor de puerta cerrada y el cierre mecánico.
+  Se quita: B.
+
+PUE-03 Presión de empaque insuficiente. Alarma.
+  Se activa: el empaque de esa puerta baja del 60 % de la "Presión de empaque" con el ciclo en curso. Lo aborta.
+  Pantalla dice: Verifique el aire comprimido y el estado del empaque.
+  Se quita: B.
+
+PUE-04 Apertura en modo seguro. Aviso.
+  Se activa: una puerta automática se abre sin bomba de vacío por falla eléctrica.
+  Pantalla dice: Ninguna, la apertura continúa.
+  Se quita: A, al terminar el movimiento.
+
+PUE-05 Cierre en modo seguro. Aviso.
+  Se activa: una puerta automática se cierra sin bomba de vacío por falla eléctrica.
+  Pantalla dice: Ninguna, el cierre continúa.
+  Se quita: A, al terminar el movimiento.
+
+
+5. SENSORES
+
+SEN-01 Lectura inválida de sensor. Alarma, impide iniciar.
+  Se activa: fuera de ciclo, un sensor instalado que no es de los del ciclo (drenaje, por ejemplo) lee cero o no lee.
+  Pantalla dice: Verifique la conexión del sensor.
+  Se quita: A.
+
+SEN-02 Sensor crítico sin lectura. Fallo crítico.
+  Se activa: con el ciclo en curso, la sonda Principal de temperatura deja de leer. Aborta el ciclo y descomprime solo por la válvula lenta.
+  Pantalla dice: Verifique la conexión de los sensores antes de reiniciar.
+  Se quita: B.
+
+SEN-03 Sensor de temperatura sin señal. Alarma.
+  Se activa: fuera de ciclo, una sonda que usa algún programa no lee. Ese programa no podrá iniciar; los demás sí.
+  Pantalla dice: Verifique la conexión de la sonda o asígnele el rol No en uso.
+  Se quita: A.
+
+SEN-04 Sensor de presión de cámara sin lectura (en ciclo). Fallo crítico.
+  Se activa: el sensor de presión de cámara deja de leer con el ciclo en curso. Aborta y descomprime solo por la válvula lenta.
+  Pantalla dice: No abra la puerta. Llame a servicio técnico para revisar el sensor de presión de cámara.
+  Se quita: B.
+
+SEN-05 Sensor de presión de chaqueta sin lectura (en ciclo). Fallo crítico.
+  Se activa: igual que SEN-04, con el sensor de la chaqueta.
+  Pantalla dice: No abra la puerta hasta confirmar la cámara segura. Llame a servicio técnico para revisar el sensor de presión de chaqueta.
+  Se quita: B.
+
+SEN-06 Sensor de presión de cámara sin lectura (fuera de ciclo). Alarma, impide iniciar.
+  Se activa: el sensor de presión de cámara no lee, fuera de ciclo.
+  Pantalla dice: No abra la puerta: sin presión de cámara no se puede confirmar que sea seguro. Llame a servicio técnico.
+  Se quita: A.
+
+SEN-07 Sensor de presión de chaqueta sin lectura (fuera de ciclo). Alarma, impide iniciar.
+  Se activa: el sensor de presión de chaqueta no lee, fuera de ciclo.
+  Pantalla dice: Llame a servicio técnico para revisar el sensor de presión de chaqueta.
+  Se quita: A.
+
+SEN-08 Sensor de presión de empaque sin lectura (en ciclo). Fallo crítico.
+  Se activa: el sensor de presión del empaque de una puerta deja de leer con el ciclo en curso. El texto nombra la puerta. Aborta y descomprime solo por la válvula lenta.
+  Pantalla dice: No abra la puerta. Llame a servicio técnico para revisar el sensor de presión de empaque.
+  Se quita: B.
+
+SEN-09 Reasignación de entradas y salidas sin verificar. Aviso, impide iniciar.
+  Se activa: se movió una función a otro puerto del módulo E/S y el ingeniero no la ha verificado.
+  Pantalla dice: El ingeniero debe verificar cada función en OPCIONES › Opciones avanzadas.
+  Se quita: A, al verificar todas las funciones.
+
+SEN-10 Presión de cámara incoherente con la puerta abierta. Alarma, impide iniciar.
+  Se activa: fuera de ciclo, con la puerta abierta la presión de cámara no corresponde a la atmosférica.
+  Pantalla dice: Causas posibles: calibración del sensor de presión de cámara, presión atmosférica de referencia mal configurada o sensor de puerta. Llame a servicio técnico.
+  Se quita: A.
+
+SEN-11 Sensor de referencia sin lectura. Aviso.
+  Se activa: con carga sólida en ciclo, una sonda de Referencia deja de leer. El ciclo sigue con la Principal y queda una observación en el tiquete.
+  Pantalla dice: Revise la conexión de la sonda de referencia. Valide la carga según su procedimiento antes de liberarla.
+  Se quita: al terminar el ciclo (después de CONFIRMAR). La observación sigue en el tiquete, el PDF y el historial.
+
+
+6. CICLO
+
+6.1 Fallos de fase (CIC-01 a CIC-06)
+Cada fase tiene un solo código con varias causas posibles. La causa va en el texto de la alarma y cada causa tiene su propio "qué hacer". Todos abortan el ciclo y se quitan con B.
+
+CIC-01 Fallo en precalentamiento.
+  Causa a: la chaqueta no llega a la "Presión de precalentamiento" dentro del "Tiempo límite de precalentamiento".
+    Pantalla dice: Revise el suministro de vapor de la chaqueta: presión del generador y que la válvula de vapor de chaqueta abra.
+  Causa b: el tiempo límite vence en el sostenimiento, alargado por cortes de comunicación con el módulo E/S.
+    Pantalla dice: Revise el cable de red y la alimentación del módulo E/S. Si se repite, llame a servicio técnico.
+
+CIC-02 Fallo en prevacío. El texto dice el pulso (por ejemplo "A 2/3"), la presión buscada y la presión que había.
+  Causa a, sin vacío: la cámara no baja a la "Presión baja del pulso" dentro del "Tiempo límite para la presión baja".
+    Pantalla dice: Revise la bomba de vacío, su agua de sello y que la válvula de vacío de cámara abra. Revise también el empaque y el cierre de la puerta.
+  Causa b, el vapor no sube: la cámara no sube a la "Presión alta del pulso" dentro del "Tiempo límite para la presión alta".
+    Pantalla dice: Revise el suministro de vapor (presión del generador y válvula de suministro) y que la válvula de vapor de cámara abra.
+  La descompresión de cada pulso tiene código propio: CIC-20.
+
+CIC-03 Fallo en calentamiento.
+  Causa a: no se alcanza la temperatura de esterilización dentro del "Tiempo límite de calentamiento".
+    Pantalla dice: Revise el suministro de vapor (presión del generador) y que la válvula de vapor abra.
+  Causa b: el tiempo límite vence en la espera de estabilidad, alargada por cortes de comunicación con el módulo E/S.
+    Pantalla dice: Revise el cable de red y la alimentación del módulo E/S. Si se repite, llame a servicio técnico.
+  Causa c: ya en la espera de estabilidad, la temperatura o la presión salen de rango y no vuelven dentro del "Tiempo límite de recuperación de la estabilidad".
+    Pantalla dice: Revise la regulación del vapor de suministro y que la válvula de vapor abra y cierre bien.
+  En equipos con chaqueta, la sobrepresión de cámara tiene códigos propios: CIC-15 y CIC-16.
+
+CIC-04 Fallo en esterilización.
+  Las causas a, b, c y d cuentan 5 segundos acumulados por fuera dentro de los últimos 10.
+  Causa a, temperatura alta: la Principal supera la "Temperatura de esterilización" más el "Margen de falla por temperatura alta".
+  Causa c, presión alta: la cámara supera la presión de vapor saturado a la temperatura de esterilización más el "Margen de falla por presión alta".
+    Pantalla dice (a y c): La carga NO está estéril. Revise que la válvula de vapor cierre bien y la regulación del vapor de suministro, y repita el ciclo.
+  Causa b, temperatura baja: la Principal baja de la "Temperatura de esterilización" menos el "Margen de falla por temperatura baja".
+  Causa d, presión baja: la cámara baja de la presión de vapor saturado a la temperatura de esterilización menos el "Margen de falla por presión baja".
+    Pantalla dice (b y d): La carga NO está estéril. Revise el suministro de vapor y que la válvula de vapor abra, y repita el ciclo.
+  Causa e, F0 no alcanzado: con F0 activo, pasan dos veces el "Tiempo de esterilización" sin llegar al "F0 objetivo".
+    Pantalla dice: La carga NO está estéril. La temperatura no alcanzó para llegar al F0 objetivo: revise el suministro de vapor y la ubicación de la sonda Principal, y repita el ciclo.
+  Otras causas de esta fase tienen código propio: CIC-11 a CIC-17.
+
+CIC-05 Fallo en descompresión.
+  Pantalla dice: No abra la puerta hasta confirmar presión atmosférica. Revise las válvulas de escape.
+  Causa: la cámara no llega a la presión atmosférica dentro del "Tiempo límite del modo" del programa. El texto dice en qué etapa se quedó (enfriamiento, descompresión lenta, descompresión rápida o despresurización final) con la temperatura y la presión de ese momento.
+  En líquidos con contrapresión (modos 4 y 5) hay códigos propios: CIC-22 a CIC-24.
+
+CIC-06 Fallo en secado.
+  Modos 1 y 2:
+  Causa a: la cámara no entra en vacío dentro del "Tiempo límite por pulso".
+  Causa c: el tiempo de secado terminó sin haber logrado vacío.
+  Modo 3 (pulsos de vacío y aire):
+  Causa d: no se alcanza la "Presión baja de secado" dentro del "Tiempo límite por pulso".
+    Pantalla dice (a, c y d): Revise la bomba de vacío, su agua de sello y que la válvula de vacío de cámara abra. La carga puede salir húmeda.
+  Causa b, modos 1 y 2: se logró vacío y luego se perdió.
+    Pantalla dice: Revise fugas: empaque y cierre de la puerta, y que la válvula de aire de cámara no quede abierta. Revise también la bomba de vacío. La carga puede salir húmeda.
+  Causa e, modo 3, el aire no sube: no se alcanza la "Presión alta de secado" dentro del "Tiempo límite por pulso". El aire del secado es aire atmosférico que entra por su válvula y filtro, no aire comprimido.
+    Pantalla dice: Revise que la válvula de entrada de aire de cámara abra y que su filtro no esté obstruido. La carga puede salir húmeda.
+
+6.2 Otras alarmas del ciclo
+
+CIC-07 Enfriamiento demorado. Aviso.
+  Se activa: terminado el ciclo, pasa el "Tiempo límite de enfriamiento" sin que la cámara baje a la "Temperatura máxima para abrir".
+  Pantalla dice: Espere. La puerta se abrirá sola al enfriar.
+  Se quita: A, al enfriar.
+
+CIC-08 Apertura automática denegada. Aviso.
+  Se activa: con apertura automática, la puerta de descarga no se mueve durante más de 60 segundos. El texto nombra la puerta y el motivo.
+  Pantalla dice: Verifique el bloqueo mecánico de la puerta.
+  Se quita: A, cuando la puerta se mueve.
+
+CIC-09 Uniformidad térmica fuera de rango. Aviso.
+  Se activa: en esterilización, una sonda de Referencia sale de la banda de esterilización. Una vez por sonda.
+  Pantalla dice: Revise la carga y la ubicación de la sonda de referencia.
+  Se quita: al terminar el ciclo (después de CONFIRMAR).
+
+CIC-10 Estado seguro detenido. Ya no aparece (función retirada el 6-nov); queda solo en el historial.
+
+CIC-11 Comunicación inestable en esterilización. Alarma.
+  Se activa: los cortes de comunicación con el módulo E/S suman más que la "Pausa máxima en esterilización". Aborta.
+  Pantalla dice: La carga NO está estéril. Revise el cable de red y la alimentación del módulo E/S y repita el ciclo. Si se repite, llame a servicio técnico.
+  Se quita: B.
+
+CIC-12 Aire o gases no condensables en la cámara. Alarma.
+  Se activa: solo carga sólida, en esterilización. La presión de cámara es mayor que la de vapor puro a la temperatura de la Principal, por más del margen permitido (el menor entre la "Presión adicional de esterilización" y el equivalente a 2 °C). Indica aire en la cámara. Aborta.
+  Pantalla dice: La carga NO está estéril. Revise la eliminación de aire (prevacío, prueba de Bowie & Dick y fugas de la cámara) y repita el ciclo.
+  Se quita: B.
+
+CIC-13 Vapor sobrecalentado o falla de la sonda. Alarma.
+  Se activa: solo carga sólida, en esterilización. La Principal marca más de 2 °C por encima de la temperatura de saturación que corresponde a la presión de cámara. Aborta.
+  Pantalla dice: La carga NO está estéril. Revise la sonda Principal y el sensor de presión de cámara (calibración) y el vapor de alimentación, y repita el ciclo.
+  Se quita: B.
+
+CIC-14 Referencia fuera de banda en esterilización. Alarma.
+  Se activa: una Referencia sale de la banda y no vuelve dentro del "Tiempo límite de excursión de Referencia". Aborta.
+  Pantalla dice: La carga NO está estéril. Revise la carga, su ubicación y la sonda de referencia, y repita el ciclo.
+  Se quita: B.
+
+CIC-15 Sobrepresión de cámara sostenida. Alarma.
+  Se activa: equipos con chaqueta. La cámara queda aislada por sobrepresión más que el "Tiempo límite de aislamiento de cámara". Aborta.
+  Pantalla dice: La carga NO está estéril. Revise la válvula de vapor de cámara (puede estar pegada abierta), los escapes y el sensor de presión de cámara. Llame a servicio técnico.
+  Se quita: B.
+
+CIC-16 Sobrepresión de cámara recurrente. Alarma.
+  Se activa: equipos con chaqueta. Más aislamientos que los "Aislamientos de cámara permitidos" dentro de la "Ventana de conteo de aislamientos". Aborta.
+  Pantalla dice: La carga NO está estéril. Revise el techo de presión del programa y la regulación del vapor de chaqueta. Si se repite, llame a servicio técnico.
+  Se quita: B.
+
+CIC-17 Exposición reiniciada demasiadas veces. Alarma.
+  Se activa: una Referencia vuelve a salir de la banda después de agotar los "Reinicios máximos de la exposición". Aborta.
+  Pantalla dice: La carga NO está estéril. Revise la carga, su ubicación y la sonda de referencia, y repita el ciclo.
+  Se quita: B.
+
+CIC-18 Presión de chaqueta en el límite de control. Aviso.
+  Se activa: equipos con chaqueta, en calentamiento o esterilización. La chaqueta llega a la "Presión máxima de chaqueta"; su válvula de vapor queda cerrada mientras dure.
+  Pantalla dice: Revise el regulador del vapor de suministro. El ciclo sigue.
+  Se quita: A.
+
+CIC-19 Sonda de referencia sin lectura (carga líquida). Alarma.
+  Se activa: con carga líquida en ciclo, una Referencia deja de leer. Aborta.
+  Pantalla dice: La carga NO está estéril. Revise la conexión de la sonda y repita el ciclo.
+  Se quita: B.
+
+CIC-20 Descompresión del prevacío sin terminar. Alarma.
+  Se activa: en un pulso de prevacío, la cámara no baja a la atmosférica más la "Presión para iniciar el vacío" dentro del "Tiempo límite de descompresión". La bomba no se enciende. Aborta.
+  Pantalla dice: La carga NO está estéril. Revise la válvula de descompresión rápida, el escape y el sensor de presión de cámara (calibración), y el valor «Presión para iniciar el vacío» del programa. Repita el ciclo.
+  Se quita: B.
+
+CIC-21 Secado tras fallo sin vacío. Aviso.
+  Se activa: tras un ciclo fallido con carga sólida, el secado corto no mantiene el vacío el "Vacío sostenido del secado tras fallo".
+  Pantalla dice: Abra la puerta con precaución: puede salir vapor caliente. Revise la bomba de vacío, su agua de sello y la válvula de vacío.
+  Se quita: D (con RECONOCER FALLA del mismo ciclo fallido).
+
+CIC-22 Chaqueta sin despresurizar en el enfriamiento. Alarma.
+  Se activa: líquidos, modos 4 y 5. La chaqueta no baja a la "Presión de chaqueta despresurizada" dentro del "Tiempo límite de despresurización de chaqueta". El agua de enfriamiento no se abre. Aborta.
+  Pantalla dice: No abra la puerta: la carga líquida puede seguir caliente. Revise la válvula de descompresión de chaqueta, el escape de la chaqueta y el sensor de presión de chaqueta (calibración).
+  Se quita: B.
+
+CIC-23 Cámara sin presurizar en el enfriamiento. Alarma.
+  Se activa: líquidos, modos 4 y 5. La cámara no llega a la "Presión de cámara durante el enfriamiento" dentro del "Tiempo límite de presurización para el enfriamiento". El agua de enfriamiento no se abre. Aborta.
+  Pantalla dice: No abra la puerta: la carga líquida puede seguir caliente. Revise el suministro de aire comprimido, su válvula y el sensor de presión de cámara (calibración).
+  Se quita: B.
+
+CIC-24 Contrapresión insuficiente en el enfriamiento. Alarma.
+  Se activa: líquidos, modos 4 y 5. La presión de cámara pasa 60 segundos seguidos por debajo de la presión de vapor a la temperatura de la carga más 30 kPa. La carga puede hervir. Aborta.
+  Pantalla dice: No abra la puerta: la carga líquida puede seguir caliente. Revise el suministro de aire comprimido, su válvula, el sensor de presión de cámara y la sonda Principal.
+  Se quita: B.
+
+CIC-25 Contrapresión baja en el enfriamiento. Aviso.
+  Se activa: la misma condición de CIC-24, a los 10 segundos. Avisa antes del fallo.
+  Pantalla dice: Revise el suministro de aire comprimido, su válvula y el sensor de presión de cámara.
+  Se quita: A, al recuperar la presión.
+
+
+7. COMUNICACIÓN Y MÓDULO E/S
+
+COM-01 Módulo E/S desconectado. Alarma, impide iniciar.
+  Se activa: fuera de ciclo, no hay comunicación con el módulo E/S.
+  Pantalla dice: Conecte el módulo E/S (cable de red) y verifique su alimentación.
+  Se quita: A, al reconectar.
+
+COM-02 Comunicación perdida durante el ciclo. Fallo crítico.
+  Se activa: con el ciclo en curso, más de 5 segundos sin datos del módulo E/S. Aborta.
+  Pantalla dice: Verifique el cable de red y la alimentación del módulo E/S antes de reiniciar.
+  Se quita: C.
+
+COM-03 Falla del módulo E/S durante el ciclo. Fallo crítico.
+  Se activa: con el ciclo en curso, cualquiera de las fallas del módulo de la lista siguiente. El texto dice cuál. Aborta.
+  Pantalla dice: Verifique el módulo E/S antes de reiniciar. Llame a servicio técnico.
+  Se quita: C.
+
+COM-04 Salidas sin confirmar. Alarma, impide iniciar.
+  Se activa: al salir del modo prueba, el módulo E/S no confirma que apagó todas las salidas, tras 3 reintentos.
+  Pantalla dice: No inicie ciclos. Si la alarma no desaparece sola, llame a servicio técnico.
+  Se quita: A, cuando el módulo confirma el apagado. El equipo reintenta solo; ningún botón la quita.
+
+Fallas del módulo E/S. Fuera de ciclo, todas son Alarma, impiden iniciar y se quitan con A cuando el equipo rehace bien la conexión (reintenta solo). En ciclo se convierten en COM-03.
+
+MODULO_ES_SIN_TRAMA_VALIDA El módulo E/S no envía datos válidos.
+  Se activa: el módulo no responde o la conexión se demora más del tiempo permitido.
+  Pantalla dice: Revise el cable de red y la alimentación del módulo E/S. Llame a servicio técnico.
+
+MODULO_ES_CONFIG_SEGURIDAD No se pudo verificar la configuración de seguridad de los módulos de E/S.
+  Se activa: no se pudo leer, escribir o comprobar la configuración de seguridad del módulo, o el módulo no se reinició como debía después de escribirla.
+  Pantalla dice: Revise la red de los módulos de E/S. Si se repite, llame a servicio técnico.
+
+MODULO_ES_MODULOS_ORDEN Orden de los módulos de E/S incorrecto o negociación pendiente.
+  Se activa: los módulos de expansión conectados no son los esperados o están en otro orden.
+  Pantalla dice: Sin energía, revise el orden de los módulos y negocie (doble pulsación de Reload).
+
+MODULO_ES_SALIDAS_NO_APAGADAS Salidas del módulo E/S no apagadas.
+  Se activa: después de la orden de apagar todo, alguna salida sigue encendida.
+  Pantalla dice: No opere el equipo. Llame a servicio técnico (módulos de salida o su cableado).
+
+MODULO_ES_EXPANSOR_FUERA_DE_LINEA Expansor del módulo E/S fuera de línea.
+  Se activa: el módulo principal reporta un módulo de expansión sin respuesta en 2 lecturas seguidas.
+  Pantalla dice: Sin energía, revise la unión de los módulos de expansión al principal. Si se repite, llame a servicio técnico.
+
+DISCREPANCIA_SALIDAS Las salidas del módulo E/S no coinciden con lo comandado.
+  Se activa: las salidas que reporta el módulo no son las que se ordenaron, aun después de reenviar la orden.
+  Pantalla dice: Llame a servicio técnico.
+
+Ya no aparecen (quedan solo en el historial): firmware incompatible, sin confirmación de comandos, apagado sin confirmar, apagado por falta de comunicación (watchdog) y reinicio del módulo.
+
+
+8. NOTIFICACIONES DE LA CAMPANA QUE NO SON ALARMAS DEL CATÁLOGO
+
+Sin conexión con el backend. Grupo Emergencia.
+  Se activa: la pantalla no recibe datos del programa de control. El estado de seguridad es desconocido.
+  Se quita: A, al volver la conexión.
+
+Módulo E/S desconectado o sin datos válidos. Grupo Emergencia.
+  Se activa: el programa de control reporta el módulo E/S sin conexión o sin datos válidos.
+  Se quita: A.
+
+Paro de emergencia / Confirmar tras el paro. Grupo Emergencia.
+  Se activa: paro pulsado, o paro soltado fuera de ciclo con la confirmación pendiente.
+  Se quita: soltar el paro y pulsar "Confirmar".
+
+NO ABRIR. Grupo Alarmas.
+  Se activa: la cámara no es segura para abrir. El texto dice el motivo con el valor medido y el límite: temperatura por encima del máximo para abrir, sobrepresión, vacío o secado tras fallo en curso.
+  No se muestra con el paro pulsado, sin datos, cuando el motivo es solo un sensor sin lectura (lo dice la alarma del sensor) ni con el ciclo en curso antes de su resultado.
+  Se quita: A, cuando la cámara es segura.
+
+Abrir la puerta de descarga. Grupo Avisos.
+  Se activa: tras confirmar un ciclo de líquidos con descompresión modo 4 o 5, para vaciar la chaqueta.
+  Se quita: A, al abrir la puerta.
+
+Modo prueba activo. Grupo Avisos.
+  Se activa: el modo prueba de entradas y salidas está encendido.
+  Se quita: A, al salir del modo prueba.
+
+
+9. MENSAJES DE LA BARRA DE ARRANQUE (no son alarmas; se ven en la pantalla de inicio)
+Los de tipo "Fallo" detienen el arranque: se corrige la causa y se reinicia el equipo. Los demás dejan seguir.
+
+Perfil de instalación ausente o inválido. Fallo. Lleva al asistente de instalación.
+Reloj del sistema anterior a la fecha de instalación. Fallo.
+Cierre de fabricación incompleto. Fallo.
+Archivo de parámetros del equipo ausente o ilegible. Fallo.
+No existe el programa por defecto. Fallo.
+Configuración inválida (ver CONFIGURACION_INVALIDA). Fallo.
+Un programa no se pudo cargar; se omite. Sigue.
+Calibración ausente o inválida. Fallo.
+Base de datos no disponible tras 3 intentos (ver OPERANDO_SIN_BD). Sigue.
+15 segundos sin módulo E/S; sigue intentando. Informativo.
+Sin lectura de la sonda Principal o de las presiones en 10 segundos. Sigue.
+60 segundos esperando a la pantalla. Informativo.
+Error interno no previsto en una etapa. Fallo.
+
+
+CAMBIOS DEL 22-NOV (pedido de Cristian)
+
+1. Cada causa de fallo de fase tiene su propio "qué hacer" (antes uno por fase). En particular, el prevacío sin presión alta ya no dice revisar la bomba de vacío, sino el suministro de vapor y su válvula, y el secado sin presión de aire pide revisar la válvula de entrada de aire y su filtro.
+2. El precalentamiento y el prevacío ya dicen la causa en el texto, con la presión buscada y la que había. Antes decían "La fase terminó en fallo; el motivo detallado aún no se registra."
+3. Los textos de pantalla ya no usan "Tsat(P)", "ESTERILIZACION_TIMEOUT_F0" ni "T=/P=".
+4. CIC-09 y SEN-11 se quitan al terminar el ciclo; antes quedaban hasta reiniciar.
+5. La fila NO ABRIR no aparece mientras el ciclo está en curso.
