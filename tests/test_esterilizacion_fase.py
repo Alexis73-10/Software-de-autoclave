@@ -540,7 +540,7 @@ def test_f0_true_falla_por_timeout_al_superar_2x_tiempo_esterilizacion_sin_f0():
     fase._timer_timeout_max -= 121  # supera el timeout, F0 sigue en 0.0
     result = fase.update()
     assert result == FaseResult.FALLO
-    assert "ESTERILIZACION_TIMEOUT_F0" in estado.motivo_fallo
+    assert "F0 no alcanzado" in estado.motivo_fallo
 
 
 # ── Reloj monótono (C-01) ────────────────────────────────────────────────

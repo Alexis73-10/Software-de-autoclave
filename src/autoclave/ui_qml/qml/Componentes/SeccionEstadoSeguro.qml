@@ -40,8 +40,12 @@ Column {
     // las filas sin datos ya dicen NO ABRIR: no se repite. ESS-04: tampoco
     // si el motivo es solo un sensor sin lectura (lo dice su alarma). Hotfix
     // ES: la fila lleva el motivo con su valor y su límite
+    // 22-nov: tampoco con el ciclo en curso (sin resultado): es obvio que la
+    // cámara no es segura. Reaparece con el resultado (espera de entrega,
+    // protocolo de fallo, secado tras fallo) con su motivo (ESP-01/02)
     readonly property bool noAbrir: (puente?.noAbrir ?? true) && !paro && !sinDatos
                                     && (puente?.noAbrirPorSensor ?? false) !== true
+                                    && (puente?.cicloEnCurso ?? false) !== true
     readonly property bool modoPrueba: puente?.modoPrueba ?? false
     // la petición de confirmar ya salió (ComandosSistema.ocupado)
     readonly property bool enviando: confirmar && (comandos?.ocupado ?? false)

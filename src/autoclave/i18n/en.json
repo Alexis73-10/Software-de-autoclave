@@ -1196,22 +1196,34 @@
     "CIC-01": {
       "titulo": "Preheating failure",
       "plantilla": "{motivo}",
-      "accion": "Check the jacket steam supply."
+      "accion": "Check the jacket steam supply.",
+      "accion_pre_tiempo_limite": "Check the jacket steam supply: generator pressure and that the jacket steam valve opens.",
+      "accion_pre_tiempo_limite_sostenimiento": "Check the network cable and the power of the I/O module. If it repeats, call technical service."
     },
     "CIC-02": {
       "titulo": "Prevacuum failure",
       "plantilla": "{motivo}",
-      "accion": "Check the vacuum pump and its seal water."
+      "accion": "Check the vacuum pump and its seal water.",
+      "accion_prv_sin_vacio": "Check the vacuum pump, its seal water and that the chamber vacuum valve opens. Also check the door gasket and closure.",
+      "accion_prv_sin_presion_alta": "Check the steam supply (generator pressure and supply valve) and that the chamber steam valve opens."
     },
     "CIC-03": {
       "titulo": "Heating failure",
       "plantilla": "{motivo}",
-      "accion": "Check the steam supply and the generator pressure."
+      "accion": "Check the steam supply and the generator pressure.",
+      "accion_cal_tiempo_limite": "Check the steam supply (generator pressure) and that the steam valve opens.",
+      "accion_cal_tiempo_limite_sostenimiento": "Check the network cable and the power of the I/O module. If it repeats, call technical service.",
+      "accion_cal_no_sostuvo": "Check the supply steam regulation and that the steam valve opens and closes properly."
     },
     "CIC-04": {
       "titulo": "Sterilization failure",
       "plantilla": "{motivo}",
-      "accion": "The load is NOT sterile. Check the steam supply and repeat the cycle."
+      "accion": "The load is NOT sterile. Check the steam supply and repeat the cycle.",
+      "accion_est_temp_alta": "The load is NOT sterile. Check that the steam valve closes properly and the supply steam regulation, and repeat the cycle.",
+      "accion_est_pres_alta": "The load is NOT sterile. Check that the steam valve closes properly and the supply steam regulation, and repeat the cycle.",
+      "accion_est_temp_baja": "The load is NOT sterile. Check the steam supply and that the steam valve opens, and repeat the cycle.",
+      "accion_est_pres_baja": "The load is NOT sterile. Check the steam supply and that the steam valve opens, and repeat the cycle.",
+      "accion_est_timeout_f0": "The load is NOT sterile. The temperature was not enough to reach the target F0: check the steam supply and the position of the Main probe, and repeat the cycle."
     },
     "CIC-05": {
       "titulo": "Depressurization failure",
@@ -1221,7 +1233,12 @@
     "CIC-06": {
       "titulo": "Drying failure",
       "plantilla": "{motivo}",
-      "accion": "Check the vacuum pump. The load may come out wet."
+      "accion": "Check the vacuum pump. The load may come out wet.",
+      "accion_sec_vacio_perdido": "Check for leaks: door gasket and closure, and that the chamber air valve is not left open. Also check the vacuum pump. The load may come out wet.",
+      "accion_sec_sin_vacio": "Check the vacuum pump, its seal water and that the chamber vacuum valve opens. The load may come out wet.",
+      "accion_sec_termino_sin_vacio": "Check the vacuum pump, its seal water and that the chamber vacuum valve opens. The load may come out wet.",
+      "accion_sec_modo3_vacio_bajo": "Check the vacuum pump, its seal water and that the chamber vacuum valve opens. The load may come out wet.",
+      "accion_sec_modo3_aire_alto": "Check that the chamber air inlet valve opens and that its filter is not clogged. The load may come out wet."
     },
     "CIC-07": {
       "titulo": "Delayed cooling",
@@ -2252,6 +2269,10 @@
     "sonda_liquido_sellada": "Main probe without reading with a liquid load: chamber sealed until the probes confirm the temperature or the wait expires"
   },
   "motivos_fase": {
+    "pre_tiempo_limite": "The jacket did not reach {pres_objetivo} in {minutos} min (jacket pressure: {pres})",
+    "pre_tiempo_limite_sostenimiento": "Preheating time limit ({minutos} min) during the hold: the wait was extended {segundos} s by communication losses with the I/O module",
+    "prv_sin_vacio": "Pulse {pulso}: the chamber did not drop to {pres_objetivo} in {minutos} min (chamber pressure: {pres})",
+    "prv_sin_presion_alta": "Pulse {pulso}: the chamber did not rise to {pres_objetivo} in {minutos} min with steam (chamber pressure: {pres})",
     "cal_tiempo_limite": "Heating time limit: the target was not reached in {minutos} min",
     "cal_tiempo_limite_sostenimiento": "Heating time limit ({minutos} min) during the hold: the stability window was extended {segundos} s by periods without I/O module data",
     "cal_no_sostuvo": "A stable condition could not be held within {minutos} min",
@@ -2260,17 +2281,17 @@
     "est_temp_baja": "Low temperature: {temp} < {temp_limite}",
     "est_pres_alta": "High pressure: {pres} > {pres_limite}",
     "est_pres_baja": "Low pressure: {pres} < {pres_limite}",
-    "est_timeout_f0": "F0 time limit: F0 not reached after {minutos} min (F0={f0}/{f0_objetivo} min)",
-    "est_aire": "Air or non-condensable gases: Tsat(P) {temp_sat} exceeds the Main sensor {temp} by {dt} K",
-    "est_aire_kpa": "Air or non-condensable gases: chamber pressure exceeds the saturation of the Main sensor {temp} by {exceso} kPa (maximum {limite} kPa; Tsat(P) {temp_sat})",
-    "est_sobrecalentado": "Superheated steam or probe failure: Main sensor {temp} exceeds Tsat(P) {temp_sat} by {dt} K",
+    "est_timeout_f0": "F0 not reached: after {minutos} min F0 reached {f0} of {f0_objetivo} min",
+    "est_aire": "Air or non-condensable gases: the saturation temperature for the chamber pressure ({temp_sat}) exceeds the Main probe ({temp}) by {dt} K",
+    "est_aire_kpa": "Air or non-condensable gases: the chamber pressure exceeds the saturated steam pressure at the Main probe temperature ({temp}) by {exceso} kPa; maximum {limite} kPa. Saturation temperature for the chamber pressure: {temp_sat}",
+    "est_sobrecalentado": "Superheated steam or probe failure: the Main probe ({temp}) exceeds the saturation temperature for the chamber pressure ({temp_sat}) by {dt} K",
     "est_excursion_referencia": "{sensor} out of band for more than {minutos} min",
     "ais_sostenida": "Chamber isolated due to overpressure for more than {minutos} min without dropping below the ceiling {pres_techo}",
     "ais_recurrente": "{cantidad} chamber overpressure isolations in {minutos} min",
     "est_tope_reinicios": "{sensor} out of band again after {reinicios} exposure restarts (maximum {maximo})",
-    "desc_tiempo_limite": "{etapa} time limit in mode {modo} (T={temp}, P={pres})",
+    "desc_tiempo_limite": "{etapa} time limit in mode {modo} (temperature {temp}, pressure {pres})",
     "sec_vacio_perdido": "Drying mode {modo}: vacuum lost ({pres} ≥ {pres_umbral})",
-    "sec_sin_vacio": "Drying mode {modo}: no real vacuum (the pressure did not drop below {pres_umbral} in time); check the vacuum pump",
+    "sec_sin_vacio": "Drying mode {modo}: the chamber did not reach vacuum (the pressure did not drop below {pres_umbral} in time)",
     "sec_termino_sin_vacio": "Drying mode {modo}: ended without reaching real vacuum",
     "sec_modo3_vacio_bajo": "Drying mode 3: the low vacuum pressure was not reached in time",
     "sec_modo3_aire_alto": "Drying mode 3: the high air pressure was not reached in time",

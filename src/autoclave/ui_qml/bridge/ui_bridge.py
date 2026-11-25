@@ -65,6 +65,20 @@ def estado_equipo(machine_state, listo) -> str:
     return "no_preparado"
 
 
+# 22-nov (pedido de Cristian): fases de un ciclo en curso, antes del resultado.
+# Lista blanca: COMPLETADO, FALLO_*, CANCELADO, SENSOR_AUSENTE, EMERGENCIA o una
+# fase desconocida no cuentan (falla cerrada: la fila NO ABRIR se muestra).
+FASES_CICLO_EN_CURSO = frozenset({"PRECALENTAMIENTO", "PRE_VACIO", "CALENTAMIENTO",
+                                  "ESTERILIZACION", "DESCOMPRESION", "SECADO"})
+
+
+def ciclo_en_curso(machine_state, fase_ciclo) -> bool:
+    """True solo en CICLO con una fase de proceso activa (sin resultado). Con
+    el ciclo en curso es obvio que la cámara no es segura: la fila NO ABRIR se
+    oculta. Solo presentación; /status.no_abrir y los bloqueos no cambian."""
+    return machine_state == "CICLO" and fase_ciclo in FASES_CICLO_EN_CURSO
+
+
 def prioridad_de(nivel) -> str:
     """Nivel desconocido -> "alta": ante la duda, la presentación más llamativa."""
     return _PRIORIDAD_POR_NIVEL.get(nivel, "alta")
@@ -387,6 +401,9 @@ class UiBridge(QObject):
             "modulo_es": self._ui.get_campo("estado_modulo_es", "desconectada"),
             "estado_seguro": self._ui.get_campo("estado_seguro", {}),
             "sin_bd": self._ui.get_campo("sin_base_de_datos", False),
+            # 22-nov: fila NO ABRIR oculta con el ciclo en curso (sin resultado)
+            "ciclo_en_curso": ciclo_en_curso(self._machine_state,
+                                             self._ui.get_campo("fase_ciclo", "")),
         }) if self._connected else self._seguridad_de({}), self.seguridadChanged)
         # Modo fábrica (D-13): franja mientras /status diga true. Sin conexión el
         # caché conserva el último valor recibido (la franja no desaparece por
@@ -400,8 +417,12 @@ class UiBridge(QObject):
                                                  self._machine_state),
                     self.inicioCicloVisibleChanged)
         # ALD: hora en que apareció cada fila sintética (solo informativa)
+        # 22-nov: con el ciclo en curso NO ABRIR no se muestra; su hora de
+        # aparición se estampa al reaparecer (resultado), no al iniciar
+        seg_visible = (dict(self._seguridad, no_abrir=False)
+                       if self._seguridad["ciclo_en_curso"] else self._seguridad)
         self._apariciones = detalle_aviso.actualizar_apariciones(
-            self._apariciones, detalle_aviso.claves_activas(self._seguridad, self._connected),
+            self._apariciones, detalle_aviso.claves_activas(seg_visible, self._connected),
             detalle_aviso.ahora_iso())
 
     @staticmethod
@@ -441,6 +462,8 @@ class UiBridge(QObject):
             "es_ack_confirma": es.get("ack_confirma_estado_seguro") is True,
             # T8: el backend vuelve a exigir la confirmación por ciclo
             "sin_bd": datos.get("sin_bd") is True,
+            # 22-nov: solo True estricto oculta la fila NO ABRIR
+            "ciclo_en_curso": datos.get("ciclo_en_curso") is True,
             # U4: falla cerrada, sin dato o valor desconocido = desconectada
             "modulo_es": modulo_es if modulo_es in _ESTADOS_MODULO_ES else "desconectada",
         }
@@ -519,6 +542,12 @@ class UiBridge(QObject):
         """ESS-04: NO ABRIR solo por un sensor sin lectura; la fila se oculta
         (la alarma del sensor dice «No abrir la puerta»)."""
         return self._seguridad.get("no_abrir_por_sensor", False)
+
+    @Property(bool, notify=seguridadChanged)
+    def cicloEnCurso(self) -> bool:
+        """22-nov: ciclo en curso sin resultado; la fila NO ABRIR se oculta.
+        False sin dato o sin conexión (la fila se muestra)."""
+        return self._seguridad.get("ciclo_en_curso", False)
 
     @Property(bool, notify=seguridadChanged)
     def estadoSeguroSilencioso(self) -> bool:

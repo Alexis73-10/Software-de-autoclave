@@ -476,3 +476,14 @@ ZOM-01..07 (informe `docs/informes/tanda34/R_informe.md`; riesgo HAZ-ZOM-01; REQ
 - **Restablecimiento:** a los 20 s (`restablecerZoomMs`) del último toque en el área de trazado, con transición de 300 ms InOutQuad.
 - **Lupa:** `lupaZoomGrafica` (zona 56 × 56 px, fondo `fondoTarjeta` al 85 %, `lupa.svg` con `IconoColor` y `graficaZoomIcono`; curvas < lupa < cursor) es el único indicador; tocarla restablece.
 - Ningún padre roba el gesto (revisado en Ciclo en curso, pantalla completa, DetalleCiclo y Reportes). Pendiente de banco: gesto con los táctiles reales de la estación.
+
+## Ajustes 22-nov: alarmas por causa y NO ABRIR en ciclo
+
+Pedidos de Cristian, sin revisión de seguridad ni banco; riesgo y trazabilidad sin actualizar (pendiente). Resumen para el operador en `docs/alarmas_y_notificaciones.txt`.
+
+- **NO ABRIR oculto con el ciclo en curso:** `ui_bridge.ciclo_en_curso(machine_state, fase_ciclo)` (True solo en CICLO con una fase de `FASES_CICLO_EN_CURSO`; falla cerrada) → `UiBridge.cicloEnCurso`; `SeccionEstadoSeguro.noAbrir` lo excluye y la hora de aparición se estampa al reaparecer. Vuelve con el resultado (espera de entrega, protocolo de fallo, secado tras fallo, ESP-01/02). Solo presentación: `/status.no_abrir`, puertas, compuerta de entrega y apertura automática sin cambio. Prueba: `tests/test_no_abrir_oculto_en_ciclo.py`.
+- **Acción por causa (CIC-01..06):** `alarmas_i18n._campo_accion` usa `alarmas.<código>.accion_<código del motivo de fase>` si existe en es (y `accion()` la devuelve en español); sin esa entrada, la acción del catálogo. Entradas en es/en para precalentamiento, prevacío, calentamiento, esterilización (temp/pres alta y baja, F0) y secado. El catálogo de seguridad no cambia.
+- **Motivos nuevos:** `pre_tiempo_limite`, `pre_tiempo_limite_sostenimiento` (PRECALENTAMIENTO), `prv_sin_vacio`, `prv_sin_presion_alta` (timeouts de presión baja y alta del prevacío, con pulso «A 2/3», presión buscada y medida). Antes esas fases abortaban sin motivo («el motivo detallado aún no se registra»).
+- **Textos sin nombres técnicos:** `est_aire`, `est_aire_kpa`, `est_sobrecalentado` (sin «Tsat(P)»), `est_timeout_f0` (sin «ESTERILIZACION_TIMEOUT_F0»), `desc_tiempo_limite` (sin «T=/P=») y `sec_sin_vacio`, es/en.
+- **CIC-09 y SEN-11 al salir de CICLO:** `StateMachine._resolver_avisos_del_ciclo()` los resuelve (todas las sondas) con COMPLETADO, FALLO o CANCELADO; antes nada los resolvía. La observación de SEN-11 sigue en ticket, PDF e historial.
+- Pruebas: `tests/test_motivos_y_acciones_por_causa.py`.

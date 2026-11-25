@@ -15,6 +15,7 @@
 import time
 import logging
 from .base_fase import BaseFase, FaseResult
+from autoclave.core.runtime import motivos_fase
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +71,15 @@ class PrecalentamientoFase(BaseFase):
                     "Precalentamiento: TIMEOUT — no se alcanzó %.1f kPa en %.0f min",
                     presion_obj, timeout_seg / 60
                 )
+            # 22-nov: motivo con causa (texto y acción propios en CIC-01)
+            if self._timer_sostenimiento is not None and self.ventana_pausada_s() > 0:
+                self.estado.motivo_fallo = motivos_fase.motivo(
+                    "pre_tiempo_limite_sostenimiento", minutos=f"{timeout_seg / 60:g}",
+                    segundos=f"{self.ventana_pausada_s():.0f}")
+            else:
+                self.estado.motivo_fallo = motivos_fase.motivo(
+                    "pre_tiempo_limite", minutos=f"{timeout_seg / 60:g}",
+                    pres_objetivo=presion_obj, pres=self._pres_chaqueta())
             self.set_do.vapor_chaqueta_off()
             self.estado.fase_en_sostenimiento = False
             return FaseResult.FALLO

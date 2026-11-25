@@ -78,7 +78,7 @@ def test_motivo_de_descompresion_con_etapa_y_sin_lectura():
                             modo=4, temp=None, pres=250.0)
     assert "Tiempo límite de enfriamiento del modo 4" in m
     en = motivos_fase.texto_desde_valores(motivos_fase.a_valores(m), "en")
-    assert en.startswith("Cooling time limit in mode 4") and "T=—" in en
+    assert en.startswith("Cooling time limit in mode 4") and "temperature —" in en
     assert not _ESPANOL.search(en), en
 
 

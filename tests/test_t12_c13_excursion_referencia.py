@@ -116,7 +116,7 @@ def test_reinicios_repetidos_con_f0_terminan_en_el_timeout_de_f0(monkeypatch):
             if r != FaseResult.EN_CURSO:
                 break
     assert resultado == FaseResult.FALLO
-    assert "TIMEOUT_F0" in estado.motivo_fallo
+    assert "F0 no alcanzado" in estado.motivo_fallo
 
 
 def test_sin_retorno_en_el_timeout_falla_con_cic14(monkeypatch):

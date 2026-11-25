@@ -42,6 +42,7 @@
 import time
 import logging
 from .base_fase import BaseFase, FaseResult
+from autoclave.core.runtime import motivos_fase
 from autoclave.core.managers.catalogo_parametros import (
     PRESION_INICIO_VACIO_DEFECTO, TIMEOUT_DESCOMPRESION_DEFECTO)
 from autoclave.state_machine.alarms.catalogo import CIC_20
@@ -170,6 +171,12 @@ class PrevacioFase(BaseFase):
                     tipo.upper(), self._pulso_actual
                 )
                 self._apagar_vacio()
+                # 22-nov: causa propia (acción: bomba, agua de sello, válvula de vacío)
+                self.estado.motivo_fallo = motivos_fase.motivo(
+                    "prv_sin_vacio", pulso=self._etiqueta_pulso(tipo),
+                    minutos=f"{float(self.cycle.get_param('prevacio', 'timeout_bajo') or 10):g}",
+                    pres_objetivo=self.cycle.get_param("prevacio", f"presion_baja_pulso_{tipo}") or 15,
+                    pres=pres)
                 return FaseResult.FALLO
 
             presion_baja = self.cycle.get_param("prevacio", f"presion_baja_pulso_{tipo}") or 15
@@ -219,6 +226,13 @@ class PrevacioFase(BaseFase):
                 )
                 self.set_do.vapor_camara_off()
                 self.set_do.descompresion_lenta_off()
+                # 22-nov: causa propia (acción: suministro de vapor y su válvula,
+                # no la bomba de vacío)
+                self.estado.motivo_fallo = motivos_fase.motivo(
+                    "prv_sin_presion_alta", pulso=self._etiqueta_pulso(tipo),
+                    minutos=f"{float(self.cycle.get_param('prevacio', 'timeout_alto') or 10):g}",
+                    pres_objetivo=self.cycle.get_param("prevacio", f"presion_alta_pulso_{tipo}") or 180,
+                    pres=pres)
                 return FaseResult.FALLO
 
             presion_alta = self.cycle.get_param("prevacio", f"presion_alta_pulso_{tipo}") or 180
@@ -308,6 +322,10 @@ class PrevacioFase(BaseFase):
         if isinstance(valor, bool) or not isinstance(valor, (int, float)) or valor != valor:
             return float(TIMEOUT_DESCOMPRESION_DEFECTO)
         return float(min(max(valor, 1), 30))
+
+    def _etiqueta_pulso(self, tipo: str) -> str:
+        """«A 2/3»: tipo de pulso, número y total (mismo formato que CIC-20)."""
+        return f"{tipo.upper()} {self._pulso_actual}/{self._conteo_tipo}"
 
     def _fallo_descompresion(self, tipo: str, atm: float, margen: float) -> FaseResult:
         """A12: vence timeout_descompresion. Apaga el escape rápido (las
