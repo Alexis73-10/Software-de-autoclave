@@ -138,6 +138,11 @@ def avisos_qml(puerta: int) -> str:
     return _op("avisos_qml", puerta=puerta)
 
 
+@servidor.tool(description="Accesibilidad: ítems interactivos visibles sin rol o nombre.")
+def cobertura(puerta: int) -> str:
+    return _op("cobertura", puerta=puerta)
+
+
 @servidor.tool(description="Campos principales de GET /status del backend.")
 def backend_status(completo: bool = False) -> str:
     return _op("backend_status", completo=completo)

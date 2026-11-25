@@ -102,6 +102,7 @@ SCRIPT = textwrap.dedent(r'''
     out["esperar_si"] = at("esperar", objectName="boton", tope=1)
     out["esperar_no"] = at("esperar", objectName="efimero", tope=0.5)
     out["captura"] = at("captura")
+    out["cobertura"] = at("cobertura")
     # TCP: un cliente en otro hilo mientras la GUI atiende
     res = {}
     def cliente():
@@ -223,6 +224,13 @@ def test_esperar_y_captura(r):
     assert r["esperar_si"]["r"]["cumplida"] is True
     assert r["esperar_no"]["r"]["cumplida"] is False      # el efímero ya no está
     assert Path(r["captura"]["r"]["archivo"]).exists()
+
+
+def test_cobertura(r):
+    c = r["cobertura"]["r"]
+    assert c["interactivos"] >= 6 and 0 < c["cobertura"] < 1
+    assert not any(f.get("ctx") == "boton" for f in c["faltan"])     # boton tiene rol y nombre
+    assert any(f.get("ctx") == "botonApagarEquipo" for f in c["faltan"])
 
 
 def test_tcp(r):

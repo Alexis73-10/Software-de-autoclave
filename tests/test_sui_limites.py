@@ -171,7 +171,8 @@ def test_l2_operaciones_de_la_sonda_son_las_de_sui04():
     from tools.sonda_ui.sonda import Sonda
     ops = sorted(n[3:] for n in dir(Sonda) if n.startswith("op_"))
     assert ops == sorted(["ping", "ventanas", "instantanea", "buscar", "leer", "tocar", "tocar_en",
-                          "arrastrar", "dos_dedos", "teclear", "esperar", "captura", "avisos_qml"])
+                          "arrastrar", "dos_dedos", "teclear", "esperar", "captura", "avisos_qml",
+                          "cobertura"])
 
 
 # ── SUI-L6: fuera del producto ──────────────────────────────────────────────

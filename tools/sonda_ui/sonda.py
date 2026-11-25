@@ -661,6 +661,17 @@ class Sonda(QObject):
             raise ErrorSonda("captura_fallida", str(archivo))
         return {"archivo": str(archivo)}
 
+    def op_cobertura(self, maximo=40):
+        """SUI-A3: ítems visibles que aceptan toques sin rol o sin nombre
+        accesible (propio o de su padre/abuelo, como la instantánea)."""
+        r = self.op_instantanea(tope=2000)
+        faltan = [{k: n[k] for k in ("ref", "t", "on", "ctx", "tx", "r") if k in n}
+                  for n in r["nodos"] if not (n.get("rol") and n.get("nom"))]
+        total = r["n"]
+        return {"interactivos": total, "sin_rol_o_nombre": len(faltan),
+                "cobertura": round(1 - len(faltan) / total, 3) if total else 1.0,
+                "faltan": faltan[:int(maximo)]}
+
     def op_avisos_qml(self, limpiar=True, maximo=50):
         lista = list(self.avisos)
         if limpiar:

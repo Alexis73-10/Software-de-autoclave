@@ -22,7 +22,7 @@ from tools.sonda_ui import limites
 URL_BACKEND = "http://127.0.0.1:8000"
 OPS_SESION = ("sesion_estado", "backend_status", "m31")
 OPS_SONDA = ("ping", "ventanas", "instantanea", "buscar", "leer", "tocar", "tocar_en", "arrastrar",
-             "dos_dedos", "teclear", "esperar", "captura", "avisos_qml")
+             "dos_dedos", "teclear", "esperar", "captura", "avisos_qml", "cobertura")
 CAMPOS_STATUS = ("machine_state", "fase_ciclo", "doors", "test_mode_active", "modo_fabrica",
                  "datos_vigentes", "listo_para_ciclo", "no_abrir", "vaciado_chaqueta")
 ESPERA_TCP_S = 130.0

@@ -19,7 +19,7 @@ def test_mcp_herramientas():
     nombres = {t.name for t in asyncio.run(mcp_server.servidor.list_tools())}
     assert nombres == {"sesion_iniciar", "sesion_detener", "sesion_estado", "ventanas", "instantanea",
                        "buscar", "leer", "tocar", "tocar_en", "arrastrar", "dos_dedos", "teclear",
-                       "esperar", "captura", "avisos_qml", "backend_status", "m31"}
+                       "esperar", "captura", "avisos_qml", "backend_status", "m31", "cobertura"}
 
 
 def test_mcp_sin_sesion_responde_error():
