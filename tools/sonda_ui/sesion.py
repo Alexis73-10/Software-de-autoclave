@@ -62,7 +62,19 @@ def _entorno():
            "AUTOCLAVE_REINICIO_PC": "0", "PYTHONIOENCODING": "utf-8"}
     env.pop("AUTOCLAVE_BACKEND_URL", None)
     env.pop("QT_SCALE_FACTOR", None)
+    # nunca apagar Windows desde la sesión, aunque el shell lo tenga activado
+    env.pop("AUTOCLAVE_APAGADO_REAL", None)
     return env
+
+
+PUERTO_BACKEND = 8000
+
+
+def _puertos_ocupados():
+    """SUI-L1 (revisión F, hallazgo 1): la sesión solo opera un backend que
+    ella misma lanzó; si algo ya escucha en sus puertos, se niega."""
+    puertos = [PUERTO_BACKEND, PUERTO_MODBUS, *limites.PUERTOS.values()]
+    return [p for p in puertos if procesos.escuchando(p)]
 
 
 # ── iniciar / estado / detener ──────────────────────────────────────────────
@@ -77,6 +89,11 @@ def iniciar(a) -> int:
     if previa and procesos.vivo((previa.get("pids") or {}).get("supervisor")):
         _emitir({"ok": False, "error": "sesion_activa", "estado": despachador.estado_sesion(RAIZ, previa)})
         return 1
+    ocupados = _puertos_ocupados()
+    if ocupados:
+        _emitir({"ok": False, "error": "puertos_ocupados", "detalle":
+                 f"ya escucha algo en {ocupados}: la sonda no opera un backend que no lanzó"})
+        return 2
     from tools.sonda_ui import preparar_datos
     preparado = preparar_datos.preparar(RAIZ)
     marca = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -218,6 +235,15 @@ def supervisar() -> int:
     sesion = limites.leer_sesion(RAIZ)
     if not sesion:
         return 2
+    try:
+        limites.verificar(RAIZ, modbus=False)
+        ocupados = _puertos_ocupados()
+        if ocupados:
+            raise limites.SondaRechazada(f"puertos ocupados {ocupados}")
+    except limites.SondaRechazada as ex:
+        sesion["estado"], sesion["error"] = "error", str(ex)
+        _guardar(sesion)
+        return 2
     bit = Path(sesion["bitacora"])
     env = _entorno()
     detener_marca = limites.carpeta_sesion(RAIZ) / "detener"
@@ -252,6 +278,11 @@ def supervisar() -> int:
                 time.sleep(1.0)
         if not listo:
             fallar("el backend simulado no respondió /arranque")
+            return 1
+        # el que responde en 8000 debe ser el backend lanzado aquí
+        duenos = procesos.escuchando(PUERTO_BACKEND)
+        if not duenos or not all(procesos.es_descendiente(p, hijos["backend"].pid) for p in duenos):
+            fallar(f"el puerto {PUERTO_BACKEND} no es del backend de la sesión (pids {sorted(duenos)})")
             return 1
         limites.verificar(RAIZ, modbus=True)      # SUI-L1 con el archivo ya reescrito
         a = sesion

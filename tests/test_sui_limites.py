@@ -90,6 +90,46 @@ def test_l4_sonda_solo_en_loopback():
             Sonda(1, None, "t", 0, host=host)
 
 
+def test_l1_submodulo_no_es_worktree(tmp_path):
+    (tmp_path / ".git").write_text("gitdir: ../.git/modules/sub\n", encoding="utf-8")
+    assert not limites.es_worktree(tmp_path)
+    (tmp_path / ".git").write_text("gitdir: C:/repo/.git/worktrees/w\n", encoding="utf-8")
+    assert limites.es_worktree(tmp_path)
+
+
+def test_l1_sesion_se_niega_con_puertos_ocupados(monkeypatch):
+    """Revisión F, hallazgo 1: con algo escuchando en 8000 (otro backend) la
+    sesión no arranca: nunca opera un backend que no lanzó."""
+    from tools.sonda_ui import procesos, sesion
+    monkeypatch.setattr(procesos, "escuchando", lambda p: {1234} if p == 8000 else set())
+    assert sesion._puertos_ocupados() == [8000]
+    monkeypatch.setattr(procesos, "escuchando", lambda p: set())
+    assert sesion._puertos_ocupados() == []
+
+
+def test_l1_entorno_sin_apagado_real(monkeypatch):
+    from tools.sonda_ui import sesion
+    monkeypatch.setenv("AUTOCLAVE_APAGADO_REAL", "1")
+    monkeypatch.setenv("AUTOCLAVE_BACKEND_URL", "http://192.168.3.7:8000")
+    env = sesion._entorno()
+    assert "AUTOCLAVE_APAGADO_REAL" not in env and "AUTOCLAVE_BACKEND_URL" not in env
+    assert env["AUTOCLAVE_REINICIO_PC"] == "0"
+
+
+@pytest.mark.parametrize("texto", ["Red del módulo", "Fecha y hora", "Instalación", "Shut down",
+                                   "Restore", "Backup", "Print ticket", "Enviar correo de prueba",
+                                   "Impresora", "Cierre de fábrica", "botonApagarEquipo",
+                                   "Liberación del equipo", "Restaurar fábrica"])
+def test_l3_prohibidos_normalizados(texto):
+    assert arbol.termino_prohibido(texto)
+
+
+@pytest.mark.parametrize("texto", ["Iniciar sesión", "INICIAR", "CANCELAR CICLO", "CONFIRMAR",
+                                   "Carga del ciclo", "Listo", "Instrumental 134°C", "Aceptar"])
+def test_l3_controles_del_recorrido_no_prohibidos(texto):
+    assert arbol.termino_prohibido(texto) is None
+
+
 def test_token():
     t = limites.nuevo_token()
     assert len(t) == 32 and limites.token_valido(t, t)
@@ -109,7 +149,13 @@ def test_l3_prohibidos():
 
 # ── SUI-L2 por AST ──────────────────────────────────────────────────────────
 
-MODULOS_OPERACION = ("sonda.py", "arbol.py", "despachador.py", "cli.py", "mcp_server.py")
+MODULOS_OPERACION = ("sonda.py", "arbol.py", "despachador.py", "cli.py", "mcp_server.py",
+                     "lanzador.py")
+# lanzador.py corre dentro del proceso de la UI: coloca la ventana en el lienzo
+# lógico (setGeometry en `mostrar`, heredado del arnés RV) y reemplaza
+# QWindow.showFullScreen y QGuiApplication.exec para montar la sonda; nada de
+# eso es una operación de la sonda ni cambia el estado de la interfaz
+PERMITIDOS_LANZADOR = {"setGeometry", "QWindow.showFullScreen", "QGuiApplication.exec"}
 # escrituras permitidas: archivos y socket propios (bitácora, respuesta)
 ESCRITURA_PERMITIDA = {"f", "wfile"}
 LLAMADAS_PROHIBIDAS = {"setattr", "eval", "exec", "delattr"}
@@ -126,10 +172,25 @@ def _receptor(nodo):
     return ""
 
 
-def _infracciones(ruta):
+def _infracciones(ruta, permitidos=frozenset()):
     arbol_ast = ast.parse(ruta.read_text(encoding="utf-8"))
     malas = []
     for nodo in ast.walk(arbol_ast):
+        # asignación a un atributo de otro objeto (it.x = ...); `self.` es de la sonda
+        if isinstance(nodo, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+            destinos = nodo.targets if isinstance(nodo, ast.Assign) else [nodo.target]
+            for d in destinos:
+                if isinstance(d, ast.Attribute) and not (isinstance(d.value, ast.Name)
+                                                         and d.value.id == "self"):
+                    nombre = f"{getattr(d.value, 'id', '?')}.{d.attr}"
+                    if nombre not in permitidos:
+                        malas.append(f"{ruta.name}:{nodo.lineno} asigna {nombre}")
+        # getattr(x, "setAlgo") / getattr(x, "invokeMethod")
+        if isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Name) and nodo.func.id == "getattr":
+            if len(nodo.args) > 1 and isinstance(nodo.args[1], ast.Constant) and isinstance(nodo.args[1].value, str):
+                n = nodo.args[1].value
+                if re.match(r"^set[A-Z]", n) or n in METODOS_PROHIBIDOS:
+                    malas.append(f"{ruta.name}:{nodo.lineno} getattr {n}")
         if isinstance(nodo, ast.Call):
             if isinstance(nodo.func, ast.Name) and nodo.func.id in LLAMADAS_PROHIBIDAS:
                 malas.append(f"{ruta.name}:{nodo.lineno} {nodo.func.id}()")
@@ -137,6 +198,8 @@ def _infracciones(ruta):
                 nombre = nodo.func.attr
                 rec = _receptor(nodo)
                 if re.match(r"^set[A-Z]", nombre):
+                    if nombre in permitidos:
+                        continue
                     malas.append(f"{ruta.name}:{nodo.lineno} .{nombre}()")
                 elif nombre in METODOS_PROHIBIDOS:
                     if nombre == "write" and rec in ESCRITURA_PERMITIDA:
@@ -156,15 +219,18 @@ def test_l2_sin_escritura_de_propiedades_ni_invocacion(modulo):
     ruta = SONDA / modulo
     if not ruta.exists():
         pytest.skip(f"{modulo} aún no existe")
-    assert _infracciones(ruta) == []
+    permitidos = PERMITIDOS_LANZADOR if modulo == "lanzador.py" else frozenset()
+    assert _infracciones(ruta, permitidos) == []
 
 
 def test_l2_el_detector_ve_las_infracciones(tmp_path):
     f = tmp_path / "malo.py"
     f.write_text("it.setProperty('x', 1)\nQQmlProperty(it, 'x').write(2)\n"
-                 "QMetaObject.invokeMethod(it, 'abrir')\nsetattr(it, 'x', 3)\nit.setVisible(False)\n",
-                 encoding="utf-8")
-    assert len(_infracciones(f)) >= 5
+                 "QMetaObject.invokeMethod(it, 'abrir')\nsetattr(it, 'x', 3)\nit.setVisible(False)\n"
+                 "it.visible = False\ngetattr(it, 'setProperty')('x', 1)\n", encoding="utf-8")
+    malas = _infracciones(f)
+    assert len(malas) >= 7
+    assert any("asigna it.visible" in m for m in malas) and any("getattr setProperty" in m for m in malas)
 
 
 def test_l2_operaciones_de_la_sonda_son_las_de_sui04():

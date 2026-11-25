@@ -38,6 +38,25 @@ def terminar(pid, espera_s=10.0) -> None:
             pass
 
 
+def escuchando(puerto):
+    """PIDs que escuchan en el puerto TCP (cualquier dirección local)."""
+    pids = set()
+    for c in psutil.net_connections(kind="tcp"):
+        if c.status == psutil.CONN_LISTEN and c.laddr and c.laddr.port == int(puerto):
+            pids.add(c.pid)
+    return pids
+
+
+def es_descendiente(pid, raiz_pid) -> bool:
+    """pid es raiz_pid o uno de sus descendientes."""
+    try:
+        if int(pid) == int(raiz_pid):
+            return True
+        return any(h.pid == int(pid) for h in psutil.Process(int(raiz_pid)).children(recursive=True))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def lanzar(cmd, cwd, env, salida, desprendido=False):
     """Popen con la salida a un archivo; `desprendido` lo separa de la consola
     que lo lanzó (el supervisor sigue vivo al cerrar la terminal)."""

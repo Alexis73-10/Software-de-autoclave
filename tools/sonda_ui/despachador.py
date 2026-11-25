@@ -37,7 +37,8 @@ def _error(pid, codigo, detalle=""):
 
 def _anotar(raiz, sesion, entrada):
     carpeta = (sesion or {}).get("bitacora")
-    if not carpeta:
+    # solo en la sesión abierta: una sesión cerrada conserva su bitácora tal cual
+    if not carpeta or (sesion or {}).get("estado") not in ("lista", "iniciando"):
         return
     try:
         ruta = Path(carpeta) / "sesion.jsonl"
@@ -78,6 +79,7 @@ def _status(campos=None, completo=False):
 
 
 def _m31(raiz, tipo, canal, valor=None, kpa=None, celsius=None, espera_s=5.0):
+    espera_s = max(0.5, min(float(espera_s), limites.TOPE_ESPERA_S))
     """Mando del M31 simulado: di (DI 01-16, bool), ai (AI 01-16, µA o `kpa`
     con 4-20 mA = 0-400 kPa) o rtd (RTD 01-06, décimas o `celsius`)."""
     canal = int(canal)
@@ -176,6 +178,8 @@ def despachar(pet, raiz=limites.RAIZ, origen="tcp"):
     try:
         limites.verificar(raiz, modbus=op != "sesion_estado")
     except limites.SondaRechazada as ex:
+        _anotar(raiz, sesion, {"origen": origen, "op": op, "ok": False, "error": "rechazada",
+                               "detalle": str(ex)})
         return _error(pid, "rechazada", str(ex))
     local = op in ("backend_status", "m31") or (op == "esperar" and "campo" in args)
     t0 = time.monotonic()

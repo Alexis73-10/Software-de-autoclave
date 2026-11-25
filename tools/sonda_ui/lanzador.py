@@ -55,6 +55,7 @@ def main(argv=None) -> int:
         return 2
     # SUI-L3: nunca reiniciar el PC desde la UI
     os.environ["AUTOCLAVE_REINICIO_PC"] = "0"
+    os.environ.pop("AUTOCLAVE_APAGADO_REAL", None)
     if a.visible:
         os.environ.pop("QT_QPA_PLATFORM", None)
         os.environ["QT_SCALE_FACTOR"] = f"{a.escala:g}"

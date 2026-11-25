@@ -25,8 +25,16 @@ class SondaRechazada(RuntimeError):
 
 
 def es_worktree(raiz: Path = RAIZ) -> bool:
-    """En un worktree de git, `.git` es un archivo (gitdir: ...), no una carpeta."""
-    return (raiz / ".git").is_file()
+    """En un worktree de git, `.git` es un archivo «gitdir: <común>/worktrees/<n>»
+    (un submódulo también tiene `.git` archivo, pero apunta a .git/modules/)."""
+    git = raiz / ".git"
+    if not git.is_file():
+        return False
+    try:
+        texto = git.read_text(encoding="utf-8").strip().replace(chr(92), "/")
+    except Exception:  # noqa: BLE001
+        return False
+    return texto.startswith("gitdir:") and "/worktrees/" in texto
 
 
 def raiz_principal(raiz: Path = RAIZ) -> Path:

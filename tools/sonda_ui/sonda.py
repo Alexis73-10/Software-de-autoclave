@@ -213,7 +213,11 @@ class Sonda(QObject):
                 resp = {"id": pid, "ok": False, "error": "argumentos", "detalle": str(ex)[:200]}
             except Exception as ex:  # noqa: BLE001
                 resp = {"id": pid, "ok": False, "error": "excepcion", "detalle": repr(ex)[:300]}
-        if op not in ("ping", "instantanea", "buscar", "leer", "ventanas", "avisos_qml"):
+        if op not in ("ping", "instantanea", "buscar", "leer", "ventanas", "avisos_qml", "cobertura"):
+            if op == "teclear" and isinstance(args, dict):
+                # revisión F (hallazgo 7): el texto tecleado puede ser una
+                # contraseña; en la bitácora solo queda su largo
+                args = {**args, "texto": "*" * len(str(args.get("texto", "")))}
             self._anotar({"op": op, "args": args, "ok": resp["ok"], "ms": int((time.monotonic() - t0) * 1000),
                           "r": resp.get("r") if resp["ok"] else None, "error": resp.get("error"),
                           "detalle": resp.get("detalle")})
@@ -335,18 +339,21 @@ class Sonda(QObject):
 
     def _prohibido(self, *items):
         """SUI-L3: objectName, texto o nombre accesible del ítem o de sus 3
-        ancestros contiene un término de arbol.PROHIBIDOS."""
-        terminos = [p.lower() for p in arbol.PROHIBIDOS]
+        ancestros, o el texto de su unidad (descendientes), contiene un
+        término de arbol.PROHIBIDOS_SONDA (sin tildes, espacios ni guiones
+        bajos; también en inglés)."""
         for it in items:
+            if it is None:
+                continue
             x, nivel = it, 0
             while x is not None and nivel <= 3:
                 for valor in (x.objectName(), x.property("text"), _accesible(x, "name")):
-                    if isinstance(valor, str) and valor:
-                        v = valor.lower()
-                        for t in terminos:
-                            if t in v:
-                                return f"{NO_ACCIONADO}: {valor}"
+                    if isinstance(valor, str) and valor and arbol.termino_prohibido(valor):
+                        return f"{NO_ACCIONADO}: {valor}"
                 x, nivel = x.parentItem(), nivel + 1
+            unidad = self._texto_unidad(it)
+            if unidad and arbol.termino_prohibido(unidad):
+                return f"{NO_ACCIONADO}: {_texto_corto(unidad)}"
         return None
 
     def _nodo(self, it, receptores=None, con_ruta=False):
@@ -602,6 +609,16 @@ class Sonda(QObject):
         b0 = (cx + u[0] * s0, cy + u[1] * s0)
         a1 = (cx - u[0] * s1 + float(dx), cy - u[1] * s1 + float(dy))
         b1 = (cx + u[0] * s1 + float(dx), cy + u[1] * s1 + float(dy))
+        # revisión F (hallazgo 2): cada dedo apoya o suelta en un punto que
+        # puede ser otro control (un toque sintetizado): los cuatro deben
+        # estar en la ventana y ninguno sobre un control prohibido
+        a, h = self._dim()
+        for px, py in (a0, b0, a1, b1):
+            if not (0 <= px <= a and 0 <= py <= h):
+                raise ErrorSonda("fuera_de_ventana", f"({round(px)},{round(py)})")
+            motivo = self._prohibido(self._receptor(px, py))
+            if motivo:
+                raise ErrorSonda("prohibido", motivo)
         arbol.pellizcar(self.v, a0, b0, a1, b1, pasos=max(2, min(int(pasos), 100)))
         r = {"a": [[round(v) for v in a0], [round(v) for v in a1]],
              "b": [[round(v) for v in b0], [round(v) for v in b1]], "via": via}

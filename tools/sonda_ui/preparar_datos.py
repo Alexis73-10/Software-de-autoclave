@@ -51,8 +51,7 @@ def _escribir(ruta: Path, raiz: Path, datos) -> None:
 
 
 def preparar(raiz: Path = RAIZ, principal: Path | None = None) -> dict:
-    if not limites.es_worktree(raiz):
-        raise limites.SondaRechazada(f"no es un worktree: {raiz}")
+    limites.verificar(raiz, modbus=False)      # worktree, sin frozen, URL local
     principal = principal or limites.raiz_principal(raiz)
     if principal.resolve() == raiz.resolve():
         raise limites.SondaRechazada("el repositorio principal y el worktree coinciden")

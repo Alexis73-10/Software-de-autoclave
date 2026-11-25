@@ -10,6 +10,8 @@
 # tests/test_sui_limites.py por AST). Herramienta de desarrollo: nada de src/
 # la importa.
 
+import unicodedata
+
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtTest import QTest
 
@@ -20,6 +22,32 @@ PROHIBIDOS_RV = ("apagar", "reiniciar", "restaurar", "configurarModulo", "redMod
 # SUI-L3: la sonda suma impresión y cierre de fábrica
 PROHIBIDOS = PROHIBIDOS_RV + ("imprimir", "impresion", "reimprimir", "cierreFabrica",
                               "cerrarFabrica", "liberacion")
+# revisión F (hallazgos 3 y 4): la sonda compara sin tildes, espacios ni
+# guiones bajos, también en inglés, y cubre lo que reactiva el correo o la
+# impresora (preparar_datos los deja apagados)
+PROHIBIDOS_SONDA = PROHIBIDOS + (
+    "correo", "destinatario", "impresora", "reddelmodulo", "fechayhora", "cierredefabrica",
+    "shutdown", "poweroff", "restart", "reboot", "restore", "backup", "install",
+    "factory", "network", "email", "print", "datetime")
+
+
+def normalizar(texto):
+    """Minúsculas, sin tildes y solo letras y dígitos («Red del módulo» ->
+    «reddelmodulo»)."""
+    t = unicodedata.normalize("NFKD", str(texto))
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    return "".join(c for c in t.lower() if c.isalnum())
+
+
+def termino_prohibido(texto):
+    """Término de PROHIBIDOS_SONDA contenido en el texto normalizado, o None."""
+    v = normalizar(texto)
+    if not v:
+        return None
+    for t in PROHIBIDOS_SONDA:
+        if normalizar(t) in v:
+            return t
+    return None
 
 
 def items(raiz):

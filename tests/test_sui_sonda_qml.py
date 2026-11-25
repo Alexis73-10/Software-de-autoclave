@@ -95,6 +95,11 @@ SCRIPT = textwrap.dedent(r'''
     out["arrastreX"] = w.property("arrastreX")
     out["dos_dedos"] = at("dos_dedos", objectName="pinza", sep0=60, sep1=200, eje="x")
     out["maxDedos"] = w.property("maxDedos")
+    # un dedo que termina sobre botonApagarEquipo (150..270, 10..60)
+    out["dos_dedos_prohibido"] = at("dos_dedos", objectName="pinza", sep0=60, sep1=60, eje="x",
+                                    dx=-230, dy=-265)
+    out["dos_dedos_fuera"] = at("dos_dedos", objectName="pinza", sep0=60, sep1=2000, eje="x")
+    out["apagados_tras_pinza"] = w.property("apagados")
     out["teclear"] = at("teclear", texto="abc")
     out["token_malo"] = at("ping", token="otro")
     out["desconocida"] = at("fijar", objectName="boton")
@@ -210,6 +215,17 @@ def test_arrastre_y_dos_dedos(r):
 
 def test_teclear_sin_teclado(r):
     assert r["teclear"]["error"] == "sin_teclado"
+
+
+def test_dos_dedos_revisa_los_cuatro_puntos(r):
+    assert r["dos_dedos_prohibido"]["error"] == "prohibido"
+    assert r["dos_dedos_fuera"]["error"] == "fuera_de_ventana"
+    assert r["apagados_tras_pinza"] == 0
+
+
+def test_teclear_no_queda_en_la_bitacora(r):
+    t = [e for e in r["bitacora"] if e["op"] == "teclear"]
+    assert t and all(e["args"]["texto"] == "***" for e in t)
 
 
 def test_token_invalido_y_operacion_desconocida(r):
