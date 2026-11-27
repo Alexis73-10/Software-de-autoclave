@@ -9,6 +9,56 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.6 — 2026-11-26
+
+- Etiqueta: `v1.0.0-beta.6` (commit `chore(ver): 1.0.0-beta.6`, sobre `648369d`)
+- AppVerNum: `1.0.0.2006`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.6_2026-11-26/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.5`:
+  - 648369d7 docs: autoría de Cristian Cubides (AUTORES.md, README.md, __author__, referencias)
+  - 0cdfb321 docs(sonda_ui): CERRADO.txt
+  - f105cc4c docs(sonda_ui): etapa K, informe final, CLAUDE.md, riesgos y trazabilidad
+  - fbb09f5a fix(sonda_ui): correcciones de la revisión F (SUI-L1..L5)
+  - eb2c6be4 docs(sonda_ui): etapa E, verificación en vivo y correcciones de accesibilidad
+  - b0642404 fix(sonda_ui): una MouseArea con enabled false no recibe el toque
+  - 85ab749e feat(ui): etapa D de sonda_ui, rol y nombre accesibles (SUI-A1..A4)
+  - 0607f58b feat(sonda_ui): operación cobertura (ítems interactivos sin rol o nombre, SUI-A3)
+  - 652ad679 feat(sonda_ui): etapa C, servidor MCP, .mcp.json y skill
+  - d90d735e feat(sonda_ui): etapa B, sonda, sesión, CLI y buzón
+  - d1b7338d docs(sonda_ui): etapa A, diseño de la sonda de interacción
+  - 2cf5c314 docs(cierre_limpieza): CERRADO.txt
+  - 27712eeb docs(cierre_limpieza): respaldos, informe final y estados de rama en CLAUDE.md
+  - 07ef8b5d test(t27): exceptuar docs/respaldos/ en la búsqueda de rastros del ESP32
+  - 851e606e docs: resumen de alarmas para el operador, planes y prompts sueltos (22-25 nov)
+  - f2a32ed9 feat(ajustes-22nov): alarmas con acción por causa y NO ABRIR oculto en ciclo
+  - 5558e09a FOF: cierre del trabajo
+  - 0ce4b444 FOF etapa E: informe final, CLAUDE.md y resultado de la suite
+  - 5b7acb72 FOF etapa D: capturas con fuentes reales y hallazgos
+  - 0ee07069 FOF etapa C: revisión inválida con fuentes faltantes
+  - c11499cb FOF etapa B: fuentes del sistema en offscreen
+  - 89a0f472 FOF etapa A: diagnóstico de fuentes en offscreen
+  - a977f51f docs(fab): decisiones urgentes cerradas por delegación de Cristian
+  - b095178b docs(fab): resultado de la suite completa en el informe final
+  - f938b6f2 docs(fab): Etapa 6: riesgos, trazabilidad, aceptación, banco, CLAUDE.md e informe final
+  - 0953f8ae docs(fab): estado de las correcciones SAF
+  - 0a31e948 fix(fab): correcciones de la revisión de seguridad SAF-01..08
+  - b1c04819 docs(fab): revisión de seguridad independiente de la rama
+  - 3ac53ce9 docs(fab): Etapa 5 hecha: informe y estado del modo fábrica
+  - 7a3bf749 feat(fab): Etapa 5: cierre de fabricación en dos tiempos y pantalla de cierre
+  - a6b825c4 docs(fab): Etapa 4 hecha: informe y estado del modo fábrica
+  - c2e37c4d feat(fab): Etapa 4: paquete de liberación
+  - 3139e789 docs(fab): commit de la Etapa 3 en el estado
+  - dd5b8c63 docs(fab): Etapa 3 hecha: informe y estado del modo fábrica
+  - f2aa3833 feat(fab): Etapa 3: base de fábrica del equipo (parámetros, calibración, defectos)
+  - dff6db85 docs(fab): Etapa 2 hecha: informe y estado del modo fábrica
+  - 873793e1 feat(fab): Etapa 2: borrar programas de fábrica desde Manejo de ciclos
+  - b1d37c70 feat(fab): Etapa 2: programas de fábrica del equipo, borrado en FÁBRICA y numeración
+  - c350c200 docs(fab): Etapa 1 hecha en el estado del modo fábrica
+  - d97e8bfd feat(fab): Etapa 1 del modo fábrica: estado_fabrica, entrada, /status, protección y franja
+  - 220fa6fd docs(fab): decisiones sin confirmar y estado del modo fábrica
+  - 9f4f920c docs(fab): planeación del modo fábrica (v2) y revisión contra el código
+
+
 ## 1.0.0-beta.5 — 2026-11-22
 
 - Etiqueta: `v1.0.0-beta.5` (commit `chore(ver): 1.0.0-beta.5`, sobre `554cfeb`)
