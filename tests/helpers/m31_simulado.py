@@ -86,6 +86,9 @@ MAC = 0x7534                       # 3
 CODIGO_ERROR = 0x7587
 MASCARA = 0x7588                   # 2
 NEGOCIACION = 0x758A
+NEG_PROTECCION = 0x7584            # NEG-01: 1 habilita la orden de negociar
+NEG_ORDEN = 0x7585                 # NEG-01: 1 inicia la autonegociación
+NEG_ESTADO = 0x7586                # NEG-01: estado de la negociación (solo lectura)
 
 TEMP_INPUT = 0x0DAC                # registros de entrada, 6
 
@@ -209,6 +212,17 @@ class M31Simulado:
         self.holding[MASCARA] = 0
         self.holding[MASCARA + 1] = 0
         self.holding[NEGOCIACION] = 0
+        self.holding[NEG_PROTECCION] = 0
+        self.holding[NEG_ESTADO] = 1
+        self.holding[NEG_ORDEN] = 0
+        # NEG-01: autonegociación por 0x7584/0x7585
+        self.negociaciones = 0
+        self.negociacion_no_resuelve = False     # la orden se acepta pero el error sigue
+        self.modelos_tras_negociar: Optional[tuple[str, list[str]]] = None
+        self.negociacion_tarda_s = 0.0           # 0x7586 = 0 (banderas ya en 0) ese tiempo
+        self.silencio_al_negociar_s = 0.0        # sin respuesta ese tiempo tras la orden
+        self._neg_hasta: Optional[float] = None
+        self._silencio_hasta: Optional[float] = None
         self.fijar_mac("A1B2C3D4E5F6")
         self.fijar_modelos(MODELO_PRINCIPAL_DEFECTO, list(MODELOS_ESCLAVOS_DEFECTO))
         self.fijar_firmware(FW_DEFECTO, list(FW_ESCLAVOS_DEFECTO))
@@ -331,6 +345,7 @@ class M31Simulado:
 
     def fijar_modelos(self, principal: str, esclavos: list[str]):
         with self._lock:
+            self._modelos_actuales = (principal, list(esclavos))
             for i, r in enumerate(texto_a_registros(principal, 12)):
                 self.holding[MODELO_PRINCIPAL + i] = r
             for n in range(32):
@@ -354,6 +369,16 @@ class M31Simulado:
                 self.holding[CODIGO_ERROR] = 0
                 self.holding[MASCARA] = 0
                 self.holding[MASCARA + 1] = 0
+
+    def modulo_recien_armado(self):
+        """NEG-01: principal nunca negociado, como el del SN260002 el 27-nov:
+        0x7587 = 2, 0x758A = 1 y todos los esclavos en NONE; la negociación
+        registra los modelos que tenía."""
+        with self._lock:
+            principal, esclavos = self._modelos_actuales
+            self.modelos_tras_negociar = (principal, list(esclavos))
+            self.fijar_modelos(principal, [])
+            self.orden_incorrecto(codigo=True, negociacion=True)
 
     def orden_incorrecto(self, codigo: bool = True, negociacion: bool = False):
         """0x7587=2 (orden incorrecto) y/o 0x758A=1 (negociación pendiente)."""
@@ -493,6 +518,14 @@ class M31Simulado:
             time.sleep(0.02)
 
     def _peticion(self, device_id: int):
+        ahora = time.monotonic()
+        if self._neg_hasta is not None and ahora >= self._neg_hasta:
+            self._neg_hasta = None
+            self.holding[NEG_ESTADO] = 1
+            if self.modelos_tras_negociar is not None:
+                self.fijar_modelos(*self.modelos_tras_negociar)
+        if self._silencio_hasta is not None and ahora < self._silencio_hasta:
+            raise NoSuchIdException("simulador negociando")
         if self.silencio or (self._reiniciando_hasta is not None
                              and time.monotonic() < self._reiniciando_hasta):
             # El servidor (ignore_missing_devices) no contesta: el cliente
@@ -556,6 +589,27 @@ class M31Simulado:
                     if self.bobinas_no_apagan and not v:
                         continue
                     self.bobinas[address + i] = bool(v)
+                return None
+            if fc == 6 and address == NEG_PROTECCION:
+                self.holding[NEG_PROTECCION] = 1 if values and values[0] == 1 else 0
+                return None
+            if fc == 6 and address == NEG_ORDEN:
+                self.holding[NEG_ORDEN] = values[0] if values else 0
+                # NEG-01: negocia solo con la protección habilitada; registra el riel
+                if values and values[0] == 1 and self.holding.get(NEG_PROTECCION) == 1:
+                    self.negociaciones += 1
+                    self.holding[NEG_PROTECCION] = 0
+                    if not self.negociacion_no_resuelve:
+                        self.holding[CODIGO_ERROR] = 0
+                        self.holding[MASCARA] = 0
+                        self.holding[MASCARA + 1] = 0
+                        self.holding[NEGOCIACION] = 0
+                        # revisión TMG-01: banderas en 0 mientras 0x7586 sigue en 0
+                        self.holding[NEG_ESTADO] = 0
+                        self._neg_hasta = time.monotonic() + self.negociacion_tarda_s
+                        if self.silencio_al_negociar_s > 0:
+                            self._silencio_hasta = (time.monotonic()
+                                                    + self.silencio_al_negociar_s)
                 return None
             if fc in (6, 16) and address == REINICIO:
                 # ADB-04: responde y se reinicia enseguida. Corrector r1

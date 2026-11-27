@@ -410,8 +410,8 @@ en.ClaveModuloLarga=The password has more than 6 characters.
 es.ClaveModuloCaracteres=La contraseña solo puede tener caracteres ASCII imprimibles (letras sin tilde ni ñ, números, espacio y signos).
 en.ClaveModuloCaracteres=The password can only have printable ASCII characters (letters without accents, digits, space and symbols).
 ; T20-05 (decisión 5): prueba de conexión con el módulo, un texto por código del rol configurar-modulo
-es.ProbandoModulo=Probando la conexión con el módulo E/S (hasta 30 s)...
-en.ProbandoModulo=Testing the connection with the I/O module (up to 30 s)...
+es.ProbandoModulo=Probando la conexión con el módulo E/S (hasta 1 minuto si hay que negociar el orden de los módulos)...
+en.ProbandoModulo=Testing the connection with the I/O module (up to 1 minute if the module order has to be negotiated)...
 es.ModuloTitulo=Conexión con el módulo E/S
 en.ModuloTitulo=Connection with the I/O module
 es.ModuloSubtitulo=Resultado de la prueba de conexión. Autoclave quedó instalado en cualquier caso.
@@ -433,8 +433,14 @@ es.ModuloRes_sin_conexion=El módulo no respondió en 192.168.3.7.%n%nQué hacer
 en.ModuloRes_sin_conexion=The module did not answer at 192.168.3.7.%n%nWhat to do: check that the network cable is connected between the chosen adapter and the module, that the module is switched on and that the right adapter was chosen in "I/O module network" (Repair lets you change it).
 es.ModuloRes_composicion=El módulo respondió, pero la composición de módulos no es la esperada (el principal y 4 de expansión, 5 en total).%n%nQué hacer: revise que estén conectados los 5 módulos correctos y llame a servicio técnico si no lo están.
 en.ModuloRes_composicion=The module answered, but the module composition is not the expected one (the main module and 4 expansion modules, 5 in total).%n%nWhat to do: check that the 5 right modules are connected and call technical service if they are not.
-es.ModuloRes_orden=El módulo respondió, pero los módulos de expansión no están en el orden esperado o la negociación con ellos no terminó.%n%nQué hacer: revise el orden de los módulos, apague y encienda el módulo principal y repita la prueba (abajo).
-en.ModuloRes_orden=The module answered, but the expansion modules are not in the expected order or the negotiation with them did not finish.%n%nWhat to do: check the order of the modules, switch the main module off and on and repeat the test (below).
+es.ModuloRes_orden=El módulo respondió, pero los módulos de expansión no están en el orden esperado y la negociación automática no terminó.%n%nQué hacer: sin energía, revise el orden de los módulos; vuelva a energizar, pulse dos veces Reload en el módulo principal (en menos de 2 s) y repita la prueba (abajo).
+en.ModuloRes_orden=The module answered, but the expansion modules are not in the expected order and the automatic negotiation did not finish.%n%nWhat to do: with power off, check the order of the modules; power on again, press Reload twice on the main module (within 2 s) and repeat the test (below).
+; NEG-01 (27-nov): el rol negoció solo el orden de los módulos (módulo recién armado)
+es.ModuloNegociado=El orden de los módulos de expansión se negoció automáticamente.
+en.ModuloNegociado=The order of the expansion modules was negotiated automatically.
+; NEG-01, revisión TMG-04: se negoció pero la composición no es la esperada
+es.ModuloNegociadoFallo=El módulo principal quedó negociado con el riel tal como está. Después de corregir los módulos, vuelva a negociar (sin energía, corrija; con energía, doble pulsación de Reload) y repita la prueba.
+en.ModuloNegociadoFallo=The main module was negotiated with the rail as it is. After correcting the modules, negotiate again (power off, correct; power on, press Reload twice) and repeat the test.
 es.ModuloRes_firmware=El módulo respondió, pero el firmware de algún módulo no es compatible con esta versión de Autoclave.%n%nQué hacer: llame a servicio técnico.
 en.ModuloRes_firmware=The module answered, but the firmware of some module is not compatible with this version of Autoclave.%n%nWhat to do: call technical service.
 es.ModuloRes_expansor=El módulo principal reporta un error con los módulos de expansión.%n%nQué hacer: revise las conexiones entre los módulos, apague y encienda el módulo principal y repita la prueba (abajo).
@@ -2887,10 +2893,20 @@ begin
       CambioClave := CustomMessage('ModuloClaveNo');
     TextoResultadoModulo := FmtMessage(CustomMessage('ModuloRes_ok'), [CampoJson(Texto, 'modelo'),
       CampoJson(Texto, 'n_modulos'), CampoJson(Texto, 'firmware'), CampoJson(Texto, 'mac'), CambioClave]);
+    if CampoJson(Texto, 'negociado') = 'true' then
+    begin
+      TextoResultadoModulo := TextoResultadoModulo + #13#10#13#10 + CustomMessage('ModuloNegociado');
+      Log('NEG-01: configurar-modulo negoció el orden de los módulos.');
+    end;
   end else
   begin
     TextoResultadoModulo := FmtMessage(CustomMessage('ModuloRes_' + Codigo), []) + #13#10#13#10 +
       FmtMessage(CustomMessage('ModuloRepetir'), [ExpandConstant('{app}')]);
+    if CampoJson(Texto, 'negociado') = 'true' then
+    begin
+      TextoResultadoModulo := TextoResultadoModulo + #13#10#13#10 + CustomMessage('ModuloNegociadoFallo');
+      Log('NEG-01: configurar-modulo negoció el orden, pero el resultado es ' + Codigo + '.');
+    end;
     // V20-s3-03: el rol solo cambia la contraseña cuando termina en "ok"
     if ClavePedida then
       TextoResultadoModulo := TextoResultadoModulo + #13#10#13#10 + CustomMessage('ModuloClaveNoCambiada');

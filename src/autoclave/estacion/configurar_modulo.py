@@ -17,6 +17,12 @@
 #      código de error y negociación, modelos, firmware y MAC), con reintentos
 #      mientras no haya conexión y un presupuesto total de PRESUPUESTO_S (el
 #      adaptador puede tardar en subir tras el paso 08).
+#   3b. NEG-01 (27-nov): si el módulo informa orden incorrecto o negociación
+#      pendiente, sigue sin haber backend y el principal no tiene ningún
+#      esclavo registrado (módulo recién armado; con esclavos registrados se
+#      exige el Reload manual, revisión TMG-03), lo negocia una vez por Modbus (0x7584/0x7585, como la doble pulsación de Reload,
+#      ModbusLink.negociar_direcciones) y repite el paso 3. La composición se
+#      verifica igual: un riel distinto del esperado sigue rechazado.
 #   4. Con contraseña válida (1 a 6 caracteres ASCII imprimibles), vuelve a
 #      comprobar que no haya backend escuchando (V20-s1-08) y escribe el
 #      usuario «admin» (0x758B, 5 registros) y la contraseña (0x7590, 3
@@ -31,7 +37,7 @@
 # contraseña no puede aparecer en hexadecimal en configurar_modulo.log.
 #
 # No escribe bobinas, ni la configuración de seguridad, ni reinicia el
-# módulo, ni escribe 0x0C37: eso lo hace el software al conectar (MOD-07,
+# módulo, ni escribe 0x0C37 (solo 0x7584/0x7585 para negociar, NEG-01): eso lo hace el software al conectar (MOD-07,
 # ADB-04).
 #
 # --ip/--puerto solo se aceptan con --ip 127.0.0.1 exactamente (probar el .exe
@@ -41,7 +47,7 @@
 # Resultado (--resultado <ruta>): JSON con una clave por línea y valores
 # escalares planos (Inno Setup lo lee con búsqueda de texto): ok, codigo,
 # texto_es, texto_en, accion_es, accion_en, modelo, composicion, n_modulos,
-# firmware, mac, clave_cambiada.
+# firmware, mac, clave_cambiada, negociado.
 #
 # Códigos de salida: 0 ok; 2 backend_activo; 3 sin_conexion; 4 composicion,
 # orden, firmware o expansor; 5 clave_invalida; 6 clave_no_quedo; 7 error o
@@ -71,6 +77,9 @@ PAUSA_REINTENTO_S = 1.0
 MARGEN_PRESUPUESTO_S = 1.0
 # Presupuesto mínimo de un intento (para que pueda abrir el socket y leer).
 PRESUPUESTO_MIN_INTENTO_S = 0.1
+# NEG-01: tope de la autonegociación y tiempo mínimo para releer después.
+PRESUPUESTO_NEGOCIACION_S = 15.0
+PRESUPUESTO_RELECTURA_S = 10.0
 IP_MODULO = "192.168.3.7"
 PUERTO_MODULO = 502
 IP_LOCAL = "127.0.0.1"
@@ -185,7 +194,8 @@ def _crear_enlace(ip: str, puerto: int, presupuesto_s: float):
 def _resultado_base() -> dict[str, Any]:
     return {"ok": False, "codigo": "error", "texto_es": "", "texto_en": "",
             "accion_es": "", "accion_en": "", "modelo": "", "composicion": "",
-            "n_modulos": 0, "firmware": "", "mac": "", "clave_cambiada": False}
+            "n_modulos": 0, "firmware": "", "mac": "", "clave_cambiada": False,
+            "negociado": False}
 
 
 def _textos(res: dict, codigo: str, **params) -> None:
@@ -196,6 +206,8 @@ def _textos(res: dict, codigo: str, **params) -> None:
         if codigo == "ok":
             texto = i18n.t("configurar_modulo.ok", idioma, modelo=res["modelo"],
                            n=res["n_modulos"], firmware=res["firmware"], mac=res["mac"])
+            if res.get("negociado"):
+                texto += " " + i18n.t("configurar_modulo.ok_negociado", idioma)
             if res["clave_cambiada"]:
                 texto += " " + i18n.t("configurar_modulo.ok_clave", idioma)
         else:
@@ -243,10 +255,35 @@ def _identidad_parcial(res: dict, enlace) -> None:
     res["mac"] = mod.get("mac") or ""
 
 
+def _leer_con_reintentos(ip: str, puerto: int, fin: float, hay_clave: bool):
+    """Paso 3: (enlace, identidad o None, último FalloConexion o None).
+    Reintenta solo sin conexión, hasta `fin` (monotonic)."""
+    from autoclave.protocols.modbus_link import FalloConexion
+    enlace = None
+    ultimo: Optional[FalloConexion] = None
+    intento = 0
+    while True:
+        intento += 1
+        restante = fin - time.monotonic()
+        if restante <= 0 and intento > 1:
+            break
+        enlace = _crear_enlace(ip, puerto, restante)
+        try:
+            return enlace, enlace.leer_identidad(cerrar=not hay_clave), None
+        except FalloConexion as f:
+            ultimo = f
+            logger.info("configurar-modulo: intento %d sin éxito (%s): %s", intento,
+                        f.causa, f.motivo)
+            if f.causa != "sin_conexion" or time.monotonic() + PAUSA_REINTENTO_S >= fin:
+                break
+            time.sleep(PAUSA_REINTENTO_S)
+            if fin - time.monotonic() < PRESUPUESTO_MIN_INTENTO_S:
+                break
+    return enlace, None, ultimo
+
+
 def ejecutar(args: argparse.Namespace, clave: Optional[str], hay_clave: bool) -> dict:
     """Pasos 2 a 4. `clave` ya leída (el archivo ya está borrado)."""
-    from autoclave.protocols.modbus_link import FalloConexion
-
     res = _resultado_base()
     if backend_escuchando():
         logger.warning("configurar-modulo: hay un backend escuchando en %s:%d; no se actúa",
@@ -258,28 +295,30 @@ def ejecutar(args: argparse.Namespace, clave: Optional[str], hay_clave: bool) ->
     logger.info("configurar-modulo: módulo en %s:%d (presupuesto %.0f s)", ip, puerto,
                 PRESUPUESTO_S)
     fin = time.monotonic() + PRESUPUESTO_S
-    enlace = None
-    identidad = None
-    ultimo: Optional[FalloConexion] = None
-    intento = 0
-    while True:
-        intento += 1
-        restante = fin - time.monotonic()
-        if restante <= 0 and intento > 1:
-            break
-        enlace = _crear_enlace(ip, puerto, restante)
-        try:
-            identidad = enlace.leer_identidad(cerrar=not hay_clave)
-            break
-        except FalloConexion as f:
-            ultimo = f
-            logger.info("configurar-modulo: intento %d sin éxito (%s): %s", intento,
-                        f.causa, f.motivo)
-            if f.causa != "sin_conexion" or time.monotonic() + PAUSA_REINTENTO_S >= fin:
-                break
-            time.sleep(PAUSA_REINTENTO_S)
-            if fin - time.monotonic() < PRESUPUESTO_MIN_INTENTO_S:
-                break
+    enlace, identidad, ultimo = _leer_con_reintentos(ip, puerto, fin, hay_clave)
+
+    # NEG-01 (27-nov): un módulo recién armado (o con el riel cambiado)
+    # reporta orden incorrecto o negociación pendiente hasta la
+    # autonegociación. El rol la hace una vez por Modbus (sin el botón
+    # Reload) y vuelve a leer con la misma verificación de composición.
+    if identidad is None and ultimo is not None and ultimo.causa == "orden":
+        if backend_escuchando():
+            logger.warning("configurar-modulo: hay un backend escuchando en %s:%d; no se "
+                           "negocia el módulo", IP_LOCAL, PUERTO_BACKEND)
+            _textos(res, "backend_activo")
+            return res
+        logger.info("configurar-modulo: orden de módulos sin negociar (%s); se negocia",
+                    ultimo.motivo)
+        negociador = _crear_enlace(ip, puerto, PRESUPUESTO_NEGOCIACION_S)
+        estado = negociador.negociar_direcciones(PRESUPUESTO_NEGOCIACION_S)
+        if estado == "negociado":
+            res["negociado"] = True
+            fin = max(fin, time.monotonic() + PRESUPUESTO_RELECTURA_S)
+            enlace, identidad, ultimo = _leer_con_reintentos(ip, puerto, fin, hay_clave)
+        else:
+            # "registrado": módulo ya negociado antes (riel cambiado en un
+            # equipo instalado): se exige el Reload manual (revisión TMG-03)
+            logger.warning("configurar-modulo: no se negoció automáticamente (%s)", estado)
 
     if identidad is None:
         codigo = _codigo_de_fallo(ultimo.causa if ultimo else None)

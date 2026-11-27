@@ -18,7 +18,7 @@ logging.getLogger("pymodbus").setLevel(logging.CRITICAL)
 
 CLAVE = "Pr1eba"          # ficticia
 CLAVES_JSON = {"ok", "codigo", "texto_es", "texto_en", "accion_es", "accion_en", "modelo",
-               "composicion", "n_modulos", "firmware", "mac", "clave_cambiada"}
+               "composicion", "n_modulos", "firmware", "mac", "clave_cambiada", "negociado"}
 
 
 @pytest.fixture
@@ -92,7 +92,6 @@ def test_rol_composicion_distinta(sim, correr):
 
 @pytest.mark.req("T20-04")
 @pytest.mark.parametrize("preparar,codigo_esperado", [
-    (lambda s: s.orden_incorrecto(codigo=True), "orden"),
     (lambda s: s.expansor_sin_respuesta(1), "expansor"),
 ])
 def test_rol_otros_fallos_de_identidad(sim, correr, preparar, codigo_esperado):
@@ -100,6 +99,89 @@ def test_rol_otros_fallos_de_identidad(sim, correr, preparar, codigo_esperado):
     codigo, res, _ = correr()
     assert codigo == 4 and res["codigo"] == codigo_esperado
     assert sim.escrituras == []
+
+
+# --- NEG-01 (27-nov): autonegociación del módulo recién armado ---------------
+
+_ESCRITURAS_NEG = [(6, m31.NEG_PROTECCION, [1]), (6, m31.NEG_ORDEN, [1])]
+
+
+@pytest.mark.req("NEG-01")
+def test_rol_negocia_modulo_recien_armado_y_conecta(sim, correr):
+    sim.modulo_recien_armado()
+    codigo, res, _ = correr()
+    assert codigo == 0 and res["ok"] is True and res["codigo"] == "ok"
+    assert res["negociado"] is True and sim.negociaciones == 1
+    assert res["n_modulos"] == 5
+    assert "negoci" in res["texto_es"] and "negotiat" in res["texto_en"]
+    # Solo 0x7584 = 1 y 0x7585 = 1, en ese orden: ni bobinas, ni configuración, ni reinicio
+    assert sim.escrituras == _ESCRITURAS_NEG
+    assert sim.escrituras_bobinas() == [] and sim.reinicios == 0
+
+
+@pytest.mark.req("NEG-01")
+def test_rol_no_negocia_un_modulo_ya_registrado(sim, correr):
+    """Revisión TMG-03: con esclavos registrados (riel cambiado en un equipo
+    instalado) no se negocia solo: se exige el Reload manual."""
+    sim.orden_incorrecto(codigo=True, negociacion=True)
+    codigo, res, _ = correr()
+    assert codigo == 4 and res["codigo"] == "orden" and res["negociado"] is False
+    assert "Reload" in res["accion_es"] and "Reload" in res["accion_en"]
+    assert sim.negociaciones == 0 and sim.escrituras == []
+
+
+@pytest.mark.req("NEG-01")
+def test_rol_espera_el_estado_de_negociacion_terminada(sim, correr):
+    """Revisión TMG-01: banderas en 0 con 0x7586 = 0 no es «terminada»."""
+    sim.modulo_recien_armado()
+    sim.negociacion_tarda_s = 1.5
+    codigo, res, _ = correr()
+    assert codigo == 0 and res["negociado"] is True and res["n_modulos"] == 5
+
+
+@pytest.mark.req("NEG-01")
+def test_rol_tolera_silencio_durante_la_negociacion(sim, correr):
+    """Revisión TMG-02: un tramo sin respuesta no aborta la negociación."""
+    sim.modulo_recien_armado()
+    sim.silencio_al_negociar_s = 2.0
+    codigo, res, _ = correr()
+    assert codigo == 0 and res["negociado"] is True and sim.negociaciones == 1
+
+
+@pytest.mark.req("NEG-01")
+def test_rol_negociacion_que_no_termina_da_orden(sim, correr, monkeypatch):
+    monkeypatch.setattr(cm, "PRESUPUESTO_NEGOCIACION_S", 1.5)
+    sim.modulo_recien_armado()
+    sim.negociacion_no_resuelve = True
+    codigo, res, _ = correr()
+    assert codigo == 4 and res["codigo"] == "orden" and res["negociado"] is False
+    assert sim.negociaciones == 1 and sim.escrituras_bobinas() == []
+
+
+@pytest.mark.req("NEG-01")
+def test_rol_negociado_con_riel_distinto_sigue_rechazado(sim, correr):
+    """La negociación registra el riel tal cual; la composición se verifica igual."""
+    sim.modulo_recien_armado()
+    sim.modelos_tras_negociar = ("M31-XAXX0A00G-U", list(m31.MODELOS_ESCLAVOS_DEFECTO[1:]))
+    codigo, res, _ = correr()
+    assert codigo == 4 and res["codigo"] == "composicion" and res["ok"] is False
+    assert res["negociado"] is True and sim.negociaciones == 1
+
+
+@pytest.mark.req("NEG-01")
+def test_rol_no_negocia_si_aparece_un_backend(sim, correr, monkeypatch):
+    llamadas = iter([False, True])
+    monkeypatch.setattr(cm, "backend_escuchando", lambda: next(llamadas))
+    sim.modulo_recien_armado()
+    codigo, res, _ = correr()
+    assert codigo == 2 and res["codigo"] == "backend_activo"
+    assert sim.negociaciones == 0 and sim.escrituras == []
+
+
+@pytest.mark.req("NEG-01")
+def test_rol_sin_orden_incorrecto_no_negocia(sim, correr):
+    codigo, res, _ = correr()
+    assert codigo == 0 and res["negociado"] is False and sim.negociaciones == 0
 
 
 @pytest.mark.req("T20-04")

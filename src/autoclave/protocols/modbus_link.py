@@ -124,6 +124,14 @@ REG_FW_ESCLAVOS = 0x0D80           # 1 registro por esclavo
 REG_MAC = 0x7534                   # 3 registros
 REG_CODIGO_ERROR = 0x7587          # 0x7587, 0x7588-89 (máscara), 0x758A
 REG_NEGOCIACION = 0x758A
+# NEG-01 (27-nov): autonegociación de direcciones por Modbus (manual del
+# principal V1.4, zona 4): 0x7584 = 1 habilita la escritura protegida y
+# 0x7585 = 1 inicia la negociación; equivale a la doble pulsación de Reload.
+REG_NEGOCIACION_PROTECCION = 0x7584
+REG_NEGOCIACION_ORDEN = 0x7585
+REG_NEGOCIACION_ESTADO = 0x7586     # 1 = negociación terminada (0x7586..0x758A contiguos)
+NEGOCIACION_PRESUPUESTO_S = 15.0
+NEGOCIACION_PAUSA_S = 0.5
 REG_WEB_USUARIO = 0x758B           # T20-04: usuario de la página web, 5 registros
 N_WEB_USUARIO = 5
 REG_WEB_CLAVE = 0x7590             # T20-04: contraseña de la página web, 3 registros
@@ -1393,6 +1401,78 @@ class ModbusLink:
     # ---------------------------------------------------------------------
     # Contraseña web del módulo (T20-04)
     # ---------------------------------------------------------------------
+
+    def negociar_direcciones(self, presupuesto_s: float = NEGOCIACION_PRESUPUESTO_S) -> str:
+        """NEG-01 (27-nov): autonegociación de las expansiones por Modbus,
+        equivalente a la doble pulsación de Reload (manual del principal
+        V1.4): 0x7584 = 1 y 0x7585 = 1 (fc06). Solo la usa el rol
+        configurar-modulo, sin hilo de sondeo y sin backend: no escribe
+        bobinas, configuración de seguridad ni reinicia. Abre el socket y
+        desconecta siempre al terminar. Devuelve:
+          "negociado": 0x7586 = 1 (terminada) con 0x7587, la máscara y 0x758A
+            en 0;
+          "registrado": el principal ya tiene esclavos registrados (0x0C80
+            distinto de NONE, o ilegible): no se escribe nada. Revisión
+            TMG-03: solo se negocia un módulo recién armado; un riel cambiado
+            en un equipo instalado (p. ej. dos GXXAX00A0 intercambiadas, que la
+            verificación de modelos no distingue) sigue exigiendo el Reload
+            deliberado;
+          "no_termino": no terminó dentro de `presupuesto_s`;
+          "sin_conexion": no se pudo abrir el socket ni leer el registro.
+        Revisión TMG-01/02: pausa antes del primer sondeo, exige 0x7586 = 1 y
+        tolera fallos de lectura (reabre el socket) hasta el tope. La
+        composición se sigue verificando después con leer_identidad()."""
+        if self.running:
+            raise RuntimeError("negociar_direcciones() no se usa con el hilo de sondeo en marcha")
+        fin = time.monotonic() + max(0.0, presupuesto_s)
+        if not self._abrir_socket():
+            return "sin_conexion"
+        try:
+            try:
+                n = len(self.config.composicion_esperada["expansiones"])
+                for i in range(min(n + 1, MAX_EXPANSIONES)):
+                    texto = _registros_a_texto(self._leer_holding(
+                        REG_MODELO_ESCLAVOS + N_MODELO_ESCLAVO * i, N_MODELO_ESCLAVO))
+                    if texto is None or normalizar_modelo(texto) != "NONE":
+                        logger.warning("ModbusLink: el principal ya tiene el esclavo ID %d "
+                                       "registrado (%r); no se negocia sin el Reload manual",
+                                       i, texto)
+                        return "registrado"
+                self._tx("write_register", REG_NEGOCIACION_PROTECCION, 1)
+            except (_FalloTransaccion, _TraficoSuspendido) as e:
+                logger.warning("ModbusLink: sin respuesta antes de negociar (%s)", e)
+                return "sin_conexion"
+            try:
+                self._tx("write_register", REG_NEGOCIACION_ORDEN, 1)
+            except (_FalloTransaccion, _TraficoSuspendido) as e:
+                # El principal puede empezar a negociar sin contestar la orden:
+                # se sigue con el sondeo del estado (que decide) hasta el tope.
+                logger.info("ModbusLink: sin respuesta a la orden de negociar (%s); se "
+                            "sondea el estado", e)
+            logger.info("ModbusLink: autonegociación de las expansiones solicitada "
+                        "(0x7584 = 1, 0x7585 = 1)")
+            ultimo = None
+            while True:
+                time.sleep(NEGOCIACION_PAUSA_S)
+                try:
+                    if self._cliente is None and not self._abrir_socket():
+                        raise _FalloTransaccion("sin conexión")
+                    regs = self._leer_holding(REG_NEGOCIACION_ESTADO, 5)
+                    estado, codigo = regs[0], regs[1]
+                    mascara, negociacion = (regs[2] << 16) | regs[3], regs[4]
+                    ultimo = (estado, codigo, mascara, negociacion)
+                    if estado == 1 and codigo == 0 and mascara == 0 and negociacion == 0:
+                        logger.info("ModbusLink: autonegociación terminada")
+                        return "negociado"
+                except (_FalloTransaccion, _TraficoSuspendido) as e:
+                    logger.info("ModbusLink: sin respuesta durante la autonegociación (%s); "
+                                "se reintenta", e)
+                if time.monotonic() + NEGOCIACION_PAUSA_S >= fin:
+                    logger.warning("ModbusLink: la autonegociación no terminó (0x7586..0x758A "
+                                   "= %r)", ultimo)
+                    return "no_termino"
+        finally:
+            self._desconectar(motivo="fin de la autonegociación")
 
     def escribir_credenciales_web(self, usuario: str, clave: str) -> bool:
         """T20-04: escribe usuario (0x758B, 5 registros) y contraseña (0x7590,
