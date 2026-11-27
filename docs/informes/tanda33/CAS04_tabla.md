@@ -7,7 +7,7 @@ Planta simulada con valores **PROVISIONALES** (`tests/helpers/planta_vapor.py`):
 - Ciclo completo CALENTAMIENTO → ESTERILIZACION en modo chaqueta, con las fases reales de cada versión.
 - **Error de ganancia del transmisor de chaqueta**: lectura = p_atm + (real − p_atm) · k, con p_atm = 75 kPa (`presion_admosferica` del equipo). k = 1,00 (exacto), 1,07 (lee alto: es la firma de los ciclos 21 y 23 de SN260001) y 0,95 (lee bajo). El control y el D-CHQ ven la lectura. La columna «Chq máx» es la presión **real**.
 - **Caudal chaqueta → cámara**:
-  - «abierto», 0,1/s: la válvula de asiento sin otra restricción, cámara y chaqueta casi un solo volumen. **Es la configuración real que confirmó Cristian.**
+  - «abierto», 0,1/s: la válvula de asiento sin otra restricción, cámara y chaqueta casi un solo volumen. **Es la configuración real que confirmó Cristian Cubides.**
   - «restrictivo», 0,015/s: el paso del escenario M2-REC.
   - «defecto_A14», 0,06/s: la planta de A14, solo para la regresión del sobreimpulso a 134 °C. Su resultado en la alpha.24 es 0,59 K, igual que en A14, lo que valida el arnés.
 - **Líquidos 121 °C**: el programa de fábrica con `presion_add_esterilizacion` 15 y 11, `presion_add_liquido_calentamiento` 15 y 20, y `brecha_segura_temperatura` 0,3 y 0,0. La carga tiene inercia alta y la cámara una pérdida fija de 0,35 kPa/s (son los ajustes del escenario M2-REC). La chaqueta arranca en la consigna C-05 del programa, que es donde la deja PRECALENTAMIENTO.
@@ -26,7 +26,7 @@ Umbrales (sin cambio):
 - Sobreimpulso a 134 °C ≤ 0,59 + 0,2 = 0,79 K.
 - «Conm./min» cuenta los cambios de `vapor_chaqueta` (ON→OFF y OFF→ON) por minuto de ESTERILIZACION. Es informativo.
 
-Criterio de liberación (Cristian, 8-nov): **k = 1,00 con caudal abierto Y con caudal restrictivo**, con los umbrales de arriba.
+Criterio de liberación (Cristian Cubides, 8-nov): **k = 1,00 con caudal abierto Y con caudal restrictivo**, con los umbrales de arriba.
 
 - **Excluido:** el timeout de CALENTAMIENTO a 134 °C (caudal restrictivo con todos los k y abierto con k = 1,07). La alpha.24 también lo da. Viene de la rampa con su corte A14-M2, y CAS no toca la rampa.
 - **Informativos:** k = 1,07 y k = 0,95. Se reportan comparados con la alpha.24 y con la versión anterior de la tanda 33.

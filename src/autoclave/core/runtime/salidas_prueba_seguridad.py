@@ -7,7 +7,7 @@
 # puertas no se actualizan en pausa y el interlock de ServicioPuertas no
 # aplica a las órdenes directas).
 #
-# Tanda 17 (ESG-02, decisión de Cristian, 26-oct 16:46) reemplaza SAF-01:
+# Tanda 17 (ESG-02, decisión de Cristian Cubides, 26-oct 16:46) reemplaza SAF-01:
 #
 # - Bloqueos PROPIOS del estado seguro (código ESTADO_SEGURO; también con la
 #   recuperación de arranque pendiente, que usa el mismo código): con LECTURA
@@ -41,7 +41,7 @@ SALIDAS_PUERTA = ("abrir_puerta_1", "abrir_puerta_2", "desbloqueo_puerta_1", "de
 SALIDAS_VAPOR = ("descompresion_rapida", "descompresion_chaqueta", "vapor_camara",
                  # revisión ★ pasada 2, P-a (DECISIÓN SIN CONFIRMAR): pueden
                  # presurizar o calentar la cámara; vapor_chaqueta no entra a
-                 # la cámara y sigue permitida (PREGUNTA PARA CRISTIAN)
+                 # la cámara y sigue permitida (PREGUNTA PARA CRISTIAN CUBIDES)
                  "aire_comprimido_camara", "vapor_generador", "vapor_caldera")
 # ESG-02, protección 3
 SALIDA_VAPOR_CAMARA = "vapor_camara"

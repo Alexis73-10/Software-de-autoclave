@@ -168,7 +168,7 @@ Item {
             height: raiz._altoTecla
             tamTexto: TecladoProvisional.tamTextoAccionNumerico
             variante: "borrar"
-            // ícono universal de borrar (borrar.svg del diseñador), pedido por Cristian
+            // ícono universal de borrar (borrar.svg del diseñador), pedido por Cristian Cubides
             icono: "../../assets/iconos/color/borrar.svg"
             // un toque borra un carácter; mantenida 600 ms, todo (TEC-D12, controlador)
             onPresionada: ctrl.presionarBorrar()

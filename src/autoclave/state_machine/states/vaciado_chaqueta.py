@@ -13,7 +13,7 @@
 # (un tick sin dato o con todas cerradas reinicia la cuenta). Al
 # cumplirse los _DURACION_S o ante una cancelación pasa a HECHO
 # (descompresion_chaqueta OFF) y no se repite en ese ciclo. Cerrar la puerta
-# no lo corta (12-nov, Cristian; antes terminaba con todas las puertas cerradas).
+# no lo corta (12-nov, Cristian Cubides; antes terminaba con todas las puertas cerradas).
 #
 # Vive en estado.vaciado_chaqueta (EstadoAutoclave), no en la StateMachine,
 # porque set_active_cycle la reconstruye. CicloState.reset() lo vuelve a

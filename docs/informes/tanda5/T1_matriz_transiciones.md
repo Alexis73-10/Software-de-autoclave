@@ -1,6 +1,6 @@
 # T1 — Matriz de transiciones de ciclo ★
 
-La matriz se construyó leyendo el código, no la documentación. Se comparó con `planeacion_fin_de_ciclo_y_puertas.md` (v3 y sus adendas) y con las decisiones de la memoria del proyecto. Regla aplicada (regla 4, excepción T1): solo se corrige lo que la spec dice de forma explícita y es inseguro; lo ambiguo queda como **PREGUNTA PARA CRISTIAN**.
+La matriz se construyó leyendo el código, no la documentación. Se comparó con `planeacion_fin_de_ciclo_y_puertas.md` (v3 y sus adendas) y con las decisiones de la memoria del proyecto. Regla aplicada (regla 4, excepción T1): solo se corrige lo que la spec dice de forma explícita y es inseguro; lo ambiguo queda como **PREGUNTA PARA CRISTIAN CUBIDES**.
 
 Abreviaturas de archivos (bajo `src/autoclave/`):
 
@@ -66,7 +66,7 @@ Pruebas que ejecutan estas celdas con la planta simulada en los 4 programas: `te
 
 Ahora, si el programa seleccionado **o el del último ciclo** es de carga líquida, ventean con la **lenta**. Un error al leer los programas cuenta como líquido (falla segura). Archivos: `state_machine/states/control_banda.py` (`carga_liquida`, `ventear`), `preparado.py`, `preparacion.py` y `state_machine.py`, que pasa `programas_seguridad` a PREPARACION. Prueba: `tests/test_t1_venteo_liquidos.py`.
 
-## PREGUNTAS PARA CRISTIAN (no se cambiaron)
+## PREGUNTAS PARA CRISTIAN CUBIDES (no se cambiaron)
 - **P-1:** el ack manual de un ciclo COMPLETADO no exige cámara segura, y después del ack no hay estado seguro (pasa directo a PREPARADO). Hoy protegen "NO ABRIR" y el bloqueo de inicio (PF-06). *Recomendación:* tras COMPLETADO con la cámara no segura, entrar también al protocolo de estado seguro (el modo de descompresión del programa), igual que en cancelación y fallo.
 - **P-2:** si ES se bloquea porque el sensor Principal no lee durante el enfriamiento de los modos 4/5 (CIC-10), la única salida que ofrece la UI es reasignar la sonda, que exige técnico o ingeniero. Esto contradice D-06 en la práctica. *Recomendación:* ofrecer al operador "continuar con la referencia" o "ventear con la lenta", con confirmación y auditoría.
 - **P-3:** una trama DI vencida con el enlace activo aborta el ciclo de inmediato por la rama del paro y queda registrado como `EMERGENCIA`. La desconexión total, en cambio, tiene 5 s de tolerancia. *Recomendación:* misma tolerancia (5 s) y registrar `FALLO_CONEXION`/COM-03, no EMERGENCIA.

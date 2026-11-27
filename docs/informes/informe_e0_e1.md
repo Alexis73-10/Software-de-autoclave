@@ -1,6 +1,6 @@
 # Informe — Etapas E0 y E1 (fin de ciclo y puertas manuales)
 
-**Fecha:** 2026-10-12 · **Rama:** `dev` · **Sin commit:** Cristian confirma visualmente antes.
+**Fecha:** 2026-10-12 · **Rama:** `dev` · **Sin commit:** Cristian Cubides confirma visualmente antes.
 **Instrucción:** `docs/mis_plans/instruccion_claude_code_e0_e1.md` · **Spec:** `docs/mis_plans/planeacion_fin_de_ciclo_y_puertas.md` (v3)
 **Solicitudes de cambio:** CR-FC-01 (E0) y CR-FC-02 (E1). Clase C. SOUP sin cambios. No se tocaron `docs/catalogo_alarmas.md` ni los demás cambios ajenos del árbol.
 
@@ -114,7 +114,7 @@ En la práctica el DI de puerta nunca vale `None`: los DI son enteros. Solo falt
 | Simulador (`simulador/servidor.py`) | No modela DI ni el flag de paro | Sin cambio |
 | `tests/serial_doble.py` (`DI_OK` = 56 ceros) | Solo lo usa la prueba del lector serial; no pasa por `EmergencyStop` | Sin cambio |
 
-**Aviso de cableado (D-16):** con el cableado actual (contacto NO, lee 1 al pulsar), el equipo mostrará **paro de emergencia permanente** hasta que Cristian pase la señal a contacto NC. Es el fallo deseado. El mensaje de la alarma `PARO_EMERGENCIA` lo dice en todos los estados: *"Paro = entrada en 0 o sin datos de la tarjeta. Si el botón no está pulsado, revisar que el cableado sea contacto normalmente cerrado (NC)."*
+**Aviso de cableado (D-16):** con el cableado actual (contacto NO, lee 1 al pulsar), el equipo mostrará **paro de emergencia permanente** hasta que Cristian Cubides pase la señal a contacto NC. Es el fallo deseado. El mensaje de la alarma `PARO_EMERGENCIA` lo dice en todos los estados: *"Paro = entrada en 0 o sin datos de la tarjeta. Si el botón no está pulsado, revisar que el cableado sea contacto normalmente cerrado (NC)."*
 
 Efectos colaterales de ese paro permanente:
 - **El modo prueba (`/io/test/output`) queda bloqueado** hasta cambiar el cableado: `enter_test_mode()` rechaza con el paro activo.
@@ -176,7 +176,7 @@ En instalaciones nuevas, el asistente (`wizard.py`, paso 5) muestra las cinco ca
 
 ## 6. Recordatorio
 
-**Sin commit.** Los cambios están en el árbol de trabajo de `dev`, junto a los cambios ajenos, que no se tocaron. Cristian confirma visualmente antes de confirmar.
+**Sin commit.** Los cambios están en el árbol de trabajo de `dev`, junto a los cambios ajenos, que no se tocaron. Cristian Cubides confirma visualmente antes de confirmar.
 
 ---
 
@@ -192,7 +192,7 @@ Solo lectura. Ninguno encontró hallazgos Críticos. Ningún identificador de al
 | TMG-02 | Importante | Con E0-1, una temperatura `None` hace fallar `supervisor()` y no corre `ejecutor()`: las salidas quedan congeladas. Ejemplo: con `vapor_chaqueta` en ON se cae `temp_ref` y la chaqueta queda sin control de presión. | Si el supervisor falla, llevar a OFF las salidas de control (o dejar correr los lazos que no dependen del sensor caído). |
 | SAF-04 / TMG-02 | Menor / Importante | Canales de temperatura sin sonda instalada (`temp_2_camara`, `temp_ref`, `temp_drenaje_cam`) ahora bloquean PREPARACION para siempre. | Filtrar los canales vigilados por perfil o capacidades, igual que el empaque. |
 | TMG-01 / SAF-06 | Importante / Menor | "Sin datos = paro" solo se cumple antes de la **primera** trama. Durante una desconexión el flag se queda con su último valor. Al reconectar, `_connect()` no limpia `di` y el primer tick usa un DI viejo. Si la tarjeta sigue mandando `AI:` pero no `DI:`, el paro queda congelado. | Sello monotónico de la última trama `DI:`; si vence → `update(None)`. Poner `di` en 0 al reconectar. Publicar el paro mientras está desconectado. |
-| SAF-02 | Importante | `temp_drenaje` sin dato deja `agua_intercambiador` como esté (copiado de CICLO por orden de E0-2). Si PREPARACION descomprime al drenaje con el intercambiador apagado, el vapor sale sin enfriar. | Con lectura inválida, forzar `agua_intercambiador_on()`. Requiere decisión de Cristian, porque cambia lo que pidió E0-2. |
+| SAF-02 | Importante | `temp_drenaje` sin dato deja `agua_intercambiador` como esté (copiado de CICLO por orden de E0-2). Si PREPARACION descomprime al drenaje con el intercambiador apagado, el vapor sale sin enfriar. | Con lectura inválida, forzar `agua_intercambiador_on()`. Requiere decisión de Cristian Cubides, porque cambia lo que pidió E0-2. |
 | SAF-03 | Menor | `pres_chaqueta` sin dato: `vapor_chaqueta` queda en su último estado y no sale `ERROR_AI_PRES_*`. En la práctica solo ocurre antes del primer dato. | Forzar `vapor_chaqueta_off()` y emitir `ERROR_AI` también con `None`. |
 | SAF-05 | Menor | La herramienta acepta `--cableadas` sin argumentos y declara las cinco entradas en "no aplica". Tampoco deja registro de auditoría. | Rechazar la lista vacía salvo con un flag explícito, pedir confirmación y registrar el cambio. |
 | SAF-07 | Menor | `door_count=1` en un equipo de dos puertas deja la puerta 2 sin interlock por software. | Avisar si llega `puerta_2_cerrada`=1 con `door_count=1`. |
@@ -211,7 +211,7 @@ Solo lectura. Ninguno encontró hallazgos Críticos. Ningún identificador de al
 | TMG-07 | Menor | `timer_estabilidad` de PREPARADO se comparte entre alarmas y no se reinicia al limpiarse una: una alarma posterior puede dispararse sin retardo. |
 | TMG-10 | Menor | `abortar_por_desconexion()` corre fuera de `_sm_lock`. |
 
-### Preguntas de los revisores para Cristian
+### Preguntas de los revisores para Cristian Cubides
 
 1. ¿El paro corta físicamente la potencia de las salidas (cadena de seguridad), o la protección es solo por software? De eso depende la gravedad de TMG-01.
 2. ¿El firmware interpreta por su cuenta el DI 10 (paro)?
@@ -270,7 +270,7 @@ Por requisito: A-1 6 · A-2 46 · A-3 15 · A-4 10 · A-5 13 · A-6 11 · A-7 12
 
 No existe una configuración de sondas por equipo que se use en tiempo de ejecución. Los YAML `config/models/*.yaml` e `instances/*.yaml` listan sensores, pero nadie los lee y sus nombres no coinciden con los del runtime (ver `inventario_sensores_y_base_de_datos.md` §2). Por eso se creó `temperature_probes`.
 
-| Sonda (Cristian) | Canal |
+| Sonda (Cristian Cubides) | Canal |
 |---|---|
 | Cámara 1 | `temp_camara` (índice 0), obligatoria |
 | Cámara 2 | `temp_2_camara` (1) |
@@ -293,7 +293,7 @@ A-4 reemplaza el comportamiento de E0-2: el drenaje sin lectura ya no "salta el 
 5. A-5 se extendió a CICLO (`_mantener_chaqueta`). ¿Se confirma?
 6. La auditoría de las herramientas va a un archivo JSONL junto al perfil, no a `audit_log` de SQLite (las herramientas corren con el software cerrado). ¿Basta?
 
-### 8.7 Respuestas de Cristian (2026-10-12) y cambios aplicados
+### 8.7 Respuestas de Cristian Cubides (2026-10-12) y cambios aplicados
 
 | Pregunta | Respuesta | Cambio |
 |---|---|---|

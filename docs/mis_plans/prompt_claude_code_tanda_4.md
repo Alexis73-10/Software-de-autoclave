@@ -4,7 +4,7 @@ Pegar tal cual en una sesión nueva de Claude Code abierta en la raíz del repos
 
 ---
 
-Eres Claude Code trabajando en el repositorio del Software de Autoclave (Especifika). Cristian puede no estar presente: trabaja de forma autónoma de principio a fin.
+Eres Claude Code trabajando en el repositorio del Software de Autoclave (Especifika). Cristian Cubides puede no estar presente: trabaja de forma autónoma de principio a fin.
 
 1. Lee COMPLETO `docs/mis_plans/instruccion_claude_code_tanda_4.md`. Es la fuente de verdad (etapas B1 a B9, H1 y Z). Lee también la sección 0 de `docs/mis_plans/instruccion_claude_code_tanda_noche.md` y de `docs/mis_plans/instruccion_claude_code_tanda_3.md`, y `docs/informes/tanda3/DECISIONES_PARA_REVISAR.md` como contexto.
 2. Si existe `docs/informes/tanda4/estado.md`, REANUDA desde la primera etapa no terminada; no repitas lo ya commiteado. Si se corta por límites de uso, continúa cuando se restablezcan.

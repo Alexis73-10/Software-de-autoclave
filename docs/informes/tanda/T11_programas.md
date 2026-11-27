@@ -89,7 +89,7 @@ Altos que no se corrigen en código (decisión de diseño de 1.1 y 1.2), registr
 - **SAF-02 / SAF-03 / TMG-03**: en Líquidos, enfriamiento, rápida, puerta y meseta se deciden con el Principal (`temp_camara`).
   - La instrucción fija `temp_camara` como Principal de fábrica en todos los programas. En equipos de laboratorio, esa sonda es flexible y se coloca en el líquido.
   - Riesgo residual: depende de que el operador coloque la sonda en la carga, y de validar en banco el volumen, el equilibrado y el enfriamiento.
-  - Alternativas para que Cristian decida: exigir `temp_2_camara` como Referencia en Líquidos, o un tiempo mínimo de enfriamiento por carga.
+  - Alternativas para que Cristian Cubides decida: exigir `temp_2_camara` como Referencia en Líquidos, o un tiempo mínimo de enfriamiento por carga.
 - **TMG-05**: sin prevacío, el aire residual puede impedir llegar a 121 °C con el techo P_sat + 11, o dar presión alta. En la planta simulada se resuelve con la purga por la lenta, pero en el equipo hay que validarlo en banco.
 
 Pendientes (no son altos ni críticos):
@@ -97,7 +97,7 @@ Pendientes (no son altos ni críticos):
 - TMG-07: parchear `time.time` en la prueba.
 - TMG-08: `P_ATM` global en la prueba.
 
-## 6. Comprobaciones manuales de Cristian
+## 6. Comprobaciones manuales de Cristian Cubides
 
 - En la pantalla de ciclos deben aparecer los 4 programas con sus números (1 a 4).
 - Ciclo de Líquidos en banco:

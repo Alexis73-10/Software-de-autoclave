@@ -4,7 +4,7 @@ Lo envía `tools/tandas/lanzar_tanda.ps1 -Tanda 17` (`claude -p`) y lo reenvía 
 
 ---
 
-Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español. Prioridad: velocidad, sin sacrificar seguridad (código Clase C).
+Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español. Prioridad: velocidad, sin sacrificar seguridad (código Clase C).
 
 1. **Primero, antes de leer nada más**, si existe `docs/informes/tanda17/estado.md` con etapas hechas, REANUDA desde la primera sin terminar. Si una etapa P quedó a medias, revisa la rama `tanda-17-<s>` antes de relanzar su subagente. Si no existe, empieza por A0 tal como la define la instrucción.
 2. Lee COMPLETOS, en este orden:
@@ -28,6 +28,6 @@ Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Crist
    - escribe la fila `| Z | Hecha | ... |` en `estado.md`;
    - la primera línea del índice dice si quedó unida a `dev` y qué versión se entregó.
 
-   Si te detiene un bloqueo que necesita a Cristian, escribe igual `CERRADO.txt` con `BLOQUEADO:` y el motivo en la primera línea.
+   Si te detiene un bloqueo que necesita a Cristian Cubides, escribe igual `CERRADO.txt` con `BLOQUEADO:` y el motivo en la primera línea.
 
 Empieza por A0 (o reanuda).

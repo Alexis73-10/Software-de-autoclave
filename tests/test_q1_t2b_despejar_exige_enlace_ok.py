@@ -1,4 +1,4 @@
-"""Q1 / T2-b (tanda 7, decisión 1.3 de Cristian; SAF-03 de T2): DESPEJAR de
+"""Q1 / T2-b (tanda 7, decisión 1.3 de Cristian Cubides; SAF-03 de T2): DESPEJAR de
 COM-02/COM-03 exige que el enlace haya vuelto a "ok" (3 tramas vigentes
 seguidas). No exige sesión: el operador despeja sin técnico (D-06)."""
 

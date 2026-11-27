@@ -56,7 +56,7 @@ Riesgos (HAZ-ARQ-01/02), trazabilidad, `CLAUDE.md` y merge quedan para el direct
 | ARQ-04 | Media | El estado seguro de arranque (ciclo interrumpido con la cámara a presión) ya no ventea durante la retención: se procesa en el primer tick liberado. Con la UI que nunca avisa (D4) la cámara queda cerrada y presurizada, con todo apagado. | **DECISIÓN SIN CONFIRMAR**; probado que al liberar entra el protocolo (solo la lenta). Pregunta 1. |
 | ARQ-05 | Baja | La liberación se observa por sondeo cada 0,1 s del evento de interfaz: hasta ~70 ms entre el aviso y la liberación (medido). | Aceptable; se puede pasar a `Event.wait`. |
 | ARQ-06 | Baja | Si la UI nunca pide `iniciar`, el latido de `last_shutdown.json` arranca a los 120 s sin perfil (`latido_y_ticket`, plazo existente) y el ticket sale tras su tope sin perfil. | Sin cambio (comportamiento previo de un arranque no operable). Pregunta 3. |
-| ARQ-07 | Baja | En «sin módulo E/S» el menú se ve con el control retenido: INICIAR, puertas y modo prueba responden 409 `arranque_retenido`, que la UI muestra como error genérico (el código no está en `sesion_backend.codigos_conocidos`). | Pendiente de texto propio si Cristian lo quiere. |
+| ARQ-07 | Baja | En «sin módulo E/S» el menú se ve con el control retenido: INICIAR, puertas y modo prueba responden 409 `arranque_retenido`, que la UI muestra como error genérico (el código no está en `sesion_backend.codigos_conocidos`). | Pendiente de texto propio si Cristian Cubides lo quiere. |
 | ARQ-08 | Baja | La intro tiene un respaldo que arranca a los 1,5 s sin cuadro dibujado (pruebas sin pantalla); en ese caso `iniciar` sale sin ventana visible. | En el PC real el primer cuadro llega antes; se deja. |
 | ARQ-09 | Info | `tests/test_i18n_linea_base.py::test_qml_i18n_igual_a_referencia_para_toda_clave` falla por `aviso_detalle.sin_conexion.titulo` (claves de ALD), no por las de ARQ. | Para el director/ALD. |
 
@@ -85,7 +85,7 @@ Etapas (corrida 1): instalación/procesos/servicios < 1 ms; configuración 0,026
 5. Estado seguro de arranque diferido hasta la liberación (ARQ-04).
 6. Rechazo 409 `arranque_retenido` de las rutas actuadoras (en vez de dejarlas pasar o diferirlas).
 
-## 6. Preguntas para Cristian
+## 6. Preguntas para Cristian Cubides
 1. ARQ-04: con un ciclo interrumpido y la cámara a presión, ¿se acepta que el venteo automático espere a que la UI termine el arranque (segundos en condiciones normales; sin tope si la UI no aparece)? La alternativa es exceptuar de la retención el protocolo de estado seguro de arranque (solo la lenta), lo que contradice «ninguna salida ON».
 2. ¿Texto propio en la UI para `arranque_retenido` (ARQ-07) o basta el error genérico?
 3. ARQ-06: ¿el latido de apagado debe arrancar aunque la UI nunca pida iniciar (hoy, a los 120 s)?

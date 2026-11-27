@@ -1,6 +1,6 @@
 # state_machine/cycle_phases/corte_chaqueta_consigna.py
 #
-# A14-M2 (tanda 28, aprobado por Cristian; el defecto de margen_chaqueta_est
+# A14-M2 (tanda 28, aprobado por Cristian Cubides; el defecto de margen_chaqueta_est
 # queda SIN CONFIRMAR hasta el banco). Solo modo chaqueta, solo en
 # CALENTAMIENTO (incluida ESTABLE_PREESTERILIZACION) y ESTERILIZACION:
 # vapor_chaqueta se fuerza OFF cuando pres_chaqueta > consigna +
@@ -16,7 +16,7 @@
 # (tramo ON del PWM de ESTERILIZACION desde H1, RECUPERACION y CALENTAMIENTO),
 # así que con una presión de chaqueta ruidosa alrededor del umbral la válvula
 # puede conmutar en cada tick (un fc05 por cambio). Añadir histéresis o
-# enclavar el corte por tramo es DECISIÓN PENDIENTE de Cristian y debe medirse
+# enclavar el corte por tramo es DECISIÓN PENDIENTE de Cristian Cubides y debe medirse
 # en banco (hoja de pruebas, bloque T28).
 #
 # CAS-02/CAS-03 (tanda 33): en ESTERILIZACION (modo chaqueta) el corte ya no

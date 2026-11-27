@@ -4,7 +4,7 @@ Rama `ciclo-prion`, sin unir a `dev`, sin compilar. Pendiente: revisor de seguri
 
 ## Cambios
 - `src/autoclave/cycles/{factory,user}/prion.json`: programa 6, copia de Instrumental 134 con `cycle_id` `prion`, nombre «Prion 134°C», exposición 30 min y secado 30 min (F0 off, sólido, sin apertura automática, ya vigentes). `nombre_clave` solo en fábrica. i18n es/en: `ciclos_fabrica.prion.nombre`.
-- **Decisión (a) de Cristian, siembra al cargar (PRI-05):** el inventario mostró que `cycles/factory` se refresca siempre en el equipo, pero `cycles/user` solo se siembra en la primera instalación, y la selección y edición exigen `source == "user"`; sin siembra Prion saldría solo en Opciones › Programas, sin poder elegirse. `utils/resources.sembrar_faltantes_usuario(raiz_ciclos)`, llamada desde `CycleManager.load_all_cycles` tras cargar fábrica y antes de usuario, copia a `cycles/user` los programas de fábrica no «vistos»:
+- **Decisión (a) de Cristian Cubides, siembra al cargar (PRI-05):** el inventario mostró que `cycles/factory` se refresca siempre en el equipo, pero `cycles/user` solo se siembra en la primera instalación, y la selección y edición exigen `source == "user"`; sin siembra Prion saldría solo en Opciones › Programas, sin poder elegirse. `utils/resources.sembrar_faltantes_usuario(raiz_ciclos)`, llamada desde `CycleManager.load_all_cycles` tras cargar fábrica y antes de usuario, copia a `cycles/user` los programas de fábrica no «vistos»:
   - sin `nombre_clave`, escritura atómica (.tmp + replace);
   - no pisa por mismo id, mismo número ni mismo archivo (aviso en el log);
   - marca `cycles/user/fabrica_vistos.lst` (extensión no `.json` para que el cargador no la lea como programa): lista de ids de fábrica ya procesados. Un programa borrado por el hospital no se recrea. La siembra inicial (primera instalación) también la escribe. Sin marca rigen como vistos los 5 programas anteriores (`bowe_dick`, `134_instrumental`, `instrumental_121`, `liquidos`, `textiles`), de modo que ni un legado borrado se recrea;
@@ -36,7 +36,7 @@ Sin alarma ni motivo en ningún modo (el resultado de la planta no expone los av
 - Marca de «vistos» y el conjunto de 5 legados fijados en código; un equipo sin marca donde el hospital reasignó el número 6 no recibe Prion (aviso en el log).
 - Los programas de fábrica nuevos futuros se sembrarán igual (comportamiento general de la siembra).
 
-## Decisiones de Cristian tomadas (9-nov)
+## Decisiones de Cristian Cubides tomadas (9-nov)
 - Opción (a): siembra al cargar de los programas de fábrica faltantes.
 - MEDIA-3: Prion se siembra DESHABILITADO (`"habilitado": false` en `factory/` y `user/prion.json`; la siembra lo copia tal cual, también la de equipo nuevo; un Prion habilitado después no se vuelve a pisar). El mecanismo ya existía (`PUT /programas/{n}/habilitado`, técnico/ingeniero, fuera de ciclo, bitácora `programa_habilitado`; Preciclo lo oculta y `/cycle/select` responde 409).
 - Nombre «Prion 134°C» se mantiene (cierra BAJA-7).

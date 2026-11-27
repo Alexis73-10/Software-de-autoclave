@@ -26,7 +26,7 @@
    - Prefijos: `feat(t19)`, `fix(t19)`, `test(t19)`, `docs(t19)`.
 3. Pruebas:
    - Prohibido borrar, saltar (`skip`/`xfail`) o relajar una prueba existente.
-   - Única excepción: actualizar la aserción de una prueba que fija un comportamiento que esta tanda cambia por decisión de Cristian (buzzer en DO 25; `_CANALES_APAGADO_BASE`; puertos según el enlace; `build_serial` → `build_enlace`). La decisión se cita en un comentario.
+   - Única excepción: actualizar la aserción de una prueba que fija un comportamiento que esta tanda cambia por decisión de Cristian Cubides (buzzer en DO 25; `_CANALES_APAGADO_BASE`; puertos según el enlace; `build_serial` → `build_enlace`). La decisión se cita en un comentario.
    - Cada prueba tocada va al informe.
    - Las pruebas del enlace serial existentes deben pasar sin cambios.
 4. Prohibido:

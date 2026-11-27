@@ -125,7 +125,7 @@ El generador queda en `entrega/2026-10-24_i/`, fuera de `usb/`. No se copió nad
 
 **Pendiente:** `entrega/drivers/` sigue vacía, así que `usb/drivers/` también.
 
-## Importante sobre L0 (para Cristian)
+## Importante sobre L0 (para Cristian Cubides)
 - **El `GeneradorCodigos.exe` de la I** se compiló con el mismo archivo de secretos (huella de instalación 1742ee57).
 - **Los códigos de activación del generador anterior no sirven para una instalación limpia con la I.** Sí sirven para la actualización H → I o G → I, que no pasa por el asistente.
 - Antes de una instalación nueva, compruebe que la huella de la página **Usuarios** del generador sea **1742ee57**.

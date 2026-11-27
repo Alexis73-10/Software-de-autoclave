@@ -1,7 +1,7 @@
 """V8a (tanda 8): D8-5.7 (tipo de carga Sólido/Líquido) y D8-5.8 (modos de
 la lista de modos válidos), lado backend.
 
-D8-5.7 (Cristian, 22-oct 12:08):
+D8-5.7 (Cristian Cubides, 22-oct 12:08):
   - al pasar a Líquido el modo de descompresión cambia a 4;
   - con carga líquida solo se permiten los modos 4, 5 y 0, también en el
     backend: cualquier otro se rechaza con su motivo (ebullición violenta);

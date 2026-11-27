@@ -521,7 +521,7 @@ Estado actual **no verificado** → ítem V-05.
 
 ## 13. Teclados en pantalla (D-18)
 
-> **Revocación (2026-09-29, decisión de Cristian).** D-18 (coma en la entrada numérica) y D-19 (coma en la presentación) quedan revocadas por TEC-D14 de `docs/mis_plans/planeacion_teclados_qml.md`: punto decimal en toda la interfaz. Lo que dicen §13.1 y §13.3 sobre la coma ya no rige; el resto de esta sección se conserva como registro histórico.
+> **Revocación (2026-09-29, decisión de Cristian Cubides).** D-18 (coma en la entrada numérica) y D-19 (coma en la presentación) quedan revocadas por TEC-D14 de `docs/mis_plans/planeacion_teclados_qml.md`: punto decimal en toda la interfaz. Lo que dicen §13.1 y §13.3 sobre la coma ya no rige; el resto de esta sección se conserva como registro histórico.
 
 El teclado del sistema operativo es inadecuado para uso táctil industrial. Se implementan dos teclados propios.
 

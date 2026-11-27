@@ -86,7 +86,7 @@ En las capturas offscreen los iconos de la barra inferior no muestran el atenuad
   - SAF-03 (Bajo): **corregido**; al confirmar se revalidan las precondiciones.
   - SAF-04 (Bajo): **corregido**; la auditoría registra `valor_intentado`.
 
-## PREGUNTA PARA CRISTIAN
+## PREGUNTA PARA CRISTIAN CUBIDES
 1. **Referencia fija por sitio (SAF-01).** ¿Se agrega al perfil de instalación una presión esperada (o la altitud) y se rechaza o exige ingeniero si la calibración se aleja más de ±5 kPa? Hoy, varias calibraciones seguidas de ≤5 kPa pueden mover la referencia por todo el rango 60–105 kPa. Eso desplaza la ventana de `camara_segura` (NO ABRIR).
 2. **Puerta abierta (SAF-02).** ¿`ABIERTO` viene de un sensor de posición en todos los tipos de puerta, incluida `SimpleDoor`? ¿Se exige además que la presión inicial esté cerca de la referencia vigente?
 3. Si arranca un ciclo durante `por_confirmar`, hoy la medición solo se rechaza al confirmar. ¿Debe descartarse en ese momento?

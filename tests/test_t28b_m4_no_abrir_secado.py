@@ -1,4 +1,4 @@
-"""Tanda 28b (A13-M4, decisión de Cristian del 6-nov; resuelve AJ28B-07):
+"""Tanda 28b (A13-M4, decisión de Cristian Cubides del 6-nov; resuelve AJ28B-07):
 NO ABRIR durante el secado tras fallo.
 
 `camara_segura` (y con ella /status.camara_segura, el interlock de puertas,

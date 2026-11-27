@@ -1,6 +1,6 @@
 # Etapa 2 (T-13, T-18, T-16) y resto de la etapa 4 (T-15, T-19)
 
-**Fecha:** 2026-10-09 · **Rama:** `dev` (sobre `8492927`) · **Suite:** 2204 en verde · **Verificación visual:** aprobada por Cristian (2026-10-10).
+**Fecha:** 2026-10-09 · **Rama:** `dev` (sobre `8492927`) · **Suite:** 2204 en verde · **Verificación visual:** aprobada por Cristian Cubides (2026-10-10).
 **Spec:** `planeacion_backend_autenticacion.md` v7 (§5.3, §5.9, decisiones 15-24).
 **Evaluación previa IEC 62304:** cambios Clase C sobre medidas de control (enclavamiento de puertas, reconocimiento de fallas); base: spec v7 (sin registro formal de solicitud de cambio, NRM-02); sin fichero de riesgos (NRM-01).
 
@@ -61,5 +61,5 @@
 - Nuevas: `test_servicio_puertas.py` (33), `test_puertas_fallas_endpoints.py` (30), `test_reconocer_falla.py` (7, incluye carga real de `Main.qml`), `test_sin_temp_chaqueta.py` (2), T-15 en `test_ciclo_controller.py`.
 - Ajustada: `test_simulador_servidor.py` (409 en ciclo), `test_preparado_suministro.py`.
 
-## Verificación visual (Cristian)
+## Verificación visual (Cristian Cubides)
 Botón RECONOCER FALLA: con el backend real en FALLA (p. ej. provocar una falla de sensor) debe aparecer en preciclo en el lugar de INICIAR CICLO; al tocarlo, la máquina pasa a PREPARACION. Con el paro activo, el backend lo rechaza y la máquina sigue en FALLA. El simulador no alcanza FALLA.

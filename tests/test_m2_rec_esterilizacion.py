@@ -1,4 +1,4 @@
-"""M2-REC-01 (7-nov, decisión de Cristian, opción 1) quedó SUPERADO en la
+"""M2-REC-01 (7-nov, decisión de Cristian Cubides, opción 1) quedó SUPERADO en la
 tanda 33 por CAS-02: en ESTERILIZACION, modo chaqueta, vapor_chaqueta la decide
 la cascada (cascada_chaqueta.py) y el corte A14-M2 y su exención bajo la banda
 ya no rigen en esta fase (docs/mis_plans/planeacion_control_cascada_chaqueta.md

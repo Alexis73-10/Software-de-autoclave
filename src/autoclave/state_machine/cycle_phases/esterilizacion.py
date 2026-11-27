@@ -20,7 +20,7 @@
 #                  control P_control_max = P_sat(T_est) + presion_add_esterilizacion
 #                  (fuerza OFF sin importar la banda)
 #
-# A14-M1 (tanda 28, aprobado por Cristian): la banda PWM ya no sigue a
+# A14-M1 (tanda 28, aprobado por Cristian Cubides): la banda PWM ya no sigue a
 # P_sat(T_actual) (realimentaba el alza de temperatura hasta el techo). Se
 # ancla a P_sp = P_sat(T_est + brecha_segura_temperatura + _HIST_RECUP_TEMP_K),
 # la presión de saturación de la salida de RECUPERACION, calculada una sola vez
@@ -89,7 +89,7 @@
 #   - COMPLETADO y FALLO: las dos OFF.
 #
 # CAS-02 (tanda 33, planeacion_control_cascada_chaqueta.md §3, decisiones de
-# Cristian del 7-nov): en modo chaqueta vapor_chaqueta la decide en cada tick
+# Cristian Cubides del 7-nov): en modo chaqueta vapor_chaqueta la decide en cada tick
 # la cascada (cascada_chaqueta.py) con p_ref = P_sp (A14-M1) y p_techo =
 # P_control_max; reemplaza en esta fase al PWM, al corte A14-M2 y a la
 # exención M2-REC-01 (retirados de esta fase). El nivel lo decide solo la
@@ -429,7 +429,7 @@ class EsterilizacionFase(BaseFase):
     # ------------------------------------------------------------------
 
     def pausar_exposicion(self, segundos) -> None:
-        """T2-a (tanda 7, decisión 1.3 de Cristian): los segundos de
+        """T2-a (tanda 7, decisión 1.3 de Cristian Cubides): los segundos de
         tolerancia por DI vencida (la fase no corrió, vapor cortado) no cuentan
         como exposición: el fin del conteo se corre esos segundos. Antes de
         iniciar el conteo no hay nada que correr. El timeout de F0 no cambia."""

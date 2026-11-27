@@ -172,7 +172,7 @@ _COHERENCIA_TP_K = 1.0
 _HISTERESIS_CIERRE_DEFECTO = 3.0
 _HISTERESIS_CIERRE_RANGO = (1.0, 10.0)
 
-# Ajuste 7-nov (pedido de Cristian): presión adicional de la rampa con carga
+# Ajuste 7-nov (pedido de Cristian Cubides): presión adicional de la rampa con carga
 # líquida (presion_add_liquido_calentamiento, kPa sobre Psat(t_obj)). Rango
 # 0–30; 0, ausente o no numérico desactiva la función.
 _ADD_LIQUIDO_RANGO = (0.0, 30.0)

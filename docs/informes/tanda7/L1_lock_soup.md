@@ -41,13 +41,13 @@ Rama: `tanda-7-l1`. No se tocó código del programa.
 2. **Cabecera de comentarios en el lock.** Motivo: que quede escrito de dónde sale. Alternativa: dejar el `pip freeze` sin comentarios. Para revertirla, borrar las 5 primeras líneas.
 3. **Clase propuesta B para PyInstaller.** Su bootloader se distribuye dentro del `.exe` y arranca todo el programa. Alternativa: C, si se considera parte de la cadena de control.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. ¿El lock debe ser el entorno completo de compilación (como quedó) o solo las dependencias del producto? Si es lo segundo, conviene compilar en un venv limpio para que el `.exe` no pueda arrastrar paquetes ajenos.
 2. Los SOUP marcados "(no se importa en `src/`)", como SQLAlchemy, cryptography, qrcode, numpy, pandas, matplotlib y customtkinter, ¿se sacan de la lista SOUP y de `pyproject.toml`? Hay que confirmar antes si PyInstaller los mete en el `.exe` (revisar `build/Autoclave/xref-Autoclave.html` o el `warn-*.txt`).
 3. `pyproject.toml` declara `pyqtgraph`, `tk` y `SQLAlchemy`, y `src/` no importa ninguno de los tres. Además le faltan `fastapi`, `uvicorn`, `requests`, `psutil` y `python-escpos`, que sí se importan. No se tocó porque está fuera del alcance de L1.
 
-## Comprobaciones manuales para Cristian
+## Comprobaciones manuales para Cristian Cubides
 
 - Abrir `requirements.lock.txt` en un editor y ver que se lea como texto normal (UTF-8).
 - Revisar la tabla de `docs/riesgos/lista_soup.md` y las notas de uso.

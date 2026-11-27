@@ -4,7 +4,7 @@ Lo envía `powershell -ExecutionPolicy Bypass -File tools\tandas\lanzar_prompt.p
 
 ---
 
-Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español (código, comentarios, commits, informe). Código Clase C (NTC-IEC 62304): velocidad sin sacrificar seguridad.
+Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español (código, comentarios, commits, informe). Código Clase C (NTC-IEC 62304): velocidad sin sacrificar seguridad.
 
 ## Reglas
 
@@ -61,18 +61,18 @@ Une P1 y P2 a `tanda-22`. Luego, **principal, secuencial**: TEC-ACC-04 en las 3 
 
 **Suite.** `pytest tests -n auto` verde.
 
-**K entrega (se compila, decisión de Cristian 29-oct).**
+**K entrega (se compila, decisión de Cristian Cubides 29-oct).**
 1. Une `tanda-22` a `dev` (merge sin fast-forward) y ejecuta `python tools/entrega/compilar_entrega.py --con-generador` desde `dev`.
 2. Si la entrega se niega solo por archivos sin seguimiento que esta tanda no creó (p. ej. `.claude/`, `Claude outputs/`, `_suites_t11/`, `docs/informes/*/CERRADO.txt` viejos): agrégalos uno por uno a `.git/info/exclude` (local y reversible) y reintenta; nunca los borres ni hagas commit de ellos; lístalos en el informe con la instrucción para revertir.
 3. Si se niega por cualquier otra causa, no la fuerces: `CERRADO.txt` con `BLOQUEADO:` y el motivo.
 
-**U USB (decisión de Cristian 29-oct: formatear la unidad E: y copiar el instalador).** Solo con K exitosa. PowerShell. Comprobaciones previas, TODAS obligatorias; si alguna falla, NO formatees y cierra con `BLOQUEADO: USB no preparada — <motivo>`:
+**U USB (decisión de Cristian Cubides 29-oct: formatear la unidad E: y copiar el instalador).** Solo con K exitosa. PowerShell. Comprobaciones previas, TODAS obligatorias; si alguna falla, NO formatees y cierra con `BLOQUEADO: USB no preparada — <motivo>`:
 1. Idempotencia: si `E:\Autoclave_Setup_<semver>.exe` ya existe y su SHA-256 coincide con `SHA256SUMS.txt` de la entrega, no formatees ni copies: anótalo y pasa a Z.
 2. `Get-Partition -DriveLetter E | Get-Disk`: `BusType` = `USB`, `IsBoot` = False, `IsSystem` = False, y el número de disco distinto del de `C:`, del de la unidad de datos del autoclave (si existe `HKLM\SOFTWARE\Especifika\Autoclave` → `RutaDatos`) y del disco donde está este repositorio.
 3. Tamaño del disco ≤ 256 GB.
 4. Anota en `estado.md`, ANTES de formatear: modelo, número de serie, tamaño del disco, etiqueta y sistema de archivos actuales de E:, y la lista de primer nivel de `E:\` (para el informe).
 
-Formateo: solo el volumen E:, nunca `Clear-Disk`, `diskpart clean` ni otra unidad: `Format-Volume -DriveLetter E -FileSystem exFAT -NewFileSystemLabel AUTOCLAVE -Confirm:$false` (formateo rápido; exFAT por si el Setup supera 4 GB, DECISIÓN SIN CONFIRMAR). Si Windows lo niega por permisos (la sesión no es de administrador), no intentes elevar: cierra con `BLOQUEADO: USB no preparada — requiere administrador` y deja en el informe los comandos exactos para que Cristian lo haga.
+Formateo: solo el volumen E:, nunca `Clear-Disk`, `diskpart clean` ni otra unidad: `Format-Volume -DriveLetter E -FileSystem exFAT -NewFileSystemLabel AUTOCLAVE -Confirm:$false` (formateo rápido; exFAT por si el Setup supera 4 GB, DECISIÓN SIN CONFIRMAR). Si Windows lo niega por permisos (la sesión no es de administrador), no intentes elevar: cierra con `BLOQUEADO: USB no preparada — requiere administrador` y deja en el informe los comandos exactos para que Cristian Cubides lo haga.
 
 Copia: todo el contenido de `entrega/v<semver>_<fecha>/usb/` (Setup, `SHA256SUMS.txt`, `LEEME_INSTALACION.md`, `drivers/`) a la raíz de `E:\`. Verifica el SHA-256 del Setup copiado contra `SHA256SUMS.txt` y lista lo que quedó en `E:\`. No expulses la unidad.
 
@@ -83,7 +83,7 @@ Copia: todo el contenido de `entrega/v<semver>_<fecha>/usb/` (Setup, `SHA256SUMS
    - decisiones sin confirmar;
    - qué verificar en la pantalla del equipo: reasignar con contraseña, reforzada, verificar, agregar destinatario, crear y duplicar programa;
    - la versión entregada y el resultado de la USB (datos del disco formateado y SHA-256 verificado);
-   - recordatorio: si Cristian quedó bloqueado, se desbloquea solo a los 5 min o reiniciando el control.
+   - recordatorio: si Cristian Cubides quedó bloqueado, se desbloquea solo a los 5 min o reiniciando el control.
 2. Agrega la fila `| Z | Hecha | ... |` en `estado.md`.
 3. Como último acto, escribe `docs/informes/tanda22/CERRADO.txt` con la fecha, el commit del merge, el resultado de la suite, la versión entregada y el estado de la USB (o el motivo del bloqueo en la primera línea).
 

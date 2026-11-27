@@ -481,7 +481,7 @@ Sin lectura de la sonda Principal o de las presiones en 10 segundos. Sigue.
 Error interno no previsto en una etapa. Fallo.
 
 
-CAMBIOS DEL 22-NOV (pedido de Cristian)
+CAMBIOS DEL 22-NOV (pedido de Cristian Cubides)
 
 1. Cada causa de fallo de fase tiene su propio "qué hacer" (antes uno por fase). En particular, el prevacío sin presión alta ya no dice revisar la bomba de vacío, sino el suministro de vapor y su válvula, y el secado sin presión de aire pide revisar la válvula de entrada de aire y su filtro.
 2. El precalentamiento y el prevacío ya dicen la causa en el texto, con la presión buscada y la que había. Antes decían "La fase terminó en fallo; el motivo detallado aún no se registra."

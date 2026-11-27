@@ -1,20 +1,20 @@
 # Planeación: cascada de chaqueta con reposición integral y recuperación sobre Psat (CRI)
 
 Fecha: 9-nov-2026. Base: `dev` = alpha.26 (CAS tanda 33 + PAM-01..06). Equipo: SN260001, modo chaqueta.
-Estado: aprobado por Cristian el 9-nov. Valores marcados `DECISIÓN SIN CONFIRMAR` quedan a confirmar en banco.
+Estado: aprobado por Cristian Cubides el 9-nov. Valores marcados `DECISIÓN SIN CONFIRMAR` quedan a confirmar en banco.
 
 ## 1. Problema
 
-1.1. Síntoma (alpha.26, Líquidos 121 °C, CIC-04, 9-nov, descrito por Cristian): en esterilización dejó de ingresar vapor; cuando intentó recuperar ya era tarde y la presión cayó hasta la falla.
+1.1. Síntoma (alpha.26, Líquidos 121 °C, CIC-04, 9-nov, descrito por Cristian Cubides): en esterilización dejó de ingresar vapor; cuando intentó recuperar ya era tarde y la presión cayó hasta la falla.
 
 1.2. Causa en el código (`cascada_chaqueta.py`, `CascadaChaqueta.evaluar`):
 
 - Nivel «banda» (`P_sp - 2 <= P_cam <= P_sp + 1`): consigna de chaqueta `min(P_sp + margen_chaqueta_est, techo - 2)`, con `techo = P_control_max`. Con el programa Líquidos del equipo (`presion_add_esterilizacion` 11 → techo 216,0) la chaqueta queda limitada a 214 kPa. Con PAM-04 `P_sp` sube a 210–213 kPa: la chaqueta solo puede estar 1–4 kPa sobre la cámara y por la válvula de asiento casi no pasa vapor.
 - Solo el nivel «baja» (`P_cam < P_sp - 2`) pide 350 kPa. Para entonces faltan ≈5–7 kPa hasta CIC-04 (`Psat(T_est) - brecha_error_presion` = 203,0) y la recarga de la chaqueta más el paso por la válvula llegan tarde.
-- El escape lento queda abierto toda la exposición por diseño: da el flujo de vapor que la Referencia necesita para leer (Cristian, 9-nov). Es una pérdida fija que la chaqueta debe reponer de forma continua, con una diferencia de presión chaqueta–cámara sostenida que el tope `techo - 2` no permite.
+- El escape lento queda abierto toda la exposición por diseño: da el flujo de vapor que la Referencia necesita para leer (Cristian Cubides, 9-nov). Es una pérdida fija que la chaqueta debe reponer de forma continua, con una diferencia de presión chaqueta–cámara sostenida que el tope `techo - 2` no permite.
 - Evidencia de capacidad: en el ciclo 26 (alpha.24) la cámara se sostuvo en ≈227 kPa durante el empuje de líquidos con el mismo escape lento abierto. El equipo puede reponer la pérdida cuando la chaqueta está suficientemente sobre la cámara.
 
-1.3. `brecha_segura_presion` mide hoy por debajo de Psat (RECUPERACION con `P < Psat(T_est) - brecha_segura_presion`), lo que obliga a que sea menor que `brecha_error_presion` (regla PAM-06) y deja la recuperación a ≈0,5 kPa de la falla. Criterio de Cristian: el margen de recuperación está por encima de Psat. Además, en modo chaqueta RECUPERACION no decide la válvula (la decide la cascada), así que hoy el parámetro no actúa en SN260001.
+1.3. `brecha_segura_presion` mide hoy por debajo de Psat (RECUPERACION con `P < Psat(T_est) - brecha_segura_presion`), lo que obliga a que sea menor que `brecha_error_presion` (regla PAM-06) y deja la recuperación a ≈0,5 kPa de la falla. Criterio de Cristian Cubides: el margen de recuperación está por encima de Psat. Además, en modo chaqueta RECUPERACION no decide la válvula (la decide la cascada), así que hoy el parámetro no actúa en SN260001.
 
 1.4. Planta simulada (`tests/helpers/planta_vapor.py`, valores provisionales), esterilización de líquidos desde el inicio de la fase (cámara 212 kPa, chaqueta 215, Principal 0,6 K baja, desfase heredado 7 kPa, programa del equipo): con la alpha.26 fallan 7 de 16 combinaciones de paso chaqueta–cámara (0,1 / 0,03 / 0,015 / 0,008), pérdida fija (0,4 / 0,8 kPa/s) y llenado de chaqueta (4 / 1,5 kPa/s). Las que fallan combinan paso restringido con pérdida alta o llenado lento. Con la pérdida a 0,2 kPa/s las 8 combinaciones completan. Conclusión: el control debe sostener la diferencia de presión que pide la pérdida real; si la capacidad física no alcanza, ningún control lo sostiene (ver CRI-H1).
 

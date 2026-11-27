@@ -81,14 +81,14 @@ Ver `docs/informes/tanda16/estado.md` (sección «Tabla de propiedad»). Un due�
 | V16-s3-03 / s4-01 — bajar un alivio no revalidaba en caliente | Media | Corregido: `PATCH`/reset de un límite llama `revalidar_programas()` |
 | V16-s3-04 / s2-03 / s1-04 — pruebas de integración que no probaban lo que decían | Media/baja | Corregido: 6b/6c, F0 con `ControlLoop._acumular_f0`, órdenes en la transición |
 | V16-s4-02 — P2 se evalúa con los límites de fábrica antes de leer los del sitio | Media | **Abierto** → anomalía AN-15 (solo afecta sitios con límites distintos; el equipo de pruebas usa los de fábrica) |
-| V16-s4-03 / s2-02 — fondo de escala configurable sin atar al transductor (0–400) ni a P7 (450) | Media/baja | **Abierto** → AN-16; decisión de Cristian (D-DEU-1 fijó 100–1000) |
+| V16-s4-03 / s2-02 — fondo de escala configurable sin atar al transductor (0–400) ni a P7 (450) | Media/baja | **Abierto** → AN-16; decisión de Cristian Cubides (D-DEU-1 fijó 100–1000) |
 | V16-s1-03 — sin Principal con presión alta no aislaba | Baja | Corregido (ESTERILIZACION y CALENTAMIENTO) |
 | V16-s1-05, s4-06 — pruebas permisivas | Baja | Corregido |
 | V16-s1-06 — nombres de pruebas viejas («reinicia») | Baja | No se renombran (regla 3); anotado |
 | V16-s3-05 — corte y CIC-18 sin histéresis | Baja | Abierto → AN-19 |
 | V16-s3-06 — log por tick con límites incoherentes; respaldo con límites a medias; consigna entre corte y alivio | Baja | Log corregido; lo demás abierto (anotado) |
 | V16-s3-07 — CICLO aceptaba CICLO_CONFIRMADO sin reconocimiento | Baja | Corregido (defensa en profundidad) |
-| V16-s4-04 — consigna + 10 entre el corte y el alivio sin advertencia | Baja | Abierto (decisión de Cristian) |
+| V16-s4-04 — consigna + 10 entre el corte y el alivio sin advertencia | Baja | Abierto (decisión de Cristian Cubides) |
 | V16-s4-05 — límites inválidos vuelven a los de fábrica | Baja | Abierto (no alcanzable por la API) |
 | V16-s5-01 — reconocimiento sin sesión | Baja | Abierto → AN-18 (DECISIÓN SIN CONFIRMAR de s5) |
 | V16-s5-02 — reimpresión de la app de ajustes sin NO CONFORME | Baja | Corregido |
@@ -100,7 +100,7 @@ No hubo hallazgos altos. Suite tras R: 8251 recolectadas, 8235 pasan; 1 falla pr
 1. `git merge --no-ff tanda-16` en `dev` → `be70836`. Suite en `dev`: 8234 pasan, 4 fallan en paralelo; en serie solo queda `tests/test_ver_entrega.py::test_historial_entrada_debajo_de_la_marca`.
 2. Esa prueba es **preexistente en `dev`** (falla desde la entrega `1.0.0-alpha.1`, f403b87: exige que `HISTORIAL_VERSIONES.md` no tenga entradas bajo la marca, y la entrega agregó la primera). DECISIÓN SIN CONFIRMAR: la unión se mantiene (no introduce fallas nuevas: `dev` ya fallaba igual). La prueba no se tocó (regla 3).
 3. `docs/versiones/anomalias_conocidas_1.0.0-alpha.2.md` en `dev` (`e53a63b`): AN-01..08, AN-10, AN-11 corregidas; VCH-01 (ALTA), VCH-02, AN-14 (DECISIONES SIN CONFIRMAR de P1, P3, P6) y AN-15..19 de la revisión; uso previsto igual que la alpha.1; prueba de humo.
-4. **`compilar_entrega.py --con-generador` no se ejecutó**: su verificación previa exige la suite en verde (`verificaciones_previas` → `correr_suite_real`), y la falla preexistente la bloquea. No hay versión, SHA-256 ni comando de push de etiqueta. **Para Cristian:** corregir `test_historial_entrada_debajo_de_la_marca` (que compruebe la inserción bajo la marca sobre un texto sin entradas, no el archivo real) y volver a correr `python tools/entrega/compilar_entrega.py --con-generador` desde `dev` limpio; saldrá la `1.0.0-alpha.2`.
+4. **`compilar_entrega.py --con-generador` no se ejecutó**: su verificación previa exige la suite en verde (`verificaciones_previas` → `correr_suite_real`), y la falla preexistente la bloquea. No hay versión, SHA-256 ni comando de push de etiqueta. **Para Cristian Cubides:** corregir `test_historial_entrada_debajo_de_la_marca` (que compruebe la inserción bajo la marca sobre un texto sin entradas, no el archivo real) y volver a correr `python tools/entrega/compilar_entrega.py --con-generador` desde `dev` limpio; saldrá la `1.0.0-alpha.2`.
 
 ## 9. L — limpieza de git (P10, D-14.10)
 
@@ -108,12 +108,12 @@ No hubo hallazgos altos. Suite tras R: 8251 recolectadas, 8235 pasan; 1 falla pr
 - Ramas: **65 borradas con `-d`** (todas unidas a `dev`). No borradas (unidas, pero en uso por un worktree que se conserva): tanda-10-t10, tanda-10-u10b, tanda-11-e11, tanda-11-r11, tanda-11-s11, tanda-11-u11, tanda-12-e12, tanda-12-j12, tanda-16-s2..s5, tanda-8-d8, -e1, -e2, -l8, -m8, -n8, -r8, -s1, -s2a, -s2b, -u8, -v8b, tanda-9-a9, -b9, -p9, -s9, -x9. Todas con 0 commits sin unir. `tanda-16` se borró con `-d` y se recreó en `71cf5c5` para el push de Z.
 - Etiquetas: `archivo/feature/roles-sensor-temperatura` (87fca2f, 16 commits sin unir, 726 detrás de `dev`), `archivo/instalador-setup` (2609644, 1 sin unir, 444 detrás); `archivo/worktree-anuncios-voz` ya existía (786c735). Ninguna de las tres ramas se pudo borrar: están en uso por worktrees (`.worktrees/roles-sensor-temperatura`, `.claude/worktrees/anuncios-voz`, `../_instalador`).
 - `main` (commits que no están en `dev`, sin integrar): `3d55cc1` AdvancedDoor (16-may; `advanced_door.py` de `dev` evolucionó mucho después, la última modificación es d41822f de la tanda 8: contenido superado), `d5e602f` audios mp3 de la puerta (**no están en `dev`**: no hay `src/autoclave/audio/`), `0f79cb0` iconos SVG (en `dev`), `5fe9e1c` diseño UI v2 (170 de 171 archivos en `dev`; falta `src/autoclave/ui_qml/assets/textos/es.json`). Los demás son merges de PR.
-- Remotas `origin/tanda-*` (las borra Cristian): tanda-2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -13, -15.
+- Remotas `origin/tanda-*` (las borra Cristian Cubides): tanda-2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -13, -15.
 - `/data/` completo en `.gitignore` (`d5cdbc8`, prefijo `chore(t16)`: debió ser `fix(t16)`; no se reescribe el historial).
 
 ## 10. Evaluación IEC 62304
 
-- **Solicitud de cambio:** tanda 16 = SC de control de vapor por chaqueta (VCH, decisiones D1–D7 de Cristian del 25-oct) + pendientes de la tanda 14 (D-14.1..D-14.10) + PRG-01 + DEU-01 (26-oct). Clasificación Clase C (control de presión/temperatura, fallas, NO CONFORME).
+- **Solicitud de cambio:** tanda 16 = SC de control de vapor por chaqueta (VCH, decisiones D1–D7 de Cristian Cubides del 25-oct) + pendientes de la tanda 14 (D-14.1..D-14.10) + PRG-01 + DEU-01 (26-oct). Clasificación Clase C (control de presión/temperatura, fallas, NO CONFORME).
 - **Peligros nuevos o actualizados (fichero de gestión de riesgos):**
   - Sobrepresión de cámara en modo chaqueta (mitigación: VCH-AIS, CIC-15/16, fallas de la fase, alivio mecánico).
   - Sobrepresión de chaqueta (corte único D-CHQ 375 kPa, CIC-18, alivio mecánico; AN-19 sin histéresis).

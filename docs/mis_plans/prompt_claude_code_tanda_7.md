@@ -4,7 +4,7 @@ La envía sola `tools/tanda7/lanzar_tanda7.ps1` (`claude -p`, sin supervisión) 
 
 ---
 
-Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma toda la noche, sin detenerte a preguntar. Todos tus informes van en español.
+Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma toda la noche, sin detenerte a preguntar. Todos tus informes van en español.
 
 1. Lee COMPLETOS `docs/mis_plans/instruccion_claude_code_tanda_7.md` (la fuente de verdad) y `docs/mis_plans/planeacion_asistente_modelo.md`. Lee también la sección 0 de las instrucciones de las tandas noche, 3, 4, 5 y 6, y `docs/informes/tanda6/estado.md`.
 2. Si existe `docs/informes/tanda7/estado.md`, REANUDA desde la primera etapa sin terminar. Si se corta por límites de uso, continúa cuando se restablezcan.
@@ -25,7 +25,7 @@ Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Crist
    - compilar con PyInstaller está autorizado;
    - no toques hardware ni puertos COM reales, no cargues firmware, no ejecutes `.ps1` y no instales software del sistema;
    - ante ambigüedad, lo más seguro y reversible, como "DECISIÓN SIN CONFIRMAR";
-   - en transiciones de ciclo, lo no definido es "PREGUNTA PARA CRISTIAN".
-7. Al terminar, la primera línea del índice dice qué carpeta de `entrega/` debe instalar Cristian.
+   - en transiciones de ciclo, lo no definido es "PREGUNTA PARA CRISTIAN CUBIDES".
+7. Al terminar, la primera línea del índice dice qué carpeta de `entrega/` debe instalar Cristian Cubides.
 
 Empieza ahora por A0.

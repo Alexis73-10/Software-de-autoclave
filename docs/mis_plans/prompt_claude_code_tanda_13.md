@@ -4,7 +4,7 @@ Lo envía `tools/tandas/lanzar_tanda.ps1 -Tanda 13` (`claude -p`) y lo reenvía 
 
 ---
 
-Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español. Prioridad: velocidad.
+Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español. Prioridad: velocidad.
 
 1. Lee COMPLETOS `docs/mis_plans/instruccion_claude_code_tanda_13.md` y `docs/mis_plans/decisiones_tanda_13.md`. De la tanda 12 lee solo el informe K12 (plantilla de K13).
 2. Si existe `docs/informes/tanda13/estado.md`, REANUDA desde la primera etapa sin terminar.

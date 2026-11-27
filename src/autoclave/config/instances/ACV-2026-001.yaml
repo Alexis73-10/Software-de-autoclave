@@ -142,7 +142,7 @@ io_ports:
     abrir_puerta_2: 21
     cerrar_puerta_1: 22
     cerrar_puerta_2: 23
-    # Tanda 19 (decisión 4 de Cristian, MOD-05): buzzer de 24 VDC en DO 25
+    # Tanda 19 (decisión 4 de Cristian Cubides, MOD-05): buzzer de 24 VDC en DO 25
     # (antes 24), fuera del grupo 17-24; aplica a los dos enlaces de E/S.
     buzer_alarma: 25
   AI:

@@ -62,7 +62,7 @@ Instrucción: tanda 2026-10-14 §2 T10 con §1.6 y §1.2 (`tipo_carga`); borrado
 - Mínimos del catálogo para los parámetros sin fila (escapes, factores, brechas, deltas, tasas): especificación 3.
 - Revisores: T10 no figura en la lista de etapas de seguridad de la regla 7; no se ejecutaron.
 
-## 6. Comprobaciones manuales de Cristian
+## 6. Comprobaciones manuales de Cristian Cubides
 
 - Como técnico, cambiar un parámetro desde la UI nueva cuando exista (T12). Con ciclo en curso debe rechazarse.
 - Editar a mano un JSON de usuario con `presion_chaqueta: 0` y arrancar:

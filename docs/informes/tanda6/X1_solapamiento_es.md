@@ -3,14 +3,14 @@
 Rama: `tanda-6-x1` (desde `tanda-6`). Fecha: 21-oct-2026.
 
 ## Síntoma
-Cristian vio la lista de Entradas ("Aire comprimido DI 01", "Presión de agua DI 02", "○ INACTIVO") dibujada bajo los botones "Activar" de Salidas.
+Cristian Cubides vio la lista de Entradas ("Aire comprimido DI 01", "Presión de agua DI 02", "○ INACTIVO") dibujada bajo los botones "Activar" de Salidas.
 
 ## Causa encontrada
 1. **Varias OPCIONES vivas en la misma ventana (reproducida).** `Main.abrirConfiguracion()` siempre hacía `pila.push(opcionesComp)`. El recorrido OPCIONES → Menú (engranaje) → "Iniciar sesión" con la sesión ya abierta apilaba otra OPCIONES encima de la anterior. La prueba offscreen con `Main.qml` real dio **4 instancias de OPCIONES** tras repetir el recorrido 3 veces (`[4, 1, 1, 0]`).
-2. **La pantalla de E/S no tenía fondo** (`Item` transparente). Si dos instancias quedan visibles a la vez en la misma zona, por ejemplo durante una transición del `StackView` o cuando dos pantallas comparten el área, la de abajo (en Entradas, el segmento por defecto) se ve a través de la de arriba (en Salidas). Esto produce exactamente lo que vio Cristian. La captura `capturas/X1_antes_dos_instancias.png` lo muestra con el QML anterior.
+2. **La pantalla de E/S no tenía fondo** (`Item` transparente). Si dos instancias quedan visibles a la vez en la misma zona, por ejemplo durante una transición del `StackView` o cuando dos pantallas comparten el área, la de abajo (en Entradas, el segmento por defecto) se ve a través de la de arriba (en Salidas). Esto produce exactamente lo que vio Cristian Cubides. La captura `capturas/X1_antes_dos_instancias.png` lo muestra con el QML anterior.
 3. **Estructura frágil:** Entradas y Salidas compartían un solo `Flow` con dos `Repeater`, cuyo modelo alternaba entre la lista y `[]`. En la prueba offscreen no se pudo reproducir que los delegados quedaran sin destruir. Aun así, era la única estructura en la que tarjetas de ambos segmentos podían coexistir en el mismo contenedor.
 
-DECISIÓN SIN CONFIRMAR: no se pudo reproducir el caso exacto con las dos ventanas en dos pantallas. La causa 1 queda probada; que haya sido la que vio Cristian es la explicación más probable, no una certeza.
+DECISIÓN SIN CONFIRMAR: no se pudo reproducir el caso exacto con las dos ventanas en dos pantallas. La causa 1 queda probada; que haya sido la que vio Cristian Cubides es la explicación más probable, no una certeza.
 
 ## Corrección
 - `Main.qml`: nueva función `irAOpciones(reemplazar)`. Si ya hay una OPCIONES en la pila (`pila.find` por `objectName: "pantallaOpciones"`), vuelve a ella con `pila.pop(previa)` y conserva su sección. Si no la hay, hace push o replace como antes. La usan `abrirConfiguracion`, el login correcto y el cambio de clave.

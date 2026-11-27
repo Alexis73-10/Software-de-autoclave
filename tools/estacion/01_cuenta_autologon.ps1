@@ -9,7 +9,7 @@
   se cambian si difieren. Inverso: 01_revertir_cuenta_autologon.ps1.
 
   Sin interaccion (Setup, E9 tanda 9 / D9-11): el inicio automatico es con la
-  cuenta que instala (decision de Cristian, 23-oct), que ya existe:
+  cuenta que instala (decision de Cristian Cubides, 23-oct), que ya existe:
     -Usuario <cuenta> -Dominio <equipo o dominio> -NoCrearCuenta -ContrasenaDesdeEntorno
   La contrasena se toma de la variable de entorno AUTOCLAVE_CLAVE_AUTOLOGON del
   proceso (nunca de la linea de comandos, que otros procesos pueden leer) y se

@@ -1,7 +1,7 @@
 # Etapa 4 — Commit 1: contrato del backend (spec v7)
 
 **Fecha:** 2026-10-08 · **Rama:** `dev` · **Plan:** `docs/mis_plans/plan_t8_login_qml.md` v5.1, §3.4 y §5 (commit 1)
-**Suite:** 2041 pruebas en verde (`python -m pytest -q tests`, 2 min 45 s). Sin commit: lo hace Cristian.
+**Suite:** 2041 pruebas en verde (`python -m pytest -q tests`, 2 min 45 s). Sin commit: lo hace Cristian Cubides.
 
 ## Qué se hizo
 

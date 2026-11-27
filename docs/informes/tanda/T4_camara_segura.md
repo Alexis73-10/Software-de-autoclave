@@ -39,9 +39,9 @@ Ver §6.
 
 `timing-auditor`: sin Crítico ni Alto. Corregido TMG-01 (3 ticks seguros consecutivos antes de dejar de considerar el Principal del último ciclo). Pendientes: TMG-02 (persistir el último programa tras reinicio → T6), TMG-03 (instante en que `/status` ve CICLO con la copia del ciclo anterior; solo visual), TMG-04 (= SAF-02), TMG-05 (sin proveedor, PREPARADO y puertas caen a `temp_camara`; hoy siempre hay proveedor).
 
-Preguntas de los revisores para Cristian: ¿el tope global de 120 °C es el deseado para abrir puertas manuales?; ¿se validó que con la chaqueta en régimen la sonda Principal en PREPARADO queda bajo `temp_max_apertura` (si no, D-04 impide iniciar)?; ¿hay admisión de aire en todos los estados donde puede quedar vacío residual?; una presión de 0 kPa se informa como "Cámara en vacío" (falla cerrada, diagnóstico confuso).
+Preguntas de los revisores para Cristian Cubides: ¿el tope global de 120 °C es el deseado para abrir puertas manuales?; ¿se validó que con la chaqueta en régimen la sonda Principal en PREPARADO queda bajo `temp_max_apertura` (si no, D-04 impide iniciar)?; ¿hay admisión de aire en todos los estados donde puede quedar vacío residual?; una presión de 0 kPa se informa como "Cámara en vacío" (falla cerrada, diagnóstico confuso).
 
-## 7. Comprobaciones manuales de Cristian
+## 7. Comprobaciones manuales de Cristian Cubides
 
 - Al terminar un ciclo, con la cámara a más de `temp_max_apertura`, `/status` debe dar `no_abrir: true` y el botón de inicio debe quedar bloqueado hasta que enfríe.
 - Desconectar la sonda Principal en PREPARADO: `no_abrir: true` y no se puede iniciar ni abrir puertas con actuador.

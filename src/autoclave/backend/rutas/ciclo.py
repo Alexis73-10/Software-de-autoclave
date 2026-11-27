@@ -81,14 +81,14 @@ ORIGENES_SELECCION = ("puerta_1", "puerta_2", "remoto", "desconocido")
 
 class _SelectCycleBody(BaseModel):
     cycle_id: str
-    # Opcional: el endpoint sigue sin sesión (decisión 2 de Cristian)
+    # Opcional: el endpoint sigue sin sesión (decisión 2 de Cristian Cubides)
     origen: str | None = None
 
 
 @router.post("/cycle/select")
 def select_cycle(body: _SelectCycleBody, request: Request):
     """Cambia el programa activo. Sin sesión y permitido en FALLA (decisión 2
-    de Cristian, 19-oct: ningún fallo exige técnico). Rechazado con un ciclo
+    de Cristian Cubides, 19-oct: ningún fallo exige técnico). Rechazado con un ciclo
     en curso en sentido amplio (ControlLoop._motivo_no_cambiar_ciclo), con un
     programa dañado (RB-04.4) y con un programa de líquidos en un equipo sin
     esa capacidad (T11). El cambio y todos sus rechazos quedan en audit_log

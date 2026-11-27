@@ -39,7 +39,7 @@ class EstadoAutoclave:
     # Los demás conservan su posición.
     # temp_drenaje_cam (posición 4) era de una versión anterior y ya no existe:
     # su entrada la ocupa ahora temp_drenaje, y la posición 5 queda sin sensor
-    # (decisión de Cristian, adenda E0/E1, 2026-10-12).
+    # (decisión de Cristian Cubides, adenda E0/E1, 2026-10-12).
     map_temp = {
         "temp_camara": 0,
         "temp_2_camara": 1,
@@ -97,7 +97,7 @@ class EstadoAutoclave:
         "cerrar_puerta_1": 21,
         "cerrar_puerta_2": 22,
         # 23 (DO 24): libre desde la tanda 19. Tanda 19 (decisión 4 de
-        # Cristian, MOD-05): el buzzer es de 24 VDC y pasa a DO 25, para no
+        # Cristian Cubides, MOD-05): el buzzer es de 24 VDC y pasa a DO 25, para no
         # compartir común con las cargas de otra tensión del grupo 17-24.
         # Aplica a los dos enlaces de E/S.
         "buzer_alarma": 24,

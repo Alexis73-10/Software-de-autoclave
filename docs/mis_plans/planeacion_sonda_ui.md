@@ -2,7 +2,7 @@
 
 25-nov-2026. Objetivo: que Claude (chat, por la CLI) y Claude Code (por MCP) puedan leer y operar las dos pantallas QML del Software de Autoclave como un operador, a partir del árbol de ítems (no solo de capturas), del mismo modo que Playwright MCP opera un navegador.
 
-## Decisiones de Cristian (25-nov)
+## Decisiones de Cristian Cubides (25-nov)
 
 - SUI-D1: las dos pantallas (puerta 1 y puerta 2) en la misma sesión, cada una en su proceso, operables desde la misma sesión del agente.
 - SUI-D2: la sonda solo opera como operador (toques, arrastres, teclado en pantalla). No fija propiedades ni invoca métodos o slots. Los escenarios se preparan solo con el backend real contra el M31 simulado (mando DI/AI) y con la propia UI.

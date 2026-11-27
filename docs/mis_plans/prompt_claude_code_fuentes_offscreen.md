@@ -1,6 +1,6 @@
 # Prompt para Claude Code: fuentes del sistema en las capturas offscreen
 
-Trabajo sin supervisión (lo lanza Cristian con `tools\tandas\lanzar_prompt.ps1 -Nombre fuentes_offscreen`). Todo en español: informes, commits, comentarios y mensajes. Usa siempre el código local de `C:\Users\tecni\Documents\codigo_autoclave`. No supongas nada sin leer el código.
+Trabajo sin supervisión (lo lanza Cristian Cubides con `tools\tandas\lanzar_prompt.ps1 -Nombre fuentes_offscreen`). Todo en español: informes, commits, comentarios y mensajes. Usa siempre el código local de `C:\Users\tecni\Documents\codigo_autoclave`. No supongas nada sin leer el código.
 
 ## Problema
 
@@ -49,12 +49,12 @@ Solo pruebas y herramientas. El producto no corre en offscreen; no cambia nada v
 
 1. Repite las capturas de la revisión visual con `tests/banco/hor_capturas.py --plataforma offscreen` en `docs/informes/fuentes_offscreen/capturas/<WxH>_<idioma>/`: 1200x1920 y 1920x1200, claro y oscuro, es y en; además `i4_truncado_banco.py` en es y en. Procesos largos en segundo plano.
 2. Compara los `resumen_*.json` (textos que no caben, solapes, fuera del lienzo) contra los de `docs/informes/revision_visual/final/` (o la última carpeta de capturas de esa revisión) y revisa con Read las PNG de los escenarios que cambien, más una muestra de Preciclo, Ciclo en curso, relojes (Tahoma) y Catálogo de carga (Consolas).
-3. Escribe `docs/informes/fuentes_offscreen/hallazgos.md`, sin tablas, un hallazgo por entrada FOF-NN: pantalla y escenario, tamaño, tema, idioma, qué se ve, evidencia (PNG y zona), severidad (ALTA si tapa alarmas, NO ABRIR, valores del ciclo o un control operativo; MEDIA si afecta la lectura; BAJA estética). **No corrijas QML en esta tanda:** todo queda para decisión de Cristian.
+3. Escribe `docs/informes/fuentes_offscreen/hallazgos.md`, sin tablas, un hallazgo por entrada FOF-NN: pantalla y escenario, tamaño, tema, idioma, qué se ve, evidencia (PNG y zona), severidad (ALTA si tapa alarmas, NO ABRIR, valores del ciclo o un control operativo; MEDIA si afecta la lectura; BAJA estética). **No corrijas QML en esta tanda:** todo queda para decisión de Cristian Cubides.
 4. Commit: «FOF etapa D: capturas con fuentes reales y hallazgos».
 
 ## Etapa E: informe y cierre
 
-1. `docs/informes/fuentes_offscreen/R_informe.md`: causa, cambio hecho, arneses revisados, pruebas corridas con resultado, resumen de hallazgos FOF y limitaciones que siguen (offscreen no dibuja `MultiEffect` ni recorta `Shape`; el aspecto en el panel real de la estación sigue pendiente de verificar a ojo). Indica que la skill `revision-visual-pantallas` debe pedir esta verificación de fuentes (Cristian la actualiza; tú no la edites).
+1. `docs/informes/fuentes_offscreen/R_informe.md`: causa, cambio hecho, arneses revisados, pruebas corridas con resultado, resumen de hallazgos FOF y limitaciones que siguen (offscreen no dibuja `MultiEffect` ni recorta `Shape`; el aspecto en el panel real de la estación sigue pendiente de verificar a ojo). Indica que la skill `revision-visual-pantallas` debe pedir esta verificación de fuentes (Cristian Cubides la actualiza; tú no la edites).
 2. Agrega a `CLAUDE.md`, en «Revisión visual (RV, 19-nov)», una viñeta corta: offscreen en Windows usa `QT_QPA_FONTDIR` fijado por `ui_qml/app.py`; una revisión con `fuentes_faltantes` no vacía no es válida.
 3. Corre la suite completa una vez (`pytest -q`, en segundo plano) y anota el resultado.
 4. Último acto: `docs/informes/fuentes_offscreen/CERRADO.txt` con fecha, último commit de la rama y resultado de la suite.

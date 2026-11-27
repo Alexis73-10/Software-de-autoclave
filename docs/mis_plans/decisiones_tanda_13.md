@@ -1,6 +1,6 @@
 # Decisiones — Tanda 13 (mini-tanda: VAP-01, saturación con IAPWS-IF97, 24-oct)
 
-Fuente de verdad de la tanda 13. Pedido de Cristian del 24-oct (20:39): corregir antes de instalar el lunes 26-oct.
+Fuente de verdad de la tanda 13. Pedido de Cristian Cubides del 24-oct (20:39): corregir antes de instalar el lunes 26-oct.
 
 ## VAP-01. Presión de saturación con error de hasta −2.5 kPa
 **Hallazgo:** `core/runtime/steam.py` usa una ecuación de Antoine (A=7.26509, B=1810.94, C=244.485) que da 302.26 kPa a 134 °C; las tablas de vapor (IAPWS-IF97), las tablas de calibración y los ingenieros usan 304.2 kPa. Error en la zona de trabajo: −0.77 kPa a 121 °C, −1.94 a 134 °C, −2.54 a 140 °C (≈ −0.12 a −0.25 K). Pesa sobre todo en la falla de presión baja de ESTERILIZACION (Psat − 2 dispara en realidad a ≈ Psat_real − 3.9 kPa a 134 °C), la entrada de C-01, las bandas PWM, C-02/C-03, el techo, la consigna de chaqueta, las validaciones 350/385 kPa, la contrapresión de líquidos, `base_fase.py`, `protocolo_fallo.py` y la consigna mostrada en la UI (`consignas.py`). F0 no se afecta.

@@ -1,9 +1,9 @@
 # Decisiones — Tanda 15 (reorganización y limpieza, sin cambio funcional, 24-oct)
 
-Fuente de verdad de la tanda 15. Origen: `docs/informes/analisis_estructura_proyecto_2026-10-24.md` y la revisión de Cristian del 24-oct (22:00). **Ningún cambio de comportamiento**: misma API, mismos textos, mismos códigos HTTP, misma lógica de roles, misma compilación salvo los nombres de módulos movidos.
+Fuente de verdad de la tanda 15. Origen: `docs/informes/analisis_estructura_proyecto_2026-10-24.md` y la revisión de Cristian Cubides del 24-oct (22:00). **Ningún cambio de comportamiento**: misma API, mismos textos, mismos códigos HTTP, misma lógica de roles, misma compilación salvo los nombres de módulos movidos.
 
-## Decisiones de Cristian (24-oct)
-- **D1. Orden de la noche:** L0 cerrada y unida a `dev` (la cierra Cristian) → tanda 13 (VAP-01 + compilación I) → tanda 15. La compilación I **no** lleva la reorganización.
+## Decisiones de Cristian Cubides (24-oct)
+- **D1. Orden de la noche:** L0 cerrada y unida a `dev` (la cierra Cristian Cubides) → tanda 13 (VAP-01 + compilación I) → tanda 15. La compilación I **no** lleva la reorganización.
 - **D2. Alcance:** P0 (limpieza git), P1 reducido (raíz y `docs/`), P2 (autorización fuera de la UI), P4 (partir `server.py`) y P6 ligero (`tests/`). **Fuera:** P3 (datos de ejecución: el `.exe` ya los redirige a `%ProgramData%` vía `utils/resources._ESCRIBIBLES`) y P5 (`core/runtime`, `control_loop`).
 - **D3. Ramas viejas** `instalador-setup`, `feature/roles-sensor-temperatura`, `worktree-anuncios-voz` y `main`: intactas. Solo se podan sus worktrees ya inexistentes.
 - **D4. Autorización** en paquete propio `src/autoclave/auth/`.
@@ -13,8 +13,8 @@ Fuente de verdad de la tanda 15. Origen: `docs/informes/analisis_estructura_proy
 - **D6. `docs/mis_plans/` y `docs/superpowers/` NO se mueven** (los citan CLAUDE.md, la memoria, los prompts y los informes). Se crea `docs/README.md` con el índice de qué va en cada carpeta.
 - **D7. Sin reexportes temporales:** los importadores de `roles`/`validacion_usuario` y de `ui/service_ui` se actualizan todos. Un test de arquitectura impide que la dependencia invertida vuelva.
 - **D8. Documentos históricos** (`instruccion_*`, `prompt_*`, `decisiones_*` de tandas pasadas, informes) no se editan aunque citen rutas viejas: son registro. Se actualizan solo documentos vigentes (CLAUDE.md, LEEME, `docs/instalacion/`, `docs/riesgos/`, hoja de pruebas de banco, `tools/instalador/`).
-- **D9. Archivos sin seguimiento de git** (`installation_profile.json.invalido-*`, `_suites_t11/`, `capturas_calibracion/`, `__pycache__`): **no se borran** (borrado irreversible). Se listan en el informe para que Cristian los borre a mano.
-- **D10. No se une a `dev`.** La rama `tanda-15` queda con push como respaldo; Cristian revisa y une. Motivo: refactorización amplia en Clase C sin urgencia; se respeta la confirmación visual antes de integrar.
+- **D9. Archivos sin seguimiento de git** (`installation_profile.json.invalido-*`, `_suites_t11/`, `capturas_calibracion/`, `__pycache__`): **no se borran** (borrado irreversible). Se listan en el informe para que Cristian Cubides los borre a mano.
+- **D10. No se une a `dev`.** La rama `tanda-15` queda con push como respaldo; Cristian Cubides revisa y une. Motivo: refactorización amplia en Clase C sin urgencia; se respeta la confirmación visual antes de integrar.
 - **D11. Firmware V2:** solo se corrige el nombre de la carpeta externa (`Comunocacion` → `Comunicacion`); la V2 se conserva. La carpeta interna del sketch ya se llama bien, Arduino no se afecta.
 
 ## Ítems
@@ -38,7 +38,7 @@ Fuera de alcance explícito: mover `IconoEjecucion.qml` (lo carga `PantallaCiclo
 
 ## Evaluación normativa (NTC-IEC 62304:2019 / IEC 62304:2006)
 1. Toca autenticación (ORG-08, ORG-12: dependencias de token/rol en cada ruta) → Clase C.
-2. Solicitud de cambio (8.2.1): este documento + aprobación de Cristian del 24-oct.
+2. Solicitud de cambio (8.2.1): este documento + aprobación de Cristian Cubides del 24-oct.
 3. Riesgo (7.4.1–7.4.2): no introduce causas nuevas **si** se demuestra equivalencia: (a) mismas rutas, métodos, dependencias y orden de coincidencia; (b) mismo OpenAPI; (c) mismos objetos de roles; (d) suite idéntica en número y en verde; (e) compilación equivalente.
 4. Arquitectura (5.3): `docs/arquitectura/DOC_Backend_Arquitectura_API_Servicios.docx` queda desactualizado respecto a `server.py`; se registra como pendiente en el informe (no se edita el `.docx` esta noche). CLAUDE.md sí se actualiza.
 5. Verificación a repetir (5.6.6, 5.7.3, 8.2.3): suite completa + compilación + humo de los `.exe`.

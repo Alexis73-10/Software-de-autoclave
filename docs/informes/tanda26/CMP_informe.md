@@ -19,7 +19,7 @@ El fallo llega al final del análisis (tras ~7 min), por eso parece que "se cuel
 - hiddenimports/excludes y `_build_info.py`: el análisis de los 3 `.spec` terminó sin error de módulos; no se pudo
   comprobar el empaquetado final porque el `SystemExit` ocurre antes. Pendiente de confirmar tras recibir el K_t.
 
-## Acción pendiente de Cristian (no se puede hacer desde el código)
+## Acción pendiente de Cristian Cubides (no se puede hacer desde el código)
 1. En el generador de códigos (donde está el K_t real): ejecutar `exportar-transporte` (formato v2, no el de prueba).
 2. Guardar el resultado como `C:\Users\tecni\Documents\especifika_secretos\activacion_v2.json` (o apuntar
    `ESPECIFIKA_TRANSPORTE` a otra ruta). Debe ser versión 2 y distinto del K_t de prueba (§7.1) o la compilación se detiene.

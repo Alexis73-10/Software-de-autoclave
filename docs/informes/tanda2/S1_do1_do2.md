@@ -48,7 +48,7 @@ Instrucción: `instruccion_claude_code_tanda_2.md` §2 S1 y decisión 1 (19-oct)
 
 Sin Críticos ni Altos.
 - **SAF-01 (Medio):** un perfil **sin** `vapor_source` se trata como mixto y deja DO1/DO2 permitidas. Es el caso de los perfiles anteriores a E1b y de los del asistente tkinter. El `installation_profile.json` de la raíz del repo es uno de ellos: `SPK-AVH-450`, `locked`, sin el campo.
-  - **Acción para Cristian:** reinstalar el perfil del equipo de pruebas con el asistente QML y elegir "Generador interno" (comprobación manual 1).
+  - **Acción para Cristian Cubides:** reinstalar el perfil del equipo de pruebas con el asistente QML y elegir "Generador interno" (comprobación manual 1).
   - R1 retira el asistente tkinter.
   - No se cambió el valor por defecto de "sin campo". Cambiarlo afectaría a equipos con caldera ya instalados; DECISIÓN SIN CONFIRMAR D-S1-2.
 - **SAF-02 (Bajo):** un equipo ya instalado con `generator` que usara DO1 la pierde al actualizar. **Corregido:** queda en el log de arranque. Hay que anotarlo en las notas de la versión.

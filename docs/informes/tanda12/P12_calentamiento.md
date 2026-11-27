@@ -52,7 +52,7 @@ Resultado exacto, con `autoclave.__file__` = `C:\Users\tecni\Documents\codigo_au
 2. **`tipo_carga` distinto de `solido`/`liquido` (ausente, nulo o vacío)**: se trata como sólido y se exige la coherencia. Es la opción segura, porque solo puede alargar el calentamiento o terminar en FALLO. Para los valores válidos es idéntico a "solo con `solido`".
 3. Si no se puede calcular Tsat(P) (P <= 0), el tick se trata como incoherente (fuera de banda).
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. **Referencia más fría que el Principal.** Con C-01, el objetivo de presión es Psat(T_obj) y el término de sobrepaso corta el vapor a `rango_calentamiento_pres` (2 kPa, unos 0.2 K) sobre él. El Principal queda entonces unas décimas por encima de T_obj (en el simulador, 134.0–134.1 °C). Antes, p_obj incluía `presion_add` y lo empujaba más o menos 1 K arriba. La ventana exige que cada Referencia que lee esté en `>= T_obj`. Si en el equipo una Referencia lee de forma sostenida aunque sea 0.1–0.2 K menos que el Principal, el ciclo nunca completa CALENTAMIENTO y termina en FALLO `cal_no_sostuvo`. Así salió en el simulador, con la Referencia a T - 0.2. Si el Principal de verdad está en la zona más fría, no debería pasar. ¿Se acepta, o se quiere una tolerancia para las Referencias en la ventana? Vale la pena observarlo el lunes si hay Referencia asignada.
 2. Relacionado: con p_obj = Psat(T_obj) y `rango_calentamiento_pres = 2`, el control de proximidad deja de inyectar a +2 kPa sobre Psat. Si la cámara pierde algo de presión por el escape lento enclavado, la ventana puede oscilar en el borde inferior (Psat - 2). Conviene ver en el banco si la ventana completa sin reinicios.
 

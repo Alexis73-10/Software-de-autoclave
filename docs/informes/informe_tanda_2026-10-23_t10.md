@@ -18,7 +18,7 @@ Rama `tanda-10` (desde `dev` 748337a), unida a `dev` con `--no-ff` y la suite en
 
 Suite final (0635da5, tras unir U10b; después solo documentación): **6993 passed, 10 skipped, 3 xfailed** (con `-n auto`: 6990 passed y 3 de impresión que fallan solo en paralelo y pasan en serie). Un rojo real de la integración intermedia (`test_i18n_linea_base`, claves `abrev.*` de U10a) se arregló en U10b.
 
-## DECISIONES SIN CONFIRMAR y PREGUNTAS PARA CRISTIAN
+## DECISIONES SIN CONFIRMAR y PREGUNTAS PARA CRISTIAN CUBIDES
 En `docs/informes/tanda10/DECISIONES_PARA_REVISAR.md`. Las preguntas: «Chbr.»/«Gskt.» en inglés; motivos de ProtocoloFallo en inglés; causa de fallo cruda en Reportes; «Complet.»/«Canc.»/«Compl.»; controlador serie para `drivers/`.
 
 ## Lo que quedó sin hacer

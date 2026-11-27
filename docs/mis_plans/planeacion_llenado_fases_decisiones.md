@@ -1,6 +1,6 @@
 # Decisiones y contrato — llenado de fases (sección «Decisiones» de `planeacion_llenado_fases.md`)
 
-Fecha: 31-oct-2026. Cristian aceptó TODAS las recomendaciones P-01..P-12 (tope 0,90; sin referencia = nivel fijo 0,25 con onda; fallida/interrumpida sólidas sin líquido; chorro durante toda la fase mientras el nivel < 0,5; conector gris mientras la fase de la izquierda está activa y se llena solo en el cambio; animación ≈ 1,6 s; onda detenida sin datos vigentes; registrar HAZ-LLF-01 y REQ-36; mockup animado antes de la versión final).
+Fecha: 31-oct-2026. Cristian Cubides aceptó TODAS las recomendaciones P-01..P-12 (tope 0,90; sin referencia = nivel fijo 0,25 con onda; fallida/interrumpida sólidas sin líquido; chorro durante toda la fase mientras el nivel < 0,5; conector gris mientras la fase de la izquierda está activa y se llena solo en el cambio; animación ≈ 1,6 s; onda detenida sin datos vigentes; registrar HAZ-LLF-01 y REQ-36; mockup animado antes de la versión final).
 
 Correcciones a la planeación (arquitecto): `Tema/Movimiento.qml` NO existe en `dev` (solo sin seguimiento en `automatizacion-instalacion`); no se usa ni se toca `Tema/qmldir`. Las duraciones viven en un `QtObject tiempos` dentro de `BarraFases` (§7 y §2.8 de la planeación quedan corregidos así). Además el `Repeater` de `BarraFases` pasa a `model: raiz.fases.length` (entero), porque `fases` llega como arreglo nuevo cada segundo y recrearía los delegados.
 

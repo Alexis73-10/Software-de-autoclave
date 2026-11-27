@@ -1,5 +1,5 @@
 """Tanda 28b (A13, revisión de seguridad): correcciones que no requerían
-decisión de Cristian sobre el secado tras fallo.
+decisión de Cristian Cubides sobre el secado tras fallo.
 
 - M1: un error en ProtocoloFallo.update() o en el estado seguro con el secado
   en curso no deja bomba y vacío con la última orden ON (MOD-08 no apaga: el
@@ -16,7 +16,7 @@ decisión de Cristian sobre el secado tras fallo.
   trama AI vencida vista por el propio protocolo.
 
 M3 (verificar el vacío), M4 (NO ABRIR durante el secado) y M5 (tipo de carga
-en el ciclo interrumpido) esperan la decisión de Cristian.
+en el ciclo interrumpido) esperan la decisión de Cristian Cubides.
 
 Unión con el hotfix ES (6-nov, D1/D4/D5/D6): sin ProtocoloEstadoSeguro. Se
 retiraron las pruebas del estado seguro (error atrapado por la máquina en el

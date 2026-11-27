@@ -1,13 +1,13 @@
 # Tanda 30: operador, progreso por fase y usuarios (6-nov-2026)
 
-Responde e informa SOLO en español. Prioridad: velocidad por tarea; cambio mínimo. Máximo 4 subagentes a la vez, sin suite completa en los subagentes; 1 revisor de seguridad al final sobre el diff de T30-01 y T30-03. Decisiones de Cristian: todas las de este documento (6-nov). Ante ambigüedad, lo seguro y `DECISIÓN SIN CONFIRMAR` en el informe.
+Responde e informa SOLO en español. Prioridad: velocidad por tarea; cambio mínimo. Máximo 4 subagentes a la vez, sin suite completa en los subagentes; 1 revisor de seguridad al final sobre el diff de T30-01 y T30-03. Decisiones de Cristian Cubides: todas las de este documento (6-nov). Ante ambigüedad, lo seguro y `DECISIÓN SIN CONFIRMAR` en el informe.
 
 ## Requisito previo: espera a la tanda 29
 La tanda 29 puede estar corriendo en ESTA MISMA carpeta. Mientras esperas NO escribas, cambies de rama ni hagas ninguna operación de git o de archivos en el repositorio; solo lee.
 1. Revisa si existe `docs/informes/tanda29/CERRADO.txt` (los `CERRADO_intento*_bloqueado.txt` NO cuentan).
 2. Si no existe, espera 5 minutos con un comando de espera del shell (`Start-Sleep -Seconds 300` o `sleep 300`; sin subagentes ni otras herramientas mientras esperas) y vuelve al paso 1. Tope: 14 horas.
 3. Si existe y empieza con `BLOQUEADO:`, o se cumple el tope: crea `docs/informes/tanda30/CERRADO.txt` con `BLOQUEADO: tanda 29 no cerrada` (o su motivo) y termina.
-4. Si existe sin bloqueo: espera 2 minutos, verifica que la rama actual sea `dev`, que el merge de la tanda 29 esté en `dev` y que no haya cambios pendientes en `src/`, `tests/`, `tools/` ni `packaging/` (los archivos de `docs/`, `AJUSTES.md` y `habblaud/` de Cristian no cuentan; no los toques). Si algo no cuadra, espera 5 minutos y repite (máximo 6 veces; luego BLOQUEADO).
+4. Si existe sin bloqueo: espera 2 minutos, verifica que la rama actual sea `dev`, que el merge de la tanda 29 esté en `dev` y que no haya cambios pendientes en `src/`, `tests/`, `tools/` ni `packaging/` (los archivos de `docs/`, `AJUSTES.md` y `habblaud/` de Cristian Cubides no cuentan; no los toques). Si algo no cuadra, espera 5 minutos y repite (máximo 6 veces; luego BLOQUEADO).
 Rama `tanda30` desde `dev`. Lleva `docs/informes/tanda30/estado.md` al día tras cada commit; al reanudar, sigue desde el primer paso pendiente.
 
 ## T30-01 Operador obligatorio al iniciar el ciclo
@@ -39,4 +39,4 @@ Reemplaza en parte U11 (tanda 11): el rol sí se cambia; nombre y usuario siguen
 ## Cierre
 - Pruebas por cada T30-xx (backend, controlador y QML); suite completa en verde; `CLAUDE.md`, riesgos (`docs/riesgos/registro_riesgos.md`), trazabilidad REQ, banco (bloque T30) e informe `docs/informes/tanda30/R30_informe.md`.
 - Merge a `dev`. NO compiles: al cerrar, di que no se compiló y da el comando `python tools/entrega/compilar_entrega.py`.
-- Último acto: `docs/informes/tanda30/CERRADO.txt` (fecha, commit del merge, suite). Bloqueo que necesite a Cristian: igual, con `BLOQUEADO:` en la primera línea.
+- Último acto: `docs/informes/tanda30/CERRADO.txt` (fecha, commit del merge, suite). Bloqueo que necesite a Cristian Cubides: igual, con `BLOQUEADO:` en la primera línea.

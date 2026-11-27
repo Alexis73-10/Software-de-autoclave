@@ -1,4 +1,4 @@
-# Revisión con agentes de B5, B7, B8 y B9a (20-oct-2026, a pedido de Cristian)
+# Revisión con agentes de B5, B7, B8 y B9a (20-oct-2026, a pedido de Cristian Cubides)
 
 `safety-reviewer` (B5, B7, B8) y `timing-auditor` (B5, B7, B8, B9a) sobre lo commiteado en `tanda-4`. Hallazgos y cómo se resolvieron:
 
@@ -18,6 +18,6 @@
 | TMG-06 | Baja | B7 | El aviso periódico y la validación al reconectar comparten operación; una validación puede omitirse. | **Pendiente** (solo experiencia de uso; el backend sigue rechazando con 401). |
 | TMG-07 | Baja | B8 | El temporizador de inactividad del modo prueba (código de la otra sesión, sin commit) podría sacar a una sesión nueva. | **Pendiente para la otra sesión**: número de generación del modo prueba. |
 
-Preguntas abiertas de los revisores para Cristian: ¿el firmware apaga salidas por watchdog al perder comunicación también en modo prueba?; ¿hay válvula de alivio / presostato independiente?; ¿el ticket impreso es parte del registro de liberación de carga (sube SAF-05)?; ¿dónde queda `data/` en el equipo (OneDrive, antivirus) y qué disco tiene (TMG-01/02)?
+Preguntas abiertas de los revisores para Cristian Cubides: ¿el firmware apaga salidas por watchdog al perder comunicación también en modo prueba?; ¿hay válvula de alivio / presostato independiente?; ¿el ticket impreso es parte del registro de liberación de carga (sube SAF-05)?; ¿dónde queda `data/` en el equipo (OneDrive, antivirus) y qué disco tiene (TMG-01/02)?
 
 Pruebas nuevas: `tests/test_revision_tanda4.py` (SAF-01, SAF-03, SAF-06, TMG-01, TMG-02, TMG-03/09, TMG-08) y ajustes en `test_b5`, `test_b7`, `test_b8`.

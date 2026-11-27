@@ -2,16 +2,16 @@
 
 Fuente de verdad de la tanda: este archivo, `adenda_tanda_19_banco.md` (ADB-01 a ADB-05), `planeacion_enlace_modbus.md` (MOD-01 a MOD-17) y el informe de banco `docs/informes/banco_m31_2026-10-27.md`. Si chocan, prevalece este archivo, después la adenda.
 
-Objetivo: al cerrar la tanda, Cristian instala la entrega (1.0.0-alpha.4) con el Setup en el PC del equipo y el software conecta con los módulos M31-U reales sin pasos manuales en Windows.
+Objetivo: al cerrar la tanda, Cristian Cubides instala la entrega (1.0.0-alpha.4) con el Setup en el PC del equipo y el software conecta con los módulos M31-U reales sin pasos manuales en Windows.
 
-## Decisiones de Cristian (27-oct, no reabrir)
+## Decisiones de Cristian Cubides (27-oct, no reabrir)
 
 1. **Se elimina el enlace serial (ESP32)**: `SerialLink`, su configuración, el protocolo de tramas, la calibración serial, la opción `"serial"` y el firmware de la ESP32 del repositorio. **Antes de borrar nada**, copia de seguridad en el disco `G:` (ver T20-01). Sin la copia verificada no se borra.
 2. **El Setup configura la red de los módulos** (paso 08 de la estación): el técnico elige el adaptador Ethernet dedicado y el Setup le pone IP fija 192.168.3.10/24 sin puerta de enlace, con respaldo y reversión al desinstalar; Reparar lo reaplica.
 3. **IP del módulo fija: 192.168.3.7**, puerto 502, unidad 1. El Setup no la pregunta.
 4. **Enlace Modbus fijo.** Sin página de selección en el Setup ni archivo `enlace_io.json`.
 5. **El Setup prueba la conexión** con el módulo al terminar y muestra el resultado. Si falla, informa y no aborta la instalación.
-6. **El Setup cambia la contraseña web del módulo.** Hoy el módulo del banco tiene usuario `admin` y una contraseña ya cambiada por Cristian. La contraseña nunca se escribe en el repositorio, en los logs ni en la línea de comandos (T20-04).
+6. **El Setup cambia la contraseña web del módulo.** Hoy el módulo del banco tiene usuario `admin` y una contraseña ya cambiada por Cristian Cubides. La contraseña nunca se escribe en el repositorio, en los logs ni en la línea de comandos (T20-04).
 7. **AN-30 aceptado:** con Modbus, `TARJETA_MODULOS_ORDEN` o `TARJETA_WATCHDOG` en ciclo invalidan la conexión y la reconexión apaga todo; el protocolo de fallo no ventea sin conexión verificada; «NO ABRIR» se mantiene. Deja de ser DECISIÓN SIN CONFIRMAR.
 8. **ADB-04 se implementa (recomendación aceptada):** si al conectar hubo que escribir algún registro de seguridad, se reinicia el módulo (0x0C1D = 0x5BB5), se espera, se reconecta y se relee toda la configuración antes de dar la conexión por verificada. Si no coincide tras el reinicio: `TARJETA_CONFIG_SEGURIDAD`. Una conexión cuyos registros ya coincidían no reinicia. Sigue pendiente la prueba aislada de banco (M-5).
 

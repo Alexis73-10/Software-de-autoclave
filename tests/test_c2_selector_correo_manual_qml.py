@@ -1,7 +1,7 @@
 # tests/test_c2_selector_correo_manual_qml.py
 #
 # C2 (tanda 7): correo escrito a mano en SelectorDestino.qml. Causa raíz del
-# fallo reportado por Cristian: el panel de teclado entrega lo escrito AL
+# fallo reportado por Cristian Cubides: el panel de teclado entrega lo escrito AL
 # INSTANTE (escritura en vivo, cada tecla llama al callback), y el selector
 # tomaba ese callback como "elegido": la primera dirección parcial con forma
 # válida ("Juan@gmail.c") se enviaba antes de terminar de escribir. Aquí se

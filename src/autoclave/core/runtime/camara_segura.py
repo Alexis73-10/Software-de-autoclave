@@ -14,7 +14,7 @@
 # /status ("NO ABRIR"), la condición de inicio de ciclo (D-04), el interlock de
 # apertura de puertas y "Apagar equipo" (§16).
 #
-# A13-M4 (tanda 28b, decisión de Cristian del 6-nov; resuelve AJ28B-07): con
+# A13-M4 (tanda 28b, decisión de Cristian Cubides del 6-nov; resuelve AJ28B-07): con
 # el secado tras fallo en curso (vacío, apagado o ruptura;
 # estado.secando_tras_fallo) la cámara NO es segura, motivo
 # "secando_vapor_residual", antes que cualquier lectura. Con el secado todavía

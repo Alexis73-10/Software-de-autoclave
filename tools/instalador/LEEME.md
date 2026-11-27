@@ -241,5 +241,5 @@ Resultado: ☐ apto para el equipo del autoclave ☐ no apto (anotar qué falló
 
 ## Lo que el Setup no hace
 
-- Crear la cuenta `operador` (paso 01 con `-Usuario operador` a mano) ni la tarea del script 03 con esa cuenta: decisión de Cristian del 23-oct, el inicio automático es con la cuenta que instala.
+- Crear la cuenta `operador` (paso 01 con `-Usuario operador` a mano) ni la tarea del script 03 con esa cuenta: decisión de Cristian Cubides del 23-oct, el inicio automático es con la cuenta que instala.
 - Lo que tampoco hacen los scripts de la estación (AnyDesk, Shell Launcher, BIOS, antivirus...): ver `tools/estacion/LEEME.md`.

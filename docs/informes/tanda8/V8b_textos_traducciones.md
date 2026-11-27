@@ -156,10 +156,10 @@ Suite completa: no corrida.
 
 Pendientes y decisiones de la unión:
 - DECISIÓN SIN CONFIRMAR: "interlock" en `reasignacion.reforzada_texto` (es) se deja, porque
-  es el término de D8-5.12; si Cristian prefiere "enclavamiento", es un cambio de una línea.
+  es el término de D8-5.12; si Cristian Cubides prefiere "enclavamiento", es un cambio de una línea.
 - El ticket impreso (`services/domain/logging/ticket_formatter.py`) mantiene su tabla propia
   con abreviaturas ("Temp. Ester.", "Ciclo No.", "Temp. final") por el ancho de 32 columnas
-  de la impresora térmica; no es catálogo ni pantalla y no se tocó. PREGUNTA PARA CRISTIAN:
+  de la impresora térmica; no es catálogo ni pantalla y no se tocó. PREGUNTA PARA CRISTIAN CUBIDES:
   ¿D8-5.4 aplica también al ticket?
 - No se regeneraron las capturas tras la unión (la pantalla de reasignación no está en el
   banco de I4).
@@ -178,14 +178,14 @@ Pendientes y decisiones de la unión:
    texto del sistema sino lo que escribe el usuario.
 5. Nombres visibles de los 95 parámetros de programa (sección `parametros`) redactados por
    Claude, en especial "Margen de recuperación por presión" / "Margen de falla…" de
-   Esterilización: requieren revisión técnica de Cristian.
+   Esterilización: requieren revisión técnica de Cristian Cubides.
 6. `estado_seguro_motivos.*` (motivos de CIC-10 en ambos idiomas): textos de seguridad,
    requieren revisión explícita.
 7. Los motivos de fallo de las fases siguen saliendo en español desde el backend (van al
    registro y al ticket); solo se cambió la palabra "Timeout". Traducir todos los motivos de
    fallo por clave quedaría para otra etapa.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 - ¿Se aceptan las excepciones de la decisión 1, o "software/firmware" deben ir de otra forma?
 - ¿Revisar el glosario de nombres de parámetros (`parametros.*`) antes de la entrega?
@@ -194,10 +194,10 @@ Pendientes y decisiones de la unión:
 
 - Repasar los textos que agreguen R8, E1, V8a, L8 y D8 cuando se una `tanda-8` en esta rama
   (las pruebas genéricas los señalarán).
-- Revisión de Cristian de `revision_traducciones.md` (todo "sin revisar").
+- Revisión de Cristian Cubides de `revision_traducciones.md` (todo "sin revisar").
 - Capturas con backend y datos reales (las actuales son del banco sin backend).
 - Suite completa no corrida en esta continuación (la sesión principal la corre al unir).
 - Los motivos de fallo de las fases y el ticket siguen en español aunque la interfaz esté en
   inglés (decisión 7).
 - U-2 (rev. 3.1) decía "dos líneas" en el cajón de Opciones; con D8-5.4 puede ser más. Avisar
-  a Cristian para actualizar la planeación.
+  a Cristian Cubides para actualizar la planeación.

@@ -1,6 +1,6 @@
 # state_machine/estado_seguro.py
 #
-# Hotfix ES (6-nov-2026, decisión de Cristian): se retiró el protocolo
+# Hotfix ES (6-nov-2026, decisión de Cristian Cubides): se retiró el protocolo
 # automático de estado seguro (ProtocoloEstadoSeguro), que seguía corriendo
 # el protocolo de fallo después de CICLO y en el arranque con la cámara no
 # segura. Cada fase y los estados PREPARACION, PREPARADO y FALLA conservan sus
@@ -9,7 +9,7 @@
 #
 # Queda solo la confirmación por software tras soltar un paro de emergencia
 # REAL visto fuera de CICLO (U4, D9-1.2; se conserva por decisión previa de
-# Cristian, confirmada el 6-nov): con el paro activo los estados mandan el
+# Cristian Cubides, confirmada el 6-nov): con el paro activo los estados mandan el
 # ALL_OFF; al soltarlo las salidas siguen en 0 y nada avanza hasta
 # "Confirmar" (cualquier operador). Al confirmar no corre ningún protocolo:
 # la StateMachine lleva el equipo a PREPARACION (desde FALLA, el

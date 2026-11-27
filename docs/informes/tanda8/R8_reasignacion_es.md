@@ -125,7 +125,7 @@ Tras d41822f (última corrida, en el worktree):
 10. Sin lanzador que relance el backend, se guarda y no se reinicia.
 11. Nombres en dos tipos con el tipo delante (`DI:agua_bomba`).
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. SAF-04 (preexistente, R8 le suma disparadores): con la asignación dañada el equipo queda bloqueado y no corre la recuperación de ciclo interrumpido ni el estado seguro; tras un corte con la cámara presurizada no habría venteo hasta restaurar. ¿Permitir el estado seguro con las salidas de descompresión de fábrica en ese bloqueo?
 2. ¿Qué nivel lee un DI sin cablear en la tarjeta actual (0 o 1)? Decide la gravedad de un paro mal reasignado.

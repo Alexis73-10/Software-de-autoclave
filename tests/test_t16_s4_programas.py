@@ -4,7 +4,7 @@
 - Programas de fábrica de 134 °C con presion_add_esterilizacion = 15.
 - P2 (D-14.2) y su extensión (V-04): migración al cargar con auditoría, SIS-06
   y .bak, y la salvaguarda del alivio de chaqueta. La tanda 28 (A14-M3,
-  decisión de Cristian) retiró el paso 1 de P2 (brecha 0,3 → 1,0) y devolvió
+  decisión de Cristian Cubides) retiró el paso 1 de P2 (brecha 0,3 → 1,0) y devolvió
   la brecha a 0,3: las pruebas de P1/P2 que necesitan brecha 1,0 la fijan
   explícitamente (con la marca de M3 cuando pasan por la carga); la migración
   de la brecha se prueba en test_t28_a14_m3_brecha.py.

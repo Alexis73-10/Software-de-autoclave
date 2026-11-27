@@ -1,14 +1,14 @@
 PRUEBAS DE BANCO — COMPOSICIÓN DE MÓDULOS M31-U
 Responde y escribe todo en español.
 
-Contexto: lee primero docs/mis_plans/planeacion_composicion_modulos.md (secciones 3, 5 y 9). Esta sesión NO implementa nada del plan. Solo sondea los módulos reales para responder BCO-01 a BCO-07. Cristian está al lado del equipo y mueve los módulos a mano.
+Contexto: lee primero docs/mis_plans/planeacion_composicion_modulos.md (secciones 3, 5 y 9). Esta sesión NO implementa nada del plan. Solo sondea los módulos reales para responder BCO-01 a BCO-07. Cristian Cubides está al lado del equipo y mueve los módulos a mano.
 
 Reglas de seguridad (obligatorias):
-1. Antes de empezar, confirma que no hay backend escuchando en 127.0.0.1:8000. Si lo hay, detente y avísale a Cristian (no comparte el módulo con un software en marcha).
-2. Confirma con Cristian que es el banco y que NO hay válvulas, bombas, resistencias ni ninguna carga conectada a los relés. Sin esa confirmación explícita, solo lecturas.
+1. Antes de empezar, confirma que no hay backend escuchando en 127.0.0.1:8000. Si lo hay, detente y avísale a Cristian Cubides (no comparte el módulo con un software en marcha).
+2. Confirma con Cristian Cubides que es el banco y que NO hay válvulas, bombas, resistencias ni ninguna carga conectada a los relés. Sin esa confirmación explícita, solo lecturas.
 3. Prohibido escribir: 0x0C1D (reinicio), 0x0C35, 0x0C36, 0x0C37, 0x758B, 0x7590 y cualquier registro de red o IP. No cambies la configuración de seguridad del módulo fuera de lo indicado en la Fase C.
 4. No modifiques código de src/ ni tests/. Escribe el script en tools/banco/sondeo_composicion.py, con el mismo pymodbus del proyecto, IP 192.168.3.7:502, unit_id 1 (o lo que diga src/autoclave/config/modbus_link.json; léelo). No hagas commit.
-5. Cada escritura de la Fase C se pide y se confirma con Cristian una por una, y se revierte al terminar.
+5. Cada escritura de la Fase C se pide y se confirma con Cristian Cubides una por una, y se revierte al terminar.
 
 Fase 0 — Manual (ya revisada en el chat, solo confírmala):
 docs/referencia/m31/M31-U_manual_expansiones_V1.3.txt §4.7: registros DI, DO, AI y AO continuos por tipo en el orden del riel. Págs. 27-28: al agregar o retirar un módulo es obligatoria la autonegociación (doble pulsación de Reload en menos de 2 s). Código de error 2 en 0x7587 = orden de módulos erróneo. Contrasta lo que midas con esto.
@@ -25,21 +25,21 @@ Fase A — Composición actual (solo lectura), BCO-01, BCO-02, BCO-06:
 Guarda todo crudo en hexadecimal y decodificado.
 
 Fase B — Retirar un módulo de DO, BCO-03, BCO-07:
-- Pídele a Cristian que apague, retire UN módulo GXXAX00A0 conservando el orden del resto y encienda. Anota cuál retiró (posición 3 o 4 de la lista de esclavos).
+- Pídele a Cristian Cubides que apague, retire UN módulo GXXAX00A0 conservando el orden del resto y encienda. Anota cuál retiró (posición 3 o 4 de la lista de esclavos).
 - ANTES de autonegociar: lee 0x7587, 0x7588, 0x758A y 0x0C80 y regístralos (comportamiento sin negociar).
-- Pídele a Cristian que haga la autonegociación (doble pulsación de Reload en menos de 2 s). Espera a que el principal responda y repite toda la Fase A.
-- Si Cristian está de acuerdo, repite retirando el otro módulo de DO (el del medio frente al del final) para BCO-07. Si el principal entra en falla de negociación o código de error, regístralo tal cual.
+- Pídele a Cristian Cubides que haga la autonegociación (doble pulsación de Reload en menos de 2 s). Espera a que el principal responda y repite toda la Fase A.
+- Si Cristian Cubides está de acuerdo, repite retirando el otro módulo de DO (el del medio frente al del final) para BCO-07. Si el principal entra en falla de negociación o código de error, regístralo tal cual.
 
 Fase C — Escrituras con un solo módulo de DO (solo con la confirmación de la regla 2), BCO-03, BCO-04:
-- Bobina 0 en ON, Cristian confirma qué relé encendió (módulo y LED), luego en OFF. Repite con la bobina 15.
+- Bobina 0 en ON, Cristian Cubides confirma qué relé encendió (módulo y LED), luego en OFF. Repite con la bobina 15.
 - Bobina 16 en ON: anota si hay excepción, descarte silencioso (relee) o si enciende algo. Luego OFF.
 - Holding 0x1B58+16 (canal 17): lee el valor, escribe el mismo valor actual más 1 dentro del rango 0-2, relee, anota el resultado y vuelve a escribir el valor original. Mismo procedimiento para 0x2904+16.
 - Al final: todas las bobinas en 0 (fc15) y verificación con fc01.
 
 Fase D — Cierre:
-- Pídele a Cristian que apague, vuelva a instalar el módulo retirado, encienda y haga la autonegociación. Verifica que la Fase A coincide con la lectura inicial.
+- Pídele a Cristian Cubides que apague, vuelva a instalar el módulo retirado, encienda y haga la autonegociación. Verifica que la Fase A coincide con la lectura inicial.
 
 Entrega:
 - Informe en docs/mis_plans/banco_composicion_modulos_2026-11-21.md, en español: una sección por BCO-01 a BCO-07 con valores crudos, interpretación y conclusión, y al final «Impacto en el plan» indicando qué requisitos CMP cambian (sobre todo CMP-06 y CMP-07) y si se puede cerrar P-1.
-- Un resumen corto en el chat para que Cristian lo copie.
+- Un resumen corto en el chat para que Cristian Cubides lo copie.
 - No hagas commit. Indica la ruta del script y del informe.

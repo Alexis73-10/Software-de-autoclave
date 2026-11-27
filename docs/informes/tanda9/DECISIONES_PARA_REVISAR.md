@@ -1,4 +1,4 @@
-# Tanda 9 — Decisiones sin confirmar y preguntas para Cristian
+# Tanda 9 — Decisiones sin confirmar y preguntas para Cristian Cubides
 
 Recopiladas de los informes de cada etapa (el detalle y el porqué están en cada informe). Ninguna está confirmada: todas son reversibles.
 

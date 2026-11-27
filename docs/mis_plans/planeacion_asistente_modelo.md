@@ -1,7 +1,7 @@
 # Planeación — Asistente de instalación: cálculo del modelo comercial
 
 Software de Autoclave — Especifika S.A.S.
-Versión 1 — 2026-10-21. Estado: **aprobado por Cristian (21-oct, 22:30)**.
+Versión 1 — 2026-10-21. Estado: **aprobado por Cristian Cubides (21-oct, 22:30)**.
 
 ## 0. Alcance
 Incluye:
@@ -13,7 +13,7 @@ Fuera de alcance:
 - usar la capacidad para ajustar parámetros, por ejemplo tiempos de vacío según el volumen;
 - borrar el código de los equipos de mesa (se hará en otra tanda).
 
-## 1. Decisiones de Cristian
+## 1. Decisiones de Cristian Cubides
 | ID | Decisión |
 |---|---|
 | AM-1 | Nomenclatura oficial de la línea de vapor: `SPK-SAT <capacidad><carga><puertas>`. `SPK` es la marca y `SAT` la familia (vapor saturado). La capacidad es la nominal de la cámara en litros. La carga es `V` (vertical) o `H` (horizontal). El número de puertas va solo cuando es 2. Ejemplos oficiales: `SPK-SAT 45V` y `SPK-SAT 45V2`. |

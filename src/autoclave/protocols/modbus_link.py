@@ -44,7 +44,7 @@
 #     manual de expansiones (6.3, punto 3) indica que con firmware
 #     incompatible el conjunto no arranca, así que la compatibilidad la
 #     impone el propio hardware. La composición (modelos y orden) sigue
-#     bloqueando. Aprobado por Cristian el 28-oct; pendiente de M-2 saber a
+#     bloqueando. Aprobado por Cristian Cubides el 28-oct; pendiente de M-2 saber a
 #     qué esclavo corresponde cada posición de 0x0D80.
 #   - ADB-04 (decisión 8): la configuración de seguridad se lee antes de
 #     escribirla; si hubo que escribir algún bloque, 0F de apagado, reinicio

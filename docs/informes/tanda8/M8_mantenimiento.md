@@ -47,7 +47,7 @@ Pruebas relacionadas (mantenimiento, i18n, información del equipo, menú princi
 3. **MNT-04 sin UI en esta tanda:** la planeación pone la pestaña Historial en E5. Tampoco se abrió al admin la sección Mantenimiento de Opciones, porque ahí solo se registra y se configura, que no es su permiso.
 4. **`opciones.mant_intervalos_ayuda` también se ajustó** ("desde el último preventivo"). No lo pide la decisión de forma literal, pero el texto anterior era inexacto desde MNT-01. Para revertir: solo el valor en el catálogo.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 Ninguna bloqueante.
 

@@ -4,7 +4,7 @@
 
 Trabajo de seguridad (IEC 62304 Clase C): rama propia desde `dev` limpio, pruebas primero donde aplique, y al cerrar actualiza `CLAUDE.md`, `docs/riesgos/registro_riesgos.md` y la trazabilidad. Sin push.
 
-## Contexto y decisiones (cerradas por Cristian)
+## Contexto y decisiones (cerradas por Cristian Cubides)
 
 Hay dos modalidades: **fabricación** (equipo de Especifika, como hoy) y **automatización** (equipo de otro fabricante al que se le instala nuestro software y hardware, conservando su serie y modelo originales).
 
@@ -12,7 +12,7 @@ Hay dos modalidades: **fabricación** (equipo de Especifika, como hoy) y **autom
 - Serie y modelo originales son datos adicionales, firmados en el código a través de `h_orig`. En automatización el técnico los teclea (ASCII imprimible sin `|`; serie 1–40, modelo 1–80) y deben coincidir con lo emitido tras la normalización del generador (copiar su función exacta; no reinventarla).
 - **`model_id` NO cambia de significado:** sigue siendo el nombre calculado por `calcular_modelo` y `validate_profile_data` sigue exigiendo que coincida (`installation/profile.py:254-269`). Las capacidades, `desglosar_modelo` y la lógica de clase no se tocan. Se agregan campos nuevos al perfil; el modelo original **no** pasa por `calcular_modelo`.
 - **Presentación:** donde hoy se muestra el modelo y la serie, en automatización se muestra el modelo original como principal y la serie original, más el «Serial Especifika» (`SNAANNNN`). En fabricación todo se ve igual que hoy.
-- El código de activación v1 de 12 caracteres (`validate_installation_code`, `activation.py:100-114`) no sabe de automatización. El v2 de 48 caracteres (Parte A) aún no existe en el autoclave: se implementa aquí el verificador v2 completo, con `INS/REI/INSA/REIA` (y lo que ya cubra Parte A para FIN/EMG/EXT solo si es necesario para no dejar el verificador incompleto; si Parte A es mucho más grande, limita este trabajo a INS/REI/INSA/REIA y repórtalo). Antes de tocarlo, busca en el repo (`docs/`, `docs/mis_plans/`) la especificación de la Parte A y del formato v2 y úsala como fuente; el autoclave debe llevar `K_t` según su §3.1. **Decisión de Cristian: v1 y v2 conviven.** Reglas:
+- El código de activación v1 de 12 caracteres (`validate_installation_code`, `activation.py:100-114`) no sabe de automatización. El v2 de 48 caracteres (Parte A) aún no existe en el autoclave: se implementa aquí el verificador v2 completo, con `INS/REI/INSA/REIA` (y lo que ya cubra Parte A para FIN/EMG/EXT solo si es necesario para no dejar el verificador incompleto; si Parte A es mucho más grande, limita este trabajo a INS/REI/INSA/REIA y repórtalo). Antes de tocarlo, busca en el repo (`docs/`, `docs/mis_plans/`) la especificación de la Parte A y del formato v2 y úsala como fuente; el autoclave debe llevar `K_t` según su §3.1. **Decisión de Cristian Cubides: v1 y v2 conviven.** Reglas:
   - El verificador acepta ambos formatos y los distingue por su forma (longitud/alfabeto; define la detección sin ambigüedad y pruébala con casos límite). Un código que no encaja en ninguno se rechaza como inválido.
   - **Fabricación:** vale un código v1 o v2. El comportamiento con v1 queda exactamente como hoy (regresión con los vectores y pruebas existentes de `validate_installation_code`).
   - **Automatización:** solo vale `INSA`/`REIA` en v2. Un código v1 jamás activa una instalación por automatización (v1 no firma serie ni modelo originales); rechazarlo con un mensaje claro. Un código v2 de fabricación (`INS`) tampoco vale en modo automatización, y al revés.
@@ -36,4 +36,4 @@ Hay dos modalidades: **fabricación** (equipo de Especifika, como hoy) y **autom
 - No relajar `validate_profile_data` para `model_id`.
 - Nada de datos reales de fabricantes en pruebas: usa series y modelos ficticios.
 - Si el generador y este prompt discrepan en algo (normalización, charset, mensaje), manda el generador: repórtalo y alinea.
-- Sin push; la entrega la hace Cristian con `tools/entrega/compilar_entrega.py`.
+- Sin push; la entrega la hace Cristian Cubides con `tools/entrega/compilar_entrega.py`.

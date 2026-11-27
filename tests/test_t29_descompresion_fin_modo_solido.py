@@ -1,7 +1,7 @@
 """Tanda 29: T29-03 (presión de fin de descompresión) y T29-05 (carga sólida
 solo con descompresión 0 a 3).
 
-T29-03 (decisión de Cristian): DESCOMPRESION termina con pres <= atm +
+T29-03 (decisión de Cristian Cubides): DESCOMPRESION termina con pres <= atm +
 descompresion.presion_fin_descompresion (kPa, diferencia, defecto 10, rango
 2–20) en los modos 1 a 5, sólidos y líquidos; el modo 0 y los timeouts no
 cambian. Migración al cargar como A12 (auditoría y .bak).

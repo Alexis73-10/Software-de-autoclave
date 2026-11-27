@@ -24,7 +24,7 @@ PRECALENTAMIENTO → PURGA → PRE_VACIO → CALENTAMIENTO → ESTABILIZACION �
                                         └──────────── acumula F0 ────────────┘
 ```
 
-La acumulación **inicia** al entrar a `CALENTAMIENTO` y **se detiene** al completar `ESTERILIZACION` (no continúa en `SECADO`/`DESCOMPRESION`). Confirmado con Cristian.
+La acumulación **inicia** al entrar a `CALENTAMIENTO` y **se detiene** al completar `ESTERILIZACION` (no continúa en `SECADO`/`DESCOMPRESION`). Confirmado con Cristian Cubides.
 
 ### Entradas
 
@@ -40,7 +40,7 @@ La acumulación **inicia** al entrar a `CALENTAMIENTO` y **se detiene** al compl
 
 ### Fuera de alcance
 
-- Cambio del valor de `z` o de la temperatura de referencia (121.1°C) — fijos en código, no parametrizables (decisión explícita de Cristian, punto 6 de la ronda anterior).
+- Cambio del valor de `z` o de la temperatura de referencia (121.1°C) — fijos en código, no parametrizables (decisión explícita de Cristian Cubides, punto 6 de la ronda anterior).
 - F0 por sensor de chaqueta o drenaje — solo `temp_camara` / `temp_2_camara`.
 - Acumulación durante `SECADO`/`DESCOMPRESION`.
 
@@ -90,7 +90,7 @@ No vive dentro de ninguna `Fase` individual (no sobreviviría el cambio de fase)
 if cap.has_liquid_sensor and temp_2_camara is not None:
     T_ref = min(temp_camara, temp_2_camara)
 elif cap.has_liquid_sensor:                     # sensor 2 configurado pero sin lectura
-    T_ref = temp_camara                         # degradado — confirmado con Cristian
+    T_ref = temp_camara                         # degradado — confirmado con Cristian Cubides
 else:
     T_ref = temp_camara
 ```

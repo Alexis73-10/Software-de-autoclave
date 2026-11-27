@@ -1,6 +1,6 @@
 # tests/test_x1_una_instancia_opciones_qml.py
 #
-# X1 (tanda 6): solapamiento en OPCIONES > Entradas/Salidas. Cristian vio la
+# X1 (tanda 6): solapamiento en OPCIONES > Entradas/Salidas. Cristian Cubides vio la
 # lista de Entradas dibujada bajo la de Salidas. Una de las vías es tener dos
 # pantallas OPCIONES vivas en la pila de la misma ventana (OPCIONES -> Menú ->
 # Iniciar sesión -> OPCIONES de nuevo). Esta prueba carga Main.qml real,

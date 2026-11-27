@@ -1,4 +1,4 @@
-"""22-nov (pedido de Cristian): la fila NO ABRIR se oculta con el ciclo en
+"""22-nov (pedido de Cristian Cubides): la fila NO ABRIR se oculta con el ciclo en
 curso (sin resultado) y reaparece con el resultado. Solo presentación."""
 import re
 from pathlib import Path

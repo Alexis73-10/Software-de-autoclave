@@ -81,7 +81,7 @@ Rama: `tanda-8-n8` (desde `tanda-8`, 23704cb). Fuente: `decisiones_tanda_8.md` D
 5. **Modo prueba:** volver por Atrás a Entradas/Salidas › Salidas NO reactiva el modo prueba. Salir de la sección lo cierra, como ya se hacía (D-ES-08).
 6. **Cerrar sesión con paro o confirmación de estado seguro pendiente:** `irALogin()` no apila el LOGIN y deja la principal (regla U1/TMG-02 que ya existía). La sesión igual se cierra.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 - ¿Debe apilarse también el cambio de programa o de fase dentro de Parámetros del ciclo (historial estricto), o basta con la jerarquía dentro de la sección (la decisión 1 de arriba)?
 
 ## Commits

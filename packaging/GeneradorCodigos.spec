@@ -9,7 +9,7 @@
 # C:\ProgramData\Especifika\Generador\ (o GENERADOR_DATOS). Por eso aquí no hay
 # `datas`: no se empaqueta tools/generador/generador.db.
 #
-# Compilar (desde la raíz del repo, en el PC de Cristian):
+# Compilar (desde la raíz del repo, en el PC de Cristian Cubides):
 #     pyinstaller packaging\GeneradorCodigos.spec
 # Resultado: dist\GeneradorCodigos.exe. LIC-01 (licencia L0): el ejecutable NO
 # lleva los secretos de activación; los lee en el PC donde corre del archivo

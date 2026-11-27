@@ -2,7 +2,7 @@
 
 > **Adenda 2026-10-14 (tanda, T10):** prevalece la instrucción de la tanda. D-1 queda como "estado distinto de CICLO + excepción del ingeniero" (guard ya vigente); identidad por token (spec de autenticación v7, sustituye RB-02); auditoría en `audit_log` (sustituye las columnas nuevas de `cycle_params_audit`, RB-03.2). Implementado en T10: catálogo `core/managers/catalogo_parametros.py` con los límites de §1.6 (tabla en `docs/informes/limites_catalogo.md`), tipos estrictos, programa dañado al cargar con recuperación desde `.bak`, `globals.tipo_carga` (solido|liquido) con la regla líquido → modo 4/5, auditoría atómica (sin registro se revierte, 503 `BASE_OCUPADA`), `.bak` al escribir, `valor_anterior_esperado` opcional (409 `VALOR_CAMBIO`), triggers de solo anexar en `audit_log` (v4) y PATCH /cycle/parameter para técnico+ingeniero. No implementado: `_param_lock` separado (el guard bajo `_sm_lock` ya impide aplicar un cambio después del inicio), directorio de datos persistente para `cycles/user` (RB-04.5) y timeout de 5 s en los clientes PySide (RB-09; esas vistas ya no envían token y se retiran en la Fase 5).
 
-Estado: BORRADOR, revisión 3 (corregida con `INFORME_VERIFICACION_SPECS_PARAMETROS_SENSORES.md`). Pendiente de aprobación de Cristian. No hay código escrito ni se debe escribir hasta que este documento sea aprobado.
+Estado: BORRADOR, revisión 3 (corregida con `INFORME_VERIFICACION_SPECS_PARAMETROS_SENSORES.md`). Pendiente de aprobación de Cristian Cubides. No hay código escrito ni se debe escribir hasta que este documento sea aprobado.
 Ubicación prevista: `docs\mis_plans\planeacion_endurecimiento_backend_parametros.md`
 Fuente de los hechos: los tres informes de Claude Code (2026-10-02, rama `dev`, HEAD `960647f`). Las referencias `archivo:línea` deben verificarse al implementar; varias líneas de `server.py` cambiaron por trabajo sin commit.
 Norma de referencia: IEC 62304 Clase C, ISO 14971.
@@ -26,7 +26,7 @@ Fuera de alcance: interfaz gráfica, roles de sensor, valores por defecto y aste
 - D-2. Pueden editar `biomedico`, `tecnico` e `ingeniero`. No pueden `admin` ni `operador`. Matriz fina por rol pendiente en el plan de roles.
 - D-3. La auditoría la escribe el backend. Se registra el login, el nombre, el rol y la fecha con segundos. No se pide motivo.
 - D-4. Control de concurrencia optimista: el cliente envía el valor anterior que cree vigente; si no coincide, el backend rechaza (409).
-- D-5 (ampliada). El valor 0 se prohíbe, con mínimo del catálogo mayor que 0 (o el mínimo físicamente válido que apruebe Cristian), en: (a) todo parámetro leído con `or <constante>` (Anexo A.1); (b) los parámetros leídos con `default=` en los que 0 produce bloqueo, FALLO o desactiva una protección (Anexo A.2). Los mínimos concretos se proponen en el Anexo B y los aprueba Cristian. Los valores vigentes de los cinco perfiles ya cumplen cualquier mínimo mayor que 0. No se modifica la lógica de las fases.
+- D-5 (ampliada). El valor 0 se prohíbe, con mínimo del catálogo mayor que 0 (o el mínimo físicamente válido que apruebe Cristian Cubides), en: (a) todo parámetro leído con `or <constante>` (Anexo A.1); (b) los parámetros leídos con `default=` en los que 0 produce bloqueo, FALLO o desactiva una protección (Anexo A.2). Los mínimos concretos se proponen en el Anexo B y los aprueba Cristian Cubides. Los valores vigentes de los cinco perfiles ya cumplen cualquier mínimo mayor que 0. No se modifica la lógica de las fases.
 - D-6. Catálogo de parámetros en código con límites de seguridad no editables; el rango del JSON solo puede restringir el del catálogo.
 - D-7. Un programa de usuario se edita sobre su archivo en el directorio de datos persistente (D-10). Los perfiles de fábrica son inmutables.
 - D-8. En esta fase la identidad la declara el cliente y el backend la registra como no verificada. El token de sesión se especificará aparte, con prioridad alta.
@@ -163,7 +163,7 @@ Timeout de escritura de 5 s (propuesta) en los clientes; un timeout o un error d
 - R-2 (media). Enganche en la transición a CICLO (RB-01.3): toca la máquina de estados; requiere diseño y pruebas con especial cuidado y medición real (OPC-23: duración de la sección crítica NO DETERMINADA).
 - R-3 (baja). Los sellos históricos sin segundos y los nombres mezclados en `usuario` no se pueden corregir.
 - R-4 (media). `PREPARACION` y `PREPARADO` leen `globals.presion_chaqueta` sin respaldo; con D-5 el 0 deja de ser posible, pero un valor `None` sigue lanzando excepción (OPC-29, especificación 2 RS-09).
-- Hallazgos fuera de esta especificación pero que Cristian debe priorizar: OPC-24 (flujo de FALLA borra alarmas no recuperables) y OPC-25 (interlock de puertas permite abrir con `temp_camara` o `pres_camara` en `None`).
+- Hallazgos fuera de esta especificación pero que Cristian Cubides debe priorizar: OPC-24 (flujo de FALLA borra alarmas no recuperables) y OPC-25 (interlock de puertas permite abrir con `temp_camara` o `pres_camara` en `None`).
 
 ---
 
@@ -229,4 +229,4 @@ Todas las demás preguntas de las revisiones anteriores están cerradas por D-8 
 
 ## Anexo B. Límites de seguridad del catálogo (pendiente de aprobación)
 
-Los rangos vigentes del JSON son amplios (por ejemplo `tiempo_esterilizacion` de 0 a 9999 min; presiones de 0 a 1000 kPa con equipo de 400 kPa; los límites del modelo, presión de 1 a 400 kPa y temperatura de 0 a 200 °C, no se consultan hoy). Claude propondrá en la especificación 3 un mínimo y un máximo por parámetro para los de los Anexos A.1 y A.2, contrastados con los límites del modelo, para aprobación de Cristian. Hasta entonces el catálogo conserva los rangos vigentes.
+Los rangos vigentes del JSON son amplios (por ejemplo `tiempo_esterilizacion` de 0 a 9999 min; presiones de 0 a 1000 kPa con equipo de 400 kPa; los límites del modelo, presión de 1 a 400 kPa y temperatura de 0 a 200 °C, no se consultan hoy). Claude propondrá en la especificación 3 un mínimo y un máximo por parámetro para los de los Anexos A.1 y A.2, contrastados con los límites del modelo, para aprobación de Cristian Cubides. Hasta entonces el catálogo conserva los rangos vigentes.

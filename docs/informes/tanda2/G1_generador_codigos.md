@@ -1,6 +1,6 @@
 # G1 — Generador de códigos usable sin terminal
 
-Instrucción: `instruccion_claude_code_tanda_2.md` §2 G1 y decisión 6b (agregadas el 19-oct por la sesión de Cristian). El generador corre solo en el PC de Cristian, con su propia base, y los demás usuarios entran por navegador desde la red local.
+Instrucción: `instruccion_claude_code_tanda_2.md` §2 G1 y decisión 6b (agregadas el 19-oct por la sesión de Cristian Cubides). El generador corre solo en el PC de Cristian Cubides, con su propia base, y los demás usuarios entran por navegador desde la red local.
 
 ## Qué se hizo (`tools/generador/`)
 
@@ -53,10 +53,10 @@ No se cambió `activation.py` ni sus secretos. El diseño a futuro está en `doc
 - **Prueba de humo** con el lanzador real en una carpeta temporal: `/salud` responde, copia de la base heredada, respaldo creado, aviso del admin inicial y URL de red en el login; una segunda instancia solo abre el navegador.
 - No se corrió la suite completa en este punto: la otra sesión tenía U4 a medio editar en el mismo árbol. G1 no toca código del autoclave.
 
-## Cómo compilar y probar (Cristian)
+## Cómo compilar y probar (Cristian Cubides)
 
 1. Desde la raíz del repo: `pyinstaller GeneradorCodigos.spec` → `dist\GeneradorCodigos.exe`.
-2. Copiar el `.exe` a una carpeta fija del PC de Cristian, p. ej. `C:\Especifika\`. La primera vez copia `tools\generador\generador.db` si está junto al `.exe` o en `tools\generador\`.
+2. Copiar el `.exe` a una carpeta fija del PC de Cristian Cubides, p. ej. `C:\Especifika\`. La primera vez copia `tools\generador\generador.db` si está junto al `.exe` o en `tools\generador\`.
 3. Doble clic: abre el navegador. Ingresar como `admin` con la clave de `C:\ProgramData\Especifika\Generador\CLAVE_INICIAL_ADMIN.txt` y cambiarla.
 4. Como administrador:
    - `.\abrir_firewall.ps1 -Puerto 8080`;

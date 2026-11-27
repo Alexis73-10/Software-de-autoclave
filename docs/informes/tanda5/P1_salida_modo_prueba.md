@@ -26,5 +26,5 @@ Se conserva el botón "Salir del modo prueba". El endpoint `/io/test/force-exit`
 ## Pruebas
 `tests/test_p1_salida_modo_prueba.py` cubre: botón, standby y salida de la aplicación; sin modo prueba; después de una salida normal; fallo de la salida; aviso que lanza una excepción; avisos descartados sin token; plazo corto ante un 401; pantalla QML tapada o destruida; `_salirCon`. También `test_temporizador_de_otra_generacion_no_saca_a_la_sesion_nueva`.
 
-## Comprobación manual (Cristian)
+## Comprobación manual (Cristian Cubides)
 En el equipo, activar una salida en modo prueba y salir por cuatro caminos: Menú principal, Inicio, inactividad de la sesión y cierre de la aplicación. En todos, la salida debe apagarse en 1 s o menos, o en 2 s o menos si actúa el vigilante.

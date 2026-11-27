@@ -18,7 +18,7 @@ Además:
   - rutas de datos del build instalado y portátil, con persistencia tras reinicio y tras actualización;
   - lanzador sin perfil: asistente y luego arranque;
   - primer usuario en una base nueva.
-- `docs/instalacion/LEEME_INSTALACION.md`: la lista de comprobación para Cristian.
+- `docs/instalacion/LEEME_INSTALACION.md`: la lista de comprobación para Cristian Cubides.
 
 ## Commits
 | Hash | Asunto |
@@ -89,7 +89,7 @@ Corrí `safety-reviewer`, `timing-auditor` y `sensor-role-auditor`. Ninguno dej�
    - *Efecto en la bitácora:* la entidad de calibración queda con el nombre canónico (`temperature/temp_ref`), el mismo que usa el menú PySide.
    - *Cómo revertir:* `git revert 3f5b2d3 159a95c`.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. **`io_enabled` de `ACV-2026-001.yaml`.** Hoy no incluye:
    - en salidas: `descompresion_lenta`, `vapor_caldera`, `aire_comprimido_chaqueta`, `aire_comprimido_camara`, `agua_chaqueta` ni `buzer_alarma`;
    - en temperatura: **`temp_2_camara`**;
@@ -114,7 +114,7 @@ Corrí `safety-reviewer`, `timing-auditor` y `sensor-role-auditor`. Ninguno dej�
 | Reloj adelantado al instalar → ARR_RELOJ al corregirlo | Ajustar la hora antes del asistente; si ya pasó, reinstalar el perfil (LEEME §7) |
 | Compilación A sin las correcciones P1 | Rodeos de la A en el LEEME ("A frente a B") |
 
-## Comprobaciones manuales para Cristian (en sitio)
+## Comprobaciones manuales para Cristian Cubides (en sitio)
 - Tras el asistente, pulsar **Continuar** y ver que el programa siga solo hasta la pantalla principal.
 - Con la tarjeta desconectada: ver "tarjeta desconectada" sin paro de emergencia; en E/S, sensores con "Sin enlace con la tarjeta de E/S".
 - Mantener pulsado "abrir puerta" más de 3 s en modo prueba: la puerta debe moverse todo ese tiempo. Al soltar, se detiene. *(Solo con la B o la rama P1 unida.)*

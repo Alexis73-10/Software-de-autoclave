@@ -56,7 +56,7 @@ Etapa no ★: no se lanzaron revisores (regla 9 solo para ★). No se crearon c�
 4. Los parámetros ocultos (`timeout_puerta`, `presion_empaque`, `vacio_empaque`, `tiempo_espera_apertura`) siguen siendo modificables por la API. Solo se rechaza activar `apertura_automatica`.
 5. Sin perfil cargado se muestra todo (como antes).
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. Un programa que ya tenga `apertura_automatica = true` en un equipo de puertas simples (copiado, restaurado o editado antes de este cambio) no se corrige. Al terminar el ciclo, `CicloState._mantener_apertura_automatica` esperaría sin fin a que la puerta se mueva (avisa con `APERTURA_AUTOMATICA_DENEGADA`). ¿Se fuerza a `false` al cargar el programa, o se bloquea el inicio del ciclo? (Es una transición de ciclo/puerta: no se tocó.)
 2. Lo mismo al duplicar o importar un programa: hoy no se revisa la apertura automática según el perfil.

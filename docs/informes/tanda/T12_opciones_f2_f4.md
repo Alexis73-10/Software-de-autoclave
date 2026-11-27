@@ -71,7 +71,7 @@ Instrucción: tanda 2026-10-14 §2 T12 con §1.6; `planeacion_opciones_parametro
 
 `PanelTeclado.abrirNumerico` recibe el mínimo y el máximo efectivos, así que el teclado no acepta valores fuera de rango. El backend vuelve a validar igual.
 
-## 5. Comprobaciones manuales de Cristian
+## 5. Comprobaciones manuales de Cristian Cubides
 
 - Con un técnico en PREPARADO, en OPCIONES › Parámetros del ciclo:
   1. Elegir 04 · Líquidos y verificar que "Vacío" y "Secado" dicen "No se ejecuta".

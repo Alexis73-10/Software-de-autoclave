@@ -383,7 +383,7 @@ class preparacion_state:
             # que usa este lazo vía nivelar_presion_camara)
             ai_vigente, _ = vigencia_ai.leer(self.estado)
             if not lectura_valida(presion_camara) or not ai_vigente:
-                # 12-nov (Cristian): con las puertas confirmadas cerradas el
+                # 12-nov (Cristian Cubides): con las puertas confirmadas cerradas el
                 # aire queda abierto (check en serie: no sale vapor); con alguna
                 # puerta abierta se cierra el que abrió la regla (T29-08)
                 if puertas:

@@ -63,7 +63,7 @@ Pendientes (no son altos ni críticos):
   - ¿Queda alguna fuente de vapor o calefacción alimentada por hardware después de apagar?
   - ¿El apagado debe exigir las puertas en reposo?
 
-## 6. Comprobaciones manuales de Cristian
+## 6. Comprobaciones manuales de Cristian Cubides
 
 - Con la cámara caliente, debe verse "NO ABRIR" con el motivo en ambas pantallas.
 - Pulsar y soltar el paro fuera de ciclo, con el estado seguro en curso: debe aparecer el botón "Confirmar y llevar a estado seguro".

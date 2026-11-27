@@ -1,6 +1,6 @@
 # Movimiento de la interfaz: elemento compartido y crossfade (31-oct)
 
-Pedido de Cristian: (1) aplicar *shared element* a todas las tarjetas que abren algo (alarmas,
+Pedido de Cristian Cubides: (1) aplicar *shared element* a todas las tarjetas que abren algo (alarmas,
 calibración y demás); (2) que los cambios de ventana del menú de Opciones (p. ej. Parámetros del
 ciclo → Parámetros del equipo) sean *crossfade*. Ejecutado sin supervisión; las decisiones tomadas
 están aquí para revisarlas.

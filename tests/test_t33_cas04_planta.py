@@ -7,7 +7,7 @@ Psat(T_est) − brecha_error_presion + 1,5 (204,5 kPa a 121 °C, 303,7 a 134 °C
 aislamientos VCH-AIS <= 1; chaqueta real máxima < presion_max_chaqueta_control
 (375); a 134 °C sobreimpulso <= 0,59 + 0,2 K.
 
-Criterio de liberación (Cristian, 8-nov, con el ajuste del tope de la baja):
+Criterio de liberación (Cristian Cubides, 8-nov, con el ajuste del tope de la baja):
 k = 1,00 con caudal abierto Y con caudal restrictivo. Regla: si el abierto
 k = 1,00 deja de cumplir se revierte el ajuste; si solo falla el restrictivo se
 libera con el ajuste y el restrictivo queda como caracterización. Lo que no

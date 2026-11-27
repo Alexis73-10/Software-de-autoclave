@@ -58,7 +58,7 @@ _ACCIONES_POR_MOTIVO = {
 def _campo_accion(definicion, valores) -> str | None:
     """Campo de la acción variante por la causa, o None (la del catálogo).
 
-    22-nov (pedido de Cristian): un fallo de fase (CIC-01..06) con motivo de
+    22-nov (pedido de Cristian Cubides): un fallo de fase (CIC-01..06) con motivo de
     fase usa alarmas.<código>.accion_<código del motivo> si existe en español
     (p. ej. prevacío sin presión alta → suministro de vapor y su válvula, no
     la bomba de vacío). Sin esa entrada, la acción general del código."""

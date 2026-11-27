@@ -42,7 +42,7 @@ QtObject {
     property real anchoLienzo: anchoDiseno
 
     // ── Regla de proyección (tanda responsive, 10-nov) ────────────────────
-    // Decisión de Cristian (10-nov): la interfaz se AJUSTA a la pantalla, sin
+    // Decisión de Cristian Cubides (10-nov): la interfaz se AJUSTA a la pantalla, sin
     // barras ni franjas a los lados ni arriba o abajo, en cualquier proporción
     // y escala de Windows. Una sola implementación para las dos orientaciones
     // y las 4 raíces: cada raíz solo enlaza factor = factorPara(ancho, alto),

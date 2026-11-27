@@ -4,7 +4,7 @@
 
 **Contexto:** correcciones vistas en el equipo de pruebas el 23-oct (compilación D). Fuente de verdad: `docs/mis_plans/decisiones_tanda_10.md`, COMPLETO. Prevalece sobre D8-5.4 donde lo revierte (D10-1). Los ciclos en el equipo empiezan el lunes 26-oct.
 
-**Modo:** igual que la tanda 9: máximo 4 subagentes a la vez, cada uno en su worktree y rama `tanda-10-<id>`, con solo sus pruebas (`PYTHONPATH=<worktree>/src`, comprobando `autoclave.__file__`); la suite completa solo en la sesión principal, una vez por cada unión. **NO termines el turno con subagentes activos.** No hay etapas ★ (ninguna cambia lógica de seguridad); si una etapa termina tocando lógica de seguridad, detente en ese punto y déjalo como PREGUNTA PARA CRISTIAN.
+**Modo:** igual que la tanda 9: máximo 4 subagentes a la vez, cada uno en su worktree y rama `tanda-10-<id>`, con solo sus pruebas (`PYTHONPATH=<worktree>/src`, comprobando `autoclave.__file__`); la suite completa solo en la sesión principal, una vez por cada unión. **NO termines el turno con subagentes activos.** No hay etapas ★ (ninguna cambia lógica de seguridad); si una etapa termina tocando lógica de seguridad, detente en ese punto y déjalo como PREGUNTA PARA CRISTIAN CUBIDES.
 
 ## 0. Reglas
 Las de la sección 0 de la tanda 9, con estos cambios:
@@ -32,7 +32,7 @@ Las de la sección 0 de la tanda 9, con estos cambios:
 
 **Z. Cierre (OBLIGATORIO).** Suite en verde; unión a `dev` comprobada; push de `dev`, `tanda-10` y la etiqueta; índice con resumen, DECISIONES SIN CONFIRMAR, PREGUNTAS y lo que quedó sin hacer; primera línea del índice: si hay compilación E y si se recomienda instalarla antes del lunes; fila `| Z | Hecha |` en `estado.md`.
 
-## 2. ACELERACIÓN (solo tanda 10, aprobada por Cristian 23-oct 11:34) — prevalece sobre la sección 0
+## 2. ACELERACIÓN (solo tanda 10, aprobada por Cristian Cubides 23-oct 11:34) — prevalece sobre la sección 0
 La sesión se relanzó para acelerar. Al reanudar:
 1. **Suite en paralelo:** instala `pytest-xdist` en el entorno de Python del proyecto (`pip install pytest-xdist`; es dependencia de prueba, no software del sistema) y corre la suite completa con `-n auto`. Si falla alguna prueba, repite SOLO esas pruebas en serie: si pasan en serie, es interferencia del paralelo (anótala en el informe, no es rojo); si fallan en serie, es rojo real. No agregues xdist a `requirements-dev.txt` (DECISIÓN SIN CONFIRMAR si crees que debe ir).
 2. **Suite de integración en curso al cortar:** si `_suites_t10/integ` no dejó un resultado final en `suites/`, no la repitas aparte: se cubre con la suite tras unir U10b.

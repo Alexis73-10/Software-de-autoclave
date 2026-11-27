@@ -43,7 +43,7 @@ Ninguna.
 7. Opción B: si el líquido está tibio, el prevacío termina sin más pulsos de vacío (no falla).
 8. Hoja de banco editada directamente en el `.md` (como hizo N11 en la tanda 11). **No** se tocaron `hoja_pruebas_banco/pruebas.py` ni el `.html`: quedan desactualizados respecto al `.md`. Si se regenera con `generar.py`, se pierden los bloques N11 y T12.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. **(Afecta a E12/V12 y al banco del lunes.) Techo frente a histéresis de C-08 en los programas de 134 °C.** Con `brecha_segura_temperatura` 1,0 y `_HIST_RECUP_TEMP_K` 0,3, la salida a PWM exige `T ≥ 135,3 °C`. Pero el techo `P_control_max` corresponde a `Tsat(302,3 + 9) = 135,0 °C` (y a 135,23 °C con 11; en Bowie & Dick 134,5/9, 135,5 frente a 135,8 exigidos). Con vapor saturado, la fase **nunca sale de RECUPERACION** y la válvula de vapor se regula en el techo, sin histéresis allí: puede abrir y cerrar a ritmo de tick (0,5 s). En 121 °C sí funciona (salida en 122,3 °C, techo en 122,39 °C). Se dejó como punto de observación en E-T12-03 (contar los cambios de Vapor cámara por minuto). ¿Se acepta, o se agrega histéresis al techo / se baja la brecha a 134 °C?
 2. Las 11 preguntas numeradas de la §10 de `planeacion_liquidos_dos_lazos.md`. Las más urgentes son la 1 (umbral de purga en Bogotá), la 5 (qué salida drena el fondo de la cámara) y la 6 (dónde están físicamente `temp_ref` y la sonda flexible en el equipo de pruebas).
 
@@ -52,5 +52,5 @@ Ninguna.
 - J12 y E12: los textos de A-T12-01, F-T12-01 y F-T12-02 suponen lo que dicen las decisiones (SIS-06 en Preciclo y en la campana, auditoría con origen "migración tanda 12", CIC-14, SEN-11, marca NO CONFORME). Si su implementación cambia algún nombre o comportamiento (por ejemplo, si el aviso persiste o no tras reiniciar), conviene ajustar la hoja al unir.
 
 ## Pendientes
-- Implementar C-11/C-12 en una tanda futura, cuando Cristian responda las preguntas.
+- Implementar C-11/C-12 en una tanda futura, cuando Cristian Cubides responda las preguntas.
 - Regenerar `pruebas.py` y el `.html` de la hoja de banco desde el `.md` (deuda heredada de la tanda 11).

@@ -7,7 +7,7 @@
 - Los CICLOS empiezan el lunes 26-oct.
 - Esta tanda deja el software listo para esos ciclos y produce una compilación C, para actualizar el equipo antes del lunes.
 
-**Modo: RENDIMIENTO DENTRO DEL LÍMITE DE USO** (cambio de Cristian, 22-oct 12:51; reemplaza "velocidad sin ahorrar tokens"). Con 13 subagentes y 13 suites completas a la vez, el límite se agotó en 40 min. Reglas:
+**Modo: RENDIMIENTO DENTRO DEL LÍMITE DE USO** (cambio de Cristian Cubides, 22-oct 12:51; reemplaza "velocidad sin ahorrar tokens"). Con 13 subagentes y 13 suites completas a la vez, el límite se agotó en 40 min. Reglas:
 - **Máximo 4 subagentes a la vez.** Los demás esperan en cola, en el orden de prioridad de la regla 8; cuando uno termina, entra el siguiente.
 - **Los subagentes NO corren la suite completa.** Corren solo las pruebas de los módulos que tocan, más las que importan esos módulos (`pytest -q <archivos>` o `-k`).
 - **La suite completa la corre ÚNICAMENTE la sesión principal**, una vez por cada rama que une a `tanda-8`.
@@ -36,14 +36,14 @@ Aplican las de la sección 0 de las tandas 6 y 7, con estos cambios:
    - autorizada con PyInstaller, en un clon limpio de la etiqueta;
    - prohibido tocar hardware o puertos COM reales, cargar firmware, EJECUTAR `.ps1` o instalar software del sistema;
    - para D8-3.26 se puede crear un entorno virtual nuevo con `pip`.
-5. **Ante ambigüedad,** haz lo más seguro y reversible, márcalo "DECISIÓN SIN CONFIRMAR" y regístralo. En transiciones de ciclo y puertas, lo no definido en las decisiones va como "PREGUNTA PARA CRISTIAN".
+5. **Ante ambigüedad,** haz lo más seguro y reversible, márcalo "DECISIÓN SIN CONFIRMAR" y regístralo. En transiciones de ciclo y puertas, lo no definido en las decisiones va como "PREGUNTA PARA CRISTIAN CUBIDES".
 6. **Etapas ★:** `safety-reviewer`, `timing-auditor` y `sensor-role-auditor` sin Altos/Críticos abiertos antes de unir. Cada etapa ★ repite con la planta simulada, en los 4 programas, las celdas de transición que toca, y agrega casos a la hoja de banco y al registro de riesgos.
 7. **Conflictos:** une una rama a la vez y corre la suite después de cada unión. Los JSON de i18n se resuelven por unión de claves. `db_manager.py` tiene migraciones de S1, S2 y M8: usa números de migración consecutivos según el orden de unión y renumera al integrar si hace falta.
 8. **Orden de prioridad:** A0 → H8 → S1 → S2 → N8 → R8 → V8a → E1 → E2 → M8 → U8 → L8 → D8 → V8b → K8 → Z. Z se hace SIEMPRE.
 
 ## 1. Fuente de verdad
 - `docs/mis_plans/decisiones_tanda_8.md`, COMPLETO: D8-0 a D8-5.
-- La sección "Hallazgos de la instalación del 22-oct" de este documento (al final): Cristian la completa antes de lanzar la tanda. Si está vacía, H8 no tiene objeto.
+- La sección "Hallazgos de la instalación del 22-oct" de este documento (al final): Cristian Cubides la completa antes de lanzar la tanda. Si está vacía, H8 no tiene objeto.
 
 ## 2. Etapas
 **A0.** Crea `tanda-8` desde `dev`, anota la línea base de la suite y haz el primer commit `docs(tanda8)` con esta instrucción, `decisiones_tanda_8.md` y el prompt.
@@ -51,7 +51,7 @@ Aplican las de la sección 0 de las tandas 6 y 7, con estos cambios:
 **H8. Hallazgos de la instalación** (subagente; ★ si toca ciclo, puertas o sensores). Corrige lo que se lista al final de este documento, con prueba. Lo que no tenga solución clara va como PREGUNTA.
 
 **S1. SEN-01, sensor de presión sin señal** ★ (subagente). D8-1 completo.
-- Detección sobre la señal cruda, con los márgenes como parámetros. Si Cristian anotó las cuentas ADC de la prueba de banco en la sección de hallazgos, úsalas para los valores por defecto y documenta el cálculo.
+- Detección sobre la señal cruda, con los márgenes como parámetros. Si Cristian Cubides anotó las cuentas ADC de la prueba de banco en la sección de hallazgos, úsalas para los valores por defecto y documenta el cálculo.
 - Código de fallo propio, venteo solo por la lenta, bloqueo de inicio, "NO ABRIR", chaqueta, y solo los canales habilitados.
 
 **S2. Transiciones del ciclo** ★ (uno o dos subagentes; si van dos, uno toma 2.6–2.10 y otro 2.11–2.16). D8-2 completo, un punto por commit.
@@ -77,7 +77,7 @@ Aplican las de la sección 0 de las tandas 6 y 7, con estos cambios:
 
 **R8. Opciones avanzadas: reasignación de E/S** ★ (subagente). D8-5.12 completo.
 
-**V8. Observaciones de UI de Cristian** (dos subagentes en paralelo; ★ solo D8-5.7).
+**V8. Observaciones de UI de Cristian Cubides** (dos subagentes en paralelo; ★ solo D8-5.7).
 - V8a: D8-5.1, 5.2, 5.3, 5.6, 5.7, 5.8, 5.9 y 5.10.
 - V8b: D8-5.4, 5.5 y 5.11 (catálogos, abreviaturas, anglicismos, traducciones y capturas en es y en). Es el ÚLTIMO en unirse, para cubrir los textos nuevos de las demás etapas.
 
@@ -100,5 +100,5 @@ Aplican las de la sección 0 de las tandas 6 y 7, con estos cambios:
 - la primera línea del índice dice si hay compilación C y si se recomienda instalarla;
 - la fila `| Z | Hecha |` en `estado.md`.
 
-## Hallazgos de la instalación del 22-oct (los completa Cristian antes de lanzar)
+## Hallazgos de la instalación del 22-oct (los completa Cristian Cubides antes de lanzar)
 - (vacío)

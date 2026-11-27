@@ -115,7 +115,7 @@ Registro de riesgos (`docs/riesgos/registro_riesgos.md`): HAZ-E1-01 (3.19), HAZ-
 5. **`io_enabled` como máximo físico (3.17)**: un equipo **actualizado** (no reinstalado) conserva su YAML viejo (LEEME 1.4) y no ve los canales nuevos hasta que se copie el YAML.
 6. **Apagado incierto (3.21)**: si el POST queda sin respuesta, se muestra ese mensaje, el botón se vuelve a habilitar y la vigilancia del estado sigue cada 2 s, sin límite de tiempo.
 
-## 6. PREGUNTAS PARA CRISTIAN
+## 6. PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. ¿Qué cuenta ADC entrega en campo el transductor de presión de cámara con el lazo abierto: 0 estable o ruido de varias cuentas? Con `adc_min` = 5 el margen es pequeño (SEN-03).
 2. ¿`adc_min` de fábrica corresponde a 4 mA del transmisor?

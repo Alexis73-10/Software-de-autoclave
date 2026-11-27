@@ -457,7 +457,7 @@ def restaurar_calibracion(tipo: str, sensor: str, body: dict = Body(...),
     return respuesta
 
 
-# ── Unidades de presentación (U1, tanda 5; decisión 6 de Cristian) ─────────
+# ── Unidades de presentación (U1, tanda 5; decisión 6 de Cristian Cubides) ─────────
 # Solo presentación y entrada de datos: el control, la BD, los JSON y esta API
 # siguen en °C y kPa absolutos. P_atm es la calibrada del equipo; sin valor
 # vigente se publica null y la UI no muestra psi.

@@ -18,7 +18,7 @@ Código: `tools/registro_pruebas/` (README con el uso y las comprobaciones manua
 Login con cambio de clave obligatorio, alta de ejecutor, creación de registro, una prueba con casilla/valor/resultado/firma dibujada, guardado, red cortada con 2 pendientes y recuperación sin duplicados, cambio de un resultado firmado con motivo, aviso de orden seguro en E-01, pantalla de administración y consolidación. Un defecto real (arreglos anidados mostrados como `[object HTMLLabelElement]`) se encontró y corrigió así. NO se probó en un Android real ni la cámara: está en la lista manual del README.
 
 ## DECISIONES SIN CONFIRMAR
-1. **Firma por prueba** (la pidió el documento); alternativa: por bloque. No se cambia sin orden de Cristian.
+1. **Firma por prueba** (la pidió el documento); alternativa: por bloque. No se cambia sin orden de Cristian Cubides.
 2. Puerto 8090 (G1 usa 8080); sesión 10 h; foto 8 MB; firma 200 KB; respaldo cada 6 h; retención 30 días.
 3. Cerrar un registro con pruebas sin resultado es posible con confirmación y queda anotado (`sin_resultado`).
 4. El admin NO edita registros de otros (solo ve, consolida, exporta, verifica); el dueño no puede reabrir un registro cerrado.

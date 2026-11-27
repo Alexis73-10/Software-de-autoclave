@@ -21,7 +21,7 @@ def _numero_de_ciclo(valor) -> int | None:
     return valor
 
 
-# Parámetros vinculados (T-17, decisión de Cristian 2026-10-10): deben valer
+# Parámetros vinculados (T-17, decisión de Cristian Cubides 2026-10-10): deben valer
 # siempre lo mismo; editar uno ajusta el otro en la misma operación, tanto en
 # el programa almacenado como en la copia del ciclo en curso.
 _VINCULADOS = (
@@ -30,7 +30,7 @@ _VINCULADOS = (
 )
 
 
-# R1-P3 (tanda 7, decisión 1.3 de Cristian): `rango_calentamiento` era a la vez
+# R1-P3 (tanda 7, decisión 1.3 de Cristian Cubides): `rango_calentamiento` era a la vez
 # banda de temperatura (°C) y de presión (kPa) en calentamiento.py. Se separa en
 # dos parámetros de clase "diferencia" con el mismo defecto. Un programa viejo
 # (archivo, defecto del hospital, .bak o instantánea de recuperación) se migra
@@ -542,7 +542,7 @@ def migrar_parametros(parameters, correcciones: list | None = None,
 
 
 def _migrar_brecha_t28(parameters: dict, correcciones) -> bool:
-    """A14-M3 (tanda 28, decisión de Cristian): migración única de
+    """A14-M3 (tanda 28, decisión de Cristian Cubides): migración única de
     brecha_segura_temperatura 1,0 → 0,3. Solo una vez por programa: la hoja
     del parámetro queda con la marca MARCA_MIGRACION_T28_M3 (en memoria; llega
     al archivo cuando se reescribe, con la migración o con cualquier guardado).

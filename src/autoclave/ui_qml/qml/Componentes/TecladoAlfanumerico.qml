@@ -15,7 +15,7 @@ import Autoclave.I18n
 //   Aa Z X C V B N M BORRAR
 //   ?123 CANCELAR espacio CONFIRMAR   (CANCELAR según PROV-03)
 // Dos capas, una sola retícula: letras y ?123 (dígitos y símbolos juntos,
-// como el teclado de Google para Android; decisión de Cristian que une las
+// como el teclado de Google para Android; decisión de Cristian Cubides que une las
 // capas 123 y @._). Al cambiar de capa solo cambia el contenido de las
 // teclas; las posiciones sin carácter en la capa activa se ocultan. ?123 pasa
 // a ABC para volver a letras. Medidas provisionales en TecladoProvisional.
@@ -152,7 +152,7 @@ Item {
             width: Escala.px(TecladoProvisional.anchoBorrarAlfanumerico)
             height: raiz._altoTecla
             variante: "borrar"
-            // ícono universal de borrar (borrar.svg del diseñador), pedido por Cristian
+            // ícono universal de borrar (borrar.svg del diseñador), pedido por Cristian Cubides
             icono: "../../assets/iconos/color/borrar.svg"
             // un toque borra un carácter; mantenida 600 ms, todo (TEC-D12, controlador)
             onPresionada: ctrl.presionarBorrar()

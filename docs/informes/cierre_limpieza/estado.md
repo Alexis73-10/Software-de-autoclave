@@ -49,7 +49,7 @@ $ git branch -vv
   dev                 d0367ef2 [origin/dev] Merge rama modo-fabrica: modo fábrica y liberación del equipo
 + fuentes-offscreen   5558e09a (C:/Users/tecni/Documents/codigo_autoclave_fof) FOF: cierre del trabajo
   main                fa58d851 [origin/main] Merge branch 'dev'
-* modo-fabrica        a977f51f docs(fab): decisiones urgentes cerradas por delegación de Cristian
+* modo-fabrica        a977f51f docs(fab): decisiones urgentes cerradas por delegación de Cristian Cubides
   tanda28             4bbea3c5 fix(A7/H1,H2): texto de motivo para incoherente_empaque en calibración atmosférica y retiro de la clave incoherente
 
 $ git worktree list

@@ -1,4 +1,4 @@
-# C1d (tanda 6): el sensor de chaqueta es ABSOLUTO (decisión 1.2 de Cristian,
+# C1d (tanda 6): el sensor de chaqueta es ABSOLUTO (decisión 1.2 de Cristian Cubides,
 # 20-oct). presion_chaqueta y toda lectura de chaqueta se tratan como presión
 # absoluta en U1: psig = (P_abs − P_atm) / 6,894757.
 

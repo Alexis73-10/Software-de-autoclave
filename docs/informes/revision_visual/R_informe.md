@@ -1,19 +1,19 @@
 # Revisión visual (RV): informe
 
-19-nov. Rama `revision-visual` desde `dev` (75189880). Prompt: `docs/mis_plans/prompt_claude_code_revision_visual.md`. Sin merge a `dev` y sin compilar la entrega: Cristian confirma visualmente antes. La `data/` del repositorio principal quedó igual (sha256 de todos sus archivos antes y después, salvo logs y los -wal/-shm de SQLite); los worktrees de la etapa E se retiraron. El detalle de cada hallazgo está en `hallazgos.md` y la prueba de interacción en `R_interaccion.md`.
+19-nov. Rama `revision-visual` desde `dev` (75189880). Prompt: `docs/mis_plans/prompt_claude_code_revision_visual.md`. Sin merge a `dev` y sin compilar la entrega: Cristian Cubides confirma visualmente antes. La `data/` del repositorio principal quedó igual (sha256 de todos sus archivos antes y después, salvo logs y los -wal/-shm de SQLite); los worktrees de la etapa E se retiraron. El detalle de cada hallazgo está en `hallazgos.md` y la prueba de interacción en `R_interaccion.md`.
 
 ## Resumen
 
 - **Escenarios:** 137 (132 que ya existían y 5 nuevos del grupo F), cada uno en 1200x1920 y 1920x1200, claro y oscuro, es y en (8 combinaciones, 1096 capturas offscreen), más la revisión I4 a 1024 × 1638 en es y en (22 pantallas). La pasada en ventana real (B2) repitió 1200x1920 y 1920x1200, claro y oscuro, en español (548 capturas), solo para íconos.
 - **Detectores:** el nuevo detector de solapes (`tests/helpers/solapes_qml.py`) más los que ya había (textos que no caben y «fuera del lienzo"). La I4 no dio truncados ni solapes.
-- **Hallazgos:** 38. Por severidad, 4 ALTA, 11 MEDIA y 23 BAJA. Por categoría, 9 de categoría 1 (corregidos) y 29 de categoría 2 (para decisión de Cristian), más 6 grupos de falsos positivos. La interacción agregó RVI-01 a RVI-05 (RVI-04 informativo).
+- **Hallazgos:** 38. Por severidad, 4 ALTA, 11 MEDIA y 23 BAJA. Por categoría, 9 de categoría 1 (corregidos) y 29 de categoría 2 (para decisión de Cristian Cubides), más 6 grupos de falsos positivos. La interacción agregó RVI-01 a RVI-05 (RVI-04 informativo).
 - **Lo más importante corregido:** cuatro recuadros de campo que en tema oscuro quedaban blancos con el texto claro encima, de modo que lo tecleado no se veía: Nuevo usuario (incluida la lista de roles y «Cancelar»), Cambio de contraseña y el nuevo valor al ajustar un parámetro del ciclo o del equipo. También el nombre de programa largo, que tapaba el número de ciclo y el estado en Preciclo vertical.
 
 ## Corregidos (categoría 1)
 
 Antes en `base/`, después en `final/` (y en `despues_d/` los escenarios recapturados durante la etapa D). Los valores claros de color no cambiaron: todos los cambios usan tokens cuyo valor claro es el que ya se veía.
 
-- **RV-01. Nuevo usuario.** En `Pantallas/NuevoUsuario.qml`, los recuadros de campo, Rol, la lista de roles y «Cancelar» toman `Colores.fondoCampo` o `Colores.fondoTarjeta` (#FFFFFF en claro) en las dos orientaciones; antes, en vertical, un `Binding ... when: raiz.hz` los dejaba blancos también en oscuro. El código los marcaba «preexistente, pendiente de decisión»: se corrigió porque el texto tecleado no se veía (si Cristian prefería otra cosa, el cambio es de una línea por recuadro). Antes y después: `base/1200x1920_es/hor_oscuro_nuevo_usuario_roles.png` y `final/1200x1920_es/hor_oscuro_nuevo_usuario_roles.png`.
+- **RV-01. Nuevo usuario.** En `Pantallas/NuevoUsuario.qml`, los recuadros de campo, Rol, la lista de roles y «Cancelar» toman `Colores.fondoCampo` o `Colores.fondoTarjeta` (#FFFFFF en claro) en las dos orientaciones; antes, en vertical, un `Binding ... when: raiz.hz` los dejaba blancos también en oscuro. El código los marcaba «preexistente, pendiente de decisión»: se corrigió porque el texto tecleado no se veía (si Cristian Cubides prefería otra cosa, el cambio es de una línea por recuadro). Antes y después: `base/1200x1920_es/hor_oscuro_nuevo_usuario_roles.png` y `final/1200x1920_es/hor_oscuro_nuevo_usuario_roles.png`.
 - **RV-02. Cambio de contraseña.** Lo mismo en `Pantallas/CambioClave.qml`: `hor_oscuro_cambio_clave.png`.
 - **RV-38. Ajuste de un parámetro.** `campoNuevoValor` (`Pantallas/OpcionesParametrosCiclo.qml`) y `campoNuevoValorEquipo` (`Pantallas/OpcionesParametrosEquipo.qml`) sin color propio; ahora `Colores.fondoCampo`: `hor_oscuro_d_equipo_ajuste.png`, `hor_oscuro_d_ciclo_ajuste.png`.
 - **RV-36. Arnés de teclados.** Lo mismo en `Pruebas/PruebaTecladoAlfanumerico.qml` y `PruebaTecladoNumerico.qml` (no es pantalla del equipo).
@@ -23,7 +23,7 @@ Antes en `base/`, después en `final/` (y en `despues_d/` los escenarios recaptu
 - **RV-16. Asistente, modo automatizado.** En `Pantallas/Instalacion.qml`, 16 px entre la ayuda y «Serie original del equipo», con el mismo desplazamiento para los campos de abajo: `hor_claro_inst_activacion_auto.png`.
 - **RV-37. Reportes, Inicio y Salir en vertical oscuro.** En `Pantallas/Reportes.qml`, `IconoColor` también en vertical, con `Colores.iconoBarraMenu` y `Colores.textoNegro`, cuyos valores claros son exactamente los del SVG (#231F20 y #000). Verificado en ventana real: `despues_d/rv37_windows/hor_oscuro_reportes.png` y `hor_claro_reportes.png`. En offscreen esos íconos ya no se ven (MultiEffect), igual que los demás `IconoColor`.
 
-## Pendientes de decisión de Cristian (categoría 2)
+## Pendientes de decisión de Cristian Cubides (categoría 2)
 
 1. **RV-07, «RECONOCER FALLA» encogido en vertical (MEDIA).** Recomendación: rótulo en dos líneas con la letra del horizontal, sin cambiar el tamaño del botón.
 2. **RV-08, clave cruda `estados.completado` en Ciclo en curso (MEDIA).** El puente publica «completado» y el i18n no tiene la clave. Recomendación: agregar `estados.completado` en es y en con el mismo texto que «exitoso».
@@ -80,7 +80,7 @@ Como el renderizador offscreen tampoco recorta los `Shape`, conviene agregarlo a
   - De las 38, 11 pasan al repetirlas con el backend y el simulador de la etapa E detenidos: eran choques con los puertos 8000 y 8001, que estaban ocupados durante la suite (sesión, Nuevo usuario y similares).
   - De las 27 restantes, 24 fallan igual en un worktree limpio de `dev` (75189880), así que son previas a la rama. Entre ellas: `test_q1_r1p3_rango_calentamiento` y `test_t12_c07_c13_json` (esperan 10 programas y ya hay 12 con Prion), `test_t29_descompresion_fin_modo_solido` con los programas de fábrica, `test_s9_planta_simulada`, `test_t12_v12_ventana_referencia_en_cero`, `test_t17_copia_programa`, `test_s1_sen01_fuera_de_ciclo`, `test_v8b_textos` (rótulo renombrado en CRI-04) y los 6 errores de `test_hor_b_textos_contraste_qml` (propiedad `forzable` retirada).
   - Las otras 3 fallaban solo en este repositorio, no por la rama: la suite reescribió durante la corrida los seis programas de `src/autoclave/cycles/user/*.json` (migraciones T28-M3 y CRI con sus marcas), que estaban limpios al empezar. Se restauraron con `git checkout`. Luego `test_t28_a14_m3_brecha` pasa, y `test_c2_programas_persistentes::test_usuario_con_valores_fuera_de_catalogo_no_es_ejecutable` depende de los `*.json.bak` ignorados del 13-nov de `cycles/user` (en un worktree limpio pasa).
-  - **Para Cristian:** alguna prueba escribe en los programas de usuario del repositorio. Conviene encontrarla y aislarla en un directorio temporal.
+  - **Para Cristian Cubides:** alguna prueba escribe en los programas de usuario del repositorio. Conviene encontrarla y aislarla en un directorio temporal.
   - La rama no cambia código Python: el diff de `src/` son 11 archivos QML.
 - **Revisor independiente (etapa F):** sin hallazgos ALTA ni MEDIA. Revisó el diff de `src/` y las capturas antes y después con diferencias por píxel. Sus tres BAJA se atendieron:
   - RV-06 revertido.

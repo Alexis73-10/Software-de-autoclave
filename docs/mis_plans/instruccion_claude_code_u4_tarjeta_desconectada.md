@@ -2,7 +2,7 @@
 
 Se inserta en la tanda 2 ANTES de S3 (S3a sin commitear: termínala y commitéala primero, o déjala en stash con nota en `estado.md`). Aplican las reglas generales de `instruccion_claude_code_tanda_2.md` §0 (informes en español, pruebas primero, sin `git add -A`, sin push, `time.monotonic()`, textos i18n es/en, revisores `safety-reviewer` y `timing-auditor` obligatorios). Informe: `docs/informes/tanda2/U4_tarjeta_desconectada.md`; actualiza `estado.md`.
 
-## Problema (observado por Cristian con la tarjeta desconectada)
+## Problema (observado por Cristian Cubides con la tarjeta desconectada)
 1. La UI dice "Paro de emergencia activado" y queda bloqueada, aunque el botón no está pulsado.
 2. El panel de la campana se abre solo y no se puede cerrar (`PanelNotificaciones.qml`: `bloqueado: seguridad.urgente`, `onBloqueadoChanged: abrir()`), bloqueando la UI.
 3. El paro no aparece clasificado dentro de la lista desplegable (las filas de `SeccionEstadoSeguro` están fuera de "Alertas y avisos" y no cuentan en su contador).
@@ -10,7 +10,7 @@ Se inserta en la tanda 2 ANTES de S3 (S3a sin commitear: termínala y commitéal
 
 Causa raíz: `control_loop.py` (~L485) hace `paro_emergencia.update(None)` sin enlace; `EmergencyStop` trata `None` como paro (D-16/A-3). Un solo flag `PARO_EMERGENCIA` mezcla "botón pulsado" y "sin datos". Las dos causas deben distinguirse.
 
-## Decisiones de Cristian (19-oct) — fuente de verdad
+## Decisiones de Cristian Cubides (19-oct) — fuente de verdad
 - D1. Se distingue tarjeta desconectada de datos inválidos y de paro real. El botón "Confirmar y llevar a estado seguro" va DENTRO de la tarjeta de alarmas de Preciclo (además de seguir en el panel si el diseño lo conserva).
 - D2. Al reconectar la tarjeta fuera de ciclo NO se exige confirmación de estado seguro si nunca hubo un paro real (DI vigente leyendo 0). Solo un paro real exige confirmación.
 - D3. El panel agrupa por nivel del catálogo (emergencia/fallas, alarmas, avisos); el paro queda dentro de su grupo y cuenta en el contador.

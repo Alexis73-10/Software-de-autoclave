@@ -5,7 +5,7 @@ Clasificación de software: IEC 62304 Clase C
 Documento: `docs/mis_plans/planeacion_menu_principal.md`
 Versión: 0.3
 Fecha: 2026-09-24
-Destinatarios: Cristian (aprobación), diseñador externo de UI (ajuste del mockup), desarrollo (construcción posterior en QML)
+Destinatarios: Cristian Cubides (aprobación), diseñador externo de UI (ajuste del mockup), desarrollo (construcción posterior en QML)
 
 ## Historial de cambios
 
@@ -77,7 +77,7 @@ Hechos del código que condicionan este documento:
 - `PERMISSIONS` niega `start_cycle` a `OPERATOR_BACK`, pero el asistente de instalación siempre asigna `OPERATOR_FRONT`.
 - Los JSON de programas no tienen campo de número de programa ni de origen. Campos de primer nivel: `cycle_id`, `display_name`, `cycle_icon`, `cycle_temperature_sensors`, `parameters`.
 - La carpeta `factory/` no contiene programas: guarda los valores por defecto de los parámetros de los programas de usuario, emparejados por nombre de archivo. En runtime, `/cycles` devuelve solo programas con `source == "user"`.
-- Programas actuales: `bowe_dick`, `134_instrumental` e `instrumental_121`. Los tres son programas de fábrica según Cristian. `instrumental_121` no tiene archivo de valores por defecto en `factory/` (B-15).
+- Programas actuales: `bowe_dick`, `134_instrumental` e `instrumental_121`. Los tres son programas de fábrica según Cristian Cubides. `instrumental_121` no tiene archivo de valores por defecto en `factory/` (B-15).
 - `GET /cycles` no ordena de forma explícita; el orden depende de `os.listdir`.
 - No existe código que compare el valor de un parámetro de usuario contra el de fábrica.
 
@@ -299,7 +299,7 @@ Se registran para planes posteriores. No se corrigen en este documento.
 
 ## 16. Siguientes pasos
 
-1. Cristian aprueba esta versión.
+1. Cristian Cubides aprueba esta versión.
 2. Se entrega la sección 15 al diseñador.
 3. Mitigación de UI-10 y verificación de UI-09.
 4. Planes posteriores: matriz de permisos y sesión (incluye UI-08), registro de operadores, programas y numeración, menús de rol, pantalla de ciclo, Historial.

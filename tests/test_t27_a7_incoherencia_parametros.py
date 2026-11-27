@@ -1,6 +1,6 @@
 # tests/test_t27_a7_incoherencia_parametros.py
 #
-# A7 (tanda 27, Cristian 5-nov): el rechazo por incoherencia de Parámetros del
+# A7 (tanda 27, Cristian Cubides 5-nov): el rechazo por incoherencia de Parámetros del
 # equipo decía siempre el texto de empaque (también al cambiar el suministro
 # de vapor). Se comprueba:
 #   - cada regla de ConfigManager da su código (incoherente_empaque /

@@ -7,7 +7,7 @@
 
 La tanda 14 nunca se lanzó: su contenido se ejecuta aquí. La numeración queda en 16.
 
-## Decisiones de Cristian (no reabrir)
+## Decisiones de Cristian Cubides (no reabrir)
 
 ### VCH (25-oct)
 - D1–D7 de VCH §2:
@@ -40,7 +40,7 @@ La tanda 14 nunca se lanzó: su contenido se ejecuta aquí. La numeración queda
   - Etiquetas `archivo/<rama>` para las 3 ramas viejas.
   - Limpieza de worktrees y ramas unidas, solo con `-d`.
   - `main` solo se informa.
-  - Las remotas `origin/tanda-*` solo se listan: las borra Cristian.
+  - Las remotas `origin/tanda-*` solo se listan: las borra Cristian Cubides.
   - `/data/` va al `.gitignore`.
 
 ### Unificación de la protección de chaqueta (26-oct)
@@ -56,7 +56,7 @@ La tanda 14 nunca se lanzó: su contenido se ejecuta aquí. La numeración queda
 - Fuera de la tanda: líquidos C-11/C-12 (siguen abiertas las 11 preguntas de su §10).
 
 ### Ejecución
-- Ejecución: **hasta 5 subagentes a la vez** (Cristian, 26-oct), en worktrees separados.
+- Ejecución: **hasta 5 subagentes a la vez** (Cristian Cubides, 26-oct), en worktrees separados.
 
 ## Decisiones de diseño (Claude, chat). DECISIÓN SIN CONFIRMAR salvo que se diga otra cosa
 

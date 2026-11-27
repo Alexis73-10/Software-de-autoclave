@@ -116,7 +116,7 @@ Siempre con `PYTHONPATH=C:/Users/tecni/Documents/codigo_autoclave/.claude/worktr
 11. R3-A1: la decisión inicial diferida no cuenta como "disparo" para el plazo del modo: el timeout se arma al tomarla (con "abrir") o al reanudar (con "presurizado"), igual que en el disparo normal; el tiempo con la AI vencida no se descuenta del plazo.
 12. (b): sin la referencia atmosférica configurada el protocolo no abre el aire atmosférico (la cámara en vacío real queda en vacío hasta configurarla; NO ABRIR sigue porque `camara_segura` también exige la configuración).
 
-## 6. PREGUNTAS PARA CRISTIAN
+## 6. PREGUNTAS PARA CRISTIAN CUBIDES
 
 De los revisores:
 1. ¿Hay bloqueo físico de puerta por presión independiente del software?

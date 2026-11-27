@@ -1,6 +1,6 @@
 # LEEME — Instalación en el equipo de pruebas (compilación I, 2026-10-24)
 
-Lista de comprobación para Cristian. Hoy solo se hace:
+Lista de comprobación para Cristian Cubides. Hoy solo se hace:
 1. la instalación con el asistente;
 2. la verificación de Entradas/Salidas;
 3. la calibración de sensores.
@@ -23,7 +23,7 @@ Versión de este documento: P1 de la tanda 7 (actualizada en la tanda 17, s1, co
 > **Tanda 13 (2026-10-24, noche): instale la compilación I (`entrega/2026-10-24_i/`, etiqueta `inst-2026-10-24-i`) con `Autoclave_Setup_1.0.0-i.exe` EN LUGAR DE LA H, siguiendo la sección 8h (H → I, o G → I si el equipo sigue en la G; deje marcada «Actualizar (conserva los datos)»), antes de los ciclos del lunes 26-oct.** La I es la H más VAP-01: la presión de saturación del vapor pasa a las tablas IAPWS-IF97 (304,2 kPa a 134 °C; la H calculaba 302,3, unos 2 kPa de menos), y además trae la Licencia L0 de abajo. Tabla «Cambios respecto a la H». Las cifras del bloque T12 de la hoja de banco ya están recalculadas para la I.
 
 > **Licencia L0 (24-oct, incluida desde la compilación I; la H no la tiene).**
-> - **Secretos de activación rotados.** Los secretos con que se generaban el código de instalación y la clave de fábrica estaban en el código, y el repositorio fue público: se consideran **comprometidos** y quedan en el historial de git (no se reescribe). A partir de la siguiente compilación salen de un archivo fuera del repositorio (`%USERPROFILE%\Documents\especifika_secretos\activacion.json`), que Cristian crea con `python tools\secretos\generar_secretos.py`. **Los códigos del generador anterior dejan de servir**: el autoclave y `GeneradorCodigos.exe` se compilan con el mismo archivo nuevo, y sin él ninguno de los dos se compila o arranca. La huella de 8 caracteres que muestra la compilación debe coincidir con la de la página **Usuarios** del generador.
+> - **Secretos de activación rotados.** Los secretos con que se generaban el código de instalación y la clave de fábrica estaban en el código, y el repositorio fue público: se consideran **comprometidos** y quedan en el historial de git (no se reescribe). A partir de la siguiente compilación salen de un archivo fuera del repositorio (`%USERPROFILE%\Documents\especifika_secretos\activacion.json`), que Cristian Cubides crea con `python tools\secretos\generar_secretos.py`. **Los códigos del generador anterior dejan de servir**: el autoclave y `GeneradorCodigos.exe` se compilan con el mismo archivo nuevo, y sin él ninguno de los dos se compila o arranca. La huella de 8 caracteres que muestra la compilación debe coincidir con la de la página **Usuarios** del generador.
 > - **Contraseñas en el asistente.** El asistente trae un paso nuevo, **Contraseñas** (antes del resumen, también al reinstalar): se fijan las de `Admin` e `Ingeniero`, cada una con confirmación, distintas de las de fábrica y entre sí. Con eso ya no piden cambio en el primer ingreso y la sección 5 deja de aplicar a un equipo instalado así.
 > - **Equipo ya instalado** que conserve una contraseña de fábrica: aviso no bloqueante **SIS-07** en la bandeja de Preciclo y la campana, visible solo con sesión de técnico o ingeniero. Se quita solo al cambiar la contraseña.
 > Detalle: `docs/informes/licencia/L0_secretos_y_contrasenas.md`.
@@ -619,7 +619,7 @@ Es la sección 8g con el Setup I. **No hay pasos de copia a mano.** Se ensayaron
 | Prueba de humo en el PC de la oficina | Arranca y abre el asistente (7 pasos) | Arranca y abre el asistente (8 pasos), sin traceback |
 | Recomendada | Solo si la B falla al arrancar | **Sí** |
 
-**Por qué la B:** trae las correcciones que estorbaban justo lo de hoy (E/S en modo prueba, calibración de la Referencia, la intro trabada) y el asistente con el modelo calculado que Cristian aprobó. Toda la B pasó la suite completa después de cada unión.
+**Por qué la B:** trae las correcciones que estorbaban justo lo de hoy (E/S en modo prueba, calibración de la Referencia, la intro trabada) y el asistente con el modelo calculado que Cristian Cubides aprobó. Toda la B pasó la suite completa después de cada unión.
 
 **Verificar en sitio con la B:** el recorrido completo del asistente en la pantalla real (en el PC de la oficina la pantalla es de 1536×864 y el teclado en pantalla queda fuera de la vista, así que la prueba de humo llegó solo al paso 1; el recorrido por los 8 pasos está cubierto por las pruebas QML de M1 y sus capturas en `docs/informes/tanda7/capturas/`).
 

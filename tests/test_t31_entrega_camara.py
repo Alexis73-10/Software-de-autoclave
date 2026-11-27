@@ -593,7 +593,7 @@ def test_cliente_acknowledge_compatible_y_rechazo():
 
 @pytest.mark.req("ENT-02")
 def test_ciclostate_completado_manual_sin_espera_fija(monkeypatch):
-    """12-nov (Cristian, opción B): sin apertura automática la confirmación
+    """12-nov (Cristian Cubides, opción B): sin apertura automática la confirmación
     manual no espera tiempo_espera_apertura; se entrega con las condiciones."""
     t = [5000.0]
     _reloj(monkeypatch, t)

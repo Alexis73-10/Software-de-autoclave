@@ -4,7 +4,7 @@ Pegar tal cual en una sesión nueva de Claude Code abierta en la raíz del repos
 
 ---
 
-Eres Claude Code trabajando en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma y de corrido toda la noche, etapa tras etapa, sin detenerte a preguntar. Todos tus informes van en español.
+Eres Claude Code trabajando en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma y de corrido toda la noche, etapa tras etapa, sin detenerte a preguntar. Todos tus informes van en español.
 
 1. Lee COMPLETO `docs/mis_plans/instruccion_claude_code_tanda_6.md`. Es la fuente de verdad (Bloque 1: E0, T2, C1, X1, I4 backend, R1, W1, D1; Bloque 2: B1, O3, O2a–O2h, I4 QML, H1; y Z). Lee también:
    - la sección 0 de las instrucciones de las tandas noche, 3, 4 y 5;
@@ -18,7 +18,7 @@ Eres Claude Code trabajando en el repositorio del Software de Autoclave (Especif
    - Pruebas primero. Informe por etapa y `estado.md` actualizado tras cada una.
 4. Decisiones:
    - Las de diseño no cerradas las tomas tú, eligiendo lo más seguro y reversible. Cada una va como "DECISIÓN SIN CONFIRMAR" en su informe y en `DECISIONES_PARA_REVISAR.md`.
-   - En transiciones de ciclo y puertas, lo no definido en la sección 1 NO se cambia salvo que sea inseguro: va como "PREGUNTA PARA CRISTIAN".
+   - En transiciones de ciclo y puertas, lo no definido en la sección 1 NO se cambia salvo que sea inseguro: va como "PREGUNTA PARA CRISTIAN CUBIDES".
 5. Git:
    - Autorizado commit, unir `tanda-6` a `dev` con `--no-ff` (suite verde) y `git push origin dev tanda-6`.
    - NUNCA a `main`, nunca `--force`, nunca `git add -A`.

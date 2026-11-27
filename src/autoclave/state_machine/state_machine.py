@@ -246,7 +246,7 @@ class StateMachine:
                 self._finalizar_protocolo_ciclo()
                 self.estado.set_machine_state(GlobalState.PREPARADO)
 
-            # 22-nov (pedido de Cristian): CIC-09 y SEN-11 son avisos del ciclo
+            # 22-nov (pedido de Cristian Cubides): CIC-09 y SEN-11 son avisos del ciclo
             # que nada resolvía; al salir de CICLO se quitan (la observación
             # sigue en el ticket, el PDF y el historial)
             if resultado in ("COMPLETADO", "FALLO", "CANCELADO"):

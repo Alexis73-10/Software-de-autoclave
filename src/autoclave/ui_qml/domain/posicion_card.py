@@ -3,7 +3,7 @@
 # Tanda 28 (A11): posición de la card (globo) del cursor de la gráfica del
 # ciclo. Función pura en píxeles de la tarjeta; QML solo dibuja donde ella dice.
 #
-# Regla (DECISIÓN SIN CONFIRMAR, fijada por el prompt de Cristian, 5-nov):
+# Regla (DECISIÓN SIN CONFIRMAR, fijada por el prompt de Cristian Cubides, 5-nov):
 #   - la card nunca sale del área de la gráfica ni tapa el cursor (queda
 #     entera a un lado de la línea, con una reserva a cada lado de ella);
 #   - se busca, en el rango horizontal que ocuparía la card, una posición

@@ -16,7 +16,7 @@ Documento hermano: `planeacion_arranque_y_modo_sin_bd.md` (etapas de arranque, s
 - Por ahora el cambio se corre solo en el PC de desarrollo, no en equipos de campo.
 - Fuera de alcance: verificación de sensores y etapas de arranque (documento hermano).
 
-## 2. Decisiones aprobadas por Cristian
+## 2. Decisiones aprobadas por Cristian Cubides
 
 1. Protocolo v2 con CRC en ambas direcciones, en modo estricto: PC y firmware se actualizan juntos; el firmware viejo se rechaza mediante `VER`. No hay compatibilidad hacia atrás.
 2. Diagnóstico I2C en el firmware, trama `ST:` y lectura de vuelta de las salidas.

@@ -80,7 +80,7 @@ _INTERVALO_REINTENTO_APERTURA_SEG = 5.0
 # (T20-03). Con Modbus el módulo M31 corta las salidas a 1,0 s sin tráfico y ModbusLink
 # declara la pérdida tras 3 transacciones fallidas: si 4 s sigue siendo
 # adecuado queda para revisar (anomalía de la tanda 20, decisión de
-# Cristian). Ojo (TMG-01 de T2): con la DI vencida el PC puede seguir
+# Cristian Cubides). Ojo (TMG-01 de T2): con la DI vencida el PC puede seguir
 # hablando con el módulo y su corte no actúa. Por eso, durante la
 # tolerancia se cortan el vapor de cámara y de chaqueta (TMG-02 / SAF-01 de
 # T2).
@@ -324,7 +324,7 @@ class CicloState:
         return self._resultado_pendiente is None and self._pausa_sin_datos_desde is not None
 
     def marcar_sin_datos_modulo_es(self) -> None:
-        """D8-2.7 (tanda 8, decisión de Cristian; SAF-02 / TMG-02 de la
+        """D8-2.7 (tanda 8, decisión de Cristian Cubides; SAF-02 / TMG-02 de la
         revisión Q1): el ControlLoop llama aquí en cada tick de CICLO en que no
         corre la máquina de estados por falta de datos (enlace caído antes de
         COM-02, o recién reconectado sin la primera DI). Abre el tramo sin datos
@@ -783,7 +783,7 @@ class CicloState:
             self._protocolo.ejecutar()
 
     def _cerrar_pausa_sin_datos(self) -> None:
-        """T2-a (tanda 7, decisión 1.3 de Cristian): termina el tramo en que la
+        """T2-a (tanda 7, decisión 1.3 de Cristian Cubides): termina el tramo en que la
         fase no corrió por la tolerancia de DI vencida (volvieron los datos o
         el ciclo terminó). Los segundos se suman a estado.sin_datos_modulo_es_s
         (pie del ticket) y la fase en curso los descuenta de su exposición si
@@ -837,7 +837,7 @@ class CicloState:
         cámara cae en vacío por enfriamiento, abre aire atmosférico; si no,
         mantiene la válvula de descompresión del modo configurado."""
         pres = self.estado.sensores_pres.get("pres_camara")
-        # 12-nov (Cristian): con las puertas confirmadas cerradas el aire
+        # 12-nov (Cristian Cubides): con las puertas confirmadas cerradas el aire
         # atmosférico queda abierto en banda y sin lectura; solo la
         # sobrepresión lo cierra (control_banda.aire_reposo)
         regla_aire = self._regla_aire_reposo(pres)
@@ -1081,7 +1081,7 @@ class CicloState:
         espera = timeout_s = None
         if self._resultado_pendiente == CicloResultado.COMPLETADO:
             # mismos parámetros y defectos que _mantener_apertura_automatica
-            # 12-nov (Cristian, opción B): la espera fija tiempo_espera_apertura
+            # 12-nov (Cristian Cubides, opción B): la espera fija tiempo_espera_apertura
             # solo rige con la apertura automática activa; en la confirmación
             # manual la cámara se entrega en cuanto se cumplen las condiciones
             if self.cycle.get_param("finalizacion", "apertura_automatica",

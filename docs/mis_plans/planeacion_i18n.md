@@ -50,7 +50,7 @@ Esto reincorpora a V1.0 el selector de idioma, que estaba fuera del panel Genera
 | D-16 | Cierre de la voz | Plan propio (unir rama `worktree-anuncios-voz`, locuciones reales con Piper en es y en-US, textos con tildes). Este plan solo exige manifiesto por idioma y texto desde el catálogo (§3.7) |
 | D-17 | Enums del panel de Información | `equipment_class` y `door_type` se muestran con etiquetas de catálogo por valor de enum |
 | D-18 | Teclado alfanumérico | Distribución QWERTY con `ñ` igual en ambos idiomas; solo las etiquetas (p. ej. "espacio") salen del catálogo |
-| D-19 | Claves sin uso | F1 incluye un script que detecta y lista las claves sin uso (incluidas las de uso dinámico). **No se borra ninguna sin autorización de Cristian** |
+| D-19 | Claves sin uso | F1 incluye un script que detecta y lista las claves sin uso (incluidas las de uso dinámico). **No se borra ninguna sin autorización de Cristian Cubides** |
 | D-20 | "Puerta 1" / "Puerta 2" | El identificador de la API no cambia en V1.0 (no se toca el interlock). **Nunca** se usa como texto visible: el texto sale del catálogo con parámetro de número ("Puerta {n}" / "Door {n}"). Alarmas con el nombre en el código (`ABRIENDO_MODO_SEGURO_Puerta N`) pasan a código fijo + parámetro |
 | D-21 | Tickets | Entran los formateadores del backend (ciclo, resumen, arranque, conectividad). Queda fuera `ui_pyside/views/impresion_menu.py` |
 | D-22 | Alarmas y puertas | Un texto por código (no por estado); motivos de denegación de puerta con código + parámetros; **unificar las familias de códigos** (`EMERGENCIA` ↔ `PARO_EMERGENCIA`, `FALLO_SUMINISTRO` ↔ `FALLO_SUMINISTRO_ELECTRICO`) ahora, porque no hay base instalada. Es cambio de seguridad (§3.8) |
@@ -176,7 +176,7 @@ Diseño:
 
 1. **Catálogo de alarmas**: una entrada por código con nivel, texto es/en y parámetros esperados. Es la única fuente del texto.
 2. `Alarm.description` deja de ser el texto: viaja el código y los parámetros; la UI resuelve el texto del catálogo y muestra **texto + código**.
-3. **Un texto por código**, no por estado. El estado ya viaja en `source_state`. `PARO_EMERGENCIA` pasa de 5 textos a 1; **Cristian valida el texto único** antes de redactar `en.json`.
+3. **Un texto por código**, no por estado. El estado ya viaja en `source_state`. `PARO_EMERGENCIA` pasa de 5 textos a 1; **Cristian Cubides valida el texto único** antes de redactar `en.json`.
 4. Códigos dinámicos (`ERROR_AI_{SENSOR}`, `SUMINISTRO_*`, `FALLO_<fase>`, `*_MODO_SEGURO`) se resuelven con código base + parámetro (sensor, fase, número de puerta).
 5. Textos que hoy incrustan el código ("Alerta: CHAQUETA_FRIA en PREPARACION.") se eliminan; no se derivan textos del código por transformación de cadena.
 6. Alarma y `motivo_fallo` con parámetros (`APERTURA_AUTOMATICA_DENEGADA`, `CONFIGURACION_INVALIDA`, `SENSOR_AUSENTE`): los parámetros viajan por separado.
@@ -235,7 +235,7 @@ Estado: **Resuelto** = decisión tomada y sin trabajo restante; **Definido** = d
 | I18N-11 | Media | Abierto (F6) | Licencia y calidad del modelo Piper en inglés | §3.7 punto 6 |
 | I18N-12 | Alta | Definido (F2) | Motivos de denegación de puerta solo como texto, sin código | §3.9 |
 | I18N-13 | Media | Definido (F1) | ~17 `tx()` devuelven `""` si falta clave; `_tx` devuelve la clave cruda; sin advertencia | D-13, §3.3, R-05 |
-| I18N-14 | Media | Definido (F2) | Misma alarma con textos distintos por estado; textos que incrustan el código; `PARO_EMERGENCIA` con 5 textos | §3.8 (texto único por código; Cristian lo valida) |
+| I18N-14 | Media | Definido (F2) | Misma alarma con textos distintos por estado; textos que incrustan el código; `PARO_EMERGENCIA` con 5 textos | §3.8 (texto único por código; Cristian Cubides lo valida) |
 | I18N-15 | Media | Definido (F2) | Códigos de cierre y de alarma no coinciden para el mismo evento | D-22, §3.8 punto 7 |
 | I18N-16 | Media | Definido (F2, F4) | Textos derivados del código por transformación de cadena; códigos crudos mostrados como texto | §3.8 punto 5, §3.10 |
 | I18N-17 | Media | Definido (F3, F4) | Formatos de fecha inconsistentes (ISO, meses en español fijos) | D-09, §3.11 |
@@ -253,7 +253,7 @@ Estado: **Resuelto** = decisión tomada y sin trabajo restante; **Definido** = d
 
 ## 5. Plan por fases
 
-Cada fase termina con confirmación visual de Cristian antes del commit (rama `dev`). Los planes van en `docs\mis_plans\`.
+Cada fase termina con confirmación visual de Cristian Cubides antes del commit (rama `dev`). Los planes van en `docs\mis_plans\`.
 
 **F0 — Inventario (completada)**
 Entregables: `inventario_cadenas_i18n.md` y `.csv`.
@@ -309,7 +309,7 @@ Orden: espera/arranque → login → ciclo → Opciones (incluye selector) → r
 Un término mal traducido en una alarma o en un reporte de esterilización es un riesgo de seguridad y de trazabilidad, no solo de idioma.
 
 1. **Borrador**: lo genera Claude (`en.json`), usando los términos de las propias normas (ISO 17665, IEC 60601-1-8) cuando existan.
-2. **Revisión técnica**: Cristian valida cada término técnico (cámara, chaqueta, fase, descompresión, etc.).
+2. **Revisión técnica**: Cristian Cubides valida cada término técnico (cámara, chaqueta, fase, descompresión, etc.).
 3. **Revisión lingüística**: una persona del departamento de ingeniería con buen inglés revisa alarmas, mensajes de seguridad y los 32 anuncios de voz. Nombre por registrar.
 4. **Registro**: archivo `revision_traducciones.md` con clave o grupo, revisor, fecha y resultado. Es evidencia para IEC 62304 / IEC 62366-1.
 5. **Compuerta de liberación**: ninguna cadena de alarma o seguridad pasa a producción sin la revisión registrada.
@@ -334,5 +334,5 @@ Un término mal traducido en una alarma o en un reporte de esterilización es un
 
 1. Registrar el nombre del revisor lingüístico (§6).
 2. Verificar la licencia del modelo Piper en inglés US (I18N-11), en el plan de voz.
-3. Cristian valida el texto único de cada alarma en la especificación de F2, en especial `PARO_EMERGENCIA`.
+3. Cristian Cubides valida el texto único de cada alarma en la especificación de F2, en especial `PARO_EMERGENCIA`.
 4. Aprobar esta v3 para pasar a la instrucción de F1 y a la especificación detallada de F2 (catálogo de alarmas, esquema de `motivo_fallo`).

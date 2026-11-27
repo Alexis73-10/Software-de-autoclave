@@ -73,8 +73,8 @@ Ninguna.
 
 **De producto:** diseño final de los avisos, del modo sin base de datos, del asistente y de Opciones; revisión de las traducciones nuevas (`docs/mis_plans/revision_traducciones.md`); Fase 5 de Opciones (retiro de PySide; las vistas PySide se conservaron); `planeacion_generador_codigos.md` (firmas Ed25519, servidor central, licencias).
 
-## 6. Comprobaciones manuales de Cristian
+## 6. Comprobaciones manuales de Cristian Cubides
 
 Todas están ordenadas y con criterio de aprobado en **la hoja de pruebas de banco** (`hoja_pruebas_banco_equipo_pruebas.html`, 28 pruebas), y detalladas en cada informe (U1: paro y panel; U2: navegación; S1: perfil y entradas; S2: cambio de programa; S3: calibración, base en falla, puertas; R1: compilar y probar `Autoclave.exe`; G1: compilar y probar el generador y su inicio automático).
 
-Siguiente paso para integrar: revisar `tanda-2` (14 commits sobre `dev`) y unirla a `dev` cuando se apruebe, **después de resolver los puntos de §3**. Hacer `git push` solo por decisión de Cristian.
+Siguiente paso para integrar: revisar `tanda-2` (14 commits sobre `dev`) y unirla a `dev` cuando se apruebe, **después de resolver los puntos de §3**. Hacer `git push` solo por decisión de Cristian Cubides.

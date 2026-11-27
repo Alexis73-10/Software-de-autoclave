@@ -1,16 +1,16 @@
 # Tanda 34: Vapor en la barra de fases (VAP), zoom de la gráfica (ZOM), deslizador de cancelar (CAN) y mensaje de espera (ESP) (8-nov-2026)
 
-Responde e informa SOLO en español. Prioridad: cambio mínimo, solo interfaz (QML, `grafica_ejes.mjs`, `ui_qml/domain`, i18n, `Tema/Colores.qml`, íconos, pruebas y documentos). No se toca backend, lazo de control, `progreso_ciclo` ni la lógica del nivel. Máximo 4 subagentes a la vez, sin suite completa en los subagentes; revisor de seguridad solo para CAN (cambia la confirmación de la cancelación); para lo demás basta la verificación de HAZ-LLF-01 del cierre. Decisiones de Cristian: todas las de este documento (8-nov), salvo las marcadas `DECISIÓN SIN CONFIRMAR`. Ante ambigüedad, lo más simple y `DECISIÓN SIN CONFIRMAR` en el informe.
+Responde e informa SOLO en español. Prioridad: cambio mínimo, solo interfaz (QML, `grafica_ejes.mjs`, `ui_qml/domain`, i18n, `Tema/Colores.qml`, íconos, pruebas y documentos). No se toca backend, lazo de control, `progreso_ciclo` ni la lógica del nivel. Máximo 4 subagentes a la vez, sin suite completa en los subagentes; revisor de seguridad solo para CAN (cambia la confirmación de la cancelación); para lo demás basta la verificación de HAZ-LLF-01 del cierre. Decisiones de Cristian Cubides: todas las de este documento (8-nov), salvo las marcadas `DECISIÓN SIN CONFIRMAR`. Ante ambigüedad, lo más simple y `DECISIÓN SIN CONFIRMAR` en el informe.
 
 ## Requisito previo
 - La tanda 33 ya está liberada y unida a `dev` (merge `eea169d3`, CERRADO `b05080f4`). Parte de `dev` tal como está; no toques la rama `tanda33`.
-- Verifica que no haya cambios pendientes en `src/`, `tests/`, `tools/` ni `packaging/` (los archivos de `docs/`, `AJUSTES.md`, `Hadware/` y los `.log` de compilación y `habblaud/` de Cristian no cuentan; no los toques). Si hay cambios en esas carpetas, escribe `docs/informes/tanda34/CERRADO.txt` con `BLOQUEADO: árbol con cambios pendientes` y termina.
+- Verifica que no haya cambios pendientes en `src/`, `tests/`, `tools/` ni `packaging/` (los archivos de `docs/`, `AJUSTES.md`, `Hadware/` y los `.log` de compilación y `habblaud/` de Cristian Cubides no cuentan; no los toques). Si hay cambios en esas carpetas, escribe `docs/informes/tanda34/CERRADO.txt` con `BLOQUEADO: árbol con cambios pendientes` y termina.
 - Cambia a `dev` y crea la rama `tanda34` desde `dev`. Lleva `docs/informes/tanda34/estado.md` al día tras cada commit; al reanudar, sigue desde el primer paso pendiente.
 
 ## Contexto
 - Archivos: `ui_qml/qml/Componentes/CirculoFaseLiquido.qml` (llenado, onda, física del chorro), `BarraFases.qml` (pasa `chorroHabilitado: fase.index > 0 && con.progreso >= 1`), `ConectorFase.qml` (el tubo: alto 7 × escala, entra al círculo por el borde izquierdo a media altura), `Tema/Colores.qml` (`faseChorro`), `Pruebas/PruebaCicloEnCurso.qml`, `tests/test_llf_barra_fases_qml.py`, `tests/test_tema_oscuro.py`, `tests/banco/llf_capturas_barra_fases.py`, paleta `docs/diseno/mockups/modo_oscuro/paleta_modo_oscuro.md`. Planeación de origen: `docs/mis_plans/planeacion_llenado_fases.md` (HAZ-LLF-01, REQ-36).
 - Pedido: el chorro de agua que entra por el tubo se cambia por vapor. El llenado (nivel, degradado, onda, colores, tiempos, tope 0,90, `aplicar()`) queda exactamente igual.
-- Cristian aprobó una vista previa animada en el chat; los valores numéricos de abajo salen de ella (px a escala 1; multiplica por `escala`). Son valores de partida: ajústalos solo si en la captura real no se ve como se describe, y anota el cambio en el informe.
+- Cristian Cubides aprobó una vista previa animada en el chat; los valores numéricos de abajo salen de ella (px a escala 1; multiplica por `escala`). Son valores de partida: ajústalos solo si en la captura real no se ve como se describe, y anota el cambio en el informe.
 
 ## VAP-01 Retiro del chorro y del chapoteo
 - Se retiran de `CirculoFaseLiquido.qml`: `chorroVisible`, `_parcelas`, `_gotas`, `_emitir`, `_pulso`, `_salpicarEn`, `_pasoParcelas`, `_pasoGotas`, `_puntosChorro`, la Shape `chorroFase_*`, el Repeater de gotas y todo el chapoteo (`_inclin`, `_velInclin`, `_chapoteo`, su resorte en `_paso`). `_ySuperficie()` queda solo con la onda (`amplitudOnda`, `faseOnda` sin cambios).
@@ -38,7 +38,7 @@ Recorte al círculo sin módulos nuevos: radio visible = `min(r, R − 1 − d)`
 
 ## VAP-04 Colores (solo en `Tema/Colores.qml`)
 - `faseVapor` (vapor sobre el líquido): claro `#42FFFFFF`, oscuro `#42DCF0FF`.
-- `faseVaporFondo` (vapor sobre la zona vacía del círculo; Cristian pidió que en el claro se vea más sobre el gris `#CCCCCC`): claro `#8CF6FBFF`, oscuro `#42DCF0FF`.
+- `faseVaporFondo` (vapor sobre la zona vacía del círculo; Cristian Cubides pidió que en el claro se vea más sobre el gris `#CCCCCC`): claro `#8CF6FBFF`, oscuro `#42DCF0FF`.
 - `faseBurbujaBorde`: claro `#8CFFFFFF`, oscuro `#8CDCF0FF`. `faseBurbujaRelleno`: claro `#24FFFFFF`, oscuro `#24DCF0FF`.
 - La zona de cada partícula de vapor se decide por cuadro: si su centro está sobre `_ySuperficie(x)` usa `faseVaporFondo`, si no `faseVapor`; la opacidad de la partícula multiplica la del color.
 - Registra los cuatro en la paleta (§6, junto a las fases) y en `test_tema_oscuro.py` con el mecanismo que ya usan los colores nuevos de tandas anteriores (p. ej. los `deslizador*` de AJ-01); los claros no existían en `dev`: déjalo explícito donde el test lo pida.
@@ -51,10 +51,10 @@ Recorte al círculo sin módulos nuevos: radio visible = `min(r, R − 1 − d)`
 ## VAP-06 Pruebas, arnés y capturas
 - `tests/test_llf_barra_fases_qml.py`: reemplaza las pruebas del chorro por: vapor del tubo solo con activa + conector lleno + índice > 0 + datos vigentes (también con nivel ≥ 0,5); bocanadas en toda activa, incluida la primera; nada de vapor en pendiente, completada, fallida o interrumpida; sin datos vigentes ni vapor ni onda; burbujas solo en la última completada mientras haya activa, ninguna al terminar el ciclo, ninguna en las completadas anteriores; `_ySuperficie` sin chapoteo; el tope 0,90 y el nivel no cambian. `objectName`: `vaporFase_<fase>` y `burbujasFase_<fase>`.
 - `PruebaCicloEnCurso.qml`: textos de los escenarios con chorro → vapor.
-- `tests/banco/llf_capturas_barra_fases.py`: reemplaza 11c, 11d y 11e por capturas de vapor (activa al 25 % y al 70 %, última completada con burbujas, ciclo terminado sin animación), en tema claro y oscuro; deja las capturas en `docs/informes/tanda34/capturas/` para que Cristian las apruebe.
+- `tests/banco/llf_capturas_barra_fases.py`: reemplaza 11c, 11d y 11e por capturas de vapor (activa al 25 % y al 70 %, última completada con burbujas, ciclo terminado sin animación), en tema claro y oscuro; deja las capturas en `docs/informes/tanda34/capturas/` para que Cristian Cubides las apruebe.
 
 ## Zoom de la gráfica del ciclo (ZOM-01..ZOM-08)
-Decisiones de Cristian (8-nov), con vista previa aprobada en el chat. Solo interfaz: no se tocan backend, datos, `progreso_ciclo` ni el registro.
+Decisiones de Cristian Cubides (8-nov), con vista previa aprobada en el chat. Solo interfaz: no se tocan backend, datos, `progreso_ciclo` ni el registro.
 
 Contexto: `ui_qml/qml/Componentes/GraficaCiclo.qml` (instancias en `Pantallas/PantallaCicloEnCurso.qml`, vista normal y pantalla completa, y en `Componentes/DetalleCiclo.qml` de Historial), `Componentes/grafica_ejes.mjs` (`ejeX`, `ejeY`, `decimar`; pruebas en `tests/test_grafica_ejes_js.py`), pruebas QML existentes `test_pantalla_ciclo_en_curso_qml.py`, `test_aj03_globo_grafica_qml.py` y `test_t28d_card_grafica_qml.py`. Hoy los ejes empiezan en 0: `xDe`, `yDe`, `_tDesdeX` y las marcas (`marca.index * paso`, `linea.index * paso`) suponen origen 0. Un dedo mueve el cursor (`toqueGrafica`, `MouseArea` con `preventStealing`; se oculta a los `ocultarCursorMs` = 5 s).
 
@@ -99,11 +99,11 @@ Las tres instancias. Todo el comportamiento vive en `GraficaCiclo.qml` y en func
 - `test_grafica_ejes_js.py`: marcas de ventana, factor por eje (horizontal, vertical, diagonal, separación inicial bajo el umbral), desplazamiento, límites de ZOM-04 y que sin zoom la vista sea la de hoy.
 - Prueba QML nueva (`tests/test_zom_grafica_zoom_qml.py`): ventana fija con datos nuevos, restablecimiento a los 20 s con el reloj de prueba, reinicio de la cuenta con un toque, restablecimiento al tocar la lupa, restablecimiento inmediato por unidades y por cambio de ciclo, cursor intacto con dos dedos, lupa visible solo con zoom. `objectName`: `lupaZoomGrafica`.
 - `Pruebas/PruebaCicloEnCurso.qml`: escenario con zoom (15–25 min, 110–135).
-- Capturas en `docs/informes/tanda34/capturas/` (vista ampliada con la lupa, claro y oscuro, a 1080 y 1024 px) para que Cristian las apruebe.
+- Capturas en `docs/informes/tanda34/capturas/` (vista ampliada con la lupa, claro y oscuro, a 1080 y 1024 px) para que Cristian Cubides las apruebe.
 - Pendiente de banco (anótalo en la hoja de pruebas): el gesto con los táctiles reales de la estación (dos monitores asociados con EST-06).
 
 ## Deslizador de CANCELAR CICLO (CAN-01..CAN-04)
-Decisiones de Cristian (8-nov). Contexto: `Componentes/DeslizadorInicio.qml` (interruptor «holográfico»: anillos, partículas, barrido, pulso, indicador que parpadea; solo emite `completado()` si la manija llega al extremo y vuelve sola si se suelta antes), su uso en `Pantallas/PantallaPreciclo.qml` (`deslizadorIniciarCiclo`, 332 × 110 px del mockup) y el botón `botonCancelarCiclo` de `Pantallas/PantallaCicloEnCurso.qml` (235 × 88 px del mockup, comparte lugar con CONFIRMAR), con su `modalCancelar`. Pruebas: `tests/test_cancelacion_ciclo_en_curso_qml.py`.
+Decisiones de Cristian Cubides (8-nov). Contexto: `Componentes/DeslizadorInicio.qml` (interruptor «holográfico»: anillos, partículas, barrido, pulso, indicador que parpadea; solo emite `completado()` si la manija llega al extremo y vuelve sola si se suelta antes), su uso en `Pantallas/PantallaPreciclo.qml` (`deslizadorIniciarCiclo`, 332 × 110 px del mockup) y el botón `botonCancelarCiclo` de `Pantallas/PantallaCicloEnCurso.qml` (235 × 88 px del mockup, comparte lugar con CONFIRMAR), con su `modalCancelar`. Pruebas: `tests/test_cancelacion_ciclo_en_curso_qml.py`.
 
 ### CAN-01 Variante roja del deslizador
 - `DeslizadorInicio.qml` recibe una variante de paleta (p. ej. `property string variante: "inicio"` | `"cancelar"`) que cambia solo los colores; forma, animaciones, tiempos y comportamiento son exactamente los mismos. Se conserva el nombre del componente (cambio mínimo); anota en su cabecera que también sirve para cancelar.
@@ -117,21 +117,21 @@ Decisiones de Cristian (8-nov). Contexto: `Componentes/DeslizadorInicio.qml` (in
 - Al terminar el ciclo vuelve el botón CONFIRMAR de hoy, con sus modales (`modalConfirmar`, `modalEstadoSeguro`) y el indicador de ENT-09 sin cambios.
 
 ### CAN-03 Retiro del modal de cancelar
-- Se retira `modalCancelar` y sus claves i18n si ya nadie las usa. Su cuerpo mostraba el número de sensores sin lectura (`sinLectura(cicloActivo)`): verifica si esa información queda visible en otro lugar de la pantalla y dilo en el informe; si no, `DECISIÓN SIN CONFIRMAR` de Cristian, sin agregar nada.
+- Se retira `modalCancelar` y sus claves i18n si ya nadie las usa. Su cuerpo mostraba el número de sensores sin lectura (`sinLectura(cicloActivo)`): verifica si esa información queda visible en otro lugar de la pantalla y dilo en el informe; si no, `DECISIÓN SIN CONFIRMAR` de Cristian Cubides, sin agregar nada.
 
 ### CAN-04 Pruebas
 - `test_cancelacion_ciclo_en_curso_qml.py`: arrastre completo = una sola cancelación; soltar antes del extremo = nada; deshabilitado sin datos vigentes, con un comando en curso o con un modal abierto; rechazo vuelve al inicio con el mensaje; terminado = botón CONFIRMAR con su modal. Prueba de colores: variante "cancelar" en rojo y "inicio" sin cambio.
 - Capturas del deslizador rojo en reposo y a medio arrastre, claro y oscuro, a 1080 y 1024 px, en `docs/informes/tanda34/capturas/`.
 
 ## Mensaje de espera de la cámara (ESP-01..ESP-02)
-Decisión de Cristian (8-nov): en la barra inferior el texto «Esperando cámara segura: {motivo}» se sale de su cuadro y el detalle debe verse en la tarjeta de alarmas y avisos, no abajo. Contexto: `indicadorEntrega` / `textoEntrega` de `PantallaCicloEnCurso.qml`, `ui_qml/domain/entrega_camara.py`, claves `ciclo.entrega_motivo`, `ciclo.entrega_sin_motivo`, `ciclo.entrega_espera`, y la fila NO ABRIR de `SeccionEstadoSeguro.qml` en la tarjeta de alarmas de Ciclo en curso (motivo con valor y límite desde el hotfix ES, detalle en `VentanaDetalleAlarma` vía `detalle_aviso.py`).
+Decisión de Cristian Cubides (8-nov): en la barra inferior el texto «Esperando cámara segura: {motivo}» se sale de su cuadro y el detalle debe verse en la tarjeta de alarmas y avisos, no abajo. Contexto: `indicadorEntrega` / `textoEntrega` de `PantallaCicloEnCurso.qml`, `ui_qml/domain/entrega_camara.py`, claves `ciclo.entrega_motivo`, `ciclo.entrega_sin_motivo`, `ciclo.entrega_espera`, y la fila NO ABRIR de `SeccionEstadoSeguro.qml` en la tarjeta de alarmas de Ciclo en curso (motivo con valor y límite desde el hotfix ES, detalle en `VentanaDetalleAlarma` vía `detalle_aviso.py`).
 
 ### ESP-01 Barra inferior solo con el mensaje de espera
 - El indicador muestra solo «Esperando cámara segura» (`ciclo.entrega_sin_motivo`) o, en la espera fija tras un COMPLETADO, «Esperando condiciones de apertura: m:ss» (`ciclo.entrega_espera`), sin motivos. El texto queda dentro de su cuadro en es/en a 1080 y 1024 px (letra que se ajusta, nunca `elide`).
 - No cambian: el modal de confirmación forzada (sigue mostrando el motivo completo en `nota`), el rechazo `camara_no_entregada` con su motivo, ni la lógica de entrega. Si `ciclo.entrega_motivo` queda sin uso, retírala.
 
 ### ESP-02 El detalle en la tarjeta de alarmas y avisos
-- Verifica que, durante la espera de entrega, la tarjeta de alarmas y avisos de Ciclo en curso muestre la fila NO ABRIR con los mismos motivos, valores y límites que hoy da `entrega.motivos_detalle` (mismo programa del ciclo, T29-04) y que su detalle se abra al tocarla. Si coinciden, no cambies nada y dilo; si difieren o la fila no aparece y se corrige solo en la interfaz, corrígelo; si hace falta tocar el backend, no lo hagas: anótalo como pendiente de Cristian en el informe.
+- Verifica que, durante la espera de entrega, la tarjeta de alarmas y avisos de Ciclo en curso muestre la fila NO ABRIR con los mismos motivos, valores y límites que hoy da `entrega.motivos_detalle` (mismo programa del ciclo, T29-04) y que su detalle se abra al tocarla. Si coinciden, no cambies nada y dilo; si difieren o la fila no aparece y se corrige solo en la interfaz, corrígelo; si hace falta tocar el backend, no lo hagas: anótalo como pendiente de Cristian Cubides en el informe.
 - Prueba QML: con la cámara sin entregar, la barra inferior no contiene el motivo y la fila NO ABRIR sí.
 
 ## Cierre
@@ -139,7 +139,7 @@ Decisión de Cristian (8-nov): en la barra inferior el texto «Esperando cámara
 - `CLAUDE.md`: en «Llenado líquido de la barra de fases», párrafo corto con VAP-01..05.
 - `CLAUDE.md`: sección nueva corta «Zoom de la gráfica del ciclo» con ZOM-01..07 (ventana absoluta, gesto, límites, 20 s, lupa).
 - `CLAUDE.md`: en la sección de la tanda 31 (ENT-09), una línea con ESP-01/02; y una línea nueva con CAN-01..03 (deslizador rojo, cancelación sin modal).
-- Riesgos en `docs/riesgos/registro_riesgos.md`: HAZ-LLF-01 sin cambio (verifícalo y dilo); nuevo HAZ-VAP-01 (BAJA): el vapor que entra por el tubo se muestra en todas las fases activas, también en las que no admiten vapor (prevacío en vacío, descompresión, secado); es decorativo y el estado real lo dan el nivel, el nombre de la fase y los valores; `DECISIÓN SIN CONFIRMAR` de Cristian sobre si limitarlo a las fases con vapor. Nuevo HAZ-ZOM-01 (BAJA): el operador lee un tramo ampliado como si fuera el ciclo completo; controles: lupa indicadora, restablecimiento a los 20 s y marcas de eje de la ventana. Nuevo HAZ-CAN-01 (BAJA): la cancelación ya no pide confirmación en un modal; controles: arrastre completo deliberado, vuelta automática si se suelta antes y deshabilitado sin datos o con un comando en curso; en una urgencia el medio es el paro de emergencia. Trazabilidad: siguientes REQ libres (uno por VAP, ZOM, CAN y ESP).
+- Riesgos en `docs/riesgos/registro_riesgos.md`: HAZ-LLF-01 sin cambio (verifícalo y dilo); nuevo HAZ-VAP-01 (BAJA): el vapor que entra por el tubo se muestra en todas las fases activas, también en las que no admiten vapor (prevacío en vacío, descompresión, secado); es decorativo y el estado real lo dan el nivel, el nombre de la fase y los valores; `DECISIÓN SIN CONFIRMAR` de Cristian Cubides sobre si limitarlo a las fases con vapor. Nuevo HAZ-ZOM-01 (BAJA): el operador lee un tramo ampliado como si fuera el ciclo completo; controles: lupa indicadora, restablecimiento a los 20 s y marcas de eje de la ventana. Nuevo HAZ-CAN-01 (BAJA): la cancelación ya no pide confirmación en un modal; controles: arrastre completo deliberado, vuelta automática si se suelta antes y deshabilitado sin datos o con un comando en curso; en una urgencia el medio es el paro de emergencia. Trazabilidad: siguientes REQ libres (uno por VAP, ZOM, CAN y ESP).
 - Informe `docs/informes/tanda34/R_informe.md` (cambios, tiempo de cuadro, capturas, valores ajustados, mecanismo elegido para el gesto, padres que robaban el gesto, `DECISIÓN SIN CONFIRMAR`).
 - Merge a `dev`. NO compiles: al cerrar, di que no se compiló y da el comando `python tools/entrega/compilar_entrega.py`.
-- Último acto: `docs/informes/tanda34/CERRADO.txt` (fecha, commit del merge, resultado de la suite). Bloqueo que necesite a Cristian: igual, con `BLOQUEADO:` en la primera línea.
+- Último acto: `docs/informes/tanda34/CERRADO.txt` (fecha, commit del merge, resultado de la suite). Bloqueo que necesite a Cristian Cubides: igual, con `BLOQUEADO:` en la primera línea.

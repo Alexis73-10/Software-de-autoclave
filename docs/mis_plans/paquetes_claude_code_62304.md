@@ -1,7 +1,7 @@
 # Paquetes de instrucciones para Claude Code — Fase 3 (auditoría NTC-IEC 62304)
 
 Repo: `C:\Users\tecni\Documents\codigo_autoclave\` — rama `dev`.
-Se entregan **uno por vez**, en el orden indicado. Cristian pega la respuesta de cada paquete en el chat para su análisis antes de enviar el siguiente.
+Se entregan **uno por vez**, en el orden indicado. Cristian Cubides pega la respuesta de cada paquete en el chat para su análisis antes de enviar el siguiente.
 
 ## Encabezado común (pegar al inicio de cada paquete)
 
@@ -47,7 +47,7 @@ G. ¿Las versiones están fijadas (pin exacto) o con rangos?
 
 ## Paquete 3.3 — Criterios de 5.5.4, por unidad crítica
 
-Cristian debe confirmar los nombres de módulo antes de enviarlo; si no coinciden, Claude Code los localiza con el paquete 3.1.
+Cristian Cubides debe confirmar los nombres de módulo antes de enviarlo; si no coinciden, Claude Code los localiza con el paquete 3.1.
 
 ```
 Para cada una de estas unidades: ControlLoop (incluye _tick), máquina de estados global, fases de calentamiento, esterilización, descompresión y secado, enclavamiento de puertas, HAL/serial con ESP32 (incluye CRC y pérdida de comunicación), calibración, y gestión de alarmas.

@@ -202,7 +202,7 @@ Suite completa (`python -m pytest`, 2026-10-02): **1552 passed**, 0 fallos (6 av
 
 ## 9. Pendientes
 
-De Cristian:
+De Cristian Cubides:
 
 - Confirmación visual de la pantalla y de las ventanas flotantes.
 - Corregir en el plan el desplazamiento del v3 (§1.1).
@@ -221,7 +221,7 @@ Del diseñador:
 
 ## 10. Anexo (2026-10-02): ajustes tras la revisión visual y conexión a la navegación
 
-Cristian aprobó la pantalla con un cambio y autorizó conectarla.
+Cristian Cubides aprobó la pantalla con un cambio y autorizó conectarla.
 
 ### 10.1 Sin engranaje en el menú
 
@@ -257,7 +257,7 @@ Además de lo listado en §8: `Main.qml` y `app.py` completos (todos sus cambios
 
 ---
 
-## 11. Anexo (2026-10-02): revisión funcional de Cristian
+## 11. Anexo (2026-10-02): revisión funcional de Cristian Cubides
 
 ### 11.1 Campana
 
@@ -294,7 +294,7 @@ Suite completa (`python -m pytest`, 2026-10-02): **1570 passed**, 0 fallos.
 
 ## 12. Anexo (2026-10-02): Ciclos totales, Ciclos hoy e Historial
 
-Pedido de Cristian. Reemplaza lo dicho sobre estas tres tarjetas en §2.3 y §5 (antes deshabilitadas).
+Pedido de Cristian Cubides. Reemplaza lo dicho sobre estas tres tarjetas en §2.3 y §5 (antes deshabilitadas).
 
 ### 12.1 Comportamiento
 

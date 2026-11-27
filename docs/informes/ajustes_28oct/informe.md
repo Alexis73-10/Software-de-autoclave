@@ -1,6 +1,6 @@
 # Informe — ajustes del 28-oct (AJ-01, AJ-02, AJ-03)
 
-Rama `ajustes-28oct` desde `dev` (cbad00c). Sin unir a `dev`, sin `push` y sin `compilar_entrega.py`: Cristian revisa en pantalla y une.
+Rama `ajustes-28oct` desde `dev` (cbad00c). Sin unir a `dev`, sin `push` y sin `compilar_entrega.py`: Cristian Cubides revisa en pantalla y une.
 
 | Paso | Commits |
 |---|---|
@@ -147,7 +147,7 @@ Medido: con las tres filas largas y «-123.4 kPa», el globo pasa de 220 a ≈ 3
 
 `tests/test_b1_barra_preciclo_ciclo_qml.py` puede dar errores de carrera en paralelo, porque escribe un archivo QML temporal con nombre fijo. Pasa sola (10/10). Es anterior a estos ajustes.
 
-## 6. Qué debe verificar Cristian en pantalla
+## 6. Qué debe verificar Cristian Cubides en pantalla
 
 1. **AJ-01:**
    - Con un ciclo en curso, el panel de información del equipo (tocar modelo/serie) no muestra «Apagar equipo». Tampoco después de COMPLETADO, FALLO o CANCELADO mientras se espera CONFIRMAR.

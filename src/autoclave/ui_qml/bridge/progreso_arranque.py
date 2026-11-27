@@ -203,7 +203,7 @@ class ProgresoArranqueSinPerfil(QObject):
 
 # ── Progreso REAL del backend (GET /arranque) ──────────────────────────────
 #
-# Observación de Cristian (19-oct): la barra del simulador no mostraba lo que
+# Observación de Cristian Cubides (19-oct): la barra del simulador no mostraba lo que
 # pasa de verdad (el módulo E/S, el backend). Aquí la intro sigue las etapas que
 # publica el backend (backend/arranque/registro.py, contrato de GET /arranque).
 # Mientras el backend aún no responde, el proceso es "iniciando_servicios".

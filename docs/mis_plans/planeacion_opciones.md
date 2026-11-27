@@ -96,7 +96,7 @@ Todos los parámetros editables usan la ventana de ajuste de 3.1. Se elimina el 
 - **Funcionalidad de E/S:** reasignación de entradas y salidas ante daño de un puerto (regla R-03).
 - **Respaldo y restauración:** exportar e importar configuración, restaurar valores de fábrica (regla R-04).
 
-### 3.6 Usuarios (admin e ingeniero; corrección confirmada por Cristian el 2026-10-08)
+### 3.6 Usuarios (admin e ingeniero; corrección confirmada por Cristian Cubides el 2026-10-08)
 Crear, desactivar y restablecer contraseña de usuarios. Gestión de operadores (tabla `operadores`, separada de `usuarios`, identificados por nombre sin contraseña).
 
 ### 3.7 Conectividad (solo admin)

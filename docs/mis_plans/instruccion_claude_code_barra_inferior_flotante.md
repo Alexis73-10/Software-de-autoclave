@@ -1,12 +1,12 @@
 # Instrucción para Claude Code — Barra inferior flotante en todas las pantallas (20-oct-2026)
 
-Objetivo: que todas las pantallas con navegación usen la misma barra inferior flotante (`BarraInferiorMenu`): una sola barra blanca **fuera** de la tarjeta de contenido, con tres secciones y dos separadores verticales (Atrás a la izquierda, centro vacío o Cerrar sesión, Inicio a la derecha con la versión). Decisión de Cristian, 20-oct-2026.
+Objetivo: que todas las pantallas con navegación usen la misma barra inferior flotante (`BarraInferiorMenu`): una sola barra blanca **fuera** de la tarjeta de contenido, con tres secciones y dos separadores verticales (Atrás a la izquierda, centro vacío o Cerrar sesión, Inicio a la derecha con la versión). Decisión de Cristian Cubides, 20-oct-2026.
 
 Esta instrucción solo cambia la presentación y el cableado de la barra. No toca lógica de seguridad, backend ni textos de otras pantallas.
 
 ## 0. Reglas
 1. Responde y escribe el informe **en español**.
-2. Trabaja en la rama en la que estés (`dev` o `tanda-4`); no crees ramas nuevas, no hagas commit: deja los cambios en el árbol de trabajo para que Cristian los confirme visualmente. Nunca `git add -A`.
+2. Trabaja en la rama en la que estés (`dev` o `tanda-4`); no crees ramas nuevas, no hagas commit: deja los cambios en el árbol de trabajo para que Cristian Cubides los confirme visualmente. Nunca `git add -A`.
 3. No toques `data/`, `.claude/`, `*.db`, `Autoclave.spec`, firmware ni hardware. No compiles el ejecutable.
 4. Ante ambigüedad elige lo más seguro y reversible, márcalo "DECISIÓN SIN CONFIRMAR" en el informe.
 5. Suite de pruebas completa en verde al terminar (línea base: ejecútala antes de empezar y anótala).
@@ -50,7 +50,7 @@ Los iconos de Atrás e Inicio salen de `assets/iconos/color/` (`back_icon.svg`, 
 
 **T5. Verificación visual y informe.** Si el entorno lo permite, captura las tres pantallas en 1200 × 1920 y compara con `docs/diseno/referencias/pantallas_1080x1920/pantalla_02_menu_principal_1080x1920.png`. Si no puedes capturar, dilo y no inventes resultados.
 
-## 4. Decisiones sin confirmar (Cristian debe revisarlas)
+## 4. Decisiones sin confirmar (Cristian Cubides debe revisarlas)
 
 - **Instalación (`Instalacion.qml`):** se deja como está. Su barra contiene botones de acción del asistente (Atrás / Siguiente / Instalar / Continuar) y no existe sesión ni navegación a la que volver. Convertirla en barra flotante implicaría meter esos botones en las tres secciones o crear una barra de acciones distinta. Queda para una decisión aparte.
 - **Preciclo y Ciclo en curso:** se dejan con su barra propia por D-19. Los divisores (347 y 834 sobre el lienzo de 1200) son equivalentes a los de `BarraInferiorMenu` (313 y 800 sobre 1128); no se unifican en esta tanda.

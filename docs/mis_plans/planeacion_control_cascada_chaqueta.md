@@ -5,13 +5,13 @@ Especificación para la tanda 33. Aplica solo al modo chaqueta (`estado.modo_vap
 ## 1. Diagnóstico (ciclos 21 y 23 de SN260001, alpha.21 y alpha.23, Líquidos 121 °C)
 
 - Calentamiento con el empuje de líquidos (`presion_add_liquido_calentamiento` = 20): la cámara se sostiene en ≈227 kPa ~20 min; la chaqueta entra a ESTERILIZACION en 220–231 kPa.
-- ESTERILIZACION: P_sp = 208,9 kPa (banda 206,9–209,9), techo `P_control_max` = 216,0, umbral A14-M2 = P_sp + 8 = 216,9. M2 corta desde el primer tick. Sin histéresis, M2 suelta ~1 s cada vez que la chaqueta toca 216,9: `vapor_chaqueta` abre, la chaqueta sube 5–10 kPa por segundo (suministro 350 kPa) y vuelve a cortar (5 veces en 40 s). Una de esas aperturas lleva la cámara al techo en ~2 s → aislamiento VCH-AIS (el «pulso alto» que ve Cristian en la gráfica).
+- ESTERILIZACION: P_sp = 208,9 kPa (banda 206,9–209,9), techo `P_control_max` = 216,0, umbral A14-M2 = P_sp + 8 = 216,9. M2 corta desde el primer tick. Sin histéresis, M2 suelta ~1 s cada vez que la chaqueta toca 216,9: `vapor_chaqueta` abre, la chaqueta sube 5–10 kPa por segundo (suministro 350 kPa) y vuelve a cortar (5 veces en 40 s). Una de esas aperturas lleva la cámara al techo en ~2 s → aislamiento VCH-AIS (el «pulso alto» que ve Cristian Cubides en la gráfica).
 - Tras el aislamiento la chaqueta sigue sobre el umbral, M2 la mantiene cerrada y la cámara cae ≈0,35 kPa/s (escape lento enclavado + condensación sobre la carga) hasta 201,5 kPa → CIC-04 a los ~83 s.
-- Lectura incoherente: con la válvula de asiento abierta entre cámara y chaqueta (sin otra restricción, dato de Cristian), la chaqueta marca 12–13 kPa más que la cámara a ~208 kPa y coincide cerca de la atmosférica (74 / 77,8 kPa). Es la firma de un error de ganancia del transmisor de chaqueta, que no está calibrado con patrón (solo el de cámara). Con ese error, M2 corta cuando la chaqueta real está a la presión de la cámara: no queda diferencia de presión que empuje vapor y la cámara no se repone.
+- Lectura incoherente: con la válvula de asiento abierta entre cámara y chaqueta (sin otra restricción, dato de Cristian Cubides), la chaqueta marca 12–13 kPa más que la cámara a ~208 kPa y coincide cerca de la atmosférica (74 / 77,8 kPa). Es la firma de un error de ganancia del transmisor de chaqueta, que no está calibrado con patrón (solo el de cámara). Con ese error, M2 corta cuando la chaqueta real está a la presión de la cámara: no queda diferencia de presión que empuje vapor y la cámara no se repone.
 - `brecha_segura_temperatura` 0,3 → 0,0 no cambia el mecanismo (M2 manda sobre RECUPERACION y PWM) y deja el borde bajo de la banda a 2 kPa del fallo.
 - La alpha.24 (M2-REC-01) exime a M2 bajo la banda: corrige el bloqueo pero deja un control todo-nada en el borde bajo y conserva el castañeteo de M2.
 
-## 2. Decisiones de Cristian (7-nov, «todo como recomiendas»)
+## 2. Decisiones de Cristian Cubides (7-nov, «todo como recomiendas»)
 
 1. Fases: ESTERILIZACION y ESTABLE_PREESTERILIZACION (incluida la bajada a saturación tras el empuje de líquidos). La rampa de CALENTAMIENTO no cambia.
 2. En modo chaqueta el nivel lo decide solo la presión de cámara, no la temperatura de la sonda. La RECUPERACION por temperatura sigue rigiendo el modo cámara. El aire en sólidos lo sigue vigilando C-03.
@@ -63,9 +63,9 @@ Salida: decisión ON/OFF, nivel, consigna y motivo (para log y publicación). Lo
 - La rampa previa (y su A14-M2 con el techo ampliado del empuje) no cambia. VCH-AIS sigue con el techo que usa hoy (ampliado durante empuje y bajada, MEDIA-1).
 - La banda de sostenimiento, la coherencia T-P, las Referencias y el timeout de recuperación no cambian.
 
-## 4. Ajuste de diseño respecto a lo aprobado (propuesta de Claude, Cristian puede vetarlo antes de lanzar)
+## 4. Ajuste de diseño respecto a lo aprobado (propuesta de Claude, Cristian Cubides puede vetarlo antes de lanzar)
 
-Cristian confirmó que entre cámara y chaqueta solo hay la válvula de asiento, sin restricción: con esa válvula abierta las dos son un solo volumen, y la presión que alcanza la chaqueta termina siendo la de la cámara. Por eso:
+Cristian Cubides confirmó que entre cámara y chaqueta solo hay la válvula de asiento, sin restricción: con esa válvula abierta las dos son un solo volumen, y la presión que alcanza la chaqueta termina siendo la de la cámara. Por eso:
 - La consigna máxima se ata al techo de aislamiento (`P_control_max − 2`) en lugar de `P_sp + 20`: una chaqueta por encima del techo terminaría aislando la cámara. A 121 °C con `presion_add_esterilizacion` 11 el tope es 214 kPa; con 15, 218 kPa. No se crea el parámetro `margen_chaqueta_recuperacion`.
 - El nivel `alta` apaga la válvula en lugar de llevar la chaqueta a P_sp: con un sensor de chaqueta que lea bajo, «llevar a P_sp» podría abrir vapor con la cámara ya alta.
 Todos estos valores (`HISTERESIS_KPA` 3, `MARGEN_TECHO_KPA` 2, umbrales −2/+1, OFF en `alta`) son `DECISIÓN SIN CONFIRMAR` hasta el banco.

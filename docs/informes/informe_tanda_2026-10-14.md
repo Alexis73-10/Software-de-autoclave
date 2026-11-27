@@ -24,13 +24,13 @@ Instrucción: `docs/mis_plans/instruccion_claude_code_tanda_noche.md`. Estado de
 | T11 Programas | `b19234c` | 3343 | Sí (Líquidos) | `T11_programas.md` |
 | T12 Opciones F2–F4 | (último commit de `dev-noche`) | 3358 | No (fuera de la lista de la regla 7) | `T12_opciones_f2_f4.md` |
 
-**Revisores:** en todas las etapas de seguridad se corrigieron los hallazgos Altos y Críticos antes del commit. Los Altos de T11 que dependen de decisiones de diseño (sonda Principal en Líquidos) quedan registrados como riesgo (HAZ-LIQ-01) y como decisión para Cristian (§3).
+**Revisores:** en todas las etapas de seguridad se corrigieron los hallazgos Altos y Críticos antes del commit. Los Altos de T11 que dependen de decisiones de diseño (sonda Principal en Líquidos) quedan registrados como riesgo (HAZ-LIQ-01) y como decisión para Cristian Cubides (§3).
 
 ## 2. Bloqueadas
 
 Ninguna. Todas las etapas se cerraron con la suite completa en verde.
 
-## 2b. Decisiones confirmadas por Cristian (2026-10-16)
+## 2b. Decisiones confirmadas por Cristian Cubides (2026-10-16)
 
 - **Líquidos (HAZ-LIQ-01): de acuerdo.** Las decisiones se toman con el Principal, con la sonda flexible dentro del líquido; los valores siguen siendo provisionales hasta el banco.
 - **Tipo de puerta: cualquier tipo puede ir con cualquier equipo.** Por eso el asistente pide por separado el tipo de equipo y el tipo de puerta. No se agrega una matriz de tipos de puerta por clase; el aviso de cerrojo y de empaque del resumen queda solo como información (D-T9-5 cerrada).
@@ -38,7 +38,7 @@ Ninguna. Todas las etapas se cerraron con la suite completa en verde.
 
 ## 3. Decisiones sin confirmar (resumen; el detalle y la alternativa están en cada informe)
 
-**Prioridad para Cristian (afectan seguridad o la instalación del 19-oct):**
+**Prioridad para Cristian Cubides (afectan seguridad o la instalación del 19-oct):**
 1. **Líquidos (T11, HAZ-LIQ-01):** el enfriamiento a 80 °C, la rápida, la puerta y la meseta de 15 min se deciden con el Principal (`temp_camara`, fijado en 1.1). Depende de que la sonda flexible esté **dentro del líquido**. Alternativas: exigir `temp_2_camara` como Referencia en Líquidos, o un tiempo mínimo de enfriamiento por carga. Los valores de Líquidos son provisionales; la contrapresión se subió a 250 kPa (SAF-05).
 2. **Tipo de puerta y cerrojo (T9, D-T9-5):** no hay una matriz de tipos de puerta por clase. El asistente solo avisa y pide confirmación cuando el tipo elegido no controla el cerrojo.
 3. **Estado seguro (T5/T6):** FALLA espera el estado seguro antes de PREPARACION. Tras un reinicio con la cámara no segura, se exige confirmación.
@@ -84,7 +84,7 @@ Ninguna. Todas las etapas se cerraron con la suite completa en verde.
 - Fase 5 de Opciones (retiro de PySide).
 - Revisión lingüística y técnica de todas las traducciones nuevas (`revision_traducciones.md`).
 
-## 5. Comprobaciones manuales de Cristian (para la instalación del 19-oct)
+## 5. Comprobaciones manuales de Cristian Cubides (para la instalación del 19-oct)
 
 1. **Arranque:**
    - con la tarjeta conectada, ALL_OFF al conectar;
@@ -116,4 +116,4 @@ Ninguna. Todas las etapas se cerraron con la suite completa en verde.
     - en ciclo da COM-03 con su causa (T1).
 11. **Pantallas:** revisar en el equipo real el tamaño de los textos y de las áreas táctiles de las vistas provisionales (avisos de seguridad, login sin BD, asistente y Opciones).
 
-Siguiente paso para integrar: revisar `dev-noche` (12 commits sobre `dev`) y unirla a `dev` cuando se apruebe. Hacer `git push` solo por decisión de Cristian.
+Siguiente paso para integrar: revisar `dev-noche` (12 commits sobre `dev`) y unirla a `dev` cuando se apruebe. Hacer `git push` solo por decisión de Cristian Cubides.

@@ -36,7 +36,7 @@ En `state_machine/estado_seguro.py` (T5), el protocolo de estado seguro puede qu
 - auditoría completa y alarma persistente;
 - prueba de banco dedicada.
 
-## Decisión pedida a Cristian
+## Decisión pedida a Cristian Cubides
 
 1. ¿A + B, o se acepta C con las condiciones de arriba?
 2. ¿Puede un cambio de rol del Principal liberar un estado seguro detenido? (hay que probarlo en banco; no se tocó).

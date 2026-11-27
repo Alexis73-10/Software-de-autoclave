@@ -21,7 +21,7 @@ Crea la rama `licencia-l0` desde `dev` y haz un primer commit `docs(licencia)` c
 ### 1.1 Archivo de secretos
 - Formato JSON: `{"version": 1, "instalacion": "<64 hex>", "fabrica": "<64 hex>"}` (32 bytes aleatorios cada uno).
 - Ubicación por defecto: `%USERPROFILE%\Documents\especifika_secretos\activacion.json`, fuera del repositorio. Se puede cambiar con la variable de entorno `ESPECIFIKA_SECRETOS` (ruta completa al archivo).
-- Nuevo `tools/secretos/generar_secretos.py`: crea el archivo con `secrets.token_bytes(32)`; **se niega** si el archivo ya existe; no imprime los valores, solo la ruta y una huella corta (los primeros 8 hex de SHA-256 de cada secreto) para comparar entre el generador y la compilación. **No lo ejecutes: lo ejecuta Cristian** (paso 3 de §4).
+- Nuevo `tools/secretos/generar_secretos.py`: crea el archivo con `secrets.token_bytes(32)`; **se niega** si el archivo ya existe; no imprime los valores, solo la ruta y una huella corta (los primeros 8 hex de SHA-256 de cada secreto) para comparar entre el generador y la compilación. **No lo ejecutes: lo ejecuta Cristian Cubides** (paso 3 de §4).
 - Agrega `especifika_secretos/` y `activacion.json` a `.gitignore` por si alguien lo copia dentro del repo.
 
 ### 1.2 Software del autoclave
@@ -37,7 +37,7 @@ Crea la rama `licencia-l0` desde `dev` y haz un primer commit `docs(licencia)` c
 - Sigue importando `activation.py` en esta etapa (el corte de la dependencia es L2), pero obtiene los secretos del archivo de §1.1.
 - Sin archivo: el generador **no arranca** y muestra el motivo en la consola y en la página.
 - `GeneradorCodigos.spec`: no empaqueta el archivo de secretos; el ejecutable del generador lo lee de §1.1 en el PC donde corre. Actualiza el comentario de la línea 15.
-- Muestra en la página de administración la huella corta (8 hex) del secreto de instalación, para que Cristian compruebe que coincide con la de la compilación.
+- Muestra en la página de administración la huella corta (8 hex) del secreto de instalación, para que Cristian Cubides compruebe que coincide con la de la compilación.
 
 ### 1.4 Historial
 - No se reescribe el historial. Los secretos antiguos quedan en commits viejos y se consideran comprometidos; la rotación los invalida. Explícalo en el informe y en el LEEME de entrega (§3).
@@ -52,7 +52,7 @@ Crea la rama `licencia-l0` desde `dev` y haz un primer commit `docs(licencia)` c
 
 ## 3. LIC-03 y LIC-04 — Solo revisión, sin cambios
 - **LIC-03:** inspecciona `parametros_software.accdb` (tablas y tipo de datos, sin copiar valores sensibles al informe) y di si contiene información que no debería estar en el repositorio. No lo borres ni lo saques del índice.
-- **LIC-04:** `validate_factory_key` no se usa en ningún lugar del software del autoclave (no hay diálogo de clave de fabricante, decisión 1.7 en `puente_instalacion.py`). Confírmalo y lista dónde se genera. No se cambia nada; es una pregunta para Cristian.
+- **LIC-04:** `validate_factory_key` no se usa en ningún lugar del software del autoclave (no hay diálogo de clave de fabricante, decisión 1.7 en `puente_instalacion.py`). Confírmalo y lista dónde se genera. No se cambia nada; es una pregunta para Cristian Cubides.
 
 ## 4. Cierre
 1. Pruebas nuevas, todas con secretos de prueba:
@@ -63,7 +63,7 @@ Crea la rama `licencia-l0` desde `dev` y haz un primer commit `docs(licencia)` c
    - asistente: no termina sin las dos contraseñas; rechaza la semilla, contraseñas iguales y la confirmación distinta; guarda el hash, apaga `debe_cambiar_clave` y audita;
    - aviso SIS-07 con contraseña semilla, y sin aviso cuando ya se cambió.
 2. Ajusta las pruebas existentes que dependían de los secretos fijos y lístalas en el informe.
-3. En el informe, una sección **"Pasos para Cristian"**, en este orden:
+3. En el informe, una sección **"Pasos para Cristian Cubides"**, en este orden:
    1. ejecutar `python tools\secretos\generar_secretos.py`;
    2. guardar una copia del archivo de secretos fuera del PC (USB que no quede conectado) hasta que exista la custodia definitiva;
    3. comprobar que la huella del generador coincide con la de la compilación;

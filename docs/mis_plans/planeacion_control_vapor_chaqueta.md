@@ -6,7 +6,7 @@ Fecha: 2026-10-25 · Estado: especificación, sin código · Software de Autocla
 
 En los equipos con chaqueta, el ingreso de vapor a la cámara durante CALENTAMIENTO y ESTERILIZACIÓN se controla con la válvula de chaqueta (`vapor_chaqueta`) y no con la de cámara (`vapor_camara`). La chaqueta actúa como amortiguador térmico y hace menos brusco el ingreso de vapor. Todas las válvulas son on-off: el control sigue siendo por tiempo abierta / tiempo cerrada dentro de cada intervalo.
 
-## 2. Decisiones de Cristian (2026-10-25)
+## 2. Decisiones de Cristian Cubides (2026-10-25)
 
 | # | Decisión |
 |---|----------|

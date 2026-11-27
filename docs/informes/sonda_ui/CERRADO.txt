@@ -1,3 +1,3 @@
 Cerrado: 2026-11-25
-Rama sonda-ui (worktree .claude/worktrees/sonda-ui), último commit de contenido: f105cc4c. SIN unir a dev y SIN compilar la entrega (decide Cristian).
+Rama sonda-ui (worktree .claude/worktrees/sonda-ui), último commit de contenido: f105cc4c. SIN unir a dev y SIN compilar la entrega (decide Cristian Cubides).
 Suite completa (fbb09f5a, -n 4): 25 failed, 13269 passed, 11 skipped, 15 xfailed, 6 errors; ninguna regresión de la rama frente a la base de dev (22 failed, 6 errors): las 6 nuevas de test_t29 user/ son la marca migrado_cri que falta en los programas versionados (la rama no toca cycles/) y test_t26_arq_retencion es intermitente. Detalle en R_informe.md.

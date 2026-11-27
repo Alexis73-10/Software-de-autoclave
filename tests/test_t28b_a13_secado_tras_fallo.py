@@ -1,4 +1,4 @@
-"""Tanda 28 (A13, Cristian 5-nov): secado corto tras un ciclo fallido.
+"""Tanda 28 (A13, Cristian Cubides 5-nov): secado corto tras un ciclo fallido.
 
 Con carga sólida, equipo con bomba de vacío y programa con secado, cuando el
 protocolo de fallo lleva la cámara a la banda atmosférica, antes de que el

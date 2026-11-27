@@ -1,7 +1,7 @@
 # state_machine/cycle_phases/cascada_chaqueta.py
 #
 # CAS-01 (tanda 33, docs/mis_plans/planeacion_control_cascada_chaqueta.md §3;
-# decisiones de Cristian del 7-nov). Solo modo chaqueta: control en cascada
+# decisiones de Cristian Cubides del 7-nov). Solo modo chaqueta: control en cascada
 # de vapor_chaqueta. La presión de cámara decide el nivel y el nivel fija la
 # consigna de chaqueta; la válvula es todo-nada con histéresis bajo la
 # consigna.
@@ -37,7 +37,7 @@
 #   Consigna:
 #     tope_baja  = min(presion_max_chaqueta_control - MARGEN_DCHQ_KPA,
 #                      presion_suministro_vapor)
-#     baja  -> tope_baja (ajuste del 8-nov, autorizado por Cristian;
+#     baja  -> tope_baja (ajuste del 8-nov, autorizado por Cristian Cubides;
 #              DECISIÓN SIN CONFIRMAR hasta el banco)
 #     banda -> min(p_ref + dp, tope_baja). CRI-01 retira el límite
 #              techo - 2 de este nivel: el techo de cámara lo protege VCH-AIS

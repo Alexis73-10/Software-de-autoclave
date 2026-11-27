@@ -2,7 +2,7 @@
 
 Software de Autoclave — Especifika S.A.S.
 Versión 1 — 2026-10-20
-Estado: **borrador para revisión de Cristian**
+Estado: **borrador para revisión de Cristian Cubides**
 
 ---
 
@@ -23,7 +23,7 @@ Estado: **borrador para revisión de Cristian**
 
 ---
 
-## 1. Decisiones de Cristian (2026-10-20)
+## 1. Decisiones de Cristian Cubides (2026-10-20)
 
 | ID | Decisión |
 |---|---|
@@ -164,7 +164,7 @@ El encabezado, los ítems, las acciones y la fila de `audit_log` (`mantenimiento
 }
 ```
 
-Los textos de ejemplo son **marcadores de posición**. El contenido real de cada grupo lo define Cristian (P-1).
+Los textos de ejemplo son **marcadores de posición**. El contenido real de cada grupo lo define Cristian Cubides (P-1).
 
 ### 4.3 Tipos de ítem
 
@@ -213,7 +213,7 @@ Reglas:
 
 Una condición desconocida en la plantilla la invalida (§4.1). Nunca se asume que "aplica" ni que "no aplica" por un nombre mal escrito.
 
-### 4.5 Grupos genéricos propuestos (Cristian ajusta, P-1)
+### 4.5 Grupos genéricos propuestos (Cristian Cubides ajusta, P-1)
 
 1. General / cámara
 2. Sello y puerta manual
@@ -331,8 +331,8 @@ Pestañas:
 | E2 | Migración: columnas nuevas, `mantenimiento_items` y `mantenimiento_acciones`, triggers, escritura atómica | Pruebas de migración sobre una base existente; UPDATE y DELETE abortan |
 | E3 | Cargador y validador de plantilla, condiciones `aplica_si`, armado del formulario por equipo | Pruebas por cada clase de equipo y cada combinación de perfil; una plantilla inválida deja el preventivo no disponible |
 | E4 | Endpoints: `GET /maintenance/form`, `POST /maintenance/preventive`, `POST /maintenance/corrective`, `POST /maintenance/records/{id}/correction`, `GET /maintenance/records/{id}/pdf`, `POST /maintenance/records/{id}/email`; MNT-04 | Roles según §7; rechazo en CICLO |
-| E5 | Pantallas QML (§5), con teclados existentes e i18n | Revisión visual de Cristian |
-| E6 | PDF y correo (§6) | PDF revisado por Cristian; envío real de prueba |
+| E5 | Pantallas QML (§5), con teclados existentes e i18n | Revisión visual de Cristian Cubides |
+| E6 | PDF y correo (§6) | PDF revisado por Cristian Cubides; envío real de prueba |
 | E7 | Plantilla v1.0.0 con el contenido real (P-1) y prueba en banco | Hoja de banco firmada |
 
 E1 puede ir ya. E3–E7 dependen de P-1 y P-2 para el contenido, pero no para el código.
@@ -366,16 +366,16 @@ E1 puede ir ya. E3–E7 dependen de P-1 y P-2 para el contenido, pero no para el
 
 | ID | Pendiente | Responsable |
 |---|---|---|
-| P-1 | Contenido de cada grupo: ítems, tipos, rangos, tolerancias, obligatoriedad. Confirmar o ajustar la lista de §4.5. | Cristian |
-| P-2 | Pistones neumáticos: el perfil de instalación no tiene ningún campo que diga si el equipo tiene neumática. ¿Se deriva del tipo de puerta, o se agrega un campo al perfil (y al asistente de instalación)? | Cristian |
-| P-3 | ¿Se conserva el tipo `otro`? Propuesta: eliminarlo. Todo lo que no es preventivo es correctivo, y el correctivo ya tiene la acción "otro". | Cristian |
-| P-4 | Predictivo: sesión dedicada (D-8). | Cristian + Claude |
+| P-1 | Contenido de cada grupo: ítems, tipos, rangos, tolerancias, obligatoriedad. Confirmar o ajustar la lista de §4.5. | Cristian Cubides |
+| P-2 | Pistones neumáticos: el perfil de instalación no tiene ningún campo que diga si el equipo tiene neumática. ¿Se deriva del tipo de puerta, o se agrega un campo al perfil (y al asistente de instalación)? | Cristian Cubides |
+| P-3 | ¿Se conserva el tipo `otro`? Propuesta: eliminarlo. Todo lo que no es preventivo es correctivo, y el correctivo ya tiene la acción "otro". | Cristian Cubides |
+| P-4 | Predictivo: sesión dedicada (D-8). | Cristian Cubides + Claude |
 | P-5 | Seguimiento de solicitudes de repuesto (estados). | Versión posterior |
-| P-7 | **Discrepancia:** ajuste de la válvula de seguridad de cámara. El registro de construcción física dice 40 psi; Cristian indicó 45 psi el 2026-10-21. Confirmar el valor real de placa. | Cristian |
-| P-8 | Tolerancia de la comparación manómetro contra transductor (cámara, chaqueta, empaque). | Cristian |
-| P-9 | Presión a la que se hace el accionamiento manual de la válvula de cámara (ver §12.1, nota). | Cristian |
-| P-10 | Confirmar el ítem propuesto `vs_precinto` (precinto o sello del ajuste intacto, placa legible). | Cristian |
-| P-6 | Confirmar que no se guarda borrador del formulario en curso (§5). Un preventivo largo en pantalla táctil podría perderse si la sesión expira; la alternativa es un borrador local no auditado que se descarta al confirmar. | Cristian |
+| P-7 | **Discrepancia:** ajuste de la válvula de seguridad de cámara. El registro de construcción física dice 40 psi; Cristian Cubides indicó 45 psi el 2026-10-21. Confirmar el valor real de placa. | Cristian Cubides |
+| P-8 | Tolerancia de la comparación manómetro contra transductor (cámara, chaqueta, empaque). | Cristian Cubides |
+| P-9 | Presión a la que se hace el accionamiento manual de la válvula de cámara (ver §12.1, nota). | Cristian Cubides |
+| P-10 | Confirmar el ítem propuesto `vs_precinto` (precinto o sello del ajuste intacto, placa legible). | Cristian Cubides |
+| P-6 | Confirmar que no se guarda borrador del formulario en curso (§5). Un preventivo largo en pantalla táctil podría perderse si la sesión expira; la alternativa es un borrador local no auditado que se descarta al confirmar. | Cristian Cubides |
 
 ---
 
@@ -395,7 +395,7 @@ Decisiones adicionales (2026-10-21):
 | D-21 | Lubricante: grasa de silicona grado alimentario NSF H1, compatible con empaques de silicona (VMQ), resistente a vapor y hasta 150 °C, apta para superficies de deslizamiento hasta 40 psi; en su defecto, grafito como lubricante seco. |
 | D-22 | Las puertas abatibles (simple, con bloqueo, motorizada, motorizada con bloqueo) tienen empaque de **compresión**; solo la guillotina (avanzada) tiene empaque inflable. |
 
-Los grupos 1 y 2 se hacen en **cada preventivo** (Cristian, 2026-10-20).
+Los grupos 1 y 2 se hacen en **cada preventivo** (Cristian Cubides, 2026-10-20).
 
 ### 12.1 Grupo 1 — Válvulas de seguridad (`siempre`)
 

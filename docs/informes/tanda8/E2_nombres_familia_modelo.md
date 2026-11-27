@@ -102,7 +102,7 @@ Resultado: **5427 passed, 3 skipped, 3 xfailed** en 27 min 12 s (log en `docs/in
 3. **Rótulo "Clase:" del ticket de arranque.** Se conservó; solo cambió el valor.
 4. **Texto del error de clase fuera de alcance.** Se actualizó para no decir "piso". El asistente ya no ofrece mesa, así que es un error de respaldo.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 - ¿Prefiere "Familia" en lugar de "Tipo de equipo" como rótulo de la fila en Información del sistema?
 - En el PDF, ¿la familia, la capacidad y la carga van bien en la línea de empresa, o las quiere como columnas de la cabecera?

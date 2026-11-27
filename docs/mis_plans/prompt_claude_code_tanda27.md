@@ -1,19 +1,19 @@
 # Prompt: tanda 27 — depuración del repositorio y retiro total del ESP32
 
-Trabajo sin supervisión. Rama propia `tanda27` desde `dev` limpio. Informes, comentarios y mensajes de commit en español. Máximo 4 subagentes a la vez; los subagentes no corren la suite completa (solo sus pruebas); revisor de seguridad en el paso 6 y revisor final sobre el diff. Lleva `docs/informes/tanda27/estado.md` (paso → Hecho/Pendiente, último commit) al día tras cada commit y, al reanudar, sigue desde el primer paso pendiente. Sin push. Hallazgos numerados con severidad (`DEP-NN`). Lo que decidas sin confirmación de Cristian se marca `DECISIÓN SIN CONFIRMAR`.
+Trabajo sin supervisión. Rama propia `tanda27` desde `dev` limpio. Informes, comentarios y mensajes de commit en español. Máximo 4 subagentes a la vez; los subagentes no corren la suite completa (solo sus pruebas); revisor de seguridad en el paso 6 y revisor final sobre el diff. Lleva `docs/informes/tanda27/estado.md` (paso → Hecho/Pendiente, último commit) al día tras cada commit y, al reanudar, sigue desde el primer paso pendiente. Sin push. Hallazgos numerados con severidad (`DEP-NN`). Lo que decidas sin confirmación de Cristian Cubides se marca `DECISIÓN SIN CONFIRMAR`.
 
 Objetivo de la depuración: quitar lo que ya no se usa (pantallas, rutas del backend, módulos, herramientas, pruebas, claves i18n, dependencias) y todo rastro del ESP32 en el código y en la documentación vigente. **No hay cambio funcional.** El 1-dic se entrega un equipo funcional: ante la duda, no se borra.
 
 La tanda tiene dos partes en este orden: **Parte A** (4 ajustes funcionales, con sus pruebas) y luego la depuración (pasos 0 a 7), que no cambia comportamiento. La línea base de la depuración se toma **después** de la Parte A.
 
-## Parte A — ajustes funcionales (Cristian, 5-nov)
+## Parte A — ajustes funcionales (Cristian Cubides, 5-nov)
 
 Commits propios con prefijo `A1`..`A4`, pruebas por punto y hallazgos `AJ27-NN`. Informe `docs/informes/tanda27/A_informe.md`.
 
 - **A1. Unidades en las dos pantallas.** Si se cambian las unidades en una pantalla, la otra no se entera. Con el idioma sí funciona: `i18n_qml.py` sondea `GET /language`. Lo que se vio en el código: el singleton `ui_qml/bridge/unidades_qml.instancia` se crea con `sondear=False`. Confirma la causa en las dos ventanas (`app.py`, `doble_pantalla.py`) y haz que unidades siga al backend igual que el idioma y el tema (`Apariencia`, `GET /theme` cada 3 s): el cambio debe verse en la otra pantalla en menos de 3 s, sin reiniciar, y si la respuesta falta o es inválida se conservan las unidades vigentes. Prueba: el cambio hecho desde la ventana 1 se aplica en la 2, y una respuesta inválida no cambia nada.
 - **A2. Sin suspensión (standby) en modo prueba.** `ui_qml/bridge/standby.py`: con `test_mode_active` (en `/status`) ninguna de las dos pantallas entra a standby, y entrar al modo prueba cuenta como actividad. Prueba incluida.
 - **A3. Sin botón INICIAR en la otra pantalla con modo prueba activo.** Mientras el modo prueba esté activo, el botón o deslizador de inicio de ciclo desaparece (no solo se deshabilita) en las dos pantallas: Preciclo, Reposo y donde más exista. La pantalla muestra la fila «Modo prueba» que ya existe. Vuelve al salir del modo prueba. Confirma que el backend ya rechaza el inicio en modo prueba; si no lo hace, recházalo con un código propio y su texto. Pruebas de UI y de backend.
-- **A4. Ninguna salida de mantener (decisión de Cristian: interruptor sin tope).**
+- **A4. Ninguna salida de mantener (decisión de Cristian Cubides: interruptor sin tope).**
   - `abrir_puerta_1/2`, `cerrar_puerta_1/2` y `bomba_vacio` dejan de ser momentáneas en el modo prueba y pasan a interruptor, como las demás salidas, para que una sola persona pueda hacer las pruebas.
   - `SALIDAS_MOMENTANEAS` queda vacío o se retira. También se retiran los temporizadores de caducidad de `rutas/io.py` (`_armar_momentanea`/`_caducar_momentanea`), el botón «Mantener» y la renovación de 500 ms de `OpcionesEntradasSalidas.qml`, y el parámetro `momentanea` del cuerpo. Si se conserva por compatibilidad, se acepta y se ignora con aviso en el log.
   - Las sostenidas nuevas entran en la orden pendiente de SMP (tanda 26).
@@ -22,14 +22,14 @@ Commits propios con prefijo `A1`..`A4`, pruebas por punto y hallazgos `AJ27-NN`.
     - el apagado de todo al salir del modo prueba, al cerrar sesión, con el paro, al cortarse la conexión y con la vigilancia MOD-08;
     - el bloqueo del encendido sin modo prueba confirmado.
   - Agrega una regla de enclavamiento (`DECISIÓN SIN CONFIRMAR`): encender `abrir_puerta_N` apaga `cerrar_puerta_N` en la misma orden, y al revés, para no alimentar el motor en los dos sentidos a la vez.
-  - Riesgo nuevo HAZ-IO-07, **aceptado por Cristian el 5-nov**: movimiento de puerta y bomba de vacío sin pulsador de hombre muerto en el modo prueba, con posible atrapamiento si nadie vigila. El control es el acceso por rol, el modo prueba explícito, las protecciones ESG-02 y el apagado al salir. Reemplaza los controles de P-ES-3 y SAF-01 de la tanda 7 que dependían de la renovación.
+  - Riesgo nuevo HAZ-IO-07, **aceptado por Cristian Cubides el 5-nov**: movimiento de puerta y bomba de vacío sin pulsador de hombre muerto en el modo prueba, con posible atrapamiento si nadie vigila. El control es el acceso por rol, el modo prueba explícito, las protecciones ESG-02 y el apagado al salir. Reemplaza los controles de P-ES-3 y SAF-01 de la tanda 7 que dependían de la renovación.
   - Pruebas: encender una puerta queda encendido sin renovar; los enclavamientos abrir/cerrar; las ESG-02 siguen rechazando y cortando; todo se apaga al salir del modo prueba; ninguna salida muestra «Mantener».
 - Al terminar la Parte A: suite completa en verde y commit `docs(tanda27): parte A`. Después sigue con el paso 0.
 
-## Decisiones cerradas por Cristian (5-nov)
+## Decisiones cerradas por Cristian Cubides (5-nov)
 1. **ESP32:** se elimina de `src/`, `tests/`, `tools/`, `packaging/`, i18n, `CLAUDE.md`, `pyproject.toml`, `requirements*.txt` y la documentación vigente. Se conservan, marcados como obsoletos, los registros históricos que exige IEC 62304: `docs/informes/tanda*/`, los planes de tandas cerradas en `docs/mis_plans/`, `docs/versiones/HISTORIAL_VERSIONES.md`, las entradas del registro de riesgos y de la trazabilidad, y los códigos `TARJETA_*` guardados en bases y bitácoras (el catálogo debe seguir mostrando las filas viejas del historial).
 2. **`ui_pyside` (AutoclaveSettings.exe):** se retira solo si cada pantalla tiene su equivalente en QML. Si falta alguna, no se borra nada de `ui_pyside`: se reporta qué falta.
-3. **Regla de borrado estricta:** solo se borra lo que cumple **todos** los criterios del paso 2. Lo dudoso va a `docs/informes/tanda27/dudosos.md` para que Cristian lo apruebe.
+3. **Regla de borrado estricta:** solo se borra lo que cumple **todos** los criterios del paso 2. Lo dudoso va a `docs/informes/tanda27/dudosos.md` para que Cristian Cubides lo apruebe.
 
 ## 0. Requisito previo y línea base
 - Requisito: la tanda 26 cerrada en `dev`, con `docs/informes/tanda26/CERRADO.txt` sin `BLOQUEADO:` y su merge hecho. Si no está, escribe `CERRADO.txt` con `BLOQUEADO: la tanda 26 no está cerrada en dev` y termina.
@@ -112,7 +112,7 @@ Lo que falle cualquier criterio, o lo que no puedas comprobar, va a `dudosos.md`
 - Informe `docs/informes/tanda27/R27_informe.md`, corto, con un apartado para la Parte A: qué se retiró por categoría (con número de archivos y de líneas), qué quedó en dudosos, el resultado de `ui_pyside`, los cambios de dependencias y SOUP, y las diferencias con la base.
 - Revisor final sobre el diff. Une `tanda27` a `dev` con merge, sin push.
 - **No compiles la entrega.** Dilo en el informe y deja el comando `python tools/entrega/compilar_entrega.py`.
-- Último acto: `docs/informes/tanda27/CERRADO.txt` con fecha, commit del merge, resultado de la suite y número de dudosos. Si te bloquea algo que necesita a Cristian, escríbelo igual con `BLOQUEADO:` y el motivo en la primera línea.
+- Último acto: `docs/informes/tanda27/CERRADO.txt` con fecha, commit del merge, resultado de la suite y número de dudosos. Si te bloquea algo que necesita a Cristian Cubides, escríbelo igual con `BLOQUEADO:` y el motivo en la primera línea.
 
 ## Restricciones
 - Fuera de la Parte A: sin funciones nuevas ni cambios de comportamiento, textos visibles (salvo los que nombran el ESP32), parámetros, alarmas, umbrales o datos persistidos.

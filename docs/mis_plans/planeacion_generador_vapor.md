@@ -1,8 +1,8 @@
 # Planeación: control del generador de vapor por software (V1.1.0)
 
 Estado: PLANEACIÓN. No implementar en la 1.0.0 (funcionalidades congeladas desde el 9-nov). Se abre al iniciar la 1.1.0, en rama propia.
-Fecha: 13-nov-2026. Fuente: conversación con Cristian (12 y 13-nov).
-Convención: lo marcado DECISIÓN SIN CONFIRMAR es propuesta de Claude pendiente de aprobación; lo marcado PENDIENTE requiere un dato o una decisión de Cristian.
+Fecha: 13-nov-2026. Fuente: conversación con Cristian Cubides (12 y 13-nov).
+Convención: lo marcado DECISIÓN SIN CONFIRMAR es propuesta de Claude pendiente de aprobación; lo marcado PENDIENTE requiere un dato o una decisión de Cristian Cubides.
 
 ## 1. Situación actual
 
@@ -21,7 +21,7 @@ Drenaje: válvula de bola manual, se usa solo en cada mantenimiento preventivo. 
 
 Sin sensores analógicos en el generador.
 
-## 2. Objetivos (Cristian)
+## 2. Objetivos (Cristian Cubides)
 
 - GEN-OBJ-1: menor desgaste de resistencias y contactores fuera de ciclo (una sola resistencia, con rotación).
 - GEN-OBJ-2: control más preciso de la presión del generador.
@@ -33,18 +33,18 @@ Nota de Claude: para sostener una presión fija las pérdidas por aislamiento so
 
 ## 3. Decisiones registradas
 
-- GEN-D1 (Cristian, 13-nov): control por escalones con contactores independientes, no proporcional.
-- GEN-D2 (Cristian, 13-nov): escalón mínimo = grupo balanceado. En resistencias de 9 kW, la resistencia completa; en resistencias de 3 kW, un grupo de tres (una por fase), 9 kW.
-- GEN-D3 (Cristian, 13-nov): fuera de ciclo se mantiene una sola presión de trabajo (unos 60 psi) con un solo grupo, rotando qué grupo enciende cada vez.
-- GEN-D4 (Cristian, 13-nov): con demanda de vapor en ciclo entran todos los grupos, para no quedarse sin vapor.
-- GEN-D5 (Cristian, 13-nov): se instala un transductor de presión en el generador.
-- GEN-D6 (Cristian, 13-nov): la cadena de seguridad (nivel mínimo, termostato, presostato de corte) sigue cableada por hardware e independiente del software.
-- GEN-D7 (Cristian, 13-nov; recomendación de Claude): el presostato de control se conserva en serie como respaldo, calibrado sobre el punto de trabajo del software. Escalonamiento: software 60 psi < presostato de control unos 65 psi < presostato de corte 70 psi < válvula de seguridad 75 psi. Márgenes de 5 psi: exigen calibración cuidadosa.
-- GEN-D8 (Cristian, 13-nov): sin PT100 en el agua del generador. La redundancia del transductor es el presostato de control.
-- GEN-D9 (Cristian, 13-nov): dos tipos de purga, programables por hora y fecha en Opciones › Mantenimiento, con bloqueo del inicio de ciclo y aviso «Generador en purga».
-- GEN-D10 (Cristian, 13-nov): la válvula de bola manual de drenaje se reemplaza por una de asiento inclinado (soporta 250 °C).
-- GEN-D11 (Cristian, 13-nov): recuperación de calor por intercambio: la tubería de drenaje pasa por dentro del tanque de reserva sin mezclarse. El tanque tiene tapa pero no está sellado (abierto a la atmósfera).
-- GEN-D12 (Cristian, 13-nov): si faltan salidas se agrega un módulo de expansión.
+- GEN-D1 (Cristian Cubides, 13-nov): control por escalones con contactores independientes, no proporcional.
+- GEN-D2 (Cristian Cubides, 13-nov): escalón mínimo = grupo balanceado. En resistencias de 9 kW, la resistencia completa; en resistencias de 3 kW, un grupo de tres (una por fase), 9 kW.
+- GEN-D3 (Cristian Cubides, 13-nov): fuera de ciclo se mantiene una sola presión de trabajo (unos 60 psi) con un solo grupo, rotando qué grupo enciende cada vez.
+- GEN-D4 (Cristian Cubides, 13-nov): con demanda de vapor en ciclo entran todos los grupos, para no quedarse sin vapor.
+- GEN-D5 (Cristian Cubides, 13-nov): se instala un transductor de presión en el generador.
+- GEN-D6 (Cristian Cubides, 13-nov): la cadena de seguridad (nivel mínimo, termostato, presostato de corte) sigue cableada por hardware e independiente del software.
+- GEN-D7 (Cristian Cubides, 13-nov; recomendación de Claude): el presostato de control se conserva en serie como respaldo, calibrado sobre el punto de trabajo del software. Escalonamiento: software 60 psi < presostato de control unos 65 psi < presostato de corte 70 psi < válvula de seguridad 75 psi. Márgenes de 5 psi: exigen calibración cuidadosa.
+- GEN-D8 (Cristian Cubides, 13-nov): sin PT100 en el agua del generador. La redundancia del transductor es el presostato de control.
+- GEN-D9 (Cristian Cubides, 13-nov): dos tipos de purga, programables por hora y fecha en Opciones › Mantenimiento, con bloqueo del inicio de ciclo y aviso «Generador en purga».
+- GEN-D10 (Cristian Cubides, 13-nov): la válvula de bola manual de drenaje se reemplaza por una de asiento inclinado (soporta 250 °C).
+- GEN-D11 (Cristian Cubides, 13-nov): recuperación de calor por intercambio: la tubería de drenaje pasa por dentro del tanque de reserva sin mezclarse. El tanque tiene tapa pero no está sellado (abierto a la atmósfera).
+- GEN-D12 (Cristian Cubides, 13-nov): si faltan salidas se agrega un módulo de expansión.
 
 ## 4. Arquitectura de seguridad (GEN-01)
 
@@ -186,7 +186,7 @@ No entra en la 1.1.0 (GEN-D1). Si se decide más adelante:
 
 Clasificación: el control del generador influye en la disponibilidad y en la presión de un recipiente a presión; tratarlo como Clase C dentro del sistema, con la cadena de hardware como medida de control de riesgo externa al software.
 
-## 14. Pendientes de Cristian
+## 14. Pendientes de Cristian Cubides
 
 - GEN-P1 Volumen de agua del generador y pérdidas aproximadas (para confirmar maniobras y tiempos).
 - GEN-P2 Temperatura máxima de la bomba o cambio de bomba (recuperación de calor).

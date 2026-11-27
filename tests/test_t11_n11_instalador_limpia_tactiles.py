@@ -127,7 +127,7 @@ def test_saf02_enlaces_y_ruta_de_datos():
                     "EstaDentro(CarpetaBorrar, Datos)"):
         assert limpia.index(llamada) < i_respaldo, llamada
     assert "LimpiaEnlace" in limpia and "LimpiaRutaInvalida" in limpia
-    # Tanda 17 (INS-02, decisión de Cristian): la carpeta de datos es
+    # Tanda 17 (INS-02, decisión de Cristian Cubides): la carpeta de datos es
     # X:\Especifika\Autoclave\datos (antes %ProgramData%\Especifika\Autoclave)
     assert "'\\Especifika\\Autoclave\\datos'" in _funcion("RutaDatosValida")
     assert "FILE_ATTRIBUTE_REPARSE_POINT" in _funcion("EsEnlace")
@@ -174,7 +174,7 @@ def test_saf06_sin_versionnum_compara_displayversion_o_se_niega():
 
 
 def test_carpeta_de_respaldo_fuera_de_la_que_se_borra_y_con_fecha():
-    # Tanda 17 (INS-02, decisión de Cristian): los respaldos van a
+    # Tanda 17 (INS-02, decisión de Cristian Cubides): los respaldos van a
     # X:\Especifika\Autoclave_respaldos (misma unidad que datos\), no a {commonappdata}
     assert "ExtractFileDir(RaizAutoclave) + '\\Autoclave_respaldos'" in _funcion("RaizRespaldos")
     assert "'yyyymmdd-hhnnss'" in CODIGO

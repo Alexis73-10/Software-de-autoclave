@@ -1,7 +1,7 @@
 # Etapa 4 — Commit 3: T-8, login QML contra el backend
 
 **Fecha:** 2026-10-08 · **Rama:** `dev` (sobre `cae6365`) · **Plan:** `docs/mis_plans/plan_t8_login_qml.md` v5.1, §3, §4 y §5 (commit 3)
-**Suite:** 2119 pruebas en verde (`python -m pytest -q tests`, 3 min 22 s). **Sin commit:** falta la verificación visual de Cristian contra el simulador.
+**Suite:** 2119 pruebas en verde (`python -m pytest -q tests`, 3 min 22 s). **Sin commit:** falta la verificación visual de Cristian Cubides contra el simulador.
 
 ## Qué se hizo
 
@@ -29,7 +29,7 @@
 - **Ajustadas:** `test_nuevo_usuario_puente.py`, `test_nuevo_usuario_qml.py`, `test_opciones_qml.py`, `test_permisos_opciones.py`, `test_session_manager.py`.
 - **Humo con HTTP real** contra el simulador en uvicorn: credenciales inválidas, cambio obligatorio, cambio de clave, `/usuarios`, logout que invalida el token (401 después) y bloqueo 5:00.
 
-## Verificación visual (pendiente, Cristian)
+## Verificación visual (pendiente, Cristian Cubides)
 
 ```powershell
 python -m autoclave.simulador

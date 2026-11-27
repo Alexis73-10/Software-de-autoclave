@@ -212,7 +212,7 @@ def test_segunda_barrera_de_mod_12_se_conserva():
 
 def test_tolerancia_di_vencida_sin_cambio_hasta_decision():
     """Se justificaba con el watchdog del firmware V3 (retirado); el valor no
-    cambia hasta que Cristian lo revise con Modbus (anomalía de la tanda 20)."""
+    cambia hasta que Cristian Cubides lo revise con Modbus (anomalía de la tanda 20)."""
     from autoclave.state_machine.states import ciclo
     assert ciclo._TOLERANCIA_DI_VENCIDA_SEG == 4.0
 

@@ -37,7 +37,7 @@ Antes del código, la prueba nueva fallaba (ImportError de `normalizar_codigo`).
 1. Se conserva el recorte a 12 caracteres (`[:12]`) que ya existía, ahora aplicado después de normalizar. Así un código con guiones (14 caracteres) se compara entero.
 2. El campo del código en `Instalacion.qml` tiene `maximo: 12`; con guiones el operador no puede teclear el código completo en el asistente. No se amplió (el generador muestra el código sin guiones y la pantalla es compartida); la normalización de guiones sirve para otros caminos de entrada.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 Ninguna (no se toca lógica de estado seguro, ciclo ni puertas).
 

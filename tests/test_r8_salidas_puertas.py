@@ -54,7 +54,7 @@ def test_vacio_bomba_y_buzzer_con_fabrica():
     s = SetOutput(io, estado=MagicMock())
     s.vacio_camara_on()
     s.buzer_on()
-    # tanda 19 (decisión 4 de Cristian, MOD-05): buzzer en DO 25
+    # tanda 19 (decisión 4 de Cristian Cubides, MOD-05): buzzer en DO 25
     assert _canales(io) == [(17, True), (8, True), (25, True)]
 
 
@@ -80,7 +80,7 @@ def test_fuente_de_vapor_bloqueada_sigue_a_la_funcion():
 
 @pytest.mark.req("MOD-05")
 def test_apagado_individual_cubre_los_canales_reasignados(monkeypatch):
-    # tanda 19 (decisión 4 de Cristian, MOD-05): DO 25 es del buzzer (vapor a
+    # tanda 19 (decisión 4 de Cristian Cubides, MOD-05): DO 25 es del buzzer (vapor a
     # DO 26) y el apagado individual cubre DO 1-32 (_CANALES_APAGADO_BASE)
     from autoclave.devices.io import set_io
     _reasignar(vapor_camara=26)
@@ -104,7 +104,7 @@ def test_apagado_individual_cubre_los_canales_reasignados(monkeypatch):
 
 
 def test_puertas_toman_el_canal_de_la_asignacion():
-    # tanda 19 (decisión 4 de Cristian, MOD-05): DO 25 es del buzzer; DO 26-29
+    # tanda 19 (decisión 4 de Cristian Cubides, MOD-05): DO 25 es del buzzer; DO 26-29
     _reasignar(abrir_puerta_1=26, cerrar_puerta_1=27, bloqueo_puerta_2=28, desbloqueo_puerta_2=29)
     perfil = MagicMock(door_type=DoorType.ADVANCED, door_count=2)
     p1, p2 = build_doors_cfg(perfil)

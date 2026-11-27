@@ -58,7 +58,7 @@ Log: `docs/informes/tanda8/suites/u8.log`.
 
 - `docs/mis_plans/inventario_cadenas_i18n.md` conserva la fila de `_email_dialog.py`. Es un inventario fechado y no se reescribe. Quien lo actualice debe descontar esas 19 cadenas.
 
-## 6. PREGUNTAS PARA CRISTIAN
+## 6. PREGUNTAS PARA CRISTIAN CUBIDES
 
 Ninguna nueva. Las de C2 quedaron resueltas por D8-3.24: rojo con las rechazadas, y el paso de confirmación se mantiene.
 

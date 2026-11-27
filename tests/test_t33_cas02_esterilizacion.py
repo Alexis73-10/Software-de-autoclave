@@ -451,7 +451,7 @@ def _simular(monkeypatch, p_chaqueta, paso):
 
 def test_planta_paso_abierto_completa(monkeypatch):
     """Cámara y chaqueta casi un solo volumen (válvula de asiento sin
-    restricción, dato de Cristian): COMPLETA sin aislamientos ni CIC-04."""
+    restricción, dato de Cristian Cubides): COMPLETA sin aislamientos ni CIC-04."""
     r = _simular(monkeypatch, 213.0, 0.1)
     assert r.resultado == "COMPLETADO", (r.resultado, r.motivo, r.alarma)
     assert r.aislamientos == 0

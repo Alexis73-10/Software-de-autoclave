@@ -3,7 +3,7 @@
 Fecha: 28-oct-2026. Rama `dev`, base 26aa4033 (1.0.0-alpha.9), árbol limpio al empezar. Clase C.
 Plan: `docs/mis_plans/planeacion_estado_seguro_silencioso.md`.
 
-**Sin commit**: los cambios quedan sin confirmar para la revisión visual de Cristian.
+**Sin commit**: los cambios quedan sin confirmar para la revisión visual de Cristian Cubides.
 **No se compiló la entrega.** Comando, desde `dev` limpio y después de confirmar los cambios:
 `python tools/entrega/compilar_entrega.py`
 
@@ -80,7 +80,7 @@ Inventario resultante: **silencio** solo por `sin_presion_camara` y `sin_temp_ca
 
 | Commit / sitio | Contenido | Pruebas | Riesgo | Revisión | Estado |
 |---|---|---|---|---|---|
-| acb33873 | Reasignación de E/S en FALLA y con el estado seguro actuando (`server_reasignacion.py`), «urgente, sin pruebas» | 3be8252d + `tests/test_ess07_reasignacion_reinicio.py` (nuevas) | HAZ-IO-05 (nuevo) | Esta sesión (§4) | H1 y SAF-01 (ALTOS) y SAF-03 mitigados con 409 por decisión de Cristian (29-oct, §4.3); quedan residuales en §4.3 |
+| acb33873 | Reasignación de E/S en FALLA y con el estado seguro actuando (`server_reasignacion.py`), «urgente, sin pruebas» | 3be8252d + `tests/test_ess07_reasignacion_reinicio.py` (nuevas) | HAZ-IO-05 (nuevo) | Esta sesión (§4) | H1 y SAF-01 (ALTOS) y SAF-03 mitigados con 409 por decisión de Cristian Cubides (29-oct, §4.3); quedan residuales en §4.3 |
 | 3be8252d | Ajuste de `test_r8_reasignacion_api.py` | sí | — | Esta sesión | Cerrado |
 | 26aa4033 | Versión 1.0.0-alpha.9 (compilada con los dos anteriores) | — | — | — | La alpha.9 lleva H1 y SAF-01 sin mitigar |
 | e8d57124, ecb0a198, f3ae8c5f | Versión alpha.8 y documentos de la tanda 21 | — | — | — | Sin cambios de código |
@@ -96,8 +96,8 @@ Dos pasadas: el análisis de §6.2 de acb33873 (subagente, con pruebas en `tests
 
 | ID | Sev. | Hallazgo | Opción más segura y reversible |
 |---|---|---|---|
-| **H1 / SAF-02** | **ALTO** | El reinicio que sigue a la reasignación pierde el sellado de líquidos (D8-2.10) y la contrapresión de modos 4/5: el estado seguro de arranque corre en `solo_lenta` sin sellar y ventea por la lenta con la carga caliente (`control_loop.py:448-449`, `protocolo_fallo.py:221-222` y `:599-607`). Documentado con 4 `xfail(strict)`. | **DECISIÓN PARA CRISTIAN.** Una línea en `_motivo_bloqueo`: 409 con el estado seguro activo y (`sellado`, o carga líquida con la cámara sobre atm + brecha o sobre `temp_max_apertura`). Conserva el caso urgente (sólido o cámara fría con el sensor dañado). |
-| **SAF-01** | **ALTO** | Tras reasignar `pres_camara` o el Principal, la lectura del puerto nuevo **sin verificar** (SEN-09) decide `camara_segura`, el fin del estado seguro, `no_abrir` y el interlock de puertas. Un puerto mal cableado que lea ~atm con la cámara presurizada termina el protocolo y habilita la puerta (`camara_segura.py:90`, `context.py:370-389`). SEN-09 solo bloquea el inicio y las salidas de energía. Antes la reasignación exigía la cámara segura. | **DECISIÓN PARA CRISTIAN.** 409 al reasignar `pres_camara` o el Principal con la cámara no segura (lo más reversible), o que `camara_segura` y el interlock fallen cerrados mientras esas AI estén sin verificar. |
+| **H1 / SAF-02** | **ALTO** | El reinicio que sigue a la reasignación pierde el sellado de líquidos (D8-2.10) y la contrapresión de modos 4/5: el estado seguro de arranque corre en `solo_lenta` sin sellar y ventea por la lenta con la carga caliente (`control_loop.py:448-449`, `protocolo_fallo.py:221-222` y `:599-607`). Documentado con 4 `xfail(strict)`. | **DECISIÓN PARA CRISTIAN CUBIDES.** Una línea en `_motivo_bloqueo`: 409 con el estado seguro activo y (`sellado`, o carga líquida con la cámara sobre atm + brecha o sobre `temp_max_apertura`). Conserva el caso urgente (sólido o cámara fría con el sensor dañado). |
+| **SAF-01** | **ALTO** | Tras reasignar `pres_camara` o el Principal, la lectura del puerto nuevo **sin verificar** (SEN-09) decide `camara_segura`, el fin del estado seguro, `no_abrir` y el interlock de puertas. Un puerto mal cableado que lea ~atm con la cámara presurizada termina el protocolo y habilita la puerta (`camara_segura.py:90`, `context.py:370-389`). SEN-09 solo bloquea el inicio y las salidas de energía. Antes la reasignación exigía la cámara segura. | **DECISIÓN PARA CRISTIAN CUBIDES.** 409 al reasignar `pres_camara` o el Principal con la cámara no segura (lo más reversible), o que `camara_segura` y el interlock fallen cerrados mientras esas AI estén sin verificar. |
 | SAF-03 | MEDIO | No se rechaza la reasignación con la confirmación pendiente tras un paro real: el proceso nuevo arranca el estado seguro sin confirmación (D9-1.2 eludido) (`server_reasignacion.py:194-207`, `control_loop.py:451`). | 409 con `estado_seguro.requiere_confirmacion` o `PARO_EMERGENCIA`. |
 | H2 | MEDIO | Con la presión sin lectura, la lenta que venteaba se cierra en el reinicio y el arranque sin presión no la reabre (HAZ-S9-02). | Cubierto por la regla del 409 de SAF-01. |
 | Obs. | MEDIO | El reinicio saca al equipo de FALLA sin reconocimiento (arranca en PREPARACION). SEN-09 sí sobrevive. | Por confirmar. |
@@ -105,7 +105,7 @@ Dos pasadas: el análisis de §6.2 de acb33873 (subagente, con pruebas en `tests
 | Ventana | — | Sin vigilancia estimada en 4–10 s (hasta ~45 s si el módulo reescribe su configuración de seguridad), **no medida**; todas las salidas apagadas; ninguna puerta abre por API (proceso viejo: estado seguro activo; nuevo: 503 y `camara_segura` sin datos vigentes). ALL_OFF deja `bloqueo/desbloqueo_puerta_N` en reposo (empaque conservado) pero apaga `cerrar_on`: confirmar en banco. | Medir en banco. |
 | SEN-09 | — | Sigue exigida antes de iniciar un ciclo (`context.py:316-345`). | — |
 
-Riesgo: **HAZ-IO-05** en `registro_riesgos.md` (H1, SAF-01, SAF-03, H2). HAZ-IO-01 sigue diciendo «solo en PREPARACION/PREPARADO»: actualizar cuando Cristian decida.
+Riesgo: **HAZ-IO-05** en `registro_riesgos.md` (H1, SAF-01, SAF-03, H2). HAZ-IO-01 sigue diciendo «solo en PREPARACION/PREPARADO»: actualizar cuando Cristian Cubides decida.
 Textos obsoletos corregidos (SAF-10, solo texto): mensaje 409 `estado` y docstring de `server_reasignacion.py`; `reasignacion.motivo_estado` es/en ya no dice «resuelva primero la falla».
 
 ### 4.2 Diff de ESS (alcance A) — corregidos en esta sesión
@@ -117,14 +117,14 @@ Textos obsoletos corregidos (SAF-10, solo texto): mensaje 409 `estado` y docstri
 | SAF-06 | BAJO | Bastaba cualquier SEN-02/SEN-03 activa. | SEN-03 con el nombre del Principal como origen, o SEN-02 que lo nombre. |
 | SAF-07 | BAJO | Sin SEN-02/SEN-03 activa (p. ej. tras P-2) se quitaba CIC-10 y no quedaba ningún aviso. | CIC-10 se conserva si no hay SEN-02/SEN-03 ACTIVA **del Principal** (SEN-03 con su nombre como origen o SEN-02 que lo nombre; misma regla que `/status`). Ajustado tras la suite completa: antes valía la de cualquier sonda (lo detectó `test_saf06_alarma_de_otra_sonda_no_silencia`). |
 | SAF-08 | BAJO | `bloqueo_no_sensor` daba False con el protocolo terminado entre lecturas. | True si no está activo (falla cerrada). |
-| SAF-09 | BAJO | `bloqueado_motivo` sin el texto de presión también cuando no hay silencio. | **No aplicado**: la spec (ESS-02) pide quitarlo siempre. Queda para Cristian. |
+| SAF-09 | BAJO | `bloqueado_motivo` sin el texto de presión también cuando no hay silencio. | **No aplicado**: la spec (ESS-02) pide quitarlo siempre. Queda para Cristian Cubides. |
 | FC-10 | — | Los títulos más largos envuelven (WordWrap, sin recorte) en la bandeja, la campana y el detalle; no bajan la letra porque envuelven. Ticket, PDF e historial no revisados con los títulos nuevos. | Revisar en la verificación visual. |
 
 Sin hallazgo: las funciones nuevas no las usa ningún interlock, válvula, bloqueo de inicio ni `no_abrir`; sin datos vigentes, trama AI vencida, paro, confirmación pendiente, sin conexión o tarjeta sin datos no hay silencio; CIC-10 se conserva para el sellado y el tiempo límite también con la presión o el Principal perdidos.
 
-### 4.3 Decisión de Cristian (29-oct): 409 acotados — IMPLEMENTADOS
+### 4.3 Decisión de Cristian Cubides (29-oct): 409 acotados — IMPLEMENTADOS
 
-Cristian confirmó los 409 para H1 y SAF-01 (y SAF-03, incluido en la propuesta). En `server_reasignacion._motivo_bloqueo(diferencias)`:
+Cristian Cubides confirmó los 409 para H1 y SAF-01 (y SAF-03, incluido en la propuesta). En `server_reasignacion._motivo_bloqueo(diferencias)`:
 
 | Regla | Código (`motivo`) | Dónde |
 |---|---|---|
@@ -141,7 +141,7 @@ Revisión de seguridad de este diff (un revisor Clase C adicional, incluido en l
 | R-SAF-01 | ALTO | `temp_ref` (estado) vs `temp_referencia` (asignación): una Referencia usada como Principal se movía sin comprobar. | **Corregido**: comparación canónica (`aio.canonico`). Prueba `test_saf01_referencia_como_principal_*`. |
 | R-SAF-02 | MEDIO | Sin programas, no se consideraba `temp_camara` (el fixture devolvía `[None]`). | **Corregido** (`lista or [None]`; el fixture devuelve `[]`). |
 | R-SAF-03 | MEDIO | Las diferencias se calculaban contra lo guardado, no contra lo que usa el proceso (respaldo restaurado sin aplicar, archivo dañado). | **Corregido**: se suman las diferencias con `aio.en_memoria()`. Pruebas `test_saf01_asignacion_guardada_*` y `test_saf01_restaurar_fabrica_*`. **Fuera de alcance, abierto:** «Reiniciar software» (`rutas/apagado.py:229-239`) aplica una asignación pendiente sin esta comprobación. |
-| R-SAF-04 | MEDIO | La excepción del caso urgente suponía que la presión atmosférica prueba la carga fría, y viceversa. | **Endurecido**: hace falta otra sonda fría al mover el Principal y ninguna sonda caliente. **Residual (pregunta para Cristian):** una cámara fría presurizada con aire (contrapresión fuera del estado seguro, prueba de aire) con el sensor de presión dañado permite mover la presión. |
+| R-SAF-04 | MEDIO | La excepción del caso urgente suponía que la presión atmosférica prueba la carga fría, y viceversa. | **Endurecido**: hace falta otra sonda fría al mover el Principal y ninguna sonda caliente. **Residual (pregunta para Cristian Cubides):** una cámara fría presurizada con aire (contrapresión fuera del estado seguro, prueba de aire) con el sensor de presión dañado permite mover la presión. |
 | R-SAF-05 | BAJO | Tras un 409 `estado_no_permitido`, la pantalla muestra el texto genérico (`err_estado`); el motivo concreto solo se ve en el aviso de no editable al recargar. | No aplicado. |
 
 Preguntas del revisor: (1) con `_recuperacion_pendiente` líquida aún no entregada (sin la primera AI) el estado seguro no está activo y la reasignación pasa; el proceso nuevo repite la misma recuperación (no parece empeorar). (2) Mover las DI de puerta cerrada o de paro con la cámara no segura no está cubierto por ESS-07.

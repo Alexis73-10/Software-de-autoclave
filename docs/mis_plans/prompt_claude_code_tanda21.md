@@ -4,7 +4,7 @@ Lo envía `powershell -ExecutionPolicy Bypass -File tools\tandas\lanzar_prompt.p
 
 ---
 
-Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español (código, comentarios, commits, informe). Código Clase C (NTC-IEC 62304): velocidad sin sacrificar seguridad.
+Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español (código, comentarios, commits, informe). Código Clase C (NTC-IEC 62304): velocidad sin sacrificar seguridad.
 
 ## Reglas
 
@@ -56,7 +56,7 @@ Corrige lo que encuentre y anótalo.
 
 **Suite.** `pytest tests -n auto` verde.
 
-**K entrega (se compila sola, decisión de Cristian 28-oct).**
+**K entrega (se compila sola, decisión de Cristian Cubides 28-oct).**
 1. Une `tanda-21` a `dev` (merge sin fast-forward) y ejecuta `python tools/entrega/compilar_entrega.py --con-generador` desde `dev`.
 2. Si la entrega se niega solo por archivos sin seguimiento que esta tanda no creó (p. ej. `.claude/`, `Claude outputs/`, `_suites_t11/`, `docs/informes/*/CERRADO.txt` viejos):
    - agrégalos uno por uno a `.git/info/exclude` (local, no versionado y reversible) y reintenta;

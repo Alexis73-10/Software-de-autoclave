@@ -1,6 +1,6 @@
 # Instrucción maestra para Claude Code — Tanda 14-oct-2026 (noche del 14 al 17)
 
-Objetivo: dejar el software listo para la instalación del 19-oct-2026 en el equipo de pruebas (autoclave de laboratorio, 2 puertas abatibles manuales, generador interno, sondas Cámara 1, Cámara 2, Referencia y drenaje) con al menos un ciclo ejecutable y seguro, y avanzar en lo necesario para la entrega como demo. Cristian NO estará presente: nadie responderá preguntas durante la tanda.
+Objetivo: dejar el software listo para la instalación del 19-oct-2026 en el equipo de pruebas (autoclave de laboratorio, 2 puertas abatibles manuales, generador interno, sondas Cámara 1, Cámara 2, Referencia y drenaje) con al menos un ciclo ejecutable y seguro, y avanzar en lo necesario para la entrega como demo. Cristian Cubides NO estará presente: nadie responderá preguntas durante la tanda.
 
 ## 0. Reglas generales (obligatorias)
 
@@ -13,11 +13,11 @@ Objetivo: dejar el software listo para la instalación del 19-oct-2026 en el equ
 7. Revisores: al terminar cada etapa de seguridad (Parte A, sensores, E2, E3, E4, E5, modo sin BD, Líquidos) ejecuta los agentes `safety-reviewer` y `timing-auditor` del proyecto. Corrige los hallazgos Alto y Crítico antes del commit; si no puedes, deja la etapa BLOQUEADA y documenta.
 8. Tiempos con `time.monotonic()`. Ningún id de alarma existente se renombra. Ninguna acción sobre hardware; no compiles ni cargues firmware.
 9. Todo texto nuevo de UI va en `src/autoclave/i18n/es.json` y `en.json` y se lee con `i18n.t` / `I18n.t`. Las traducciones al inglés nuevas se anotan en `docs/mis_plans/revision_traducciones.md` como "sin revisar".
-10. Estado y continuidad: después de CADA etapa actualiza `docs/informes/tanda/estado.md` (etapa actual, hecho, pendiente, bloqueadas, commit hash) y escribe `docs/informes/tanda/<id>_<nombre>.md` con: archivos modificados, conteos de pruebas antes/después, hallazgos de los revisores y cómo se resolvieron, DECISIONES SIN CONFIRMAR, PENDIENTES y comprobaciones manuales que debe hacer Cristian. Al final escribe `docs/informes/informe_tanda_2026-10-14.md` (índice).
+10. Estado y continuidad: después de CADA etapa actualiza `docs/informes/tanda/estado.md` (etapa actual, hecho, pendiente, bloqueadas, commit hash) y escribe `docs/informes/tanda/<id>_<nombre>.md` con: archivos modificados, conteos de pruebas antes/después, hallazgos de los revisores y cómo se resolvieron, DECISIONES SIN CONFIRMAR, PENDIENTES y comprobaciones manuales que debe hacer Cristian Cubides. Al final escribe `docs/informes/informe_tanda_2026-10-14.md` (índice).
 11. Si una decisión de este documento contradice un borrador de spec en `docs/mis_plans/` (planeacion_endurecimiento_backend_parametros rev 3, planeacion_sensores_ciclo rev 2, planeacion_opciones_parametros_ciclo rev 3.1, planeacion_fin_de_ciclo_y_puertas §17), PREVALECE ESTE DOCUMENTO. Al terminar cada etapa deja una nota "Adenda 2026-10-14" al inicio del borrador afectado indicando qué cambió (sin reescribirlo).
 12. Prioridad si el tiempo no alcanza: se completan las etapas en el orden dado; lo último cae primero. Cada etapa terminada debe quedar commiteada.
 
-## 1. Decisiones aprobadas por Cristian (14-oct) — fuente de verdad
+## 1. Decisiones aprobadas por Cristian Cubides (14-oct) — fuente de verdad
 
 ### 1.1 Modelo de sensores de temperatura (reemplaza S-1, S-8 y la sección 17 de fin de ciclo)
 - Roles por programa (JSON del programa): `principal` (exactamente 1), `referencia` (0 a 2), `no_en_uso` (el resto). Cualquier sensor (`temp_camara`, `temp_2_camara`, `temp_ref`) puede tener cualquier rol. Los nombres visibles son SOLO ubicación física: "Cámara 1", "Cámara 2", "Referencia" (`temp_ref` está abajo de la cámara, lejos de la carga: es el punto más frío). En equipos de laboratorio las dos de cámara son sondas flexibles que se colocan en un líquido o soporte; en equipos normales es PT100 fija.

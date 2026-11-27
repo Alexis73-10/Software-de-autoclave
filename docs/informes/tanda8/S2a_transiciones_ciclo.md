@@ -74,7 +74,7 @@ Tras las correcciones de la segunda vuelta: 557 passed / 2 skipped (S2a, F0, Con
 9. Textos del motivo de CIC-10 (parámetro `motivo`) en español, como los existentes (no están en el catálogo i18n).
 10. TMG-10: si el tramo sin datos se detecta ya fuera de las fases que acumulan F0, no se descuenta (la fase ya se dio por cumplida con ese F0).
 
-## 7. PREGUNTAS PARA CRISTIAN
+## 7. PREGUNTAS PARA CRISTIAN CUBIDES
 1. **D8-2.10, contrapresión:** ¿durante la espera sellada se repone aire comprimido hasta `presion_camara_enfriamiento` (solo depende de `pres_camara`) y se sigue con el agua de chaqueta? Hoy todo cerrado: la presión cae al enfriarse el gas. En banco (F-15) anotar cuánto baja.
 2. **D8-2.10, drenaje:** ¿confirmas que el drenaje solo no basta para ventear? (su agua lo mantiene bajo 70 °C con la carga caliente).
 3. **D8-2.10, otras fases:** perder el Principal con líquido caliente en la pre-espera de DESCOMPRESION o en ESTERILIZACION sigue venteando por la lenta (P-2). ¿Se extiende el sellado?

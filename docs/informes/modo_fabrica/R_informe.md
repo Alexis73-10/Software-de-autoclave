@@ -1,6 +1,6 @@
 # Modo fábrica y liberación del equipo: informe final
 
-Fecha: 22-nov-2026. Rama `modo-fabrica` (desde `dev` f4a9aa9f). **Unida a `dev` el 23-nov-2026 por orden de Cristian; la entrega no está compilada.** Plan: `docs/mis_plans/planeacion_modo_fabrica.md` (v2). Cristian ordenó ejecutarlo sin supervisión y sin responder antes las preguntas abiertas: todo lo que se decidió sin él está marcado `DECISIÓN SIN CONFIRMAR` y se consolida al final.
+Fecha: 22-nov-2026. Rama `modo-fabrica` (desde `dev` f4a9aa9f). **Unida a `dev` el 23-nov-2026 por orden de Cristian Cubides; la entrega no está compilada.** Plan: `docs/mis_plans/planeacion_modo_fabrica.md` (v2). Cristian Cubides ordenó ejecutarlo sin supervisión y sin responder antes las preguntas abiertas: todo lo que se decidió sin él está marcado `DECISIÓN SIN CONFIRMAR` y se consolida al final.
 
 ## Resumen
 
@@ -50,7 +50,7 @@ En ENTREGADO, todas las funciones de fábrica responden 409 para todos los roles
 
 ## Decisiones cerradas por delegación (23-nov-2026)
 
-Cristian delegó las cinco decisiones urgentes («dejaré las 5 decisiones a tu criterio»). Se cierran así, sin cambio de código:
+Cristian Cubides delegó las cinco decisiones urgentes («dejaré las 5 decisiones a tu criterio»). Se cierran así, sin cambio de código:
 
 1. **PA-06, contraseñas tras el cierre: rige D-11.** Las cuentas semilla salen con la contraseña inicial y el cambio obligatorio en el primer ingreso (SIS-07). Fijarlas en el cierre haría que fábrica conociera las contraseñas del hospital, y el primer ingreso ya obliga a cambiarlas. Residual en HAZ-FAB-07: entre la entrega y el primer ingreso, la contraseña semilla es conocida. La instalación en sitio debe incluir el primer ingreso y el cambio.
 2. **SAF-01/S-1, sin sello HMAC de la marca.** La única clave disponible en el equipo (K_t) es común y legible, así que un sello solo frenaría la edición casual. Esa edición ya la frena la validación de la marca contra la base (formato, hash, fecha, estado y bitácora). Residual aceptado en HAZ-FAB-01.
@@ -60,7 +60,7 @@ Cristian delegó las cinco decisiones urgentes («dejaré las 5 decisiones a tu 
 
 Siguen abiertas, sin urgencia: la pregunta 5 (aviso cuando «defecto» cae al neutro) y las demás `DECISIÓN SIN CONFIRMAR` de la lista siguiente.
 
-## `DECISIÓN SIN CONFIRMAR`: lista consolidada para Cristian
+## `DECISIÓN SIN CONFIRMAR`: lista consolidada para Cristian Cubides
 
 ### Prioridad 1: afectan la seguridad o modifican algo aprobado (D-xx)
 
@@ -70,7 +70,7 @@ Siguen abiertas, sin urgencia: la pregunta 5 (aviso cuando «defecto» cae al ne
 | SAF-01 / S-1 | Sin sello HMAC de la marca de cierre: la protección es la validación contra la base. | La carpeta `datos` es escribible por Usuarios (HAZ-FAB-01). Con K_t común, un sello solo frenaría la edición casual. |
 | SAF-04 / pregunta 1 | Un código v1 ya no cuenta como primera instalación; solo v2 `INS`/`INSA`. ¿Se emiten v1 para reinstalaciones? | Cambia DF-02 tal como se había escrito. Depende de la práctica del generador. |
 | Pregunta 2 | ¿El desinstalador borra `datos\autoclave.db`? | Si se pierden la base, el perfil y `datos`, un `INS` vigente deja el equipo en FÁBRICA en campo (residual de HAZ-FAB-01). |
-| E4-D1 | PDF del paquete con un generador propio sin Qt, distinto del PDF del correo. Alternativa: un rol `--rol pdf-lote` con Qt offscreen. | Es el registro de liberación (ISO 13485). Su formato debe aprobarlo Cristian. |
+| E4-D1 | PDF del paquete con un generador propio sin Qt, distinto del PDF del correo. Alternativa: un rol `--rol pdf-lote` con Qt offscreen. | Es el registro de liberación (ISO 13485). Su formato debe aprobarlo Cristian Cubides. |
 | Pregunta 5 | ¿La pantalla debe avisar cuando «defecto» cae al neutro? Hoy solo lo indica el campo `origen` de la respuesta y de la auditoría. | Sensor sin corregir sin aviso visible (HAZ-FAB-05). |
 | E1-D1 | Franja en el borde inferior (no arriba, por solape con el reloj); revisada solo en arranque, Preciclo y Ciclo en curso. | D-13 / §5.4 piden validarla en todas las pantallas (HAZ-FAB-03, banco FAB-B11). |
 | PA-04 | El ciclo con carga real en FÁBRICA no se bloquea. | Registros clínicos que luego borraría el cierre (HAZ-FAB-03). |

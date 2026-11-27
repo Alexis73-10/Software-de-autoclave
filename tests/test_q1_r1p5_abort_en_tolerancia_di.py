@@ -1,4 +1,4 @@
-"""Q1 / R1-P5 (tanda 7, decisión 1.3 de Cristian): durante la tolerancia por
+"""Q1 / R1-P5 (tanda 7, decisión 1.3 de Cristian Cubides): durante la tolerancia por
 DI vencida, /cycle/abort ACEPTA la cancelación. La marca se procesa al volver
 los datos (CANCELADO) o al vencer la tolerancia (FALLO_CONEXION, y P-7 limpia
 la marca), y la respuesta lo dice."""

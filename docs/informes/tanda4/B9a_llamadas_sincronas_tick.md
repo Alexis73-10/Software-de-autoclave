@@ -11,7 +11,7 @@
 | `marcar_en_curso` | ~1.7 ms | ~2.3 ms | ~3.9 ms |
 
 El tick nominal es de 0.5 s (`interval=0.5`): el costo es <1 % del tick y ocurre una vez por ciclo. Riesgo residual: en un disco lento o con antivirus el fsync podría tardar decenas de ms; sigue muy por debajo del tick. **Comprobación manual sugerida en el equipo de pruebas:** ejecutar `tools/medir_contador_ciclos.py 100 <carpeta data del equipo>` y confirmar que el máximo es < 100 ms.
-Sin revisión de `timing-auditor` (no ejecutado por orden de Cristian, 20-oct).
+Sin revisión de `timing-auditor` (no ejecutado por orden de Cristian Cubides, 20-oct).
 
 ## Revisión `timing-auditor` (20-oct, posterior)
 - TMG-01 (Alta) y TMG-02 (Media) corregidos: ver `R_revision_agentes.md` (reintentos de `os.replace`, número provisional si el contador no se puede escribir, espera máxima de 50 ms por la base en el tick).

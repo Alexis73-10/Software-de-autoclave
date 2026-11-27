@@ -5,8 +5,8 @@ Rama `tanda27` desde `dev` c3b4e1dc. Etiqueta local de respaldo: `respaldo-pre-d
 ## Parte A (resumen; ver `A_informe.md`)
 - A1 unidades sincronizadas entre pantallas (`iniciar_sondeo` en `app.py`); A2 sin standby con modo prueba; A3 deslizador INICIAR oculto con modo prueba; A4 puertas y bomba de vacío como interruptor sin tope + enclavamiento abrir/cerrar + vigilancia por tick del atrapamiento + HAZ-IO-07.
 - A4 pasó por revisor: 1.ª pasada **rechazada** (atrapamiento solo evaluado al recibir la orden), corregida y **aceptada** en la 2.ª.
-- A7 (instrucción añadida por Cristian al prompt durante la ejecución): códigos y mensajes de incoherencia por regla en Parámetros del equipo (`incoherente_empaque`, `incoherente_limites`), con rango válido efectivo calculado por el backend; sin cambiar reglas ni márgenes. Revisor: aceptar. Pruebas: `tests/test_t27_a7_incoherencia_parametros.py`.
-- **A5 y A6 aparecen mencionadas en el prompt (encabezado `A1..A7` y «junto con A6») pero no están definidas en el texto: no se implementaron. Pregunta para Cristian.**
+- A7 (instrucción añadida por Cristian Cubides al prompt durante la ejecución): códigos y mensajes de incoherencia por regla en Parámetros del equipo (`incoherente_empaque`, `incoherente_limites`), con rango válido efectivo calculado por el backend; sin cambiar reglas ni márgenes. Revisor: aceptar. Pruebas: `tests/test_t27_a7_incoherencia_parametros.py`.
+- **A5 y A6 aparecen mencionadas en el prompt (encabezado `A1..A7` y «junto con A6») pero no están definidas en el texto: no se implementaron. Pregunta para Cristian Cubides.**
 
 ## Depuración: qué se retiró (por categoría)
 | Categoría | Retirado | Archivos / líneas |
@@ -47,7 +47,7 @@ Sin cambios de dependencias ni del lock; nota fechada en `docs/riesgos/lista_sou
 ## Revisiones y ajustes
 Revisor de seguridad: A4 (rechazo → corrección → aceptar), diff de directorios de control y `rutas/respaldo.py` (rechazo por una prueba que llamaba a una ruta retirada → corregido; solo comentarios y código muerto), A7 (aceptar). Ver `AJUSTES.md`.
 
-## Hallazgos y preguntas para Cristian
+## Hallazgos y preguntas para Cristian Cubides
 - **AJ27-A4-01 (Media):** con la pantalla abierta el keepalive de 30 s y el rearme de inactividad impiden que venza el respaldo de 90 s: motor de puerta o bomba pueden quedar encendidos sin tope. Opciones: tope de tiempo para el movimiento de puerta, o que la inactividad no se rearme con puerta/bomba en ON.
 - AJ27-A7-01..05 (bajas): ver informe de A7 en `A_informe.md`; además Baja-1 (`_rango_efectivo` con valores de más de 2 decimales pegados a un borde, el guardado vuelve a validar) y Baja-2 (un `NaN` en `global_params.json` podría dar 500 en lugar de 422), sin corregir.
 - DECISIÓN SIN CONFIRMAR: enclavamiento abrir/cerrar; terminar la inversión D-ES-16 con una orden propia de abrir; reglas de A3 (falla cerrada, cierre de la confirmación «sin registro»); reglas añadidas en A7 (`empaque_*`, `sin_referencia`).

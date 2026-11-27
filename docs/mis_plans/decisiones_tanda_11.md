@@ -1,6 +1,6 @@
 # Decisiones — Tanda 11 (ajustes del equipo de pruebas, 23-oct)
 
-Fuente de verdad de la tanda 11. Respuestas de Cristian del 23-oct (16:50). Lo marcado "SUPUESTO" lo dedujo el asistente de las respuestas y está pendiente de que Cristian lo corrija.
+Fuente de verdad de la tanda 11. Respuestas de Cristian Cubides del 23-oct (16:50). Lo marcado "SUPUESTO" lo dedujo el asistente de las respuestas y está pendiente de que Cristian Cubides lo corrija.
 
 ## D11-1. Reinicio del software al cambiar la impresora
 1. Al **habilitar o deshabilitar** la impresora en Parámetros del equipo: diálogo de confirmación ("Se reiniciará el software para aplicar el cambio"). Con "Cancelar", no se guarda nada.
@@ -44,7 +44,7 @@ Fuente de verdad de la tanda 11. Respuestas de Cristian del 23-oct (16:50). Lo m
 2. **Solo esas 2 cuentas** quedan protegidas: no se pueden desactivar, borrar, cambiar de rol ni renombrar (usuario y nombre). Se identifican con una marca persistente en la BD (p. ej. columna `cuenta_sistema`), no por el texto del usuario. Sí se puede cambiar o restablecer su contraseña.
 3. La UI no ofrece esas acciones para esas cuentas (controles ocultos o deshabilitados) y el backend las rechaza igual (409, con auditoría del intento).
 4. El inicio de sesión **no distingue mayúsculas** para ningún usuario (SUPUESTO: aplica a todos, para que nadie quede bloqueado por escribir "admin"). Consecuencia: al crear un usuario se rechaza un nombre que solo difiera en mayúsculas de uno existente. La regla del "último ingeniero activo" se conserva.
-5. Migración al arrancar sobre la BD existente: `admin`→`Admin` e `ingeniero`→`Ingeniero` (solo las filas semilla, `creado_por='semilla'`), con la marca de cuenta del sistema, conservando contraseña, `debe_cambiar_clave` y sesiones. Los registros históricos (auditoría, ciclos) no se reescriben; se agrega una fila de auditoría `usuario_renombrado` por cuenta. La migración es idempotente. Si ya existiera otro usuario que choque sin distinguir mayúsculas, no se renombra: se registra en el log y queda como PREGUNTA PARA CRISTIAN.
+5. Migración al arrancar sobre la BD existente: `admin`→`Admin` e `ingeniero`→`Ingeniero` (solo las filas semilla, `creado_por='semilla'`), con la marca de cuenta del sistema, conservando contraseña, `debe_cambiar_clave` y sesiones. Los registros históricos (auditoría, ciclos) no se reescriben; se agrega una fila de auditoría `usuario_renombrado` por cuenta. La migración es idempotente. Si ya existiera otro usuario que choque sin distinguir mayúsculas, no se renombra: se registra en el log y queda como PREGUNTA PARA CRISTIAN CUBIDES.
 6. Las BD nuevas nacen con `Admin`/`Ingeniero` y la marca. Las contraseñas iniciales no cambian.
 
 ## D11-7. Entradas mostradas: solo sensores en uso y selector por fila
@@ -57,5 +57,5 @@ Contexto: los 4 programas no tienen `sensores` en su JSON, así que usan la asig
    - Se guarda con el botón de guardar existente (sigue el límite de 1 a 3, sin repetir, con auditoría).
    - Mismas reglas táctiles que el resto de Opciones (64 px). Textos en es/en.
 3. **Cambio de rol a "No en uso"** de un sensor que el programa está mostrando: se quita de `entradas_mostradas` de ese programa en la misma operación, con auditoría. Si la lista queda vacía, se pone la entrada del Principal.
-4. **Programa sin selección propia** (o con un JSON viejo que traiga un sensor No en uso): al presentarlo se filtran los No en uso. La omisión pasa a ser [AI del Principal, primera Referencia si la hay, `pres_camara`], hasta 3. Es la propuesta del asistente y Cristian puede corregirla.
+4. **Programa sin selección propia** (o con un JSON viejo que traiga un sensor No en uso): al presentarlo se filtran los No en uso. La omisión pasa a ser [AI del Principal, primera Referencia si la hay, `pres_camara`], hasta 3. Es la propuesta del asistente y Cristian Cubides puede corregirla.
 5. Los programas de fábrica siguen sin poder editarse (`editable=false`), pero también se les aplica el filtro de presentación.

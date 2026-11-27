@@ -262,7 +262,7 @@ _SCRIPT = textwrap.dedent(r'''
         return JSON.stringify(malos.slice(0, 40))
     }
 
-    // Desbordes de texto (pedido de Cristian, 9-nov): la tinta de cada Text
+    // Desbordes de texto (pedido de Cristian Cubides, 9-nov): la tinta de cada Text
     // visible (contentWidth x contentHeight según su alineación) contra su
     // propia caja (tinta_ancho / tinta_alto) y contra el cuadro que lo
     // contiene, el Rectangle visible más cercano entre sus ancestros

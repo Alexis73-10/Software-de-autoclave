@@ -1,6 +1,6 @@
 # core/runtime/unidades.py
 #
-# U1 (tanda 5; decisión 6 de Cristian, 20-oct): unidades de PRESENTACIÓN y de
+# U1 (tanda 5; decisión 6 de Cristian Cubides, 20-oct): unidades de PRESENTACIÓN y de
 # entrada de datos. Control, alarmas, umbrales, BD, calibración, JSON de ciclos
 # y API siguen en °C y kPa ABSOLUTOS. Este módulo solo convierte lo que se
 # muestra o se teclea; ningún módulo de control, puertas ni alarmas lo importa

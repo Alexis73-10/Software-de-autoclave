@@ -1,7 +1,7 @@
 # Planeación: presión añadida como margen de trabajo sobre saturación (PAM)
 
 Fecha: 9-nov-2026. Base: rama `dev` (incluye tanda 33, cascada CAS, y tanda 34). Equipo de referencia: SN260001 (modo chaqueta).
-Estado: criterio aprobado por Cristian el 9-nov (puntos 1 y 2 de la propuesta). Valores marcados `DECISIÓN SIN CONFIRMAR` quedan a confirmar en banco.
+Estado: criterio aprobado por Cristian Cubides el 9-nov (puntos 1 y 2 de la propuesta). Valores marcados `DECISIÓN SIN CONFIRMAR` quedan a confirmar en banco.
 
 ## 1. Problema
 
@@ -17,7 +17,7 @@ Estado: criterio aprobado por Cristian el 9-nov (puntos 1 y 2 de la propuesta). 
 - Con carga líquida, después del empuje la fase obliga a bajar a `Psat(t_obj) + 2` antes de ESTABLE (`bajando_a_psat`, `p_max_entrada`). Esto descarta la presión que hizo falta para que la Principal llegara a t_obj.
 - ESTERILIZACION fija `P_sp = Psat(T_est + brecha_segura_temperatura + 0,3)` sin relación con la presión de trabajo real. La cámara llega desde CALENTAMIENTO por debajo de la banda, y en modo chaqueta la cascada pasa a nivel «baja» (consigna 350 kPa) o, en la alpha.24, la exención M2-REC-01 da vapor sin límite de chaqueta. Resultado: pulso largo, aislamiento y luego una cámara sin reserva.
 
-1.3. Criterio de Cristian (9-nov): la presión añadida es el margen por encima de Psat que tolera un desfase presión/temperatura por error de sensores o calibración antes de considerar gases no condensables. La presión puede trabajar hasta `Psat + presion_add`; no es una presión que deba alcanzarse.
+1.3. Criterio de Cristian Cubides (9-nov): la presión añadida es el margen por encima de Psat que tolera un desfase presión/temperatura por error de sensores o calibración antes de considerar gases no condensables. La presión puede trabajar hasta `Psat + presion_add`; no es una presión que deba alcanzarse.
 
 ## 2. Alcance
 
@@ -66,7 +66,7 @@ Fuera de alcance: fallas de temperatura y de presión de ESTERILIZACION (incluid
 ### PAM-06 Regla de coherencia brecha segura / brecha de error
 
 - `brecha_segura_presion < brecha_error_presion` pasa a regla de coherencia al guardar y al cargar (código nuevo en `catalogo_parametros`, texto es/en). Sin ella, RECUPERACION por presión dispara después de la falla.
-- El programa Líquidos de SN260001 tiene hoy 3,0 y 2,0 (cambio intencional de Cristian). Recomendación: rechazar al guardar y, al cargar, avisar SIS-06 sin migrar (el operador corrige). Pendiente de confirmación de Cristian (PAM-P1).
+- El programa Líquidos de SN260001 tiene hoy 3,0 y 2,0 (cambio intencional de Cristian Cubides). Recomendación: rechazar al guardar y, al cargar, avisar SIS-06 sin migrar (el operador corrige). Pendiente de confirmación de Cristian Cubides (PAM-P1).
 
 ### 3.7 Ejemplo: Líquidos en SN260001 (121 °C, presion_add 11, extra de líquidos 20, histéresis 3)
 
@@ -104,7 +104,7 @@ Fuera de alcance: fallas de temperatura y de presión de ESTERILIZACION (incluid
 
 6.6. Trazabilidad: REQ nuevos uno por PAM-01..06; banco: bloque PAM en la hoja de pruebas.
 
-## 7. Pendiente de Cristian
+## 7. Pendiente de Cristian Cubides
 
 - PAM-P1: tratamiento de un programa que incumple PAM-06 al cargar (recomendado: aviso SIS-06 sin migrar).
 - PAM-P2: verificación contra patrón de la Principal, `temp_2_camara` y el transmisor de cámara (PAM-H1).

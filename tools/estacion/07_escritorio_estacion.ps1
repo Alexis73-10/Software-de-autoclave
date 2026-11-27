@@ -60,7 +60,7 @@
        the desktop" (NoDesktop) como alternativa por usuario; DECISION SIN
        CONFIRMAR. Surte efecto en el siguiente inicio de sesion (o al
        reiniciar el Explorador).
-  4. Gestos tactiles de 3 y 4 dedos desactivados (pedido de Cristian, 20-nov:
+  4. Gestos tactiles de 3 y 4 dedos desactivados (pedido de Cristian Cubides, 20-nov:
      deslizar con 3 dedos abria la vista de tareas sobre la aplicacion):
      - HKCU\Control Panel\Desktop: TouchGestureSetting = 0 (REG_DWORD; 1 los
        activa), el que escribe Configuracion > Bluetooth y dispositivos >

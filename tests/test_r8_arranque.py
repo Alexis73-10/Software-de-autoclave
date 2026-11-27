@@ -4,7 +4,7 @@
 # (persistencia tras reiniciar), bloquea si el archivo está dañado y, tras una
 # reasignación, verifica que cada función responde en su puerto nuevo.
 #
-# Tanda 19 (decisión 4 de Cristian, MOD-05): el buzzer ocupa DO 25. Las pruebas
+# Tanda 19 (decisión 4 de Cristian Cubides, MOD-05): el buzzer ocupa DO 25. Las pruebas
 # que usaban DO 25 como puerto libre para vapor_camara usan ahora DO 26 (map_do
 # 25); la intención de cada prueba no cambia.
 

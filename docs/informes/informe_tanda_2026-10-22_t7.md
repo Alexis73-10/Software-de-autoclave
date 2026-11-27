@@ -45,7 +45,7 @@ Decisiones sin confirmar de todas las etapas: cada informe, y las de la sesión 
 | El texto final del asistente dice "Reinicie el software" | No hace falta: pulsar Continuar |
 | La prueba de humo de la B no recorrió los 8 pasos del asistente (pantalla de la oficina de 1536×864) | Verificar en sitio; cubierto por las pruebas QML de M1 |
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 **Seguridad / ciclo (no afectan la instalación de hoy):**
 - **SEN-01 (Alto, preexistente en `dev`):** un transductor de presión de cámara sin señal da 0,0 kPa (el convertidor recorta) y el ciclo y el protocolo de fallo lo toman como lectura válida: ESTERILIZACION pasa a RECUPERACION con vapor continuo y luego FALLO por presión baja, y el protocolo lo trata como vacío (abre el aire atmosférico, no la lenta). ¿Se trata `pres == 0` (o bajo un piso físico) como sensor ausente? ¿El transductor es 4-20 mA? (SP-7)
 - R1-P4: ¿el paso a `solo_lenta` por pérdida del Principal debe habilitar también `permite_salir_de_falla` cuando la causa original del fallo fue otra? (SAF-01/SEN-02/TMG-07; el debounce de 3 lecturas ya se agregó)

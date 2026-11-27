@@ -4,7 +4,7 @@ Lo envía `tools/tandas/lanzar_tanda.ps1 -Tanda 8` (`claude -p`, sin supervisió
 
 ---
 
-Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todos los informes van en español.
+Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todos los informes van en español.
 
 1. Lee COMPLETOS:
    - `docs/mis_plans/instruccion_claude_code_tanda_8.md` (instrucción);
@@ -22,7 +22,7 @@ Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Crist
    - compilar con PyInstaller está autorizado;
    - no toques hardware ni puertos COM reales, no cargues firmware, no ejecutes `.ps1` y no instales software del sistema;
    - ante ambigüedad, lo más seguro y reversible, como "DECISIÓN SIN CONFIRMAR";
-   - en transiciones de ciclo, lo no definido es "PREGUNTA PARA CRISTIAN".
+   - en transiciones de ciclo, lo no definido es "PREGUNTA PARA CRISTIAN CUBIDES".
 5. Al terminar, `estado.md` lleva la fila `| Z | Hecha | ... |`, y la primera línea del índice dice si se instala la compilación C.
 
 Empieza ahora por A0 (o reanuda).

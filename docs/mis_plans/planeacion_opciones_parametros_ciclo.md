@@ -2,11 +2,11 @@
 
 > **Adenda 2026-10-14 (tanda, T12):** Fases 2 a 4 implementadas de forma PROVISIONAL (sin diseño final) dentro de la zona de contenido de OPCIONES (`Pantallas/OpcionesParametrosCiclo.qml`, `controllers/parametros_ciclo_controller.py`), no como pantallas apiladas: vista de programa (selector, secciones con "No se ejecuta", fila de sensores), vista de sección (asterisco por defecto, descompresión solo con el modo activo) con ventana de ajuste (actual, por defecto, mínimo, máximo, teclado numérico; interruptor/opciones para booleanos y enumerados) y vista de sensores (roles de §1.1 de la tanda, sin advertencia de sonda fría). Backend: `GET /programas`, `GET /programas/{n}/seccion/{s}`; edición por `PATCH /cycle/parameter` con `valor_anterior_esperado`; roles por `PUT /cycle/sensor-roles`. Permisos y estados según §1.6 de la tanda (técnico fuera de CICLO, ingeniero siempre). Etiquetas de parámetros: provisionales (la clave legible) hasta tener el catálogo de etiquetas. La última modificación muestra el login, no el nombre (audit_log no guarda el nombre). Fase 5 NO.
 
-Estado: BORRADOR, revisión 3.1 (sin acceso provisional a PySide; navegación en cajón lateral con botón hamburguesa; nombres de sección en una sola línea). Para revisión de Cristian. No hay código escrito ni se debe escribir hasta que este documento sea aprobado. La Fase 1 (marco) no depende de las otras especificaciones y puede iniciarse en cuanto se apruebe este documento.
+Estado: BORRADOR, revisión 3.1 (sin acceso provisional a PySide; navegación en cajón lateral con botón hamburguesa; nombres de sección en una sola línea). Para revisión de Cristian Cubides. No hay código escrito ni se debe escribir hasta que este documento sea aprobado. La Fase 1 (marco) no depende de las otras especificaciones y puede iniciarse en cuanto se apruebe este documento.
 Ubicación prevista: `docs\mis_plans\planeacion_opciones_parametros_ciclo.md`
 Depende de: `planeacion_endurecimiento_backend_parametros.md` (rev. 4) y `planeacion_sensores_ciclo.md` (rev. 3), ambas pendientes de aprobación.
 Referencias visuales: `opciones_cajon_comparativo.png`, `opciones_flujo_comparativo.png`, `opciones_ajuste_comparativo.png` y `opciones_sensor_comparativo.png`. La imagen `opciones_parametros_ciclo_referencia.png` quedó OBSOLETA (mostraba la navegación lateral permanente). Los datos que muestran son ILUSTRATIVOS.
-Fuente de los hechos: los tres informes de Claude Code (2026-10-02, rama `dev`) y las respuestas de Cristian. Las referencias `archivo:línea` provienen de esos informes y deben verificarse al implementar.
+Fuente de los hechos: los tres informes de Claude Code (2026-10-02, rama `dev`) y las respuestas de Cristian Cubides. Las referencias `archivo:línea` provienen de esos informes y deben verificarse al implementar.
 Norma de referencia: IEC 62304 Clase C, ISO 14971.
 
 ---
@@ -114,7 +114,7 @@ Estados: sin sesión (OPCIONES no se abre), con ciclo en curso (solo lectura), r
 - Pantalla completa, estilo Nuevo Usuario: chevron, nombre de la fase como título y, debajo, la ruta en gris ("Parámetros del ciclo · 03 Botellones vacíos").
 - Una fila por parámetro: etiqueta, valor actual en negrita, unidad en gris y chevron. Asterisco azul junto a la etiqueta si el valor difiere del valor por defecto (U-11). Pie con la leyenda "* Valor distinto del valor por defecto" y la nota de auditoría.
 - Etiquetas, unidades, decimales y paso salen del catálogo de parámetros en código (especificación 1, RB-05.1), no de los JSON, que no traen etiqueta, paso ni valor por defecto.
-- Parámetros huérfanos (sin lector en el código) no se muestran. Fases con muchos parámetros se agrupan con subtítulos y desplazamiento; la agrupación la propone Claude Code a partir del catálogo y la aprueba Cristian. Para Descompresión se muestra primero el selector de modo y a continuación solo los parámetros del modo activo (pregunta Q-3).
+- Parámetros huérfanos (sin lector en el código) no se muestran. Fases con muchos parámetros se agrupan con subtítulos y desplazamiento; la agrupación la propone Claude Code a partir del catálogo y la aprueba Cristian Cubides. Para Descompresión se muestra primero el selector de modo y a continuación solo los parámetros del modo activo (pregunta Q-3).
 - En solo lectura: filas visibles, sin chevron de edición, con un aviso fijo "Edición bloqueada: ciclo en curso".
 
 ### 5.3 Pantalla 3: ventana flotante de ajuste
@@ -191,7 +191,7 @@ Las rutas y los campos son propuestas de esta especificación; Claude Code verif
 - Fase 4: roles de sensor. Puerta de entrada: especificación 2 implementada, al menos RS-01, RS-02, RS-03, RS-05 y RS-06, y resueltos C-4 (nombres y posiciones) y C-6 (familias).
 - Fase 5: retiro de las vistas PySide equivalentes (`params_ciclo.py`, `secado.py`) y de sus rutas, tras verificar las fases 3 y 4.
 
-Cada fase termina con aprobación explícita de Cristian tras revisión visual, como en el plan del Menú Principal.
+Cada fase termina con aprobación explícita de Cristian Cubides tras revisión visual, como en el plan del Menú Principal.
 
 ---
 
@@ -233,7 +233,7 @@ Cada fase termina con aprobación explícita de Cristian tras revisión visual, 
 
 ## Anexo B. Límites del catálogo: propuesta de mínimos (pendiente de aprobación)
 
-Criterio: esta propuesta solo EXCLUYE EL 0 (especificación 1, D-5) con el menor valor físicamente plausible, y toma como cota inferior y superior de presión los límites del modelo de equipo (1 a 400 kPa absolutos, `config/models/solids.yaml`). No toca los máximos ni los mínimos que el JSON ya fija por encima de 0. Los valores marcados con (P) requieren una decisión de proceso de Cristian porque el mínimo plausible depende del proceso y no del código.
+Criterio: esta propuesta solo EXCLUYE EL 0 (especificación 1, D-5) con el menor valor físicamente plausible, y toma como cota inferior y superior de presión los límites del modelo de equipo (1 a 400 kPa absolutos, `config/models/solids.yaml`). No toca los máximos ni los mínimos que el JSON ya fija por encima de 0. Los valores marcados con (P) requieren una decisión de proceso de Cristian Cubides porque el mínimo plausible depende del proceso y no del código.
 
 ### B.1 Parámetros con `or <constante>` cuyo mínimo JSON hoy es 0 (A.1 de la especificación 1)
 
@@ -249,8 +249,8 @@ Criterio: esta propuesta solo EXCLUYE EL 0 (especificación 1, D-5) con el menor
 
 - `descompresion.modo_3.presion_cambio`: de 1 a 400 kPa.
 - `descompresion.modo_{4,5}.presion_camara_enfriamiento`: de 1 a 400 kPa.
-- `descompresion.modo_{4,5}.temperatura_enfriamiento`: 1 °C como mínimo técnico (P): con un valor por debajo de la temperatura ambiente el enfriamiento no termina; Cristian decide si el mínimo debe ser mayor.
-- `finalizacion.temp_max_apertura`: 1 °C como mínimo técnico (P): con un valor demasiado bajo la puerta no se abre sola; Cristian decide el mínimo útil.
+- `descompresion.modo_{4,5}.temperatura_enfriamiento`: 1 °C como mínimo técnico (P): con un valor por debajo de la temperatura ambiente el enfriamiento no termina; Cristian Cubides decide si el mínimo debe ser mayor.
+- `finalizacion.temp_max_apertura`: 1 °C como mínimo técnico (P): con un valor demasiado bajo la puerta no se abre sola; Cristian Cubides decide el mínimo útil.
 - `descompresion.modo`: EXCLUIDO, el 0 es válido (descompresión por gravedad).
 
 ### B.3 Parámetros con mínimo JSON ya mayor que 0 (sin cambio)
@@ -259,4 +259,4 @@ Criterio: esta propuesta solo EXCLUYE EL 0 (especificación 1, D-5) con el menor
 
 ### B.4 Máximos y validaciones cruzadas (revisión aparte)
 
-Los máximos actuales son muy amplios (por ejemplo `tiempo_esterilizacion` hasta 9999 min; presiones hasta 1000 kPa con un equipo de 400 kPa; temperaturas hasta 150 °C con límites de modelo de 0 a 200 °C). Claude Code debe entregar el listado de parámetros cuyo máximo excede el límite del modelo para que Cristian los revise. Las validaciones cruzadas (por ejemplo, presión baja menor que presión alta en un pulso de vacío) no existen hoy en el código; si se quieren, requieren una especificación propia.
+Los máximos actuales son muy amplios (por ejemplo `tiempo_esterilizacion` hasta 9999 min; presiones hasta 1000 kPa con un equipo de 400 kPa; temperaturas hasta 150 °C con límites de modelo de 0 a 200 °C). Claude Code debe entregar el listado de parámetros cuyo máximo excede el límite del modelo para que Cristian Cubides los revise. Las validaciones cruzadas (por ejemplo, presión baja menor que presión alta en un pulso de vacío) no existen hoy en el código; si se quieren, requieren una especificación propia.

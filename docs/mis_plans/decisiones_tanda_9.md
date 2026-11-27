@@ -1,6 +1,6 @@
 # Decisiones para la tanda 9 (aprobadas, 22-oct-2026 23:30)
 
-Fuente: hallazgos de Cristian tras instalar la compilación B en el equipo de pruebas **sin sensores conectados** (22-oct), evaluados contra la rama `tanda-8`. La tanda 8 NO se instala; la tanda 9 parte de `tanda-8` unida a `dev`. Las respuestas de Cristian (23:26) están al final (§Q) y ya están incorporadas en cada punto.
+Fuente: hallazgos de Cristian Cubides tras instalar la compilación B en el equipo de pruebas **sin sensores conectados** (22-oct), evaluados contra la rama `tanda-8`. La tanda 8 NO se instala; la tanda 9 parte de `tanda-8` unida a `dev`. Las respuestas de Cristian Cubides (23:26) están al final (§Q) y ya están incorporadas en cada punto.
 
 Ya resueltos en `tanda-8`, solo se verifican en banco (agregar a la hoja de banco): H4 presión ausente muestra "—" (S1, D8-1.1); H13 motivo del modo no válido con líquido (D8-5.7/5.8); H16 E/S solo con los canales del perfil (D8-3.17).
 
@@ -45,11 +45,11 @@ Se retiran: `rechazo_401/403/409` (y todo `rechazo_*` de `_rechazar`), `suspensi
 En B, al instalar por primera vez solo se ofrecía hasta el modo 4; después, en configuración, sí dejaba el 5. En `tanda-8` el asistente no tiene selector de modo y la lista de Parámetros del ciclo ofrece 0–5 (con líquido 4, 5, 0). Sin cambio de código: caso nuevo en la hoja de banco (instalación limpia → Parámetros del ciclo → modo 5 en los 4 programas). Si se reproduce, Code toma captura y lo investiga.
 
 ## D9-9. Buzzer y paro: salidas que se encienden un instante (H-nuevo 12) ★
-Evidencia de banco (Cristian): con el paro de emergencia activo, cada vez que el buzzer reinicia su patrón se encienden un instante **las salidas que estaban activas en el momento en que se pulsó el paro**. Es decir, algo conserva el estado de salidas previo al paro y lo vuelve a escribir. Hipótesis a descartar en orden:
+Evidencia de banco (Cristian Cubides): con el paro de emergencia activo, cada vez que el buzzer reinicia su patrón se encienden un instante **las salidas que estaban activas en el momento en que se pulsó el paro**. Es decir, algo conserva el estado de salidas previo al paro y lo vuelve a escribir. Hipótesis a descartar en orden:
 1. **Firmware:** el registro sombra (`estadoOut1/estadoOut2`) conserva los bits previos al paro; el `SET DO` del buzzer hace `write16(estadoOut)` con todos ellos hasta el siguiente ALL_OFF. Revisar si el ALL_OFF del paro llega y limpia la sombra, y si el firmware rechaza o acepta `SET` mientras tanto.
 2. **PC, comandado:** la corrección de discrepancia comandado/reportado (`serial_link.py`, reenvío de `SET DO`) o `_comandado` reenvían estados previos al paro.
 3. **PC, ALL_OFF espaciado:** con el paro, el ALL_OFF se repite a lo sumo cada 1 s (`_INTERVALO_ALL_OFF_PARO_SEG`, `set_io.py`) y el DO reportado ignora el buzzer (`_SALIDAS_IGNORADAS_PARO`), así que una salida reencendida no fuerza un ALL_OFF inmediato.
-Requisitos: al detectar el paro, ALL_OFF inmediato con ACK; con el paro activo ninguna salida distinta del buzzer puede encenderse ni un instante (en el PC y en el firmware); el buzzer conmuta solo su canal; fuera del paro, el buzzer no altera otras salidas. Si la causa es el firmware: Code modifica el `.ino` de `Hardware/Comunicacion_esclava_ESP32_V3`, sube la versión de firmware y deja a Cristian las instrucciones para compilar y cargar (Code NO carga firmware). Prueba: registro de todos los `SET`/`ALL_OFF` enviados durante el paro con la planta simulada, con salidas encendidas antes del paro y el patrón del buzzer reiniciándose; caso de banco con la lista de salidas a observar.
+Requisitos: al detectar el paro, ALL_OFF inmediato con ACK; con el paro activo ninguna salida distinta del buzzer puede encenderse ni un instante (en el PC y en el firmware); el buzzer conmuta solo su canal; fuera del paro, el buzzer no altera otras salidas. Si la causa es el firmware: Code modifica el `.ino` de `Hardware/Comunicacion_esclava_ESP32_V3`, sube la versión de firmware y deja a Cristian Cubides las instrucciones para compilar y cargar (Code NO carga firmware). Prueba: registro de todos los `SET`/`ALL_OFF` enviados durante el paro con la planta simulada, con salidas encendidas antes del paro y el patrón del buzzer reiniciándose; caso de banco con la lista de salidas a observar.
 
 ## D9-10. Manejo de ciclos en Opciones avanzadas (H-nuevo 13)
 Las funciones ya existen desde la tanda 5 (O1) dentro de Parámetros del ciclo (`/programas/{n}/habilitado`, `/duplicar`, `DELETE`; técnico e ingeniero). Se mueven a una sección "Manejo de ciclos" de Opciones avanzadas: crear, duplicar, habilitar/deshabilitar y borrar los personalizados (nunca los de fábrica). "Crear" = duplicar un programa existente con un nombre nuevo (no hay creación desde cero). Roles: la sección Manejo de ciclos es para técnico e ingeniero; la reasignación de E/S sigue solo para el ingeniero. Fuera de ciclo, con bitácora (crear, borrar, habilitar/deshabilitar). Se retiran los botones de Parámetros del ciclo para no duplicar la función.
@@ -59,11 +59,11 @@ Opción del Setup de Inno Setup, marcada por defecto, que ejecuta al final los s
 - una página del asistente pide usuario y contraseña para el inicio automático;
 - el desinstalador ejecuta los scripts de reversión;
 - el Setup da permisos de escritura a `C:\ProgramData\Especifika\Autoclave` (resuelve la cuenta de operador sin privilegios).
-Decisiones (Cristian, 23:26):
+Decisiones (Cristian Cubides, 23:26):
 - inicio automático con la cuenta con la que se instala (no se crea cuenta "operador");
 - Windows Update solo avisando y diferido (lo que hacen los scripts hoy), no desactivado;
 - arranque sin logo (`bcdedit`, script 02) como casilla aparte, DESMARCADA por defecto;
-- se valida primero en un PC de prueba: Code arma el Setup pero NO lo ejecuta ni corre ningún `.ps1`; deja a Cristian una lista de verificación para el PC de prueba (instalar, reiniciar, comprobar inicio automático, desinstalar y comprobar la reversión).
+- se valida primero en un PC de prueba: Code arma el Setup pero NO lo ejecuta ni corre ningún `.ps1`; deja a Cristian Cubides una lista de verificación para el PC de prueba (instalar, reiniciar, comprobar inicio automático, desinstalar y comprobar la reversión).
 
 ## D9-13. Pendientes de la tanda 8 (revisión del 22-oct 23:56)
 Fuente: `docs/informes/informe_tanda_2026-10-23_t8.md` y `tanda8/DECISIONES_PARA_REVISAR.md`. La compilación C NO se instala: el equipo pasa de B a D.
@@ -72,11 +72,11 @@ Fuente: `docs/informes/informe_tanda_2026-10-23_t8.md` y `tanda8/DECISIONES_PARA
 - **D9-13.3 (V8a, Medios abiertos) ★:** TMG-01 (aplicar al ciclo en curso solo después de registrar la bitácora), SAF-01 (las filas de bitácora del cambio y del arrastre en una sola transacción: método por lote en `db_manager.py`) y SAF-02 (doble falla bitácora + JSON). Con revisores.
 - **D9-13.4 (V8b) Ticket y motivos de fallo en inglés:** con la interfaz en inglés, el ticket, la reimpresión y los motivos de fallo de las fases salen en el idioma vigente (catálogo es/en; claves + parámetros, D-25). Ticket de 32 columnas: se permiten abreviaturas solo en el ticket (D8-5.4 no aplica al ticket) — DECISIÓN SIN CONFIRMAR.
 - **D9-13.5 (V8b) Capturas:** regenerar el banco de capturas con el código final de la tanda 9, en es y en, incluida la pantalla de reasignación y las pantallas nuevas (Cámara segura, Manejo de ciclos). Prioridad baja: después de todo lo funcional.
-- **No entran (necesitan respuesta o datos de Cristian):** D-38 (cuentas ADC de banco), válvula de seguridad mecánica tarada (el equipo tiene válvulas de alivio mecánicas en chaqueta y cámara; falta la presión de tara), preguntas de S1, S2a, S2b, R8 (incluida SAF-04: estado seguro con la asignación de E/S dañada), V8a, E1 y E2, y la limpieza de worktrees con `--force`. Quedan en el índice de la tanda 9 como PREGUNTAS arrastradas.
+- **No entran (necesitan respuesta o datos de Cristian Cubides):** D-38 (cuentas ADC de banco), válvula de seguridad mecánica tarada (el equipo tiene válvulas de alivio mecánicas en chaqueta y cámara; falta la presión de tara), preguntas de S1, S2a, S2b, R8 (incluida SAF-04: estado seguro con la asignación de E/S dañada), V8a, E1 y E2, y la limpieza de worktrees con `--force`. Quedan en el índice de la tanda 9 como PREGUNTAS arrastradas.
 
 ## D9-12. Diferido (al final, solo si sobra tiempo): H9 "Recordar usuario" y "¿Olvidó su contraseña?".
 
-## Q. Respuestas de Cristian (22-oct 23:26)
+## Q. Respuestas de Cristian Cubides (22-oct 23:26)
 - Q1 (D9-1.6): de acuerdo con la recomendación.
 - Q2 (D9-10): de acuerdo: crear = duplicar; Manejo de ciclos para técnico e ingeniero.
 - Q3 (D9-9): con el paro de emergencia, se encienden un instante las salidas que estaban activas cuando se activó el paro.

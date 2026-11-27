@@ -2,7 +2,7 @@ Tanda 15: reorganización sin cambio funcional — suite 7834 passed (base 7816)
 
 # Índice de la tanda 15 (24-25 oct 2026)
 
-- Rama `tanda-15` con push; **no se unió a `dev`** (D10): la revisa y la une Cristian.
+- Rama `tanda-15` con push; **no se unió a `dev`** (D10): la revisa y la une Cristian Cubides.
 - Informe completo: `docs/informes/tanda15/R15_reorganizacion.md`.
 - Estado por etapa: `docs/informes/tanda15/estado.md`.
 - Línea base y evidencias: `docs/informes/tanda15/base/` (suite, rutas, OpenAPI, roles, compilación), `org07/`, `u/`, `k/` (listados, humo y log de ISCC), `suites/`.
@@ -14,7 +14,7 @@ Lo que cambió (sin cambiar comportamiento):
 - `tests/helpers/`, `tests/banco/`, `tests/README.md`, marcador `req`; tests nuevos `test_arquitectura_capas.py` y `test_t15_rutas_equivalentes.py`.
 - `docs/README.md`, `docs/arquitectura/`, `docs/referencia/`, `docs/diseno/`; los `.log` de informes ya no se versionan.
 
-Para Cristian:
+Para Cristian Cubides:
 - **Antes de compilar una entrega, partir de 08d53da o posterior** (ver el incidente de `calibration.yaml` en R15).
 - Decidir si se borran las ramas remotas `tanda-2` a `tanda-13` y los worktrees de `.claude/worktrees/`.
 - Borrar a mano los archivos sin seguimiento listados en R15 (entre ellos `src/autoclave/config/calibration.yaml.bak`, que creó esta tanda).

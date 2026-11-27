@@ -37,7 +37,7 @@ def _config(tmp_path, io_ports=None):
 
 def test_fabrica_del_codigo_coincide_con_estado():
     f = aio.fabrica_codigo()
-    # tanda 19 (decisión 4 de Cristian, MOD-05): buzzer en DO 25
+    # tanda 19 (decisión 4 de Cristian Cubides, MOD-05): buzzer en DO 25
     assert f["DO"]["vapor_camara"] == 4 and f["DO"]["buzer_alarma"] == 25
     assert f["DI"]["paro_emergencia"] == 11
     assert f["AI"]["temp_camara"] == 1 and f["AI"]["temp_referencia"] == 3
@@ -106,7 +106,7 @@ def test_funcion_desconocida():
 def test_aplicar_en_memoria_cambia_los_mapas_en_el_mismo_objeto():
     mapa_do = EstadoAutoclave.map_do
     asignacion = aio.combinar(aio.fabrica_codigo(),
-                              # tanda 19 (decisión 4 de Cristian, MOD-05): DO 25 es
+                              # tanda 19 (decisión 4 de Cristian Cubides, MOD-05): DO 25 es
                               # del buzzer; vapor y aire van a DO 26 y 27
                               # T20-03 / MOD-05: DI 16 (antes 30; con los módulos
                               # M31-U solo hay DI 01-16)
@@ -155,7 +155,7 @@ def test_archivo_ausente_es_fabrica(tmp_path):
 
 def test_archivo_guarda_solo_los_cambios_y_persiste(tmp_path):
     ruta = tmp_path / "data" / "asignacion_io.json"
-    # tanda 19 (decisión 4 de Cristian, MOD-05): DO 25 es del buzzer; DO 26 libre
+    # tanda 19 (decisión 4 de Cristian Cubides, MOD-05): DO 25 es del buzzer; DO 26 libre
     aio.ArchivoAsignacion(ruta).guardar({"vapor_camara": 26}, "ing", ["vapor_camara"])
     datos = json.loads(ruta.read_text(encoding="utf-8"))
     assert datos["cambios"] == {"vapor_camara": 26} and datos["modificado_por"] == "ing"

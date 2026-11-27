@@ -17,7 +17,7 @@ Pila de navegación de `Main.qml` (StackView): `Reposo` en el fondo; encima, la 
 | Nuevo usuario (`NuevoUsuario.qml`, barra propia) | "<" arriba; Salir y casa abajo | "<": vuelve a Usuarios. Salir: **cierra la sesión** (`puente.salir()`) y va al login→principal. Casa: principal. |
 | Instalación (`InstalacionVentana.qml`/`Instalacion.qml`) | Botones Atrás/Siguiente del asistente | Atrás: paso anterior del asistente. Ventana aparte, sin barra de navegación ni sesión. |
 
-El icono "Salir" (`salir_sesion.svg`, puerta con flecha a la izquierda) es el que Cristian llama "Atrás": hoy cierra la sesión en OPCIONES, Cambio de clave y Nuevo usuario.
+El icono "Salir" (`salir_sesion.svg`, puerta con flecha a la izquierda) es el que Cristian Cubides llama "Atrás": hoy cierra la sesión en OPCIONES, Cambio de clave y Nuevo usuario.
 
 ## 2. Tabla objetivo (después de U2)
 

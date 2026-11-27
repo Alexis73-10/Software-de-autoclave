@@ -1,6 +1,6 @@
 # lanzar_prompt.ps1 - Ejecuta un prompt de Claude Code sin supervision. Si se agota el limite de uso,
 # lee del mensaje la hora en que se restablece, espera hasta esa hora y relanza solo.
-# Lo ejecuta CRISTIAN (no Claude Code), desde la raiz del repo, en UNA sola ventana:
+# Lo ejecuta CRISTIAN CUBIDES (no Claude Code), desde la raiz del repo, en UNA sola ventana:
 #   powershell -ExecutionPolicy Bypass -File tools\tandas\lanzar_prompt.ps1 -Nombre versionado
 # Convenciones (las fija la instruccion de cada trabajo):
 #   prompt : docs\mis_plans\prompt_claude_code_<Nombre>.md

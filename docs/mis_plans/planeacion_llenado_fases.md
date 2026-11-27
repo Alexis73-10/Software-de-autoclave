@@ -1,11 +1,11 @@
 # Planeación: llenado tipo líquido en la barra de fases (pantalla de ciclo en curso)
 
-Estado: ETAPA 1 (lectura y planeación). Sin código. Sin decisiones de Cristian todavía (ver «Decisiones», vacía).
+Estado: ETAPA 1 (lectura y planeación). Sin código. Sin decisiones de Cristian Cubides todavía (ver «Decisiones», vacía).
 Fecha: 31-oct-2026. Prefijo de hallazgos: LLF-NN. Prefijo de preguntas: P-NN.
 
 ## 0. Nota de rama
 
-La rama actual es `automatizacion-instalacion`, que tiene muchos cambios sin confirmar ajenos a esta tanda (perfil, secretos, ticket, PDF, QML de instalación...). **La rama de trabajo de esta tanda debe salir de `dev`** (p. ej. `llenado-fases`), no de la rama actual. Ninguno de los archivos de esta tanda debe arrastrar cambios de `automatizacion-instalacion`. Antes de crear la rama hay que confirmar que `dev` está limpio y al día. Al terminar, se une a `dev` (etapa K) como las tandas anteriores, solo cuando Cristian confirme visualmente el resultado.
+La rama actual es `automatizacion-instalacion`, que tiene muchos cambios sin confirmar ajenos a esta tanda (perfil, secretos, ticket, PDF, QML de instalación...). **La rama de trabajo de esta tanda debe salir de `dev`** (p. ej. `llenado-fases`), no de la rama actual. Ninguno de los archivos de esta tanda debe arrastrar cambios de `automatizacion-instalacion`. Antes de crear la rama hay que confirmar que `dev` está limpio y al día. Al terminar, se une a `dev` (etapa K) como las tandas anteriores, solo cuando Cristian Cubides confirme visualmente el resultado.
 
 ## 1. Alcance y supuestos
 
@@ -238,7 +238,7 @@ Casos borde:
 | LLF-15 | BAJA | La fase de terminación sin `FALLO_<FASE>` sale de la última fila registrada (heurística). El color de terminación puede caer en la fase vecina; ya pasa hoy. | `progreso_ciclo.py:53-74` |
 | LLF-16 | BAJA | `armar_progreso` se llama de forma posicional desde el simulador. Los parámetros nuevos deben tener valor por defecto. | `simulador/servidor.py:186` |
 
-## 11. Preguntas para Cristian (con recomendación)
+## 11. Preguntas para Cristian Cubides (con recomendación)
 
 - **P-01. ¿Qué representa exactamente el nivel?** Recomendación: la fracción estimada de la fase activa respecto a su duración de referencia (último ciclo exitoso del mismo programa), y en esterilización el tiempo de exposición cumplido. No representa garantía de nada; tope de 0,90 hasta «completada».
 - **P-02. ¿Qué hacer sin referencia (primer ciclo del programa)?** Recomendación: nivel fijo bajo (0,25) con onda, sin subir, igual que el restante muestra «—». Alternativa: círculo vacío con onda mínima.
@@ -256,7 +256,7 @@ Casos borde:
 
 ## 12. Decisiones
 
-Ver `docs/mis_plans/planeacion_llenado_fases_decisiones.md` (respuestas de Cristian a P-01..P-12 y contrato A-1..A-3 cerrado por el arquitecto).
+Ver `docs/mis_plans/planeacion_llenado_fases_decisiones.md` (respuestas de Cristian Cubides a P-01..P-12 y contrato A-1..A-3 cerrado por el arquitecto).
 
 ## 13. Decisiones estructurales que requieren arquitecto
 
@@ -277,10 +277,10 @@ Ver `docs/mis_plans/planeacion_llenado_fases_decisiones.md` (respuestas de Crist
 | # | Paso | Rol | Conjunto | Depende de | Paralelo con | Terminado cuando |
 |---|---|---|---|---|---|---|
 | 0 | Rama `llenado-fases` desde `dev` limpio | implementador | — | — | — | `git branch --show-current` = `llenado-fases`, base = `dev`, árbol limpio. |
-| 1 | Cerrar A-1..A-3 y volcar respuestas de Cristian en «Decisiones» | arquitecto | (doc) | respuestas P-01..P-12 | — | Contrato escrito: campos, tipos, tope, valores por estado, firma, estructura QML. |
+| 1 | Cerrar A-1..A-3 y volcar respuestas de Cristian Cubides en «Decisiones» | arquitecto | (doc) | respuestas P-01..P-12 | — | Contrato escrito: campos, tipos, tope, valores por estado, firma, estructura QML. |
 | 2 | Fracción y referencia en el backend (+ total de exposición) | implementador | A | 1 | 3, 4a | `pytest tests/test_llf_fraccion_fases.py tests/test_progreso_ciclo.py tests/test_backend_ciclo_en_curso_endpoints.py tests/test_t12_c13_excursion_referencia.py` en verde; ningún no completado > tope. |
 | 3 | Normalización y `cicloDbId` en el puente | implementador | B | 1 (importa la constante del paso 2: acordar nombre en 1) | 2, 4a | `pytest tests/test_ciclo_en_curso_dominio.py tests/test_progreso_ciclo_bridge.py` en verde; valores malos descartados; tope aplicado. |
-| 4a | Mockup animado en el arnés (si P-12 = sí) | implementador | C | 1 | 2, 3 | Arnés con modo demostración: avance, cambio de fase, recálculo, salto y fallo; Cristian lo aprueba en el equipo. |
+| 4a | Mockup animado en el arnés (si P-12 = sí) | implementador | C | 1 | 2, 3 | Arnés con modo demostración: avance, cambio de fase, recálculo, salto y fallo; Cristian Cubides lo aprueba en el equipo. |
 | 4b | Barra de fases con líquido, onda, conector y chorro | implementador | C | 4a aprobado, 3 (propiedades del puente) | — | `pytest tests/test_llf_barra_fases_qml.py tests/test_t21_panel_fin_ciclo_qml.py tests/test_pantalla_ciclo_en_curso_qml.py` en verde, sin avisos QML. |
 | 5 | Suite completa y capturas a 1024 px y 1200×1920 | probador | — | 2, 3, 4b | — | `pytest tests` sin rojas nuevas respecto a `dev`; capturas de §8.2 guardadas en `docs/informes/llenado_fases/capturas/`. |
 | 6 | Revisión de seguridad y de la regla de no inducir a error | revisor | — | 5 | 7 | Informe sin hallazgos ALTOS abiertos; LLF-01 y LLF-03 cerrados; si se tocó `esterilizacion.py`, revisión explícita. |

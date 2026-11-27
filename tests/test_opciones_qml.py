@@ -221,7 +221,7 @@ _SCRIPT = textwrap.dedent(r"""
     r["login_de_nuevo"] = visible("Login")
 
     # Llegando por el Menú Principal (engranaje de preciclo), Inicio vuelve a
-    # preciclo y no al menú (decisión de Cristian, 2026-10-07)
+    # preciclo y no al menú (decisión de Cristian Cubides, 2026-10-07)
     if estado != "CICLO":
         QMetaObject.invokeMethod(buscar("Login")[0], "inicioPulsado")
         esperar()
@@ -304,7 +304,7 @@ def test_tecnico_entra_a_opciones(estado, bloqueado):
 
 
 def test_ingeniero_edita_con_ciclo_en_curso():
-    # Excepción de Cristian (2026-10-07): el ingeniero modifica lo que sea en cualquier momento
+    # Excepción de Cristian Cubides (2026-10-07): el ingeniero modifica lo que sea en cualquier momento
     r = _correr("CICLO", "ingeniero")
     _navegacion_comun(r)
     assert r["entradas"] == _TECNICAS + ["usuarios", "conectividad", *COMUNES_T6, "respaldo",

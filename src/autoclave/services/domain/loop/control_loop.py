@@ -461,7 +461,7 @@ class ControlLoop:
             # S9, revisión ★ TMG-02: con la trama AI vencida la presión
             # publicada puede estar congelada: nunca cuenta como segura
             segura, motivo = False, "Sin lectura válida de presión de cámara (trama AI vencida)"
-        # Hotfix ES (6-nov, decisión de Cristian): sin protocolo automático. La
+        # Hotfix ES (6-nov, decisión de Cristian Cubides): sin protocolo automático. La
         # recuperación se resuelve con el primer dato vigente; el programa del
         # ciclo interrumpido sigue en _programa_ultimo_ciclo (su Principal
         # cuenta para "NO ABRIR" y el bloqueo de inicio hasta 3 ticks seguros,
@@ -692,7 +692,7 @@ class ControlLoop:
     def salidas_prueba_bloqueadas(self) -> dict[str, str]:
         """{salida: código} de las salidas que el modo prueba no puede encender
         ahora (ver core/runtime/salidas_prueba_seguridad.py). S9 (revisión ★
-        SAF-01) reemplazado por la tanda 17 (ESG-02, decisión de Cristian): con
+        SAF-01) reemplazado por la tanda 17 (ESG-02, decisión de Cristian Cubides): con
         lectura vigente de presión de cámara se retiran los bloqueos propios
         del estado seguro; rigen siempre la presión de cámara para abrir o
         desbloquear puertas y las puertas cerradas para el vapor de cámara.
@@ -907,7 +907,7 @@ class ControlLoop:
 
     @property
     def enlace_confirmado_ok(self) -> bool:
-        """T2-b (tanda 7, decisión 1.3 de Cristian): el enlace volvió a "ok"
+        """T2-b (tanda 7, decisión 1.3 de Cristian Cubides): el enlace volvió a "ok"
         con _TICKS_ENLACE_OK tramas vigentes seguidas. Lo consulta el
         DESPEJAR de COM-02/03 (lectura de un int desde el hilo HTTP)."""
         return self._ticks_modulo_es_ok >= _TICKS_ENLACE_OK
@@ -1340,7 +1340,7 @@ class ControlLoop:
         de lectura de los sensores (las mismas de PREPARACION, que solo
         activan o resuelven alarmas). La recuperación de un ciclo
         interrumpido (estado seguro de arranque) queda pendiente y se
-        procesa en el primer tick liberado (ARQ-04, confirmado por Cristian). Nunca
+        procesa en el primer tick liberado (ARQ-04, confirmado por Cristian Cubides). Nunca
         lanza: el tick tiene que completarse para renovar el latido.
 
         H4 (revisión ARQ): el ALL_OFF queda hecho solo si el enlace lo
@@ -1774,7 +1774,7 @@ class ControlLoop:
         estado_maquina = self.estado.get_machine_state()
         if estado_maquina == GlobalState.CICLO:
             return "No se puede cambiar de ciclo mientras hay uno en curso."
-        # D8-5.1 (tanda 8, Cristian 22-oct 12:08): sin módulo E/S o sin datos
+        # D8-5.1 (tanda 8, Cristian Cubides 22-oct 12:08): sin módulo E/S o sin datos
         # vigentes (PARO_EMERGENCIA sin PARO_REAL, U4) el programa SÍ se puede
         # cambiar: elegirlo no acciona nada y el inicio del ciclo sigue
         # exigiendo datos, sensores y todas sus condiciones. Solo el paro

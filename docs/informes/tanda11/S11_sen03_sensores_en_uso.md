@@ -40,7 +40,7 @@ Resultados:
 - Las dos pruebas anteriores: **104 passed in 10.20s**.
 - Las pruebas de los módulos que importan `sensores_ciclo`, `preparacion`, `preparado`, `StateMachine` o `control_loop` (107 archivos, `-n auto`), antes del ajuste: **12 failed, 2322 passed, 4 skipped in 220.27s**. Los 12 fallos eran todos de la prueba ajustada; tras el ajuste esa prueba pasa (incluida en las 104 de arriba).
 
-## Preguntas para Cristian
+## Preguntas para Cristian Cubides
 
 - ¿La "unión de las dos pantallas" debe incluir también el programa del último ciclo mientras la cámara no sea segura, como hace hoy `programas_seguridad()`? Se dejó así porque D11-3.1 dice "la misma lista `programas()` que ya usa PREPARACION".
 

@@ -1,4 +1,4 @@
-"""Tanda 28 (A9, decisión de Cristian del 5-nov, reemplaza D9-1.1 en el
+"""Tanda 28 (A9, decisión de Cristian Cubides del 5-nov, reemplaza D9-1.1 en el
 encendido normal): arranque con la cámara no segura sin protocolo activo.
 
 - Encendido normal (el último ciclo terminó o no hay ciclo): NO se inicia el

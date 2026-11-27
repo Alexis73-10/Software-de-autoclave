@@ -1,6 +1,6 @@
 # Hotfix ES: unión con la tanda 28 (6-nov-2026) — informe de los pasos 1 a 4
 
-Prompt: `docs/mis_plans/prompt_claude_code_hotfix_es_merge.md` (decisiones D1–D6 de Cristian). Worktree `C:\Users\tecni\Documents\codigo_autoclave_hotfix_merge`, rama `hotfix-es-merge` desde `dev` (fa18324a), `git merge hotfix-estado-seguro` (d520f7ab). Los pasos 5 a 8 (revisor, merge a `dev`, compilación, CERRADO) quedan para el director. `AJUSTES.md` del repositorio principal no se tocó.
+Prompt: `docs/mis_plans/prompt_claude_code_hotfix_es_merge.md` (decisiones D1–D6 de Cristian Cubides). Worktree `C:\Users\tecni\Documents\codigo_autoclave_hotfix_merge`, rama `hotfix-es-merge` desde `dev` (fa18324a), `git merge hotfix-estado-seguro` (d520f7ab). Los pasos 5 a 8 (revisor, merge a `dev`, compilación, CERRADO) quedan para el director. `AJUSTES.md` del repositorio principal no se tocó.
 
 Puerta IEC 62304 (clase C): toca el fin de ciclo, el arranque, el secado tras fallo (bomba de vacío, aire atmosférico) y «NO ABRIR». Solicitud de cambio: D1–D6. Riesgos: HAZ-ES-RET-01 (residual D5), HAZ-A9-01 (sin objeto) y HAZ-SFF-01 (modificado) en `docs/riesgos/registro_riesgos.md`, sección nueva «Unión del hotfix ES con la tanda 28». Sin cambio de SOUP. Pendiente fuera del encargo: trazabilidad (REQ-64/REQ-65 siguen citando pruebas retiradas) y la hoja de banco (T28-A9-01, T28-A10-01, T28-A13-01 describen el protocolo).
 
@@ -68,7 +68,7 @@ Sin restos de `estado_seguro.iniciar`, de la marca de A9 (`marca_estado_seguro`,
 
 ## 6. Dudas abiertas
 
-1. **Confirmar durante el secado:** la confirmación del resultado sale de CICLO y corta el secado (`cortado`) o lo omite si aún no empezó. Interpreté D4 («corre dentro de CICLO, antes de salir») como dónde corre, no como que la salida espere al secado (esperar contradiría el espíritu de D6 si queda pendiente). Si Cristian quiere que el CONFIRMAR espere a un secado en curso (acotado: ≤ 300 s + 120 s), es un cambio aparte. Anotado como residual en HAZ-ES-RET-01.
+1. **Confirmar durante el secado:** la confirmación del resultado sale de CICLO y corta el secado (`cortado`) o lo omite si aún no empezó. Interpreté D4 («corre dentro de CICLO, antes de salir») como dónde corre, no como que la salida espere al secado (esperar contradiría el espíritu de D6 si queda pendiente). Si Cristian Cubides quiere que el CONFIRMAR espere a un secado en curso (acotado: ≤ 300 s + 120 s), es un cambio aparte. Anotado como residual en HAZ-ES-RET-01.
 2. **`cortado` como estado final:** no figura en la lista de D6, pero no es pendiente; motivo `no_aplica` en el ticket («cortado a los N s (no aplica)»). Cambiar el texto pediría una clave i18n nueva.
 3. Trazabilidad (REQ-64/REQ-65) y hoja de banco (T28-A9-01, T28-A10-01, T28-A13-01) sin actualizar (fuera del encargo).
 4. Un `data/estado_seguro_en_curso.json` que haya dejado una versión con la tanda 28 en un equipo queda huérfano (no se lee ni se borra).

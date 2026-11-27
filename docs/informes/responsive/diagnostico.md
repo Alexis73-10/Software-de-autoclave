@@ -38,9 +38,9 @@ Datos: `analisis_claro.json` de `python tests/banco/resp_capturas.py --raiz <wor
 5. **Letra mínima**: a escala física 0,5 la letra más chica (etiquetas de 12 px de diseño de Preciclo, «Temp. ester.») queda en 6 px físicos; a 0,6 en 7; a 0,75 en 9.
 6. **Ventana sin geometría**: con 0x0 el factor era 0 y `altoLienzo` NaN (0/0); sin efecto visible (la ventana nace con 600x960), pero la regla debe cubrirlo.
 
-## Cambio de decisión (Cristian, 10-nov)
+## Cambio de decisión (Cristian Cubides, 10-nov)
 
-El prompt proponía franjas cuando sobra ancho y AreaFija centrada cuando sobra alto. Cristian decidió lo contrario: **sin barras ni franjas** en ninguna proporción; el contenido llena toda la ventana. Lo que sigue en el informe (`R_informe.md`) aplica esa decisión.
+El prompt proponía franjas cuando sobra ancho y AreaFija centrada cuando sobra alto. Cristian Cubides decidió lo contrario: **sin barras ni franjas** en ninguna proporción; el contenido llena toda la ventana. Lo que sigue en el informe (`R_informe.md`) aplica esa decisión.
 
 ## Dos pantallas y el singleton `Escala`
 

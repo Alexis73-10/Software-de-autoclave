@@ -2,9 +2,9 @@
 
 > La lanza `tools/tandas/lanzar_tanda.ps1 -Tanda 11` (`claude -p`, se relanza si se corta): REANUDA siempre desde `docs/informes/tanda11/estado.md`.
 
-**Contexto:** ajustes pedidos por Cristian el 23-oct tras usar la compilación F en el equipo de pruebas. Fuente de verdad: `docs/mis_plans/decisiones_tanda_11.md`, COMPLETO. Los ciclos en el equipo empiezan el lunes 26-oct.
+**Contexto:** ajustes pedidos por Cristian Cubides el 23-oct tras usar la compilación F en el equipo de pruebas. Fuente de verdad: `docs/mis_plans/decisiones_tanda_11.md`, COMPLETO. Los ciclos en el equipo empiezan el lunes 26-oct.
 
-**Modo:** **4 subagentes en paralelo** (aprobado por Cristian para esta tanda), cada uno en su worktree y rama `tanda-11-<id>`, solo con sus pruebas (`PYTHONPATH=<worktree>/src`, comprobando `autoclave.__file__`). La suite completa solo la corre la sesión principal: una vez por cada unión, en paralelo con `pytest -n auto` como en la sección 2 de la tanda 10 (si algo falla, repite en serie solo lo que falló). **NO termines el turno con subagentes activos.**
+**Modo:** **4 subagentes en paralelo** (aprobado por Cristian Cubides para esta tanda), cada uno en su worktree y rama `tanda-11-<id>`, solo con sus pruebas (`PYTHONPATH=<worktree>/src`, comprobando `autoclave.__file__`). La suite completa solo la corre la sesión principal: una vez por cada unión, en paralelo con `pytest -n auto` como en la sección 2 de la tanda 10 (si algo falla, repite en serie solo lo que falló). **NO termines el turno con subagentes activos.**
 
 ## 0. Reglas
 1. **Rama y archivos:** rama `tanda-11` desde `dev`; subramas `tanda-11-<id>`. Estado en `docs/informes/tanda11/estado.md`. Informes en `docs/informes/tanda11/<id>_<nombre>.md`. Decisiones sin confirmar en `docs/informes/tanda11/DECISIONES_PARA_REVISAR.md`. Índice en `docs/informes/informe_tanda_<fecha>_t11.md`.
@@ -16,7 +16,7 @@
    - Une a `dev` con `--no-ff` y la suite en verde.
    - Varias etapas tocan `i18n/es.json` y `en.json`: une **de una en una** y resuelve los conflictos conservando las claves de ambas.
 4. **Prohibido:** hardware o puertos COM reales, cargar firmware, EJECUTAR `.ps1` o el Setup, instalar software del sistema. **Autorizado:** PyInstaller en un clon limpio de la etiqueta e `ISCC.exe` (solo compilar).
-5. **Ante ambigüedad:** lo más seguro y reversible, como "DECISIÓN SIN CONFIRMAR". Si algo termina tocando la lógica de ciclo, estado seguro o puertas fuera de lo que dicen las decisiones, no lo cambies y déjalo como "PREGUNTA PARA CRISTIAN".
+5. **Ante ambigüedad:** lo más seguro y reversible, como "DECISIÓN SIN CONFIRMAR". Si algo termina tocando la lógica de ciclo, estado seguro o puertas fuera de lo que dicen las decisiones, no lo cambies y déjalo como "PREGUNTA PARA CRISTIAN CUBIDES".
 6. **Prioridad:** A0 → (R11, E11, S11, U11 en paralelo) → N11 y O11 (entran en cuanto se libera un cupo, en ese orden) → K11 → Z. Si el límite de uso amenaza, K11 y Z van antes que lo no empezado; Z se hace SIEMPRE.
 
 ## 1. Etapas
@@ -62,7 +62,7 @@ Verificación sin ejecutar nada:
 - revisión de la lógica Pascal en el informe (tabla de casos: sin instalación, versión vieja, misma versión, versión más nueva, respaldo fallido);
 - análisis estático de PowerShell si está disponible.
 
-Agrega a `hoja_pruebas_banco_equipo_pruebas.md` los casos que Cristian debe probar en el PC de prueba: actualizar, instalación limpia con respaldo, asociación de los 2 táctiles y reinicio del PC con la asociación conservada.
+Agrega a `hoja_pruebas_banco_equipo_pruebas.md` los casos que Cristian Cubides debe probar en el PC de prueba: actualizar, instalación limpia con respaldo, asociación de los 2 táctiles y reinicio del PC con la asociación conservada.
 
 **O11. Entradas mostradas: solo sensores en uso y selector por fila** (subagente). D11-7 completo:
 - backend (`_entradas_mostradas_de`, `entradas_de`, `fijar_entradas`, el cambio de rol y la omisión);

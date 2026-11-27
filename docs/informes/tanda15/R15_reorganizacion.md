@@ -1,6 +1,6 @@
 # R15 — Reorganización del repositorio sin cambio funcional (tanda 15)
 
-Fecha: 24-25 oct 2026, de noche, sin supervisión. Rama `tanda-15`, creada desde `dev` (d09d2a9). **No se unió a `dev`** (D10): queda con push como respaldo para que Cristian la revise y la una.
+Fecha: 24-25 oct 2026, de noche, sin supervisión. Rama `tanda-15`, creada desde `dev` (d09d2a9). **No se unió a `dev`** (D10): queda con push como respaldo para que Cristian Cubides la revise y la una.
 
 Fuente de verdad: `docs/mis_plans/decisiones_tanda_15.md`. Estado por etapa: `estado.md`.
 
@@ -95,7 +95,7 @@ Al instalar los módulos de ORG-12 corrí `test_backend_autenticacion.py` **ante
 - Borradas (unidas a `dev`, con `-d`): tanda-6, tanda-7, tanda-7-c2, tanda-7-d2, tanda-7-l1, tanda-7-m1, tanda-7-m2, tanda-7-p1, tanda-7-q1, tanda-8, tanda-9, tanda-10, tanda-11, tanda-12.
 - No borradas (tienen worktree en `.claude/worktrees/`): las 37 `tanda-8-*`, `tanda-9-*`, `tanda-10-*`, `tanda-11-*`, `tanda-12-*` de subagentes (lista en `G_ramas.txt`). Para borrarlas hay que quitar antes esos worktrees.
 - Intactas: `tanda-13`, `licencia-l0`, `main` y las de D3.
-- **Remotas `tanda-*` por decidir (Cristian)**: origin/tanda-2, tanda-3, tanda-4, tanda-5, tanda-6, tanda-7, tanda-8, tanda-9, tanda-10, tanda-11, tanda-12, tanda-13.
+- **Remotas `tanda-*` por decidir (Cristian Cubides)**: origin/tanda-2, tanda-3, tanda-4, tanda-5, tanda-6, tanda-7, tanda-8, tanda-9, tanda-10, tanda-11, tanda-12, tanda-13.
 
 ## Archivos sin seguimiento para borrar a mano (D9: no se borró ninguno)
 - `docs/catalogo_alarmas.2026-09-18.bak.md`
@@ -108,7 +108,7 @@ Al instalar los módulos de ORG-12 corrí `test_backend_autenticacion.py` **ante
 
 ## Evaluación 62304 (decisiones, §Evaluación normativa)
 1. **Clase C**: toca autenticación (ORG-08, ORG-12). Tratado como tal: línea base, equivalencia automática, suite completa en cada etapa y 4 revisiones independientes.
-2. **Solicitud de cambio (8.2.1)**: `decisiones_tanda_15.md` + aprobación de Cristian del 24-oct.
+2. **Solicitud de cambio (8.2.1)**: `decisiones_tanda_15.md` + aprobación de Cristian Cubides del 24-oct.
 3. **Riesgo (7.4.1–7.4.2)**: sin causas nuevas, con la evidencia de cada condición: (a) mismas rutas, métodos, dependencias y orden de coincidencia: `test_t15_rutas_equivalentes` + revisor B; (b) mismo OpenAPI: `test_openapi_identico`; (c) mismos roles: `u/roles.json` = `base/roles.json`; (d) suite en verde, mismo número salvo los 17 tests nuevos: 7834 passed; (e) compilación equivalente: tabla de K.
 4. **Arquitectura (5.3)**: CLAUDE.md actualizado. **Pendiente**: `docs/arquitectura/DOC_Backend_Arquitectura_API_Servicios.docx` sigue describiendo `server.py` como un único archivo (no se editó esta noche).
 5. **Verificación repetida (5.6.6, 5.7.3, 8.2.3)**: suite completa por etapa, compilación de los 4 `.spec` + Setup, humo del `.exe`.

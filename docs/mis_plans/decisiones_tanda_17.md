@@ -4,7 +4,7 @@ Origen: primeras pruebas tras instalar `entrega\2026-10-24_i\Autoclave_Setup_1.0
 
 Contexto heredado de la tanda 16: unida a `dev` (be70836) pero **sin entrega**. `compilar_entrega.py` quedó bloqueado por la falla preexistente `tests/test_ver_entrega.py::test_historial_entrada_debajo_de_la_marca` (R16 §8). La entrega de esta tanda será la **1.0.0-alpha.2** e incluye la 16.
 
-## Decisiones de Cristian (no reabrir)
+## Decisiones de Cristian Cubides (no reabrir)
 
 ### INS-01 · Zona horaria en el Setup
 - El **Setup** (Inno, `tools/instalador/autoclave.iss`), no el asistente QML, tiene una página para elegir la zona horaria de Windows.
@@ -56,12 +56,12 @@ Contexto heredado de la tanda 16: unida a `dev` (be70836) pero **sin entrega**. 
 - CIC-10 se conserva para los demás motivos.
 - El motivo va al log de desarrollo.
 
-### ESG-02 · Modo prueba con el estado seguro activo (corregido por Cristian, 26-oct 16:46)
+### ESG-02 · Modo prueba con el estado seguro activo (corregido por Cristian Cubides, 26-oct 16:46)
 - Con **lectura vigente de presión de cámara**, el modo prueba pausa el protocolo (ya es así) y retira los bloqueos **propios del estado seguro** (`salida_prueba_estado_seguro`). Quedan libres: descompresión rápida, descompresión de chaqueta, aire comprimido de cámara, vapor de generador y de caldera, y vapor de cámara salvo la protección 3.
 - Sin lectura vigente de presión se mantienen todos los bloqueos actuales.
 - Al salir del modo prueba el protocolo se reanuda solo (sin cambios).
 - **Protecciones del modo prueba que rigen SIEMPRE**, con o sin estado seguro activo. Fallan cerradas: sin dato no se permite. Rechazo con código y texto propios (es/en), sin entrada en la bitácora (BIT-01).
-  1. **Puerta con la cámara presurizada:** `abrir_puerta_N` se rechaza si la cámara no es segura según el criterio de `camara_segura`, es decir, presión fuera de `presion_atmosferica ± rango_presion_atm`, o si no hay lectura. El criterio actual cubre también el vacío; se conserva así, como DECISIÓN SIN CONFIRMAR avisada a Cristian.
+  1. **Puerta con la cámara presurizada:** `abrir_puerta_N` se rechaza si la cámara no es segura según el criterio de `camara_segura`, es decir, presión fuera de `presion_atmosferica ± rango_presion_atm`, o si no hay lectura. El criterio actual cubre también el vacío; se conserva así, como DECISIÓN SIN CONFIRMAR avisada a Cristian Cubides.
   2. **Vacío a los empaques con la cámara presurizada:** `desbloqueo_puerta_N`, que aplica vacío al empaque para retraerlo (`AdvancedDoor`, `desbloquear_on` + `vacio_empaque`), se rechaza con la misma condición que 1. Si el código tiene otra salida que lleve vacío al empaque, V-03 la identifica y queda con la misma protección.
   3. **Vapor a la cámara con una puerta abierta:** `vapor_camara` se rechaza si alguna puerta instalada no está confirmada cerrada (`puerta_N_cerrada` falso o sin lectura). Si `vapor_camara` está encendida en modo prueba y una puerta deja de estar cerrada, se apaga en el mismo tick y se avisa en la pantalla de Entradas/Salidas.
   - La protección 3 aplica también si hay una puerta abierta o sin lectura con la orden ya dada. Las protecciones 1 y 2, si la cámara se presuriza con la orden ya dada (salida encendida antes de la presurización), apagan la salida.

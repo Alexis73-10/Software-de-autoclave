@@ -95,7 +95,7 @@ Resultados:
 5. **D9-13.3:** un programa marcado «sin bitácora» se carga como dañado (falla segura). No se intenta adivinar el valor registrado.
 6. **D9-13.3:** si la fase inicia entre la bitácora y la aplicación, el ciclo sigue con el valor anterior y queda la fila `param_ciclo_no_aplicado_en_curso`. No se rechaza el cambio.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. **Ancho del ticket:** D9-13.4 habla de 32 columnas, pero el código usa `ANCHO_TICKET = 24`. ¿Cuál es el de la impresora? No se cambió.
 2. **Marca `.sin_bitacora` tras un reinicio:** hoy solo la quita un técnico a mano, después de revisar el archivo. ¿Se quiere una acción en la aplicación, registrada en la bitácora, que restaure el programa al perfil por defecto y quite la marca? Puede encajar con Manejo de ciclos, D9-10.

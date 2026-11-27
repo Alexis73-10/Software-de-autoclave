@@ -1,6 +1,6 @@
 # Decisiones de la tanda 23 — «módulo E/S» y numeración RTD / AI
 
-Fecha: 29-oct-2026. Decisiones de Cristian (chat del 29-oct) y de diseño marcadas como tales. Esta spec la ejecuta `prompt_claude_code_tanda23.md`.
+Fecha: 29-oct-2026. Decisiones de Cristian Cubides (chat del 29-oct) y de diseño marcadas como tales. Esta spec la ejecuta `prompt_claude_code_tanda23.md`.
 
 ## Contexto
 
@@ -10,7 +10,7 @@ Fecha: 29-oct-2026. Decisiones de Cristian (chat del 29-oct) y de diseño marcad
 
 ## Nombre del hardware (MES)
 
-- **MES-01 Nombre.** El hardware de E/S se llama «módulo E/S», en singular aun cuando se refiera al conjunto principal + 5 expansiones (decisión de Cristian), con concordancia masculina («el módulo E/S desconectado», «emparejado»). En inglés «I/O module». Reemplaza a «tarjeta», «tarjeta de E/S», «tarjeta de control», «tarjeta del equipo», «targeta» y a «board» cuando se refiere a ese hardware (no tocar «keyboard», «dashboard», «onboard», etc.). Ejemplos: «Conectando con el módulo E/S», «Versión del módulo E/S», «ID del módulo E/S», «Módulo E/S desconectado: no se puede verificar el paro ni la cámara. NO ABRIR.». El Setup: «Red del módulo E/S».
+- **MES-01 Nombre.** El hardware de E/S se llama «módulo E/S», en singular aun cuando se refiera al conjunto principal + 5 expansiones (decisión de Cristian Cubides), con concordancia masculina («el módulo E/S desconectado», «emparejado»). En inglés «I/O module». Reemplaza a «tarjeta», «tarjeta de E/S», «tarjeta de control», «tarjeta del equipo», «targeta» y a «board» cuando se refiere a ese hardware (no tocar «keyboard», «dashboard», «onboard», etc.). Ejemplos: «Conectando con el módulo E/S», «Versión del módulo E/S», «ID del módulo E/S», «Módulo E/S desconectado: no se puede verificar el paro ni la cámara. NO ABRIR.». El Setup: «Red del módulo E/S».
 - **MES-02 Alcance (aprobado).** Todo texto visible: QML, `ui_pyside`, `i18n` es/en, ticket, PDF, correo, historial, nombres y descripciones de alarmas, Setup (`tools/instalador/autoclave.iss` y su LEEME), textos del rol `configurar-modulo`, herramientas (`tools/emparejar_tarjeta.py`, `tools/registro_pruebas`, `tools/diagnostico`), mensajes de log, comentarios y docstrings, nombres de pruebas. También los identificadores internos: `tarjeta` → `modulo_es` (snake), `Tarjeta` → `ModuloEs` (Pascal), `tarjeta` → `moduloEs` (camel), incluidas claves de i18n, campos de `/status` y del cliente, propiedades QML y archivos (`git mv tools/emparejar_tarjeta.py tools/emparejar_modulo_es.py`).
 - **MES-03 Lo que NO se renombra.**
   1. Los códigos de alarma `TARJETA_*`: se guardan en el historial de alarmas y los citan el catálogo, el registro de riesgos y la trazabilidad (aprobado). Solo cambian su nombre y descripción visibles.

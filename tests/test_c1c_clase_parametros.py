@@ -1,6 +1,6 @@
 # C1c / C1d (tanda 6): clase explícita de cada parámetro de presión o
 # temperatura ("absoluto" | "diferencia" | "sin_conversion") y chaqueta
-# absoluta (decisión 1.2 de Cristian).
+# absoluta (decisión 1.2 de Cristian Cubides).
 
 import json
 import logging

@@ -488,7 +488,7 @@ def main(argv=None) -> int:
     ap.add_argument("--iscc", default=_iscc_defecto(), help="ISCC.exe de Inno Setup 6")
     ap.add_argument("--sin-suite-serie", action="store_true",
                     help="no repetir en serie las rojas de la suite en paralelo")
-    # 28-oct: entrega rápida sin la suite (decisión de Cristian); el resto de
+    # 28-oct: entrega rápida sin la suite (decisión de Cristian Cubides); el resto de
     # verificaciones previas (rama dev, árbol limpio, herramientas) sigue igual
     ap.add_argument("--sin-suite", action="store_true",
                     help="NO corre la suite de pruebas (entrega rápida, bajo responsabilidad de quien compila)")

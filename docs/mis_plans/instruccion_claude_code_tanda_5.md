@@ -1,18 +1,18 @@
 # Instrucción maestra para Claude Code — Tanda 5 (20-oct-2026)
 
-Objetivo: dejar el software listo para la instalación del equipo de pruebas (lunes 26-oct-2026). Hay que integrar el trabajo de la otra sesión, cerrar los pendientes de la tanda 4, terminar Opciones (prioridad: Parámetros del ciclo), auditar las transiciones de ciclo, agregar el cambio de unidades y retomar el inglés (F2–F4). Cristian puede no estar presente: ante ambigüedad aplica la regla 4.
+Objetivo: dejar el software listo para la instalación del equipo de pruebas (lunes 26-oct-2026). Hay que integrar el trabajo de la otra sesión, cerrar los pendientes de la tanda 4, terminar Opciones (prioridad: Parámetros del ciclo), auditar las transiciones de ciclo, agregar el cambio de unidades y retomar el inglés (F2–F4). Cristian Cubides puede no estar presente: ante ambigüedad aplica la regla 4.
 
 ## 0. Reglas generales
 Aplican TODAS las de la sección 0 de `instruccion_claude_code_tanda_noche.md`, `instruccion_claude_code_tanda_3.md` e `instruccion_claude_code_tanda_4.md`, con estos cambios:
 1. Rama `tanda-5` creada desde `dev` (ea91725 o posterior). Estado en `docs/informes/tanda5/estado.md`; informes `docs/informes/tanda5/<id>_<nombre>.md`; índice final `docs/informes/informe_tanda_2026-10-20_t5.md`; decisiones en `docs/informes/tanda5/DECISIONES_PARA_REVISAR.md` (decisión, motivo, alternativa, commit, cómo revertir). Si existe `estado.md`, REANUDA.
 2. GIT: autorizado commit en `tanda-5`, unir a `dev` con `--no-ff` (suite verde) y `git push origin dev tanda-5`. NUNCA `main`, nunca `--force`, nunca `git add -A`; no agregues `data/`, `.claude/`, `*.db`, fotos ni logs. Si el push falla, anótalo y sigue.
 3. Prohibido compilar el ejecutable, tocar hardware, cargar firmware, ejecutar `.ps1` o instalar software del sistema.
-4. Ante ambigüedad: elige lo más seguro y reversible, márcalo "DECISIÓN SIN CONFIRMAR" y regístralo. EXCEPCIÓN (T1): en la lógica de transiciones de ciclo y puertas NO cambies un comportamiento cuando la spec sea ambigua, salvo que el comportamiento actual sea inseguro; regístralo como "PREGUNTA PARA CRISTIAN".
+4. Ante ambigüedad: elige lo más seguro y reversible, márcalo "DECISIÓN SIN CONFIRMAR" y regístralo. EXCEPCIÓN (T1): en la lógica de transiciones de ciclo y puertas NO cambies un comportamiento cuando la spec sea ambigua, salvo que el comportamiento actual sea inseguro; regístralo como "PREGUNTA PARA CRISTIAN CUBIDES".
 5. Todo texto visible nuevo en i18n es/en. Nada nuevo puede bloquear un ciclo ni alterar la lógica de seguridad existente, salvo donde se indique.
 6. Los agentes de revisión vuelven a ser obligatorios: en las etapas ★, `safety-reviewer` y `timing-auditor` sin hallazgos Altos/Críticos abiertos antes del commit (y `sensor-role-auditor` cuando la etapa toque sondas o roles). Suite completa en verde en cada commit. Anota la línea base al inicio.
 7. Prioridad por si no alcanza el tiempo: E0, R0, P1, P2, P3, O1, T1, U1, I1, I2, I3, O2, H1. La etapa Z se ejecuta siempre con lo terminado; lo no hecho queda listado como pendiente.
 
-## 1. Decisiones de Cristian (20-oct) — fuente de verdad
+## 1. Decisiones de Cristian Cubides (20-oct) — fuente de verdad
 1. La otra sesión terminó: sus cambios sin commit se integran (E0).
 2. Modo prueba de Entradas/Salidas: termina SOLO con cerrar su ventana, sea por Atrás, por elegir otro menú, por Home, por salir de todos los menús o por cierre de sesión, además del botón normal "Salir del modo prueba". Sustituye al botón de salida forzada en pantalla de B8 (el endpoint de B8 se conserva).
 3. `impresora.habilitada`: interruptor en Parámetros del equipo, editable por técnico e ingeniero, con auditoría; NO en el asistente de instalación. El equipo de pruebas SÍ lleva impresora.
@@ -26,17 +26,17 @@ Aplican TODAS las de la sección 0 de `instruccion_claude_code_tanda_noche.md`, 
    - La cambian técnico e ingeniero, solo fuera de ciclo, con auditoría. Es independiente del idioma.
 7. Inglés: en esta tanda F2 + F3 + F4 de `planeacion_i18n.md`. F5 y la voz (F6) quedan para después. R-06 se mantiene (no habilitar inglés en campo hasta cerrar la voz): no lo cambies.
 8. Opciones: prioridad Parámetros del ciclo.
-9. Transiciones: matriz contra la spec, corrige donde la spec sea explícita y deja las ambiguas para Cristian (regla 4).
+9. Transiciones: matriz contra la spec, corrige donde la spec sea explícita y deja las ambiguas para Cristian Cubides (regla 4).
 
 ## 2. Etapas (en este orden)
 
 **E0. Integrar el trabajo de la otra sesión.** El árbol tiene 29 archivos modificados y ~30 sin seguimiento (teclados QML, Entradas/Salidas, calibración por sensor, barra inferior flotante, iconos, `io_names.py`, `server.py`, `sesion_backend.py`, `es.json`/`en.json`, pruebas).
 - Antes de commitear, mide el ruido de saltos de línea (`git diff --stat` contra `git diff --ignore-space-at-eol --stat`: hoy ~11 800 líneas frente a ~1 600 reales). Si es churn CRLF/LF, normaliza al estilo que ya tiene cada archivo en `HEAD` para que el commit lleve solo cambios reales. Si conviene, propone un `.gitattributes` en commit aparte y regístralo como decisión; no renormalices el repositorio entero.
-- Commits por tema (teclados, E/S y calibración, barra flotante, iconos, i18n), por ruta explícita. NO incluyas `docs/catalogo_alarmas.2026-09-18.bak.md` ni `src/autoclave/images/icono autoclave.jpg` (con espacio en el nombre): lístalos en el informe para que Cristian decida.
+- Commits por tema (teclados, E/S y calibración, barra flotante, iconos, i18n), por ruta explícita. NO incluyas `docs/catalogo_alarmas.2026-09-18.bak.md` ni `src/autoclave/images/icono autoclave.jpg` (con espacio en el nombre): lístalos en el informe para que Cristian Cubides decida.
 - Verifica que sigue el `renovar=False` de `_caducar_momentanea` y `_salir_por_inactividad` en `server.py` (nota de la tanda 4).
 - Suite completa en verde (la tanda 4 reportó 4008/1/3 con estos cambios). Si algo de esa sesión está incompleto o rompe pruebas, no lo arregles a ciegas: déjalo fuera, explícalo y sigue.
 
-**R0. Revisión de agentes de la tanda 4.** Cristian lanzó por separado `safety-reviewer`/`timing-auditor` sobre B5, B7, B8 y B9a.
+**R0. Revisión de agentes de la tanda 4.** Cristian Cubides lanzó por separado `safety-reviewer`/`timing-auditor` sobre B5, B7, B8 y B9a.
 - Busca sus resultados en `docs/informes/tanda4/` u otro lugar evidente. Si no existen o están incompletos, ejecútalos tú.
 - Corrige todo hallazgo Alto o Crítico con prueba; los Medios y Bajos van al informe.
 - Comprobación obligatoria de B7: la caducidad del token no puede impedir ninguna acción de seguridad (cancelar ciclo, confirmar estado seguro, reconocer falla, apagar equipo, paro) ni dejar salidas sin supervisión. Si alguna depende del token, documenta cómo se comporta con el token vencido.
@@ -74,7 +74,7 @@ Aplican TODAS las de la sección 0 de `instruccion_claude_code_tanda_noche.md`, 
   - Eventos: inicio, fin normal, cancelación del operador, fallo de cada fase, paro de emergencia (pulsado y soltado), corte de energía o reinicio del PC en ciclo, tarjeta desconectada y reconectada, datos inválidos, puerta abierta en ciclo, sensor Principal perdido, caducidad de sesión en ciclo, apagado solicitado y cambio de programa.
 - Para cada celda registra: estado destino, salidas, mensaje en UI, "NO ABRIR", bloqueo de nuevo ciclo, ticket/registro en BD (resultado y motivo) y si exige confirmación.
 - Ejecuta cada celda con la planta simulada de E1 (tanda 3) en los 4 programas.
-- Corrige con prueba toda discrepancia donde la spec sea explícita. Las ambiguas NO se cambian (regla 4, excepción); van como "PREGUNTA PARA CRISTIAN" con tu recomendación.
+- Corrige con prueba toda discrepancia donde la spec sea explícita. Las ambiguas NO se cambian (regla 4, excepción); van como "PREGUNTA PARA CRISTIAN CUBIDES" con tu recomendación.
 - Comprueba que se cumplen dos reglas: ningún fallo exige técnico para reiniciar (el operador reconoce y vuelve a PREPARACION), y tras un corte en ciclo no se reanuda, se arranca en seguro y el ciclo queda como interrumpido.
 - Entregables: `docs/informes/tanda5/T1_matriz_transiciones.md` (tabla y discrepancias) y pruebas parametrizadas nuevas.
 
@@ -140,4 +140,4 @@ Aplican TODAS las de la sección 0 de `instruccion_claude_code_tanda_noche.md`, 
   - I2/I3: recorrido en inglés.
 - Ids estables, sin renumerar.
 
-**Z. Cierre.** Suite completa en verde; `git merge --no-ff tanda-5` en `dev`; `git push origin dev tanda-5` (si falla, anótalo). Escribe el índice, `estado.md` y `DECISIONES_PARA_REVISAR.md` con un resumen de 10 líneas arriba, y en una sección aparte todas las "PREGUNTA PARA CRISTIAN" de T1. Deja la lista de pasos manuales previos al lunes 26-oct. Nada a `main`.
+**Z. Cierre.** Suite completa en verde; `git merge --no-ff tanda-5` en `dev`; `git push origin dev tanda-5` (si falla, anótalo). Escribe el índice, `estado.md` y `DECISIONES_PARA_REVISAR.md` con un resumen de 10 líneas arriba, y en una sección aparte todas las "PREGUNTA PARA CRISTIAN CUBIDES" de T1. Deja la lista de pasos manuales previos al lunes 26-oct. Nada a `main`.

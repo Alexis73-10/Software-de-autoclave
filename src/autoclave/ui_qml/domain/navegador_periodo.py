@@ -3,7 +3,7 @@
 # Periodo de calendario elegido en el Historial y en Reportes del Menú Principal:
 # Diario / Semanal / Mensual (utils/periodos.py), recorrido con flechas sin pasar
 # del periodo actual, con su rótulo ("Octubre 2026"). Al cambiar de Diario /
-# Semanal / Mensual se conserva la fecha que se está viendo (pedido de Cristian,
+# Semanal / Mensual se conserva la fecha que se está viendo (pedido de Cristian Cubides,
 # 2026-10-06): mes de julio -> Semanal = la semana del 1 de julio -> Diario = el
 # día de inicio de la semana elegida. Así se llega a un día de hace meses
 # eligiendo mes, semana y día, sin recorrer día a día.

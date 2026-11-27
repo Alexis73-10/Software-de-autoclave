@@ -14,7 +14,7 @@ agrega la sección de alarmas propuestas (§8).
 
 - **Tipo** (`AlarmType`): `ALERTA`, `FALLA`, `EMERGENCIA`.
 - **Prioridad UI (IEC 60601-1-8)**: derivada del tipo en `ui_qml/bridge/ui_bridge.py`
-  (`_PRIORIDAD_POR_NIVEL`), decisión de Cristian 2026-09-29: EMERGENCIA → alta, FALLA → media,
+  (`_PRIORIDAD_POR_NIVEL`), decisión de Cristian Cubides 2026-09-29: EMERGENCIA → alta, FALLA → media,
   ALERTA → baja. No hay mapeo por `alarm_id`.
 - **Bloqueante**: `blocks_operation` (default `True`). **Recuperable**: `recoverable`.
 - Autolimpieza (`Alarm.is_auto_clearable`): solo `ALERTA` + `recoverable`. Las FALLA y EMERGENCIA se

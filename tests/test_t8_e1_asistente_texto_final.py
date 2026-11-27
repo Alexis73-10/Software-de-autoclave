@@ -5,7 +5,7 @@ en, se fuerza el paso final y se pulsa Continuar: la ventana sale con el
 código 3 (CODIGO_INSTALACION_TERMINADA), que el lanzador toma como "seguir con
 el arranque normal" (exe_unico.py).
 
-REI-01 (tanda 18, decisiones_tanda_18.md) cambia por decisión de Cristian lo
+REI-01 (tanda 18, decisiones_tanda_18.md) cambia por decisión de Cristian Cubides lo
 que D8-3.22 fijaba: el botón pasa a «Reiniciar ahora» con una cuenta
 regresiva de 10 s y el lanzador reinicia el PC al recibir el código 3; las
 aserciones del botón y del texto se actualizaron (el código 3 sigue igual)."""

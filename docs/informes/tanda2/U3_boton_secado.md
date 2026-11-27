@@ -21,7 +21,7 @@ Captura del Menú Principal (offscreen, con la barra inferior ya de U2): `docs/i
 
 ## Interpretación y pendiente
 
-Es probable que Cristian vea la tarjeta como un botón, porque tiene el mismo aspecto que las tarjetas que sí abren algo.
+Es probable que Cristian Cubides vea la tarjeta como un botón, porque tiene el mismo aspecto que las tarjetas que sí abren algo.
 
 **PENDIENTE (decisión de producto):** elegir una de estas opciones:
 - (a) retirar la tarjeta;

@@ -6,7 +6,7 @@
 3. P2: impresora habilitada en Parámetros del equipo. El admin **no ve** la sección (P2-1).
 4. P3: renovación del token en PySide. El reingreso solo admite al mismo usuario y usa `QInputDialog` (P3-1).
 5. O1: defectos del hospital, gestión de programas y entradas mostradas. La auditoría se revierte si falla. Las entradas todavía no se usan en Preciclo.
-6. T1: matriz de transiciones y una corrección de seguridad: en líquidos el venteo de sobrepresión va por la **lenta** (D-19). Hay 12 preguntas abiertas para Cristian (abajo).
+6. T1: matriz de transiciones y una corrección de seguridad: en líquidos el venteo de sobrepresión va por la **lenta** (D-19). Hay 12 preguntas abiertas para Cristian Cubides (abajo).
 7. U1: unidades solo en presentación, con prueba estática. En ciclo se rechaza el cambio incluso al ingeniero (U1-5). La clasificación absoluto/diferencia va por nombre (U1-3).
 8. I1: las 49 alarmas en es/en por código y parámetros, e idioma persistente. Siguen pendientes los motivos de puerta, los parámetros de `motivo_fallo` y `nombre_clave`.
 9. I2/I3: literales QML y lecturas de Preciclo/Ciclo en la unidad elegida; ticket en idioma y unidades. Siguen pendientes las gráficas, el PDF y el correo.
@@ -30,7 +30,7 @@ Formato de cada entrada: decisión · motivo · alternativa · commit · cómo r
 | I3-1 | Ticket en psi: vacío en inHg con sufijo "v" en la misma columna | Ningún negativo; ancho fijo | Dos columnas | (commit de I3) | `_pres_fila` |
 | I3-2 | El ticket en tiempo real usa la presentación vigente al iniciar el ciclo | Que todo el ticket quede coherente | Leerla en cada fila | (commit de I3) | `CycleLogger._presentacion` |
 
-## PREGUNTAS PARA CRISTIAN (T1: no se cambiaron)
+## PREGUNTAS PARA CRISTIAN CUBIDES (T1: no se cambiaron)
 - **P-1:** el ack de COMPLETADO no exige cámara segura y no hay estado seguro después. *Rec.:* entrar a ES si la cámara no está segura.
 - **P-2:** CIC-10 en la práctica exige técnico (reasignar la sonda), lo que contradice D-06. *Rec.:* ofrecer al operador "continuar con la referencia" o "ventear con la lenta".
 - **P-3:** una trama DI vencida aborta el ciclo de inmediato y queda como EMERGENCIA. *Rec.:* tolerancia de 5 s y registrarla como fallo de conexión.

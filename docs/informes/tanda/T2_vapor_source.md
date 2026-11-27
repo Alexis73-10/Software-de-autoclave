@@ -38,7 +38,7 @@ Riesgo anotado por el revisor: si no hay interlock de hardware que impida energi
 - D-T2-1: perfil sin `vapor_source` = ambas salidas (compatibilidad). Alternativa: falla cerrada (ninguna) con aviso al arrancar.
 - D-T2-2: los YAML `config/instances/*.yaml` y `config/models/*.yaml` listan salidas de vapor, pero ningún código los lee (OPC-31); no se tocaron.
 
-## 6. Comprobaciones manuales de Cristian
+## 6. Comprobaciones manuales de Cristian Cubides
 
 - En la instalación del 19-oct elegir "Generador interno": `installation_profile.json` debe quedar con `"vapor_source": "generator"`.
 - En modo prueba, encender `vapor_caldera`: debe rechazarse con "La fuente de vapor de esta salida no está instalada".

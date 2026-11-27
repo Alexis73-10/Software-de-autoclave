@@ -72,7 +72,7 @@ dafb0e2e429d842bf730ac9012752d82cd86ae9f613905398f141d3fb98bed93 *Autoclave/Auto
 ### `usb/` (exactamente lo que va a la USB)
 `Autoclave_Setup_1.0.0-d.exe`, `SHA256SUMS.txt` (solo el Setup; verificado con `sha256sum -c` sobre el Setup ya copiado en `usb/` y coincide con la línea de la entrega), `LEEME_INSTALACION.md` y `drivers/`. Sin `GeneradorCodigos.exe`, sin el `.zip` y sin la carpeta `Autoclave/` suelta. No se copió a ninguna USB.
 
-**Pendiente:** `entrega/drivers/` está vacía desde el 22-oct (no tiene ningún archivo), así que `usb/drivers/` también. Si el PC del equipo necesita el controlador del puerto serie de la tarjeta, Cristian debe agregarlo.
+**Pendiente:** `entrega/drivers/` está vacía desde el 22-oct (no tiene ningún archivo), así que `usb/drivers/` también. Si el PC del equipo necesita el controlador del puerto serie de la tarjeta, Cristian Cubides debe agregarlo.
 
 ## DECISIONES SIN CONFIRMAR
 - **K9-1:** en el equipo de pruebas, el LEEME pide desmarcar «Configurar este PC como estación del autoclave» en el Setup hasta validar la casilla en un PC de prueba (D9-11 lo pide así). Viene marcada por defecto en el Setup (D9-11), lo cual no se cambió.

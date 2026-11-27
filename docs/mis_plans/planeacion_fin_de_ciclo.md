@@ -1,10 +1,10 @@
 # Planeación — Fin de ciclo, puerta sin actuador y textos que desbordan (tanda 21)
 
-Fecha: 28-oct-2026. Decisiones de Cristian tomadas en el chat del 28-oct, a partir de los renders de la pantalla actual y de los mockups aprobados.
+Fecha: 28-oct-2026. Decisiones de Cristian Cubides tomadas en el chat del 28-oct, a partir de los renders de la pantalla actual y de los mockups aprobados.
 Mockups de referencia: `docs/diseno/mockups/fin_de_ciclo/*.png` (renderizados con el QML real a 800 × 1280; lo nuevo es un prototipo superpuesto con los colores y la tipografía del tema).
 Código Clase C (NTC-IEC 62304). Todo cambio de comportamiento del ciclo (FC-08) va al registro de riesgos.
 
-Hoy la pantalla de ciclo terminado tiene: insignia de estado, recuadro «CARGA NO ESTÉRIL» sobre la gráfica (D8-2.16), franja NO CONFORME con botón de reconocimiento (P4, D-14.4), botón CONFIRMAR y `DialogoConfirmacion` para cancelar y para el estado seguro. Todo eso está marcado PROVISIONAL en el código. Problemas que Cristian señaló:
+Hoy la pantalla de ciclo terminado tiene: insignia de estado, recuadro «CARGA NO ESTÉRIL» sobre la gráfica (D8-2.16), franja NO CONFORME con botón de reconocimiento (P4, D-14.4), botón CONFIRMAR y `DialogoConfirmacion` para cancelar y para el estado seguro. Todo eso está marcado PROVISIONAL en el código. Problemas que Cristian Cubides señaló:
 - El recuadro «CARGA NO ESTÉRIL» tapa el título de la gráfica y parece ajeno a la pantalla.
 - No distingue un fallo de una cancelación ni dice la causa del fallo.
 - «Completo NO CONFORME / carga no liberable» es confuso.
@@ -71,7 +71,7 @@ Verificar (etapa A0) que toda alarma que aparece en CICLO se escribe con `ciclo_
 
 ## FC-08 Referencia sin lectura — opción A (reemplaza C-13.7b y P4/D-14.4)
 
-Decisión de Cristian (28-oct): con la sonda de Referencia sin lectura, en carga sólida el ciclo termina **Exitoso** con una observación. Ya no queda NO CONFORME ni requiere reconocimiento.
+Decisión de Cristian Cubides (28-oct): con la sonda de Referencia sin lectura, en carga sólida el ciclo termina **Exitoso** con una observación. Ya no queda NO CONFORME ni requiere reconocimiento.
 
 - **Carga sólida** (`globals.tipo_carga != "liquido"`):
   - SEN-11 sigue siendo un aviso no bloqueante, con despeje manual. Texto nuevo: «Sin lectura de {sensor} en la fase {fase}. El ciclo sigue controlado por el sensor Principal y la presión.» Acción: «Revise la conexión de la sonda de referencia. Valide la carga según su procedimiento antes de liberarla.» (es y en).
@@ -82,7 +82,7 @@ Decisión de Cristian (28-oct): con la sonda de Referencia sin lectura, en carga
   - Se conserva C-13.7b en la ventana de estabilización: una Referencia sin lectura no bloquea la entrada a esterilización.
 - **Carga líquida** (`globals.tipo_carga == "liquido"`): donde hoy se activaría SEN-11, el ciclo termina en **FALLO** con un código nuevo, **CIC-19 «Sonda de referencia sin lectura»** (alarma bloqueante como CIC-12/13). Descripción: «Sin lectura de {sensor} en la fase {fase}. En carga líquida la temperatura de la carga no se puede verificar. El ciclo se abortó.» Acción: «La carga NO está estéril. Revise la conexión de la sonda y repita el ciclo.» Mismo criterio de confirmación que hoy usa SEN-11 (sin cambiar debounce ni ventana).
 - **Ciclos ya registrados** como NO CONFORME en la base: se muestran tal como quedaron. No se reescribe el historial.
-- **Registro de riesgos** (`docs/riesgos/registro_riesgos.md`): se actualiza la entrada de C-13/C-13.7b como riesgo aceptado por Cristian el 28-oct, con esta justificación: en carga sólida la liberación es paramétrica, por el sensor Principal, la presión y la verificación de saturación C-03 (±2 K). Mitigaciones: observación visible en pantalla, modal, ticket y registro; apertura automática bloqueada; en líquidos, FALLO. Se actualizan también las referencias a NO CONFORME en `CLAUDE.md`.
+- **Registro de riesgos** (`docs/riesgos/registro_riesgos.md`): se actualiza la entrada de C-13/C-13.7b como riesgo aceptado por Cristian Cubides el 28-oct, con esta justificación: en carga sólida la liberación es paramétrica, por el sensor Principal, la presión y la verificación de saturación C-03 (±2 K). Mitigaciones: observación visible en pantalla, modal, ticket y registro; apertura automática bloqueada; en líquidos, FALLO. Se actualizan también las referencias a NO CONFORME en `CLAUDE.md`.
 
 ## FC-09 Confirmaciones en modal
 
@@ -102,7 +102,7 @@ Decisión de Cristian (28-oct): con la sonda de Referencia sin lectura, en carga
 
 ## FC-10 Textos que desbordan (todo el software)
 
-Regla de Cristian: la corrección aplica a todo el software, no solo a la pantalla mencionada. Ningún texto se recorta ni se elide (D8-5.4). Orden de solución:
+Regla de Cristian Cubides: la corrección aplica a todo el software, no solo a la pantalla mencionada. Ningún texto se recorta ni se elide (D8-5.4). Orden de solución:
 1. abreviado `abrev.*` con `TextoAjustable`;
 2. `fontSizeMode: Text.HorizontalFit` con un mínimo legible (`Escala.fuenteMinima`);
 3. ensanchar el contenedor si lo permite el diseño.
@@ -170,4 +170,4 @@ Diseño definitivo del diseñador; la pantalla del historial; las pantallas de P
   - el modal para cada confirmación;
   - el indicador de puerta en sus 3 estados, sin MouseArea y sin enviar comandos;
   - FC-10: ningún texto desborda en es ni en en.
-- **Capturas**: con un harness de prueba (como `PruebaCicloEnCurso.qml`), capturas a 800 × 1280 de cada estado de los mockups, guardadas en `docs/informes/tanda21/capturas/` para que Cristian las compare.
+- **Capturas**: con un harness de prueba (como `PruebaCicloEnCurso.qml`), capturas a 800 × 1280 de cada estado de los mockups, guardadas en `docs/informes/tanda21/capturas/` para que Cristian Cubides las compare.

@@ -1,4 +1,4 @@
-# Q1 / R1-P1 (tanda 7, decisión 1.3 de Cristian): exit_test_mode devuelve el
+# Q1 / R1-P1 (tanda 7, decisión 1.3 de Cristian Cubides): exit_test_mode devuelve el
 # ACK del ALL_OFF y la bitácora lo anota, sin cambiar qué se apaga.
 
 import pytest

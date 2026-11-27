@@ -7,7 +7,7 @@
 # Política inicial (U-7, Q-1 con la recomendación del documento): las cinco
 # secciones técnicas para técnico e ingeniero; admin no (nivel alto
 # pero sin conocimientos técnicos). Usuarios para admin e ingeniero (confirmado
-# por Cristian el 2026-10-08, planeacion_opciones.md v4 §2); Conectividad para
+# por Cristian Cubides el 2026-10-08, planeacion_opciones.md v4 §2); Conectividad para
 # admin, técnico e ingeniero (tanda 2026-10-14 §1.6).
 # La matriz fina por rol sigue pendiente en el plan de roles: cambiarla aquí no
 # requiere tocar la pantalla. Un rol desconocido (p. ej. "operador", defecto de
@@ -88,7 +88,7 @@ def secciones_visibles(rol: str | None) -> list[Seccion]:
 # backend lo impone; la interfaz solo lo refleja.
 ESTADOS_EDICION = frozenset({"PREPARACION", "PREPARADO", "FALLA"})   # P-8 (tanda 6)
 
-# Excepción (Cristian, 2026-10-07): el ingeniero puede modificar cualquier
+# Excepción (Cristian Cubides, 2026-10-07): el ingeniero puede modificar cualquier
 # sección en cualquier estado; técnico, solo en ESTADOS_EDICION.
 # Un cambio hecho con ciclo en curso surte efecto desde la fase activa (lo
 # implementa el backend en la Fase 3; la especificación 1, RB-01, debe reflejarlo).

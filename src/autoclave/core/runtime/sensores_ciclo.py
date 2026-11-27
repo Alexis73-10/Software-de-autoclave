@@ -12,7 +12,7 @@
 #   esterilización y generan una alerta de uniformidad térmica.
 # - Un sensor `no_en_uso` no participa en control, fallas, F0, uniformidad,
 #   entrada a esterilización, cámara segura, SENSOR_AUSENTE, SEN-03 ni SEN-11.
-#   Tanda 17 (SON-01, decisión de Cristian): si está instalado se sigue
+#   Tanda 17 (SON-01, decisión de Cristian Cubides): si está instalado se sigue
 #   leyendo, publicando en /status y registrando en la gráfica del ciclo
 #   (monitoreo); sin lectura se muestra "—", sin alarma ni aviso.
 # - Se usa el Principal del programa seleccionado; sin programa, el del último
@@ -176,7 +176,7 @@ _SERIES_GRAFICA_ANTERIORES = ("temp_camara", "temp_ref")
 
 
 def sondas_grafica(profile) -> frozenset:
-    """Tanda 17 (SON-01, decisión de Cristian): sondas del ciclo cuyas
+    """Tanda 17 (SON-01, decisión de Cristian Cubides): sondas del ciclo cuyas
     lecturas guardadas (lecturas_grafica) se entregan a la gráfica, al PDF y
     al correo: las declaradas por la instalación, sin mirar el rol (una sonda
     No en uso es de monitoreo y se registra; una no instalada sigue oculta).

@@ -2,6 +2,8 @@
 
 Índice de la documentación del repositorio (tanda 15, ORG-06). Una línea por carpeta: qué contiene y cómo se nombran sus archivos.
 
+Autor y desarrollador del software y de esta documentación: **Cristian Cubides** (ver [`../AUTORES.md`](../AUTORES.md)).
+
 | Carpeta | Qué va ahí | Convención de nombre |
 |---|---|---|
 | `arquitectura/` | Documentos de arquitectura y diseño del software en Word (backend, ciclo, hardware, ADC, puertas, máquina de estados global). | `DOC_<Tema>.docx` |

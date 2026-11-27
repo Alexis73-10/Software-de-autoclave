@@ -1,4 +1,4 @@
-"""A14-M3 (tanda 28, decisión de Cristian): brecha_segura_temperatura = 0,3 °C.
+"""A14-M3 (tanda 28, decisión de Cristian Cubides): brecha_segura_temperatura = 0,3 °C.
 
 - 0,3 en todos los programas y como defecto del catálogo;
 - se retira el paso 1 de P2 (0,3 → 1,0 en cada carga);

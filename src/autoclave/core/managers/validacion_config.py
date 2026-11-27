@@ -2,7 +2,7 @@
 #
 # Validación de la configuración global al arrancar el backend. Si algo falla,
 # el backend arranca bloqueado con la alarma CONFIGURACION_INVALIDA (decisión de
-# Cristian del 2026-10-07, revisión de la etapa 1 de autenticación): sin
+# Cristian Cubides del 2026-10-07, revisión de la etapa 1 de autenticación): sin
 # máquina de estados, puertas, ciclo ni modo prueba hasta corregir la
 # configuración y reiniciar.
 #

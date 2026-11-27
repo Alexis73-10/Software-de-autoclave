@@ -164,7 +164,7 @@ Los endpoints de parámetros del equipo y de sensores y entradas mostradas se de
 ### 5.4 Modo de prueba
 - `PATCH /io/test/output/{name}` comprueba en backend: `test_mode_active`, estado distinto de CICLO, HIBERNACION y EMERGENCIA, y sin paro de emergencia.
 - **Apagar** una salida (`value=false`) se permite siempre dentro del modo prueba.
-- **Encender** exige además (R-02): `pres_camara` dentro de `presion_atmosferica ± rango_presion_atm` y todas las puertas en CERRADO. Aplica a todas las salidas, incluidas las de puerta: con una puerta abierta, el técnico la cierra primero (decisión de Cristian: quien prueba tiene el conocimiento para hacerlo).
+- **Encender** exige además (R-02): `pres_camara` dentro de `presion_atmosferica ± rango_presion_atm` y todas las puertas en CERRADO. Aplica a todas las salidas, incluidas las de puerta: con una puerta abierta, el técnico la cierra primero (decisión de Cristian Cubides: quien prueba tiene el conocimiento para hacerlo).
 - Si falta la lectura de presión de cámara o del estado de puertas, se rechaza.
 - `/io/test/exit` guarda qué token entró y solo acepta salir a esa sesión. Si ese token se invalida, el backend sale del modo prueba y apaga las salidas.
 
@@ -199,7 +199,7 @@ Los endpoints de parámetros del equipo y de sensores y entradas mostradas se de
 
 **Secciones del JSON que no son fases propias:** `estabilizacion` se trata como CALENTAMIENTO; `despresurizacion` como DESCOMPRESION; `globals` y `finalizacion` como "Global". Consecuencia: un cambio en `finalizacion` durante el ciclo no afecta a la apertura automática de ese ciclo.
 
-**Registro:** todo cambio va a `audit_log` con ciclo, fase, programa y `aplica` (`en_curso` o `siguiente`) en `detalle`. El ciclo no se marca en el ticket, el PDF ni el historial (decisión de Cristian). La trazabilidad queda solo en `audit_log`.
+**Registro:** todo cambio va a `audit_log` con ciclo, fase, programa y `aplica` (`en_curso` o `siguiente`) en `detalle`. El ciclo no se marca en el ticket, el PDF ni el historial (decisión de Cristian Cubides). La trazabilidad queda solo en `audit_log`.
 
 ### 5.9 Fallas y restablecimiento
 
@@ -262,7 +262,7 @@ Los endpoints de parámetros del equipo y de sensores y entradas mostradas se de
 11. `/cycle/abort` funciona sin token.
 11b. Una falla por `SENSOR_AUSENTE` se puede reconocer desde QML. Un reconocimiento con el paro activo no hace avanzar la máquina al soltar el paro.
 11c. Una edición en CICLO a una fase ya iniciada no cambia ningún valor de esa fase en el ciclo en curso.
-12. Pruebas automáticas por cada punto y verificación visual de Cristian antes de commitear.
+12. Pruebas automáticas por cada punto y verificación visual de Cristian Cubides antes de commitear.
 
 ## 9. Decisiones pendientes
 

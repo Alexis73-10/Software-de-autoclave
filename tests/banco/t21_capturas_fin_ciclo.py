@@ -3,7 +3,7 @@
 # Tanda 21, etapa G (planeacion_fin_de_ciclo.md): capturas a 800 × 1280 de
 # cada estado de los mockups de docs/diseno/mockups/fin_de_ciclo/, con los
 # mismos nombres, en docs/informes/tanda21/capturas/. No es una prueba
-# automática: Cristian las compara con los mockups.
+# automática: Cristian Cubides las compara con los mockups.
 #
 #   python tests/banco/t21_capturas_fin_ciclo.py            (plataforma de la PC)
 #   QT_QPA_PLATFORM=offscreen python tests/banco/...        (sin ventana; MultiEffect

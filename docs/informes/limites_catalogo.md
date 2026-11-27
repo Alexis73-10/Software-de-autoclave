@@ -104,5 +104,5 @@ Reglas al guardar (PATCH `/cycle/parameter`) y al cargar (`errores_programa`), p
 ## Notas
 
 - `descompresion.modo` admite 0 (enfriamiento natural, decisión 1.2).
-- Los parámetros sin fila en la tabla conservan el rango de su JSON: escapes, factores, brechas y rangos de falla de esterilización, tasas e intervalos de PWM. Sus mínimos los propone la especificación 3 y los aprueba Cristian.
+- Los parámetros sin fila en la tabla conservan el rango de su JSON: escapes, factores, brechas y rangos de falla de esterilización, tasas e intervalos de PWM. Sus mínimos los propone la especificación 3 y los aprueba Cristian Cubides.
 - Un programa con un valor fuera del rango efectivo al cargar queda **dañado**: no se puede seleccionar, iniciar ni editar (RB-04.4 / RB-05.5).

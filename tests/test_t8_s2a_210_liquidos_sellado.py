@@ -5,7 +5,7 @@ durante el enfriamiento con contrapresión.
   instrucción lo permite si no está claro en el código que la contrapresión se
   pueda mantener): espera sellada con TODAS las salidas del protocolo cerradas
   (vapor, descompresiones lenta/rápida/chaqueta, aire comprimido, agua de
-  chaqueta, aire atmosférico). PREGUNTA PARA CRISTIAN en el informe.
+  chaqueta, aire atmosférico). PREGUNTA PARA CRISTIAN CUBIDES en el informe.
 - Mientras alguna sonda válida (Referencia del programa o drenaje) esté por
   encima de temp_max_apertura, sigue sellada; con todas las válidas en o por
   debajo (3 lecturas seguidas) se ventea por la lenta.

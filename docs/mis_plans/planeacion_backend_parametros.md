@@ -173,7 +173,7 @@ Fuera de alcance: `cycle_window.py` y `cycle_buffer.py` (PySide, solo visual) y 
 | 4 | Calibración atmosférica | pruebas con simulador, aborto en cada precondición |
 | 5 | Entradas mostradas y gráfica | verificación visual en QML, PDF y correo |
 
-Cada fase termina con verificación visual de Cristian antes de commitear.
+Cada fase termina con verificación visual de Cristian Cubides antes de commitear.
 
 ## 14. Criterios de aceptación
 

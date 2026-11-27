@@ -432,7 +432,7 @@ ENTRADAS_POR_OMISION = ("temp_camara", "temp_referencia", "pres_camara")
 # O11 (D11-7): sensor de temperatura del programa (sensores_ciclo) -> nombre de la AI
 AI_DE_SENSOR = {"temp_camara": "temp_camara", "temp_2_camara": "temp_2_camara",
                 "temp_ref": "temp_referencia"}
-# Tanda 17 (SON-01, decisión de Cristian): ya no se rechaza al guardar; se
+# Tanda 17 (SON-01, decisión de Cristian Cubides): ya no se rechaza al guardar; se
 # conserva el nombre por compatibilidad con la interfaz (mensaje_de).
 SENSOR_NO_EN_USO = "SENSOR_NO_EN_USO"
 
@@ -473,13 +473,13 @@ def entradas_por_omision(c, habilitadas: list[str] | None = None) -> list[str]:
 def entradas_disponibles(c, habilitadas: list[str]) -> list[str]:
     """Lo que ofrece el selector: las AI habilitadas en el equipo (perfil de
     instalación: una sonda no instalada no aparece). Tanda 17 (SON-01,
-    decisión de Cristian): también las de sondas No en uso del programa."""
+    decisión de Cristian Cubides): también las de sondas No en uso del programa."""
     return list(habilitadas)
 
 
 def entradas_de(c, habilitadas: list[str]) -> list[str]:
     """Selección vigente del programa; sin selección propia, o si no queda
-    ninguna, la omisión. Tanda 17 (SON-01, decisión de Cristian): las de
+    ninguna, la omisión. Tanda 17 (SON-01, decisión de Cristian Cubides): las de
     sondas No en uso se conservan (se muestran como monitoreo); con
     `habilitadas` conocidas se quitan las que el equipo no declara (una sonda
     no instalada sigue oculta)."""
@@ -491,7 +491,7 @@ def entradas_de(c, habilitadas: list[str]) -> list[str]:
     return entradas_por_omision(c, habilitadas)
 
 
-# Tanda 17 (SON-01, decisión de Cristian): se retira entradas_tras_cambio_de_rol
+# Tanda 17 (SON-01, decisión de Cristian Cubides): se retira entradas_tras_cambio_de_rol
 # (O11, D11-7.3). Al pasar una sonda a No en uso ya no sale de las Entradas
 # mostradas del programa.
 
@@ -499,7 +499,7 @@ def entradas_de(c, habilitadas: list[str]) -> list[str]:
 def fijar_entradas(cm, numero: int, entradas, habilitadas: list[str]) -> tuple[list, list]:
     """Valida (1 a 3, sin repetir, entre las AI habilitadas en `io_enabled`) y
     guarda en el JSON del programa. Devuelve (anterior, nueva). Tanda 17
-    (SON-01, decisión de Cristian): una sonda No en uso del programa ya no se
+    (SON-01, decisión de Cristian Cubides): una sonda No en uso del programa ya no se
     rechaza (retirado el rechazo SENSOR_NO_EN_USO de O11, D11-7.1)."""
     if (not isinstance(entradas, list) or not 1 <= len(entradas) <= 3
             or not all(isinstance(e, str) for e in entradas) or len(set(entradas)) != len(entradas)):

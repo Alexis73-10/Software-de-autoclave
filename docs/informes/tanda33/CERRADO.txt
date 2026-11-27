@@ -1,6 +1,6 @@
 Fecha: 2026-11-08
-Resultado: TANDA 33 LIBERADA y unida a dev (merge eea169d3). Sin compilacion (decision de Cristian: hasta el merge).
-Decision de Cristian (8-nov): tope de la consigna en nivel «baja» = min(presion_max_chaqueta_control - 10, presion_suministro_vapor) (350 kPa por defecto, DECISION SIN CONFIRMAR hasta el banco); CAS-04 con k=1,00 caudal abierto y restrictivo. Abierto 9/9; restrictivo 4/8 (sin el 134 C excluido), el resto como caracterizacion; k=1,07 y 0,95 informativos.
+Resultado: TANDA 33 LIBERADA y unida a dev (merge eea169d3). Sin compilacion (decision de Cristian Cubides: hasta el merge).
+Decision de Cristian Cubides (8-nov): tope de la consigna en nivel «baja» = min(presion_max_chaqueta_control - 10, presion_suministro_vapor) (350 kPa por defecto, DECISION SIN CONFIRMAR hasta el banco); CAS-04 con k=1,00 caudal abierto y restrictivo. Abierto 9/9; restrictivo 4/8 (sin el 134 C excluido), el resto como caracterizacion; k=1,07 y 0,95 informativos.
 Revision de seguridad: sin bloqueantes; MEDIA-1 (defensa en profundidad con tope 350, vapor sobrecalentado) y MEDIA-2 (HAZ-CAS-02) anotadas en HAZ-CAS-01/02.
 Suite completa: 8 fallos, 11852 pasan, 11 skip, 35 xfail (suite_final.txt). La base alpha.24 tenia 9 fallos (suite_base.txt). Ningun fallo atribuible a CAS; test_p1_salida_modo_prueba [standby] y [salida_app] no estaban en la base pero pasan aislados en la rama y en la base (orden de ejecucion).
 PRECONDICION DE BANCO E INSTALACION (HAZ-CAS-02): calibrar pres_chaqueta con patron antes de cualquier prueba T33.

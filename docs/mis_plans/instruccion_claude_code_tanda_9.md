@@ -3,7 +3,7 @@
 > La lanza `tools/tandas/lanzar_tanda.ps1 -Tanda 9` (`claude -p`, se relanza si se corta): REANUDA siempre desde `docs/informes/tanda9/estado.md`.
 
 **Contexto:**
-- Cristian instaló la compilación B en el equipo de pruebas sin sensores conectados (22-oct) y encontró 18 hallazgos, más 3 puntos nuevos. Están evaluados en `decisiones_tanda_9.md`.
+- Cristian Cubides instaló la compilación B en el equipo de pruebas sin sensores conectados (22-oct) y encontró 18 hallazgos, más 3 puntos nuevos. Están evaluados en `decisiones_tanda_9.md`.
 - La tanda 8 NO se instala. La tanda 9 parte de `dev` con la tanda 8 ya unida y produce la **compilación D** con su Setup.
 - Los ciclos en el equipo empiezan el lunes 26-oct: lo de D9-1 (bloqueos al arrancar) es lo primero.
 
@@ -20,7 +20,7 @@ Las de la sección 0 de la tanda 8, con estos cambios:
 2. **Precondición (A0):** `docs/informes/tanda8/estado.md` tiene la fila `| Z | Hecha |` y `dev` contiene `tanda-8`. Si no, NO empieces: escribe en `tanda9/estado.md` "Esperando el cierre de la tanda 8" y termina el turno.
 3. **Git:** nunca `main`, `--force`, `git add -A` ni `git push --delete`. No commitees `data/`, `.claude/`, `*.db`, `installation_profile.json*`, `dist/`, `build/` ni `entrega/`. Cada subagente commitea su informe en su rama antes de terminar. Une a `dev` con `--no-ff` y la suite en verde.
 4. **Prohibido:** tocar hardware o puertos COM reales, cargar firmware, EJECUTAR `.ps1` o el Setup, instalar software del sistema. Autorizado: PyInstaller en un clon limpio de la etiqueta y compilar el `.iss` con `ISCC.exe` (sin ejecutar el instalador resultante).
-5. **Ante ambigüedad:** lo más seguro y reversible, como "DECISIÓN SIN CONFIRMAR". En transiciones de ciclo, estado seguro y puertas, lo no definido va como "PREGUNTA PARA CRISTIAN".
+5. **Ante ambigüedad:** lo más seguro y reversible, como "DECISIÓN SIN CONFIRMAR". En transiciones de ciclo, estado seguro y puertas, lo no definido va como "PREGUNTA PARA CRISTIAN CUBIDES".
 6. **Etapas ★:** sin Altos/Críticos abiertos antes de unir; repiten con la planta simulada, en los 4 programas, las celdas de transición que tocan; agregan casos a `hoja_pruebas_banco_equipo_pruebas.md` y entradas a `docs/riesgos/registro_riesgos.md`.
 7. **Conflictos:** una rama a la vez, suite después de cada unión. i18n por unión de claves. Códigos de alarma nuevos: el siguiente libre según el orden de unión (S9 crea la alarma de coherencia puerta-presión; A9 cambia niveles: renumera al unir si hace falta). S9 y B9 tocan `control_loop.py`/`set_io.py`: une S9 primero.
 8. **Prioridad:** A0 → S9 → B9 → E9 → A9 → P9 → C9 → X9 → K9 → Z. Después de K9, si queda límite: D9-13.5 (capturas) y D9-12. Z se hace SIEMPRE. Si el límite de uso amenaza con no alcanzar, K9 y Z van antes que cualquier etapa no empezada: la compilación D debe salir esta noche con lo que esté unido.
@@ -56,6 +56,6 @@ Las de la sección 0 de la tanda 8, con estos cambios:
 **X9. Pendientes de la tanda 8** (subagente; ★ solo D9-13.3). D9-13.3 y D9-13.4.
 
 **K9. Compilación D** (sesión principal, antes de Z). Desde `dev` en verde: etiqueta `inst-<fecha>-d`, pasos de K8 en `entrega/<fecha>_d/`, verificaciones D8-3.18 y D9-7, Setup `Autoclave_Setup_1.0.0-d.exe` con su SHA-256, y sección "Actualizar B → D" del LEEME (qué no tocar: perfil, calibración del equipo, BD, `ProgramData`), SIN pasos de copia a mano (D9-13.1). El equipo de pruebas tiene la B: la D se instala encima con el Setup.
-- Además, arma `entrega/<fecha>_d/usb/` con EXACTAMENTE lo que va a la USB: `Autoclave_Setup_1.0.0-d.exe`, `SHA256SUMS.txt` (verificado contra el Setup ya copiado en esa carpeta), `LEEME_INSTALACION.md` y la carpeta `drivers/` de `entrega/`. NUNCA `GeneradorCodigos.exe`, el `.zip` ni la carpeta `Autoclave/` suelta. No formatees ni copies a ninguna USB: eso lo hace Cristian.
+- Además, arma `entrega/<fecha>_d/usb/` con EXACTAMENTE lo que va a la USB: `Autoclave_Setup_1.0.0-d.exe`, `SHA256SUMS.txt` (verificado contra el Setup ya copiado en esa carpeta), `LEEME_INSTALACION.md` y la carpeta `drivers/` de `entrega/`. NUNCA `GeneradorCodigos.exe`, el `.zip` ni la carpeta `Autoclave/` suelta. No formatees ni copies a ninguna USB: eso lo hace Cristian Cubides.
 
 **Z. Cierre (OBLIGATORIO).** Suite en verde; unión a `dev` comprobada; push de `dev`, `tanda-9` y etiquetas; índice con resumen de 10 líneas, PREGUNTAS (incluidas las arrastradas de la tanda 8, D9-13), DECISIONES SIN CONFIRMAR y lo que quedó sin hacer; primera línea del índice: si hay compilación D y si se recomienda instalarla; fila `| Z | Hecha |` en `estado.md`.

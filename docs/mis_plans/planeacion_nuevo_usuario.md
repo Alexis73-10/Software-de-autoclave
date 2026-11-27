@@ -3,7 +3,7 @@
 Versión: 1.1 (enmiendas de la compuerta G0, 2026-10-01)
 Destino en el repositorio: `docs/mis_plans/planeacion_nuevo_usuario.md`
 Rama de trabajo: `dev`
-Ejecuta: Claude Code (terminal). Redacta y aprueba: Cristian.
+Ejecuta: Claude Code (terminal). Redacta y aprueba: Cristian Cubides.
 Referencia visual: mockup-01, pantalla "Nuevo usuario". Contenido final: `src/autoclave/images/nuevo_usuario_sin_codigo.png`. Medidas y espaciados: `docs/diseno/referencias/pantallas_1080x1920/pantalla_04_nuevo_usuario_1080x1920.png`. Todo con anclas y `Escala.px()` sobre el lienzo de 1200 × 1920.
 Clasificación del software: IEC 62304 Clase C. Todo cambio debe ser trazable y tener pruebas.
 
@@ -33,7 +33,7 @@ Alcance incluido:
 - Definir cómo se genera y descifra el código de creación (D-12); hoy solo se valida su formato (NU-11).
 - Matriz de permisos por rol (plan aparte).
 - Migración del hash de contraseñas a un esquema con sal (ver hallazgo NU-01).
-- Login QML: destino de la sesión. (Enmienda 2026-10-01: Cristian pidió habilitar en `Login.qml` una validación provisional contra la tabla `usuarios` —`LoginController`, mismo hash D-03, acceso directo D-04— que emite `sesionIniciada(usuario, rol)`; a qué pantalla lleva se define después. El login PySide sigue vigente.)
+- Login QML: destino de la sesión. (Enmienda 2026-10-01: Cristian Cubides pidió habilitar en `Login.qml` una validación provisional contra la tabla `usuarios` —`LoginController`, mismo hash D-03, acceso directo D-04— que emite `sesionIniciada(usuario, rol)`; a qué pantalla lleva se define después. El login PySide sigue vigente.)
 - Cualquier endpoint nuevo en FastAPI.
 - Cualquier cambio en tkinter.
 - Operadores: no se crean desde esta pantalla. La tabla `operadores` no existe todavía; su creación es una decisión futura.
@@ -41,7 +41,7 @@ Alcance incluido:
 
 ## 3. Decisiones
 
-### 3.1 Decisiones firmes (confirmadas por Cristian)
+### 3.1 Decisiones firmes (confirmadas por Cristian Cubides)
 
 - D-01. "Nivel de acceso" no existe en la pantalla ni en la base de datos.
 - D-02. Avatar estático, sin botón "+" por ahora.
@@ -56,9 +56,9 @@ Alcance incluido:
 - D-11. Estado: interruptor "Activo", por defecto encendido; se guarda en `activo`.
 - D-12. (Post-G0) Campo "Código" obligatorio, como en `src/autoclave/images/nuevo_usuario.png` pero sin "(Opcional)". Nivel de acceso y botón "+" siguen fuera. Es un identificador (no secreto): se muestra sin enmascarar y se guarda en texto plano en la columna nueva `codigo_creacion`. Contiene información que el software sabrá descifrar; mientras eso no se defina, se valida solo el formato (4 a 20 caracteres, letras y números, sin espacios, teclado alfanumérico) en una única función del puente. Se suma a la sesión admin (NU-05), no la reemplaza. `creado_por` guarda el usuario de la sesión.
 
-### 3.2 Decisiones provisionales (Cristian debe confirmar antes de la fase F1)
+### 3.2 Decisiones provisionales (Cristian Cubides debe confirmar antes de la fase F1)
 
-Estado en G0 (2026-10-01): P-01 a P-06 confirmadas (P-03 confirmada después de G0). Código de creación: reintroducido por Cristian (ver referencia `src/autoclave/images/nuevo_usuario.png`), obligatorio; definición pendiente. P-07 modificada. P-08 resuelta: opción (a).
+Estado en G0 (2026-10-01): P-01 a P-06 confirmadas (P-03 confirmada después de G0). Código de creación: reintroducido por Cristian Cubides (ver referencia `src/autoclave/images/nuevo_usuario.png`), obligatorio; definición pendiente. P-07 modificada. P-08 resuelta: opción (a).
 
 - P-01. Salir = cerrar sesión (`SessionManager.logout()`) y navegar a `login`. Inicio = navegar a `home`.
 - P-02. El desplegable Rol ocupa el ancho completo de la fila (al quitar Nivel de acceso). Estado queda debajo.
@@ -160,7 +160,7 @@ Clase `NuevoUsuarioBridge(QObject)`, registrada en el contexto QML:
 
 ## 9. Fases y compuertas
 
-Regla general: Claude Code no avanza de una fase a la siguiente sin cumplir los criterios de salida. No hace commit hasta que Cristian confirme visualmente el resultado (compuerta G3).
+Regla general: Claude Code no avanza de una fase a la siguiente sin cumplir los criterios de salida. No hace commit hasta que Cristian Cubides confirme visualmente el resultado (compuerta G3).
 
 ### F0. Reconocimiento (solo lectura, sin cambios)
 
@@ -172,7 +172,7 @@ Revisar y reportar, sin modificar nada:
 - Qué cadenas de rol se usan hoy en el código (por ejemplo `_ROLES_PERMITIDOS` en calibración) para no romper permisos existentes.
 - Si el estado del repositorio coincide con lo descrito en este plan; marcar cualquier discrepancia como nota de consistencia, sin corregirla en silencio.
 
-Compuerta G0: Claude Code entrega el reporte y propone el alojamiento (a) o (b) con justificación. Cristian decide y confirma las decisiones P-01 a P-08. No se escribe código antes.
+Compuerta G0: Claude Code entrega el reporte y propone el alojamiento (a) o (b) con justificación. Cristian Cubides decide y confirma las decisiones P-01 a P-08. No se escribe código antes.
 
 ### F1. Capa de datos
 
@@ -192,7 +192,7 @@ Implementar la sección 5 con el alojamiento aprobado en G0.
 - Probar con `QT_QPA_PLATFORM=offscreen` cuando aplique.
 Salida: la pantalla arranca en la PC de desarrollo y todos los comportamientos de la sección 5 se pueden ejercitar.
 
-Compuerta G3: Cristian revisa la pantalla funcionando y compara con el mockup. Solo con su aprobación se hace commit.
+Compuerta G3: Cristian Cubides revisa la pantalla funcionando y compara con el mockup. Solo con su aprobación se hace commit.
 
 ### F4. Punto de entrada
 
@@ -244,13 +244,13 @@ Integración:
 
 ## 12. Reglas de ejecución para Claude Code
 
-- No asumir. Ante cualquier ambigüedad o discrepancia con el repositorio, detenerse y preguntar a Cristian con preguntas numeradas.
-- Leer antes de modificar. Señalar efectos colaterales que Cristian no haya mencionado.
+- No asumir. Ante cualquier ambigüedad o discrepancia con el repositorio, detenerse y preguntar a Cristian Cubides con preguntas numeradas.
+- Leer antes de modificar. Señalar efectos colaterales que Cristian Cubides no haya mencionado.
 - No tocar nada fuera del alcance de la sección 1.
 - No cambiar el esquema de hash ni el login (D-03).
 - Cambios mínimos y aditivos en `db_manager.py`; no refactorizar.
 - Los hallazgos se numeran (NU-xx) con severidad; no se corrigen en silencio.
 - Decimal con punto en toda la interfaz, si aplica.
-- No hacer commit antes de la confirmación visual de Cristian.
-- Antes de F3, Cristian hace commit de su trabajo previo sin commit o lo aparta. Si no lo hizo: `git add` con rutas explícitas y `git add -p` para `es.json`; nunca `git add -A` ni `commit -a`.
+- No hacer commit antes de la confirmación visual de Cristian Cubides.
+- Antes de F3, Cristian Cubides hace commit de su trabajo previo sin commit o lo aparta. Si no lo hizo: `git add` con rutas explícitas y `git add -p` para `es.json`; nunca `git add -A` ni `commit -a`.
 - Git es solo respaldo y control de versiones; no se despliega con `git pull` en el PC del autoclave.

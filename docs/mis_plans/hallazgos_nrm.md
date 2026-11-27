@@ -1,6 +1,6 @@
 # Hallazgos NRM — NTC-IEC 62304:2019 (IEC 62304:2006) — Software de Autoclave
 
-Estado: v0.1 — 2026-10-07. Fuentes: declaración de Cristian (P-02) y paquete 3.1 (rama `dev`, commit `e7bccf2`).
+Estado: v0.1 — 2026-10-07. Fuentes: declaración de Cristian Cubides (P-02) y paquete 3.1 (rama `dev`, commit `e7bccf2`).
 **Baseline de auditoría desde 2026-10-08:** rama `audit/62304-snapshot` (hash `8d1884c`) = `dev` e7bccf2 + cambios sin commit del directorio de trabajo. Los informes de los paquetes 3.2 en adelante citan esa rama. El paquete 3.1 se ejecutó antes: sus tablas B y C reflejan el directorio de trabajo (incluyen módulos sin versionar, p. ej. `crc16.py`), y sus datos de git (commits, tags, ramas) reflejan `dev` e7bccf2.
 Severidad = propuesta; la valida el responsable técnico. Solo planeación: ninguna acción se implementa durante la auditoría.
 
@@ -9,7 +9,7 @@ Severidad = propuesta; la valida el responsable técnico. Solo planeación: ning
 ## NRM-01 — Clase C declarada sin fichero de gestión de riesgos
 - **Severidad:** Crítica
 - **Cláusulas:** 4.2, 4.3 c, 7.1.4, 7.1.5, 7.2.1, 7.3.3 (y, por dependencia, 7.1.1–7.1.3, 7.2.2, 7.3.1–7.3.2, 7.4)
-- **Evidencia:** declaración de Cristian, 2026-10-07: no existe fichero ISO 14971.
+- **Evidencia:** declaración de Cristian Cubides, 2026-10-07: no existe fichero ISO 14971.
 - **Descripción:** no hay peligros, causas, secuencias de eventos ni medidas de control documentados. Sin ellos no es posible demostrar la clasificación ni trazar medidas de control a sus verificaciones.
 - **Relacionados:** C-01, H-03, LIQ-01 y demás hallazgos previos son candidatos a entradas del fichero (causas potenciales).
 - **Candidatos añadidos el 2026-10-08 (etapa 4 de autenticación, `plan_t8_login_qml.md`):**
@@ -39,7 +39,7 @@ Severidad = propuesta; la valida el responsable técnico. Solo planeación: ning
 ## NRM-04 — Sin política de control documental
 - **Severidad:** Media
 - **Cláusulas:** 8.1.3, 8.3, 5.1.8 d), 5.1.9, 5.1.11
-- **Evidencia:** paquete 3.1-F: varios planes de `docs\mis_plans\` (autenticación, protocolo serial ESP32, opciones, migración QML, sensores, etc.) y 7 informes de `docs\informes\` figuran sin versionar `(u)`. Confirmación de Cristian (2026-10-07): **no existe política** sobre qué documentos se versionan ni cómo se aprueban.
+- **Evidencia:** paquete 3.1-F: varios planes de `docs\mis_plans\` (autenticación, protocolo serial ESP32, opciones, migración QML, sensores, etc.) y 7 informes de `docs\informes\` figuran sin versionar `(u)`. Confirmación de Cristian Cubides (2026-10-07): **no existe política** sobre qué documentos se versionan ni cómo se aprueban.
 - **Descripción:** documentos que especifican comportamiento de seguridad (autenticación, protocolo serial) están fuera de control de configuración. 5.1.8 d) exige procedimientos y responsabilidades de desarrollo, revisión, aprobación y modificación de documentos.
 - **Acción propuesta:** definir en PRO-01/PRO-02 qué documentos son elementos de configuración, dónde viven, cómo se aprueban y cómo se versionan.
 - **Estado:** Abierto
@@ -53,7 +53,7 @@ Severidad = propuesta; la valida el responsable técnico. Solo planeación: ning
   - Eliminados sin commit: `utils/git_autocommit.py` y `tests/test_git_autocommit.py`.
 - **Descripción:** las unidades de Clase C que implementan CRC del enlace, autenticación y validación de configuración, junto con sus pruebas y los planes que las especifican (NRM-04), existen solo en el directorio de trabajo. No hay historial ni aprobación enlazada a esos cambios. Puede ser estado transitorio de trabajo ya aprobado pendiente de commit; la fotografía `audit/62304-snapshot` evita que la auditoría pierda evidencia, pero no sustituye el control de configuración.
 - **Relacionados:** NRM-02, NRM-03, NRM-04; H-03.
-- **Acción propuesta:** cuando Cristian confirme visualmente cada bloque, commitearlo en `dev` en commits lógicos con el nombre del plan en el mensaje; definir PRO-03.
+- **Acción propuesta:** cuando Cristian Cubides confirme visualmente cada bloque, commitearlo en `dev` en commits lógicos con el nombre del plan en el mensaje; definir PRO-03.
 - **Estado:** Abierto
 
 ## NRM-06 — Planes de proceso y seguridad no sincronizados con el código
@@ -62,7 +62,7 @@ Severidad = propuesta; la valida el responsable técnico. Solo planeación: ning
 - **Evidencia:** lote 1 (base `8d1884c`): de 148 afirmaciones verificables en 4 planes, 99 coinciden y 31 difieren; 15 comportamientos del código no están documentados. Los commits `cee1cc4`, `0477fd1`, `c4b64ab`, `2f59198`, `93b33dc` y `410109f` modificaron áreas cubiertas sin actualizar el plan. Los planes de esterilización y F0 se contradicen entre sí (DSC-L1-07).
 - **Descripción:** los requisitos escritos de calentamiento, esterilización, F0 y alarmas no reflejan el código vigente, y entre dos de ellos hay contradicción. Sin saber cuál manda (plan o código) no se puede verificar el requisito ni analizar el impacto de los cambios.
 - **Relacionados:** NRM-02, NRM-04.
-- **Pendiente:** decisión de Cristian plan vs código (preguntas 1, 5, 7 del lote 1). Lotes 2–5 sin revisar.
+- **Pendiente:** decisión de Cristian Cubides plan vs código (preguntas 1, 5, 7 del lote 1). Lotes 2–5 sin revisar.
 - **Estado:** Abierto
 
 ## NRM-07 — Valores por defecto silenciosos en parámetros de seguridad
@@ -140,5 +140,5 @@ Pruebas: 168 archivos `.py` en `tests/` (a evaluar en el paquete 3.5).
 
 Observaciones: OBS-L1-01 `advanced_door.py:372,462` usa `time.time` (fuera del lote; verificar en 3.3b y 3.4-C) · OBS-L1-02 el sensor secundario existe solo en una rama · OBS-L1-03 los planes no tienen commits que los citen.
 
-### Preguntas abiertas del lote 1 (decisiones de Cristian)
+### Preguntas abiertas del lote 1 (decisiones de Cristian Cubides)
 Sin responder: 1) plan vs código en DSC-05/06/07/15 y PURGA · 2) salidas de los escapes y trazado de None · 3) sensor y origen de 300/0.6 (empaque) · 4) semántica de 0 y rol de `validacion_config.py` · 5) banda ESTABLE · 6) reanudación tras FALLO_CONEXION y F0 en huecos · 7) DSC-09 a 12: plan vs código y efecto de `recoverable` · 8) origen de 9/2 y `git_autocommit.py` (O-07) · 9) integración de `feature/roles-sensor-temperatura`.

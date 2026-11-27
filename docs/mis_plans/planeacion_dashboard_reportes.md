@@ -1,6 +1,6 @@
 # Planeación — Dashboard de Reportes (pantalla completa)
 
-Versión 1.1 · 2026-11-02 · Autor: Claude (chat) · Aprueba: Cristian
+Versión 1.1 · 2026-11-02 · Autor: Claude (chat) · Aprueba: Cristian Cubides
 Estado: listo para tanda. Preguntas P-01 a P-05 resueltas (§12). Incluye el ajuste menor AJ-01 (§13).
 Mockup aprobado: lienzo «Dashboard de reportes — Autoclave», artboard «Reportes — v2, estilo de la referencia» (https://claude.ai/artifact/5FF9v57Jxp5AR9W46QQkNn). El mockup es la referencia visual; este documento es la referencia funcional. Si discrepan, manda este documento.
 
@@ -19,12 +19,12 @@ Dentro del alcance:
 
 Fuera del alcance:
 - Registro del resultado de lectura de la hoja Bowie & Dick (no existe en el software y no se agrega).
-- Cualquier bloqueo, aviso o alarma por falta de Bowie & Dick (decisión de Cristian: solo informativo).
+- Cualquier bloqueo, aviso o alarma por falta de Bowie & Dick (decisión de Cristian Cubides: solo informativo).
 - Cambios en la máquina de estados, fases, alarmas o control.
 - Rediseño del ticket térmico y de los PDF (P-05: tanda posterior).
 - Bowie & Dick por turnos (FUT-01, próxima versión).
 
-## 2. Decisiones de Cristian (2026-11-02)
+## 2. Decisiones de Cristian Cubides (2026-11-02)
 
 - DR-D01: el dashboard es pantalla completa y reemplaza la ventana flotante. «Consolidado» deja de ser pestaña y queda como acción «Enviar consolidado».
 - DR-D02: entran en esta versión duración media, comparación con el periodo anterior, alarmas del periodo y ciclos por operador.
@@ -199,11 +199,11 @@ Convenciones del repo: `docs/informes/dashboard_reportes/estado.md` al día tras
 - E. Dominio UI, controlador, componentes y pantalla; retiro de `ventanaReportes`; arnés y capturas.
 - F. REP-13 en `SelectorDestino` + diagnóstico de DR-H06 (reproducir con un servidor SMTP local de prueba; corregir solo con causa demostrada).
 - G. i18n es/en, DR-H07, riesgos y trazabilidad.
-- J. AJ-01 (deslizador de inicio de ciclo), con capturas antes/después para aprobación visual de Cristian.
+- J. AJ-01 (deslizador de inicio de ciclo), con capturas antes/después para aprobación visual de Cristian Cubides.
 - H. Revisión de seguridad enfocada (un revisor): textos de DR-H01, que nada del dashboard escriba en BD o actúe sobre el equipo, y REP-13.
 - K. Suite completa, unir a `dev`, `CERRADO.txt`.
 
-Criterio de terminado: suite completa en verde, capturas del arnés en `docs/informes/dashboard_reportes/capturas/`, informe con la lista de archivos tocados, decisiones tomadas por la tanda (si alguna) marcadas como DECISIÓN SIN CONFIRMAR, y verificación en el banco pendiente para Cristian (navegación táctil, rendimiento de la vista Año con datos reales, envío sin sesión).
+Criterio de terminado: suite completa en verde, capturas del arnés en `docs/informes/dashboard_reportes/capturas/`, informe con la lista de archivos tocados, decisiones tomadas por la tanda (si alguna) marcadas como DECISIÓN SIN CONFIRMAR, y verificación en el banco pendiente para Cristian Cubides (navegación táctil, rendimiento de la vista Año con datos reales, envío sin sesión).
 
 ## 12. Preguntas resueltas (2026-11-02)
 
@@ -215,7 +215,7 @@ Criterio de terminado: suite completa en verde, capturas del arnés en `docs/inf
 
 ## 13. AJ-01 — Deslizador de inicio de ciclo más claro (ajuste menor, misma tanda)
 
-Pedido de Cristian: el verde del deslizador «Iniciar ciclo» de la pantalla previa al ciclo está muy oscuro y contrasta demasiado con el resto de la pantalla; pasarlo a un verde más claro, hacia el pastel, conservando las líneas visuales de la pantalla.
+Pedido de Cristian Cubides: el verde del deslizador «Iniciar ciclo» de la pantalla previa al ciclo está muy oscuro y contrasta demasiado con el resto de la pantalla; pasarlo a un verde más claro, hacia el pastel, conservando las líneas visuales de la pantalla.
 
 Estado actual (`qml/Componentes/DeslizadorInicio.qml`, usado en `Pantallas/PantallaPreciclo.qml`): la pista es casi negra (`mezcla("#052a17", "#063a1f")`) con sombra interior negra al 80 %, brillo exterior verde neón y acentos `#28be5f → #6effa0`. Los textos de la pista usan el acento al 85 %.
 
@@ -229,8 +229,8 @@ Cambios (solo apariencia; comportamiento, medidas, animaciones, `completado()`, 
 - Degradados internos (`::before`, franja superior, línea de puntos): mismos elementos y opacidades, recalculados sobre el acento nuevo; sin colores negros.
 - Los colores nuevos van como propiedades del módulo `Tema/Colores.qml` (p. ej. `deslizadorPista`, `deslizadorPistaListo`, `deslizadorAcento`, `deslizadorAcentoListo`, `deslizadorTexto`), no como literales en el componente (regla de `tokens.css`). Los literales que el componente ya tiene y que no se tocan se anotan en el informe como deuda, sin cambiarlos.
 - Deshabilitado (`opacity 0.4`): sin cambio.
-- Verificación: capturas antes/después de la pantalla previa al ciclo (reposo, a mitad del arrastre y al final) a 1200×1920 en `docs/informes/dashboard_reportes/capturas/aj01_*`; el commit de AJ-01 queda separado para poder revertirlo solo, y la aprobación visual la da Cristian. Si con los valores propuestos la pista no se distingue del fondo de la pantalla, la tanda puede subir un paso de saturación del verde y lo anota como DECISIÓN SIN CONFIRMAR.
+- Verificación: capturas antes/después de la pantalla previa al ciclo (reposo, a mitad del arrastre y al final) a 1200×1920 en `docs/informes/dashboard_reportes/capturas/aj01_*`; el commit de AJ-01 queda separado para poder revertirlo solo, y la aprobación visual la da Cristian Cubides. Si con los valores propuestos la pista no se distingue del fondo de la pantalla, la tanda puede subir un paso de saturación del verde y lo anota como DECISIÓN SIN CONFIRMAR.
 
 ## 14. FUT-01 — Bowie & Dick por turnos (próxima versión, fuera de esta tanda)
 
-Idea de Cristian: algunas clínicas trabajan varios turnos al día y cada turno debe ejecutar su prueba. Cada Bowie & Dick exitoso marcaría el inicio de un turno, y la función debe poder desactivarse si la clínica no la requiere. Pendiente de definir en su propia planeación: qué es un turno (cortes horarios fijos o «desde el último Bowie & Dick exitoso»), dónde se configura y con qué rol, cómo se muestra en el calendario (día con varios turnos) y si hay aviso cuando un turno no tiene prueba. Esta tanda no debe preparar nada para FUT-01 más allá de no impedirlo (por ejemplo, `estado_dia` recibe los intentos ordenados, no solo un conteo).
+Idea de Cristian Cubides: algunas clínicas trabajan varios turnos al día y cada turno debe ejecutar su prueba. Cada Bowie & Dick exitoso marcaría el inicio de un turno, y la función debe poder desactivarse si la clínica no la requiere. Pendiente de definir en su propia planeación: qué es un turno (cortes horarios fijos o «desde el último Bowie & Dick exitoso»), dónde se configura y con qué rol, cómo se muestra en el calendario (día con varios turnos) y si hay aviso cuando un turno no tiene prueba. Esta tanda no debe preparar nada para FUT-01 más allá de no impedirlo (por ejemplo, `estado_dia` recibe los intentos ordenados, no solo un conteo).

@@ -3,7 +3,7 @@
 # Revisión visual (RV, etapa E, 19-nov): arnés de interacción. Levanta la UI
 # completa de una puerta (autoclave.ui_qml.app.main, como ui_qml/lanzar.py) en
 # una ventana VISIBLE de 1200x1920 (lienzo lógico; con --escala la ventana se
-# dibuja más pequeña para que quepa en el monitor del PC y Cristian la vea en
+# dibuja más pequeña para que quepa en el monitor del PC y Cristian Cubides la vea en
 # primer plano) contra el backend de AUTOCLAVE_BACKEND_URL, y la opera con
 # eventos reales de ratón y teclado de QTest (presionar, mover y soltar en el
 # centro visible del control, buscado por objectName o texto). No llama slots

@@ -19,7 +19,7 @@ Sin ALTA ni MEDIA. Sin escalada de privilegios; las reglas del último ingeniero
 - **B4:** el respaldo (`usuarios.json`) exporta a los eliminados como `activo: false`, sin marca `eliminado`.
 
 ## DECISIÓN SIN CONFIRMAR
-Las cuatro anteriores; además, sin operadores activos el ciclo sigue iniciando sin operador (como pidió Cristian), y el operador de la lista no se autentica.
+Las cuatro anteriores; además, sin operadores activos el ciclo sigue iniciando sin operador (como pidió Cristian Cubides), y el operador de la lista no se autentica.
 
 ## No se compiló
 Para compilar: `python tools/entrega/compilar_entrega.py` desde `dev` limpio.

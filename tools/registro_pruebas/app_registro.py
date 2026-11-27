@@ -1,7 +1,7 @@
 """
 App de registro de pruebas de banco (F1, tanda 3), para el teléfono (Android,
 Chrome) por la red Wi-Fi local del banco. FastAPI + SQLite + HTML/JS sin
-frameworks. Corre en el PC de Cristian; 2 personas, cada una con su usuario y su
+frameworks. Corre en el PC de Cristian Cubides; 2 personas, cada una con su usuario y su
 propio registro; fotos como evidencia; firma en pantalla; versiones inmutables
 con hash encadenado.
 

@@ -96,7 +96,7 @@ Playwright headless: capturas de cada pantalla a 390×844, 820×1180 y 1280×800
 5. **Serie y modelo del equipo de la demo:** se usa una serie ficticia (SN260000) y el modelo de un equipo de piso de 2 puertas. Confirmar qué modelo conviene mostrar.
 6. **Tiempos de rampa** (prevacío, calentamiento, descompresión, enfriamiento de líquidos) no están en el repositorio: son PROPUESTOS. Sirve cualquier registro real de un ciclo para ajustarlos.
 7. **F0:** apagado en los 6 programas de fábrica y solo disponible con sensor de líquido. ¿Mostrar un programa con F0 activo en la demo?
-8. **Textos de CIC-05/06** («CARGA NO ESTÉRIL» frente al texto propuesto en el inventario de fallos): la demo usa el texto vigente del código, que sigue pendiente de decisión de Cristian.
+8. **Textos de CIC-05/06** («CARGA NO ESTÉRIL» frente al texto propuesto en el inventario de fallos): la demo usa el texto vigente del código, que sigue pendiente de decisión de Cristian Cubides.
 
 ## 9. Composición horizontal (v1.1, 22-nov)
 
@@ -154,7 +154,7 @@ Referencia para un futuro modelo horizontal del software real. La demo dejó el 
 
 ### Para el software real
 - El modelo horizontal de la estación puede tomar estas distribuciones como punto de partida.
-- **Lo que pide validación de Cristian:**
+- **Lo que pide validación de Cristian Cubides:**
   - Las proporciones 62/38 (Preciclo) y 46/54 (Ciclo en curso).
   - El menú lateral de Opciones.
   - Las abreviaturas de fase que inventó la demo («Precal., Calent., Ester., Descom.»), que el software no tiene.
@@ -1023,7 +1023,7 @@ Notas de lectura:
 - Fuente: `src/autoclave/state_machine/alarms/catalogo.py` (nivel, bloqueo, despeje), `i18n/{es,en}.json` (`alarmas.<código>`), `docs/mis_plans/inventario_fallos_ciclo.md` y CLAUDE.md (fases, protocolo).
 - Niveles (`Nivel`): INFORMATIVO, AVISO (compat «ALERTA», prioridad IEC baja), ALARMA (compat «FALLA», media), FALLO_CRITICO (compat «EMERGENCIA», alta). Requieren reconocimiento ALARMA y FALLO_CRITICO.
 - «Despeje»: AUTOMATICO se retira sola al desaparecer la causa; MANUAL exige reconocimiento/despeje (en los fallos de ciclo, con el botón CONFIRMAR / `/fault/reset`).
-- Todos los «El ciclo se abortó» entran al `ProtocoloFallo` de `CicloState` (válvulas a estado seguro, espera de cámara segura, luego CONFIRMAR → FALLA). Resultado `FALLO` salvo SIS-01/SEN-02/COM-02/SUM-01 (ver columna Efecto). Todo resultado distinto de COMPLETADO imprime «*** CARGA NO ESTÉRIL ***» (`ticket_ciclo.no_esteril`), y la pantalla muestra «CARGA NO ESTÉRIL». Pendiente de decisión de Cristian (inventario FAL-02/05): hoy un fallo de SECADO (CIC-06) también dice «NO ESTÉRIL»; se propone «EXPOSICIÓN COMPLETA — SECADO INCOMPLETO», NO implementado.
+- Todos los «El ciclo se abortó» entran al `ProtocoloFallo` de `CicloState` (válvulas a estado seguro, espera de cámara segura, luego CONFIRMAR → FALLA). Resultado `FALLO` salvo SIS-01/SEN-02/COM-02/SUM-01 (ver columna Efecto). Todo resultado distinto de COMPLETADO imprime «*** CARGA NO ESTÉRIL ***» (`ticket_ciclo.no_esteril`), y la pantalla muestra «CARGA NO ESTÉRIL». Pendiente de decisión de Cristian Cubides (inventario FAL-02/05): hoy un fallo de SECADO (CIC-06) también dice «NO ESTÉRIL»; se propone «EXPOSICIÓN COMPLETA — SECADO INCOMPLETO», NO implementado.
 - Texto es / en: título; la descripción es plantilla con valores (se da la forma de `catalogo.py`; en en usa `alarmas.<cod>.plantilla`, no leída completa aquí).
 - Abreviaturas: **FALLO** = aborta el ciclo y corre protocolo de fallo; **BLOQ** = bloqueante; **AUTO/MAN** = despeje.
 
@@ -1129,7 +1129,7 @@ Avisos sintéticos (no son del catálogo, los arma `ui_qml/domain/detalle_aviso.
 
 #### 4. Prioridades IEC, colores y sonidos
 
-Prioridad IEC 60601-1-8 (`ui_qml/bridge/ui_bridge.py`, `_PRIORIDAD_POR_NIVEL`; decisión de Cristian 2026-09-29): EMERGENCIA→**alta**, FALLA→**media**, ALERTA→**baja** (nivel desconocido→alta). Equivalencia con `Nivel` del catálogo: FALLO_CRITICO=alta, ALARMA=media, AVISO=baja.
+Prioridad IEC 60601-1-8 (`ui_qml/bridge/ui_bridge.py`, `_PRIORIDAD_POR_NIVEL`; decisión de Cristian Cubides 2026-09-29): EMERGENCIA→**alta**, FALLA→**media**, ALERTA→**baja** (nivel desconocido→alta). Equivalencia con `Nivel` del catálogo: FALLO_CRITICO=alta, ALARMA=media, AVISO=baja.
 Colores (`src/autoclave/ui_qml/qml/Tema/Colores.qml`, idénticos en claro y oscuro): `alarmaAlta` `#EE0000` (rojo), `alarmaMedia` `#FFCC00` (amarillo), `alarmaBaja` `#00CCFF` (cian). `FilaAlarma.qml` pinta la barra lateral de la fila según `prioridad` (alta por defecto). Texto sobre amarillo: `textoSobreAlarmaMedia` `#031225`. Ámbar para observaciones del fin de ciclo: `advertencia` (`#FF9933` claro / `#FF9F3A` oscuro). Los colores IEC están reservados solo para alarmas.
 
 Sonidos:

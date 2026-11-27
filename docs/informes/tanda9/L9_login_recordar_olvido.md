@@ -35,7 +35,7 @@ Corridas (las nuevas + las que cargan `Login.qml`/`LoginController` o el catálo
 - **DSC-L9-3:** «¿Olvidó su contraseña?» muestra una ayuda en línea (sin ventana emergente, sin diseño) que remite al restablecimiento por un administrador o ingeniero en OPCIONES › Usuarios. No hay recuperación por correo, preguntas ni códigos.
 - **DSC-L9-4:** recordar también al entrar con cambio de contraseña obligatorio (las credenciales fueron válidas).
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. ¿Se conserva «Recordar usuario» (DSC-L9-2) o se retira por ser un equipo compartido?
 2. ¿La ayuda de «¿Olvidó su contraseña?» debe nombrar también al técnico? Hoy el backend solo deja restablecer a admin e ingeniero (`_GESTION_USUARIOS`); el técnico ve Usuarios en solo lectura.
 3. ¿Hace falta diseño (ventana o tarjeta) para la ayuda, o basta el texto bajo el enlace?

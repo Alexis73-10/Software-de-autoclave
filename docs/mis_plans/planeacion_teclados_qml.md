@@ -1,7 +1,7 @@
 # Planeación: teclados en pantalla QML (numérico y alfanumérico), versión 2.1
 
 Destino en el repositorio: `docs/mis_plans/planeacion_teclados_qml.md` (reemplaza la versión 2).
-Ejecutor: Claude Code. Responsable de la aprobación visual: Cristian.
+Ejecutor: Claude Code. Responsable de la aprobación visual: Cristian Cubides.
 Estado: Paso 0b completado. Listos los Pasos 1a y 1b.
 
 ## 1. Objetivo
@@ -17,10 +17,10 @@ Versión 2:
 - Se incorporan especificaciones del diseñador no contempladas antes: animación de apertura, tiempo mínimo de tecla presionada, alto máximo, encabezado de contexto, borrado total por pulsación larga.
 
 Versión 2.1:
-- El punto decimal rige en toda la interfaz, entrada y presentación. Se revocan D-18 y D-19 del plan `planeacion_ui_dual_pantalla.md` (decisión de Cristian). Nuevo Paso 1b.
+- El punto decimal rige en toda la interfaz, entrada y presentación. Se revocan D-18 y D-19 del plan `planeacion_ui_dual_pantalla.md` (decisión de Cristian Cubides). Nuevo Paso 1b.
 - Medidas de tecla 96 x 88 px usadas tal cual con `Escala` de 1200 (verificado en el Paso 0b).
 - `PanelTeclado` es un componente propio en `Main.qml`. No se reutiliza `PanelModal`.
-- Se agrega la sección 5 de valores provisionales, aprobados por Cristian mientras el diseñador no responde.
+- Se agrega la sección 5 de valores provisionales, aprobados por Cristian Cubides mientras el diseñador no responde.
 - La lógica de teclado se amplía sin romper contratos ajenos: fuera de sus pruebas, ningún código usa hoy los controladores.
 
 ## 3. Arquitectura
@@ -56,13 +56,13 @@ Versión 2.1:
 - TEC-D14. Punto decimal en toda la interfaz, en entrada y en presentación. Se revocan D-18 (coma en la entrada numérica) y D-19 (coma en presentación). La persistencia, la API y el JSON siguen usando punto, como hasta ahora. La revocación se anota en `docs/mis_plans/planeacion_ui_dual_pantalla.md`.
 - TEC-D15. Las reglas de la sección 7 se implementan y prueban en el dominio Python. QML no contiene reglas de validación.
 
-## 5. Valores provisionales (aprobados por Cristian, pendientes del diseñador)
+## 5. Valores provisionales (aprobados por Cristian Cubides, pendientes del diseñador)
 
 Se centralizan en un único lugar, marcados `PROVISIONAL`, para reemplazarlos con un cambio puntual cuando responda el diseñador. Code reporta dónde los centralizó.
 
 - PROV-01. Tipografía de las teclas: reutilizar el estilo de botón que ya exista en `Tipografia` (Code reporta cuál), con texto de 28 px como mínimo. No se define un estilo nuevo.
 - PROV-02. Aspecto de Aa activa: reutilizar el estilo de estado presionado (relleno `#E2ECFD`, borde `#1168F6`) mientras la tecla esté armada.
-- PROV-03. Cancelar en el alfanumérico: fila 4, entre `@._` y el espacio, y el espacio cede el ancho necesario. Aa, 123, `@._`, Borrar y Confirmar quedan donde el diseñador los puso. Estilo gris neutro. Code reporta los anchos resultantes de la fila y Cristian aprueba visualmente.
+- PROV-03. Cancelar en el alfanumérico: fila 4, entre `@._` y el espacio, y el espacio cede el ancho necesario. Aa, 123, `@._`, Borrar y Confirmar quedan donde el diseñador los puso. Estilo gris neutro. Code reporta los anchos resultantes de la fila y Cristian Cubides aprueba visualmente.
 - PROV-04. Mensaje de valor fuera de rango: `Rango: {mínimo} a {máximo} {unidad}`, en `es.json`, marcado como pendiente. Los números se muestran con punto.
 
 ## 6. Restricciones heredadas del proyecto
@@ -107,7 +107,7 @@ Salidas:
 
 ## 9. Pasos para Claude Code
 
-Regla general: rama `dev`, sin push, sin commit hasta que Cristian confirme visualmente. Reportar y esperar al final de cada paso. Si aparece un conflicto con este plan, detenerse y reportar. No inventar distribución ni estilos fuera de la sección 5.
+Regla general: rama `dev`, sin push, sin commit hasta que Cristian Cubides confirme visualmente. Reportar y esperar al final de cada paso. Si aparece un conflicto con este plan, detenerse y reportar. No inventar distribución ni estilos fuera de la sección 5.
 
 Paso 0b. Completado. Su informe se incorporó en las secciones 3, 4 y 10.
 
@@ -135,7 +135,7 @@ Paso 4. `TecladoAlfanumerico`, capa de letras, conectado al controlador. Aplicar
 
 Paso 5. `PanelTeclado` en `Main.qml`: anclaje al pie con `posicion`, animación de 400 ms, alto máximo 45 %, `alturaOcupada`, señales `confirmado` y `cancelado`, un teclado activo a la vez, inyección como propiedad `teclado` a las pantallas existentes.
 
-Paso 6. Pantalla de prueba desechable con un campo numérico y uno alfanumérico, marcada como prueba y sin enlace a la navegación de producción. Ejecutar pytest y la prueba de carga de `Main.qml`. Esperar la confirmación visual de Cristian antes de cualquier commit.
+Paso 6. Pantalla de prueba desechable con un campo numérico y uno alfanumérico, marcada como prueba y sin enlace a la navegación de producción. Ejecutar pytest y la prueba de carga de `Main.qml`. Esperar la confirmación visual de Cristian Cubides antes de cualquier commit.
 
 Paso 7 (bloqueado hasta recibir las mesas del diseñador). Capas 123 y @._ del alfanumérico con la posición exacta de cada carácter. El alfanumérico no se da por terminado sin este paso.
 
@@ -173,7 +173,7 @@ General:
 - R-01 (resuelto por diseño). El desplazamiento de la pantalla al abrir el teclado lo define el diseñador y se implementa con `alturaOcupada`. Cada pantalla consumidora debe aplicarlo al integrarse.
 - R-02. Capas 123 y @._ sin posición de caracteres. Bloquea el Paso 7.
 - R-03. Regresión por el cambio de separador. Se acota con la búsqueda previa del Paso 1b y con pruebas actualizadas antes que el código. Si alguien lee un valor con coma desde otro lugar no listado, el Paso 1b lo reporta.
-- R-04. Separación de 14 px frente a 12 y 10 px del diseño. Notificar al diseñador; si objeta, decide Cristian.
+- R-04. Separación de 14 px frente a 12 y 10 px del diseño. Notificar al diseñador; si objeta, decide Cristian Cubides.
 - R-05. Cancelar no está en el diseño. Su ubicación en el alfanumérico (PROV-03) es provisional.
 - R-06. `medidas.csv` fija el objetivo táctil mínimo en 96 x 96 px (110 px en pantalla de 7"). Las teclas de 96 x 88 cumplen el mínimo de 68 px de este proyecto pero no el del diseñador. Pendiente de aclarar con él.
 - R-07. El dibujo de la capa de letras no cumple sus propias cotas (Aa más angosta que una tecla, espacio de unas 4.4 teclas en lugar de 5, anchos de teclas especiales sin acotar). Se resuelve con la aprobación visual y con la mesa del diseñador.

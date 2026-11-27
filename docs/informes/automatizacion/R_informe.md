@@ -1,6 +1,6 @@
 # R_informe: instalación por automatización (30-oct-2026)
 
-Rama `automatizacion-instalacion` (desde `dev`), **sin commit** (a decisión de Cristian). Diseño: `diseno.md`; plan: `plan.md`; riesgos: AUT-R1..R8 en `docs/riesgos/registro_riesgos.md`.
+Rama `automatizacion-instalacion` (desde `dev`), **sin commit** (a decisión de Cristian Cubides). Diseño: `diseno.md`; plan: `plan.md`; riesgos: AUT-R1..R8 en `docs/riesgos/registro_riesgos.md`.
 
 ## Qué se hizo
 
@@ -22,7 +22,7 @@ Rama `automatizacion-instalacion` (desde `dev`), **sin commit** (a decisión de 
 1. **Bloqueante de entrega (AUT-R3):** vectores INSA/REIA finales del generador → copiar `vectores_formato_v2.json` y quitar `SKIP_A`.
 2. Captura de `Instalacion.qml` en automatización a 1024 px y de las barras de Preciclo/Ciclo en curso con un modelo de 80 caracteres (no se probó visualmente).
 3. Confirmación regulatoria del rotulado «Automatizado por Especifika S.A.S.» (INVIMA / responsabilidad del integrador).
-4. Especificación del formato (`formato_codigos_v2.md`): §3.1 retira el v1 y §4.2 guarda `K_e` con DPAPI; ambas chocan con las decisiones de convivencia y de no guardar `K_e`. Pedir nota en la spec (la spec 2.1.0 sigue pendiente de revisión de Cristian).
+4. Especificación del formato (`formato_codigos_v2.md`): §3.1 retira el v1 y §4.2 guarda `K_e` con DPAPI; ambas chocan con las decisiones de convivencia y de no guardar `K_e`. Pedir nota en la spec (la spec 2.1.0 sigue pendiente de revisión de Cristian Cubides).
 5. Quién genera y custodia el archivo de `K_t` para compilar (`exportar-transporte` del generador) y su ubicación de desarrollo (`%USERPROFILE%\Documents\especifika_secretos\activacion_v2.json` o `ESPECIFIKA_TRANSPORTE`).
 6. Contador de intentos del asistente (AUT-R5), fuera de alcance.
 7. Con L1, todo equipo instalado con v2 se reinstalará con `REI`/`REIA` (AUT-R7).

@@ -2,7 +2,7 @@
 
 Fecha: 22-nov-2026. Rama `modo-fabrica`. Hallazgos en `S_revision_seguridad.md`. TDD: las pruebas nuevas (`tests/test_fab_s_cierre.py`, `tests/test_fab_s_correcciones.py`) se escribieron primero; contra el código anterior fallaban 26 de las 28 de la fase 2.
 
-Cada decisión marcada `DECISIÓN SIN CONFIRMAR` espera a Cristian.
+Cada decisión marcada `DECISIÓN SIN CONFIRMAR` espera a Cristian Cubides.
 
 ## SAF-01 (ALTA): la fase 2 valida antes de borrar
 

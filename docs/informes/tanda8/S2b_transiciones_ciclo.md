@@ -67,7 +67,7 @@ Bajos documentados sin cambio:
 4. Revisión: `/cycle/start` se rechaza con el modo prueba activo; entrar al modo prueba borra `START_CICLO`.
 5. Revisión TMG-03: plazo corto del ACK en lugar del envío sin bloqueo.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. (TMG-02) ¿El timeout de PRECALENTAMIENTO/CALENTAMIENTO debe alargarse también lo que se pausó la ventana? Hoy no (D8-2.12 dice que los timeouts siguen); solo cambia el motivo.
 2. (Safety) ¿`timeout_pulso` del SECADO debe correrse con la pausa? Hoy no (es un timeout).
 3. (Safety) ¿Se permite entrar al modo prueba desde FALLA? Hoy sí (preexistente); con COM-04 activa también.

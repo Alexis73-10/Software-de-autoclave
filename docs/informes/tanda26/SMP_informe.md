@@ -1,6 +1,6 @@
 # SMP — respuesta de las salidas en modo prueba (tanda 26)
 
-Síntoma (Cristian): al activar una salida por error no se puede desactivar hasta que el botón cambia, y el cambio tarda.
+Síntoma (Cristian Cubides): al activar una salida por error no se puede desactivar hasta que el botón cambia, y el cambio tarda.
 
 ## Qué se hizo
 

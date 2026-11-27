@@ -1,5 +1,5 @@
 ﻿# lanzar_tanda.ps1 — Ejecuta una tanda de Claude Code sin supervision y la relanza si se corta.
-# Lo ejecuta CRISTIAN (no Claude Code), desde la raiz del repo:
+# Lo ejecuta CRISTIAN CUBIDES (no Claude Code), desde la raiz del repo:
 #   powershell -ExecutionPolicy Bypass -File tools\tandas\lanzar_tanda.ps1 -Tanda 8
 # Opcionales:
 #   -EsperarIndice <ruta>   espera a que exista ese archivo antes de arrancar (encadenar tras otra tanda)

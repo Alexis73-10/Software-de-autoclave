@@ -1,4 +1,4 @@
-"""Q1 / T2-c (tanda 7, decisión 1.3 de Cristian; SAF-06 de T2): la marca
+"""Q1 / T2-c (tanda 7, decisión 1.3 de Cristian Cubides; SAF-06 de T2): la marca
 "CARGA NO ESTÉRIL" va en TODO ciclo que no termine COMPLETADO: FALLO,
 CANCELADO, paro de emergencia e INTERRUMPIDO (en vivo y en la reimpresión;
 es/en, cp437). Un resultado desconocido o vacío también la lleva (falla

@@ -1,12 +1,12 @@
 # Planeación — Enlace Modbus TCP con los módulos Ebyte M31-U (tanda 19)
 
-Fecha: 27-oct-2026. Decisiones confirmadas por Cristian en el chat del 27-oct (ver `decisiones_tanda_19.md`). Lo marcado «DECISIÓN SIN CONFIRMAR» lo propone el diseño y se valida en el banco.
+Fecha: 27-oct-2026. Decisiones confirmadas por Cristian Cubides en el chat del 27-oct (ver `decisiones_tanda_19.md`). Lo marcado «DECISIÓN SIN CONFIRMAR» lo propone el diseño y se valida en el banco.
 
 > **Tanda 23 (29-oct, `decisiones_tanda_23.md`):** el hardware de E/S (principal + expansiones) se llama «módulo E/S» (MES-01) y los identificadores `tarjeta` pasan a `modulo_es` (`EventoModuloEs`, `modulo_es()`, `modulo_es_st`); los códigos `TARJETA_*` se conservan y se muestran como `MODULO_ES_*` (MES-04). La presión se lee con fc04 0x0000 ×16 (AI 1–16 del principal → `ai[8..23]`, largo 24, AIN-03) y se numera AI 01–16; la temperatura, RTD 01–06 (AIN-01/02). MOD-04 y MOD-05 quedan actualizados abajo.
 
 ## 1. Contexto
 
-- La tarjeta KinCony KC868-AIO (ESP32, protocolo serial v2) se reemplaza por módulos de E/S remotas Ebyte M31-U con el PC como maestro Modbus TCP. Motivos de Cristian: ruido del ADC interno (saltos de más de 100 cuentas) y fiabilidad del ESP32.
+- La tarjeta KinCony KC868-AIO (ESP32, protocolo serial v2) se reemplaza por módulos de E/S remotas Ebyte M31-U con el PC como maestro Modbus TCP. Motivos de Cristian Cubides: ruido del ADC interno (saltos de más de 100 cuentas) y fiabilidad del ESP32.
 - Las pruebas de banco con la ESP32 no se habían empezado. La validación se hace directamente con Modbus.
 - El enlace serial **se conserva como alternativa seleccionable** (MOD-01). Su retiro es una tanda posterior.
 - Manuales en `docs/referencia/m31/`:
@@ -271,7 +271,7 @@ Las direcciones holding de los canales de expansión siguen la numeración conti
 - **M-6 · Cambio de enlace** a serial y de vuelta a modbus con reinicio. Solo se comprueba que arranca; sin la tarjeta ESP32 conectada, el arranque queda bloqueado por la tarjeta, y eso es lo esperado.
 
 ### MOD-16 · Riesgos y anomalías conocidas (se registran, no bloquean la tanda; bloquean la liberación clínica)
-- **MED-01 (ALTA):** exactitud de las PT100 del módulo ±(0,1 % + 1 °C), unos ±1,1 °C a 134 °C, frente a los umbrales de 0,1 °C (temperatura baja en esterilización), 1 K (coherencia C-02) y 2 K (C-03). Requiere la medición M-4 y la decisión de Cristian.
+- **MED-01 (ALTA):** exactitud de las PT100 del módulo ±(0,1 % + 1 °C), unos ±1,1 °C a 134 °C, frente a los umbrales de 0,1 °C (temperatura baja en esterilización), 1 K (coherencia C-02) y 2 K (C-03). Requiere la medición M-4 y la decisión de Cristian Cubides.
 - **MED-02 (MEDIA):** exactitud de las AI de una sola terminal (3 ‰), unos ±1,2 a 1,5 kPa en 0–400 kPa, frente a `brecha_error_presion` de 2 kPa y `brecha_segura_presion` de 1,5 kPa.
 - **MED-03 (MEDIA):** la configuración de seguridad vive en el módulo y un restablecimiento de fábrica la borra. Se mitiga con MOD-07 y M-5.
 - Van a `docs/riesgos/registro_riesgos.md` y a las anomalías conocidas de la entrega.

@@ -4,7 +4,7 @@
 # 110–135 en el eje izquierdo) y la lupa indicadora, en tema claro y oscuro,
 # a 1080 px (1080 x 1728) y a 1024 px (1024 x 1638), en
 # docs/informes/tanda34/capturas/ con prefijo zom_. No es una prueba
-# automática: Cristian las revisa a ojo. Usa la plataforma real (no offscreen):
+# automática: Cristian Cubides las revisa a ojo. Usa la plataforma real (no offscreen):
 # la lupa se dibuja con IconoColor (MultiEffect), que offscreen no se pinta.
 #
 #   python tests/banco/zom_capturas_grafica.py

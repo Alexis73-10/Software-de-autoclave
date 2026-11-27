@@ -1,9 +1,9 @@
 # Tanda 31: entrega de la cámara antes de confirmar el ciclo (7-nov-2026)
 
-Responde e informa SOLO en español. Prioridad: velocidad por tarea; cambio mínimo. Máximo 4 subagentes a la vez, sin suite completa en los subagentes; 1 revisor de seguridad al final sobre el diff de ENT-01, ENT-03, ENT-04 y ENT-07. Especificación: `docs/mis_plans/planeacion_entrega_camara_fin_ciclo.md` (ENT-01 a ENT-12, decisiones de Cristian del 7-nov). Ante ambigüedad, lo seguro y `DECISIÓN SIN CONFIRMAR` en el informe.
+Responde e informa SOLO en español. Prioridad: velocidad por tarea; cambio mínimo. Máximo 4 subagentes a la vez, sin suite completa en los subagentes; 1 revisor de seguridad al final sobre el diff de ENT-01, ENT-03, ENT-04 y ENT-07. Especificación: `docs/mis_plans/planeacion_entrega_camara_fin_ciclo.md` (ENT-01 a ENT-12, decisiones de Cristian Cubides del 7-nov). Ante ambigüedad, lo seguro y `DECISIÓN SIN CONFIRMAR` en el informe.
 
 ## Requisito previo
-Verifica que exista `docs/informes/tanda30/CERRADO.txt` sin `BLOQUEADO:`, que la rama actual sea `dev` y que no haya cambios pendientes en `src/`, `tests/`, `tools/` ni `packaging/` (los archivos de `docs/`, `AJUSTES.md` y `habblaud/` de Cristian no cuentan; no los toques). Si no cuadra: `docs/informes/tanda31/CERRADO.txt` con `BLOQUEADO:` y el motivo, y termina.
+Verifica que exista `docs/informes/tanda30/CERRADO.txt` sin `BLOQUEADO:`, que la rama actual sea `dev` y que no haya cambios pendientes en `src/`, `tests/`, `tools/` ni `packaging/` (los archivos de `docs/`, `AJUSTES.md` y `habblaud/` de Cristian Cubides no cuentan; no los toques). Si no cuadra: `docs/informes/tanda31/CERRADO.txt` con `BLOQUEADO:` y el motivo, y termina.
 Rama `tanda31` desde `dev`. Lleva `docs/informes/tanda31/estado.md` al día tras cada commit; al reanudar, sigue desde el primer paso pendiente.
 
 ## Pasos
@@ -14,4 +14,4 @@ Rama `tanda31` desde `dev`. Lleva `docs/informes/tanda31/estado.md` al día tras
 5. **ENT-09/11** pantalla (indicador en lugar de CONFIRMAR, botón de confirmación forzada solo con sesión de ingeniero, modal y reautenticación; textos en `ui_qml/domain/`), PDF y correo al cierre.
 6. **Cierre**: pruebas por ENT (backend, CycleLogger con ticket simulado comparando contra el formato de §ENT-06, controlador y QML; incluir: fallo presurizado, cancelación, COMPLETADO con espera, sensor perdido + forzado, paro, corte durante la espera); suite completa en verde; `CLAUDE.md` (sección «Tanda 31»), riesgos HAZ-ENT-01..04 en `docs/riesgos/registro_riesgos.md`, trazabilidad REQ, banco (bloque T31) e informe `docs/informes/tanda31/R31_informe.md`.
 - Merge a `dev`. NO compiles: al cerrar, di que no se compiló y da el comando `python tools/entrega/compilar_entrega.py`.
-- Último acto: `docs/informes/tanda31/CERRADO.txt` (fecha, commit del merge, suite). Bloqueo que necesite a Cristian: igual, con `BLOQUEADO:` en la primera línea.
+- Último acto: `docs/informes/tanda31/CERRADO.txt` (fecha, commit del merge, suite). Bloqueo que necesite a Cristian Cubides: igual, con `BLOQUEADO:` en la primera línea.

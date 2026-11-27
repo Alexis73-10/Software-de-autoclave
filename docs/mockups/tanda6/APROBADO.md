@@ -1,6 +1,6 @@
-# Mockups de la tanda 6 — APROBADOS (Cristian, 20-oct-2026, 22:54)
+# Mockups de la tanda 6 — APROBADOS (Cristian Cubides, 20-oct-2026, 22:54)
 
-Cristian aprobó los 13 mockups publicados como artefacto ("Mockups de la tanda 6"). Code no puede abrir ese enlace, así que aquí está el contenido que debes implementar. Usa el estilo actual de la UI QML (Tema/Colores.qml, Montserrat, `TarjetaContenido`, `BarraInferiorMenu` flotante). Los valores numéricos de los mockups son de ejemplo.
+Cristian Cubides aprobó los 13 mockups publicados como artefacto ("Mockups de la tanda 6"). Code no puede abrir ese enlace, así que aquí está el contenido que debes implementar. Usa el estilo actual de la UI QML (Tema/Colores.qml, Montserrat, `TarjetaContenido`, `BarraInferiorMenu` flotante). Los valores numéricos de los mockups son de ejemplo.
 
 ## Cambios respecto a los mockups
 - **Fecha y hora (pantalla 7): SOLO LECTURA** con la hora del PC. Sin campos de edición ni botón Aplicar. Muestra hora grande, fecha, zona horaria y aviso si el reloj es anterior a la instalación.

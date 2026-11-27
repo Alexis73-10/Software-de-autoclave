@@ -137,7 +137,7 @@ Window {
         else pila.push(opcionesComp)
     }
     // El standby (equipo desatendido) cierra la sesión, con /auth/logout
-    // (decisión 31): quien vuelva debe iniciarla de nuevo (Cristian, 2026-10-07).
+    // (decisión 31): quien vuelva debe iniciarla de nuevo (Cristian Cubides, 2026-10-07).
     function cerrarSesionPorStandby() {
         if (standby?.activo)
             sesionVentana.cerrarSesion()
@@ -277,7 +277,7 @@ Window {
         value: Escala.anchoLienzoPara(ventana.width, ventana.height)
     }
 
-    // Lienzo: mide lo mismo que la ventana (sin franjas, decisión de Cristian)
+    // Lienzo: mide lo mismo que la ventana (sin franjas, decisión de Cristian Cubides)
     Item {
         id: lienzo
         width: Escala.px(Escala.anchoLienzo)
@@ -470,7 +470,7 @@ Window {
     }
     // Pantalla de ciclo en curso: alto flexible (sin AreaFija). Campana y panel de
     // equipo los abre la propia pantalla; el engranaje y el avatar abren el login
-    // (u OPCIONES si ya hay sesión) — decisión de Cristian, 2026-10-07 (U-18).
+    // (u OPCIONES si ya hay sesión) — decisión de Cristian Cubides, 2026-10-07 (U-18).
     // Si la máquina sale de CICLO con el menú abierto, aplicarEstadoMaquina()
     // vacía la pila y vuelve a la pantalla principal que corresponda.
     Component {
@@ -487,7 +487,7 @@ Window {
         }
     }
     // Menú Principal (planeacion_menu_principal_ui_qml.md): lo abre el engranaje de
-    // la pantalla de preciclo y el de la de ciclo en curso (decisión de Cristian,
+    // la pantalla de preciclo y el de la de ciclo en curso (decisión de Cristian Cubides,
     // 2026-10-02); su casa regresa a esa pantalla. Iniciar sesión abre el login QML
     // (su casa regresa al menú); Información y la campana abren sus paneles dentro
     // del propio menú. Alto flexible (sin AreaFija).
@@ -624,7 +624,7 @@ Window {
     // Inicio sale conservando la sesión; Atrás (U2) vuelve a la pantalla
     // anterior, también sin cerrarla. Inicio regresa a la
     // pantalla principal según el estado (preciclo o ciclo en curso), aunque se
-    // haya llegado por el Menú Principal (decisión de Cristian, 2026-10-07).
+    // haya llegado por el Menú Principal (decisión de Cristian Cubides, 2026-10-07).
     // U2 (tanda 2): Atrás regresa a la pantalla anterior de la pila sin cerrar
     // la sesión. Nunca deja la pila sin pantalla principal: con solo reposo y
     // principal debajo, vuelve a la principal que corresponda al estado.

@@ -81,7 +81,7 @@ No se conectó. El arranque necesita el perfil para saber qué equipo es, pero e
 
 Queda documentado; no se implementó.
 
-## PREGUNTA PARA CRISTIAN
+## PREGUNTA PARA CRISTIAN CUBIDES
 1. ¿Se firma el respaldo (HMAC con una clave del equipo)? Hoy el hash detecta daños, pero quien conozca el formato puede rehacer un respaldo con la serie correcta. La plausibilidad de la calibración limita el daño.
 2. ¿Se habilita la restauración de programas reutilizando el validador de `PATCH /cycle/parameter`?
 3. ¿Los usuarios del respaldo deben poder recrearse, con contraseña temporal y cambio obligatorio?

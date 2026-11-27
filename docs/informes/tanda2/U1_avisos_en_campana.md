@@ -87,7 +87,7 @@ Ninguna otra pantalla dibuja alarmas en una franja superior:
 - **D-U1-4:** con el paro o la confirmación pendiente no se abren el login ni Nuevo usuario. Un técnico sin sesión no entra hasta confirmar; con sesión, OPCIONES tampoco se abre desde el avatar.
 - **D-U1-5:** los avisos de **conexión** se dejan donde están: la píldora del Menú Principal y la tarjeta de sesión con cuenta regresiva en las pantallas con token. No son alarmas del equipo y dependen de la pantalla. Alternativa: pasarlos al panel.
 
-## Comprobaciones manuales (Cristian)
+## Comprobaciones manuales (Cristian Cubides)
 
 1. En el equipo, pulsar el paro con la preciclo a la vista: el panel se abre solo, en rojo, sin botón y sin poder cerrarse. La insignia está roja.
 2. Soltar el paro: aparece el aviso naranja y el botón azul. La insignia parpadea. Confirmar sin sesión: "En curso…" y luego el panel se puede cerrar. Repetir desde el Menú Principal, OPCIONES, el login y el ciclo en curso, en las dos pantallas.

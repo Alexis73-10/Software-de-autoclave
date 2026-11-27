@@ -10,7 +10,7 @@
 ## Saltos de línea
 `git diff --stat` = `git diff --ignore-space-at-eol --stat` (1 624 / 328 líneas en 29 archivos): **no había churn CRLF/LF** al empezar (alguien ya lo había normalizado). No se propone `.gitattributes` en esta tanda (DECISIÓN SIN CONFIRMAR E0-1: no hace falta hoy; `core.autocrlf=true` del equipo convierte al guardar).
 
-## Fuera de los commits (para que Cristian decida)
+## Fuera de los commits (para que Cristian Cubides decida)
 - `docs/catalogo_alarmas.2026-09-18.bak.md` (respaldo).
 - `src/autoclave/images/icono autoclave.jpg` (espacio en el nombre).
 - `src/autoclave/cycles/user/bowe_dick.json`: cambios de valores de un perfil de usuario (presion_alta_pulso_a 140→160, presion_baja_pulso_a 20→50, tiempo_estable_preesterilizacion 3→30). Parecen ediciones hechas en pruebas, no código: NO se commitearon (DECISIÓN SIN CONFIRMAR E0-2). Si son valores buenos para el equipo de pruebas, commitearlos aparte.

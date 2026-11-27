@@ -303,7 +303,7 @@ def _reescribir_json_programa(cycle) -> bool:
 # JSON). CycleManager carga un programa marcado como dañado (no se inicia ni
 # se edita). En la misma sesión, el siguiente guardado correcto del programa
 # quita la marca (_save_cycle_json). Tras un reinicio solo la quita un técnico
-# a mano, tras revisar el archivo (PREGUNTA PARA CRISTIAN en el informe X9).
+# a mano, tras revisar el archivo (PREGUNTA PARA CRISTIAN CUBIDES en el informe X9).
 SUFIJO_SIN_BITACORA = ".sin_bitacora"
 
 

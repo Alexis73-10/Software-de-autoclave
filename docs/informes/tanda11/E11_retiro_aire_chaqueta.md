@@ -55,10 +55,10 @@ Todas corridas con `PYTHONPATH=<worktree>/src`. `autoclave.__file__` = `C:\Users
 - La suite completa no se corrió (regla 8).
 
 ## DECISIONES SIN CONFIRMAR
-1. **DO 13 "libre", no bloqueado para reasignar.** D11-2.3 dice "libre/reservado". Se dejó como un puerto libre más, igual que DO 25-32: Opciones avanzadas puede asignarle otra función si se daña un puerto. No se agregó ningún bloqueo. Si Cristian prefiere reservarlo (rechazar asignaciones a DO 13), hay que agregar una regla en `asignacion_io.validar`.
+1. **DO 13 "libre", no bloqueado para reasignar.** D11-2.3 dice "libre/reservado". Se dejó como un puerto libre más, igual que DO 25-32: Opciones avanzadas puede asignarle otra función si se daña un puerto. No se agregó ningún bloqueo. Si Cristian Cubides prefiere reservarlo (rechazar asignaciones a DO 13), hay que agregar una regla en `asignacion_io.validar`.
 2. La advertencia por los datos antiguos sale **en cada arranque** mientras el YAML instalado o el `asignacion_io.json` conserven la salida. El archivo no se reescribe solo. El JSON se limpia la próxima vez que el ingeniero guarde una reasignación, y el YAML al instalar esta compilación.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 Ninguna. No cambió la lógica de ninguna fase.
 
 ## Pendientes / notas para la sesión principal

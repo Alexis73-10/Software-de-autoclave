@@ -12,7 +12,7 @@ Tarea: F1 del plan de idiomas (español/inglés): infraestructura de catálogo y
 Reglas
 - Lee primero docs\mis_plans\planeacion_i18n.md (v3): §2 (decisiones D-13, D-18, D-19, R-05), §3.2 a §3.4 y §5 (F1). Lee también docs\mis_plans\inventario_cadenas_i18n.md, secciones 2 y 9.
 - Responde y redacta todo en español.
-- NO hagas commit: los cambios quedan en el árbol de trabajo de la rama dev hasta que Cristian confirme visualmente.
+- NO hagas commit: los cambios quedan en el árbol de trabajo de la rama dev hasta que Cristian Cubides confirme visualmente.
 - Antes de empezar ejecuta `git status` y repórtame los cambios locales previos. No toques `backend/server.py` ni `serial_link.py` (tienen cambios locales ajenos a esta tarea).
 - No agregues dependencias nuevas.
 - No asumas: si algo no se puede determinar leyendo el código, detente y hazme la pregunta antes de seguir con esa parte.
@@ -89,7 +89,7 @@ Informe final (en español, en el chat)
 
 ---
 
-## Verificación visual de Cristian (después del informe)
+## Verificación visual de Cristian Cubides (después del informe)
 
 Con el idioma en español, abre cada pantalla y confirma que el texto es el mismo de antes de F1:
 

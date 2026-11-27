@@ -5,9 +5,9 @@
 Spec (obligatoria, léela completa antes de tocar nada): `docs/mis_plans/planeacion_firmware_1_5.md` (v2) y, como normativo del protocolo, `docs/mis_plans/planeacion_protocolo_serial_esp32.md`. Contexto: `planeacion_fin_de_ciclo_y_puertas.md` §9.
 
 ## Reglas
-1. Informes en español. **No hagas commit**; Cristian confirma antes. No toques los cambios ajenos del árbol (E0/E1 sin commitear).
+1. Informes en español. **No hagas commit**; Cristian Cubides confirma antes. No toques los cambios ajenos del árbol (E0/E1 sin commitear).
 2. Pruebas primero (se ven fallar antes del cambio). Línea base: `python -m pytest -q -p no:cacheprovider` antes y después; reporta los conteos (hoy 2440 pasan).
-3. Ninguna acción sobre hardware. No hay `arduino-cli`: **no compiles ni instales nada**; Cristian compila en Arduino IDE.
+3. Ninguna acción sobre hardware. No hay `arduino-cli`: **no compiles ni instales nada**; Cristian Cubides compila en Arduino IDE.
 4. No cambies ids de alarma existentes. Los ids nuevos (los nueve de `planeacion_protocolo_serial_esp32.md` §11.6) se agregan al catálogo y a `es.json` con el formato existente; no esperan a la Parte A.
 5. Tiempos con `time.monotonic()`. No supongas: si algo de la spec es ambiguo o contradice el código, detente en ese punto y pregunta en el informe.
 6. Conserva V2 intacto. El firmware nuevo va en `Hardware/Comunicacion_esclava_ESP32_V3/Comunicacion_esclava_ESP32_V3/Comunicacion_esclava_ESP32_V3.ino` (la carpeta y el `.ino` deben llamarse igual).
@@ -30,4 +30,4 @@ Puntos 1–9 de §5, con estas precisiones:
 Invalidación por entrada digital, bilingüe de alarmas nuevas, `disc_do` como disparador de fallo (queda solo diagnóstico, `disc_do_dispara_fallo=false`), PES completo (E3), arranque seguro tras corte (E4; aquí solo dejas `ALL_OFF` al conectar).
 
 ## Entregable
-`docs/informes/informe_e6_firmware.md`: archivos modificados; conteos de pruebas antes/después; lista de comprobaciones manuales de Cristian para el firmware (la de §6 de la spec); lo no verificado; decisiones tomadas sin preguntar; preguntas abiertas. Sin commit.
+`docs/informes/informe_e6_firmware.md`: archivos modificados; conteos de pruebas antes/después; lista de comprobaciones manuales de Cristian Cubides para el firmware (la de §6 de la spec); lo no verificado; decisiones tomadas sin preguntar; preguntas abiertas. Sin commit.

@@ -5,7 +5,7 @@
 # sello del perfil. Convive con el v1 (activation.py), que no se toca.
 #
 # Solo se verifica el código: no se guardan K_e ni lic/P/G/ventana/orig (decisión
-# de Cristian). La lógica de lectura y la normalización de originales están
+# de Cristian Cubides). La lógica de lectura y la normalización de originales están
 # copiadas tal cual de generador_especifika/src/generador/formato/codigos.py
 # (normalizar_*_original, huella_originales, _etiqueta_instalacion, leer_instalacion)
 # y base.py (Luhn y Base32); si el generador cambia, mandan el generador y sus

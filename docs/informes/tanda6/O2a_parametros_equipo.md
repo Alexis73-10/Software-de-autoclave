@@ -118,7 +118,7 @@ En `capturas/`:
 - **Idioma en la otra ventana.** Al cambiar el idioma, esta ventana lo aplica con `i18n.fijar_idioma`. La otra ventana QML no lo lee del backend: nadie llama a `GET /language` al arrancar ni en el sondeo. Hace falta engancharlo en el puente (`ui_bridge`/`app.py`).
 - **Selectores de U1.** No había otra pantalla con selectores de idioma o unidades: U1 los tenía aquí mismo. No hace falta dejar un acceso en otra pantalla.
 
-## PREGUNTA PARA CRISTIAN: dónde conectar `timeout_chaqueta`
+## PREGUNTA PARA CRISTIAN CUBIDES: dónde conectar `timeout_chaqueta`
 Se usaría en el control de chaqueta de PREPARACION/PREPARADO (`preparado.py`, cerca de `presion_chaqueta`, línea ~138, y en el equivalente de `preparacion.py`):
 - Se arma un temporizador `time.monotonic()` al encender el equipo o al entrar en PREPARACION.
 - Si vence sin que `pres_chaqueta` alcance `presion_chaqueta − rango`, sale una alarma que impide iniciar ciclo (`bloquea_inicio` en el catálogo).

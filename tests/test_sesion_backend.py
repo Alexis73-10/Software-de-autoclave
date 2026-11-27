@@ -496,7 +496,7 @@ def test_saf06_un_rechazo_no_registra_el_usuario_tecleado(caplog):
     assert "MiClaveSecreta99" not in caplog.text
 
 
-# ── Inactividad de la sesión (SAF-01, decisión de Cristian 2026-10-08) ────────
+# ── Inactividad de la sesión (SAF-01, decisión de Cristian Cubides 2026-10-08) ────────
 
 def test_saf01_cinco_minutos_sin_actividad_cierran_la_sesion_con_logout():
     reloj, t = Reloj(), Transporte()

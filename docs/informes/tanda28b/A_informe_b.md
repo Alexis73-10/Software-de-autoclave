@@ -2,7 +2,7 @@
 
 ## A10. El estado seguro no termina tras corregir un parámetro
 
-**Síntoma (Cristian, 5-nov):** el estado seguro se activó con `rango_presion_atm` muy estrecho; al ampliarlo en Parámetros del equipo, con la cámara ya dentro del nuevo rango, la fila de estado seguro no se apagaba.
+**Síntoma (Cristian Cubides, 5-nov):** el estado seguro se activó con `rango_presion_atm` muy estrecho; al ampliarlo en Parámetros del equipo, con la cámara ya dentro del nuevo rango, la fila de estado seguro no se apagaba.
 
 ### Diagnóstico
 
@@ -53,21 +53,21 @@ Prueba de reproducción: `tests/test_t28b_a10_estado_seguro_rango.py`, con pieza
 
 - **AJ28B-01 (MEDIA, corregido):** mientras el estado seguro está en curso, la interfaz no decía qué le faltaba para terminar: «NO ABRIR» se oculta y la fila solo daba la causa de origen. Un estado seguro correctamente detenido (modo prueba, carga caliente, sensor o AI) parecía colgado y podía llevar al operador a buscar formas de «destrabarlo». Corregido con la nota y el detalle.
 - **AJ28B-02 (BAJA, corregido):** el log de desarrollo no registraba por qué el estado seguro seguía activo. No se podía diagnosticar el caso del equipo a posteriori. Ahora queda una línea por cada cambio de motivo.
-- **AJ28B-03 (BAJA, sin cambio, informativo):** el protocolo juzga la temperatura con `min(temp_max_apertura` del equipo y del programa del protocolo`)`. No usa el límite del programa seleccionado (cuya sonda Principal sí cuenta). «NO ABRIR» usa además el límite del último ciclo y el de la recuperación. Las dos reglas son conservadoras en su contexto y el prompt prohíbe cambiar el criterio. Queda anotado por si Cristian quiere unificarlas.
+- **AJ28B-03 (BAJA, sin cambio, informativo):** el protocolo juzga la temperatura con `min(temp_max_apertura` del equipo y del programa del protocolo`)`. No usa el límite del programa seleccionado (cuya sonda Principal sí cuenta). «NO ABRIR» usa además el límite del último ciclo y el de la recuperación. Las dos reglas son conservadoras en su contexto y el prompt prohíbe cambiar el criterio. Queda anotado por si Cristian Cubides quiere unificarlas.
 - **`DECISIÓN SIN CONFIRMAR`:** redacción de los textos nuevos: «En pausa: modo prueba activo» (pedido literal), «Pendiente: {motivo}», «Temperatura {valor}, límite {limite}», «Presión {valor}, rango seguro de {minimo} a {maximo}» y sus versiones en inglés. También la posición de la nota, debajo de la causa en la sección de emergencia.
 
 ### Evaluación normativa (puerta de entrada, NTC-IEC 62304:2019 / IEC 62304:2006)
 
 - **Clase C:** el cambio toca la presentación del estado seguro, que es una medida de control.
 - **Control y alarmas:** la lógica de control no cambia: el criterio de cámara segura, los 3 ticks, CIC-10 y NO ABRIR siguen iguales. No se introducen causas nuevas de situación peligrosa (7.4.1/7.4.2). La nota solo informa y no tiene botones (ALM-01).
-- **Solicitud de cambio (8.2.1):** el punto A10 del prompt de la tanda 28 (origen: Cristian, 5-nov).
+- **Solicitud de cambio (8.2.1):** el punto A10 del prompt de la tanda 28 (origen: Cristian Cubides, 5-nov).
 - **Verificación:** se repitieron las pruebas de unidad e integración del estado seguro, de la cámara segura y de la interfaz (5.5.5, 8.2.3). Falta la prueba de banco T28-A10-01.
 - **SOUP:** sin cambios.
 - **Trazabilidad:** pendiente de agregar el requisito en la matriz cuando el director una los flujos. Este punto no pedía registro de riesgos.
 
 ## A9. Arranque con la cámara no segura sin protocolo activo
 
-**Pedido (Cristian, 5-nov):** en un encendido normal (el último ciclo terminó o no hay ciclo) con la cámara en vacío o con presión residual no se inicia el protocolo de estado seguro; PREPARACION iguala la presión con sus reglas. Tras un ciclo interrumpido se conserva el protocolo de arranque, con el origen `ciclo_interrumpido`.
+**Pedido (Cristian Cubides, 5-nov):** en un encendido normal (el último ciclo terminó o no hay ciclo) con la cámara en vacío o con presión residual no se inicia el protocolo de estado seguro; PREPARACION iguala la presión con sus reglas. Tras un ciclo interrumpido se conserva el protocolo de arranque, con el origen `ciclo_interrumpido`.
 
 > **Para el revisor: este punto toca control, actuadores y la lógica de estado seguro / NO ABRIR.** Revisión de seguridad pendiente (el implementador no puede lanzar el revisor; la debe pedir el director antes de unir).
 
@@ -126,7 +126,7 @@ Prueba de reproducción: `tests/test_t28b_a10_estado_seguro_rango.py`, con pieza
 ### Evaluación normativa (puerta de entrada, NTC-IEC 62304:2019 / IEC 62304:2006)
 
 - Clase C: toca el estado seguro de arranque, una medida de control de riesgo.
-- Solicitud de cambio (8.2.1): punto A9 del prompt de la tanda 28, decisión de Cristian del 5-nov.
+- Solicitud de cambio (8.2.1): punto A9 del prompt de la tanda 28, decisión de Cristian Cubides del 5-nov.
 - 7.4.1/7.4.2: retira una medida de control (el protocolo) en el encendido normal. La reemplazan las reglas de PREPARACION, NO ABRIR y la falla segura del contexto. El riesgo nuevo queda en HAZ-A9-01.
 - 5.2/5.4: requisito y diseño actualizados en CLAUDE.md, el registro de riesgos y la trazabilidad.
 - 5.5.5/5.6.6/8.2.3: se repitieron las pruebas de unidad e integración del arranque y del estado seguro. Falta el banco (T28-A9-01) y la revisión de seguridad.
@@ -134,7 +134,7 @@ Prueba de reproducción: `tests/test_t28b_a10_estado_seguro_rango.py`, con pieza
 
 ### Revisión de seguridad de A9 (tanda 28b): correcciones
 
-Dos revisores de seguridad rechazaron 2a5d7000. Cristian decidió la solución de A9-R1: marca persistente.
+Dos revisores de seguridad rechazaron 2a5d7000. Cristian Cubides decidió la solución de A9-R1: marca persistente.
 
 - **A9-R1 (ALTA, corregido).** El `CycleLogger` cierra el ciclo (`fecha_fin`) y borra la marca del contador apenas la fase sale de «en curso» (`cycle_logger.py`, cierre en `update()` y `_limpiar_marca`), antes y durante el protocolo de fin de ciclo. Un corte de energía, «Apagar equipo», el reinicio por reasignación en FALLA o una caída del backend con `ProtocoloFallo`/`ProtocoloEstadoSeguro` en marcha dejaban `hubo_ciclo_interrumpido()` en False y el arranque se tomaba como normal. Corrección:
   - `core/runtime/marca_estado_seguro.py` (nuevo): `MarcaEstadoSeguro` sobre `data/estado_seguro_en_curso.json`, independiente de la base y del contador. Escritura atómica como `contador_ciclos.py` (temporal + fsync + `os.replace` con reintentos). `presente()` falla cerrada: ilegible, corrupta o cualquier error = presente; solo «no existe» es ausencia.
@@ -156,7 +156,7 @@ Dos revisores de seguridad rechazaron 2a5d7000. Cristian decidió la solución d
 
 ## A13. Secado corto tras un ciclo fallido
 
-**Pedido (Cristian, 5-nov):** tras un fallo, la cámara llega a la presión atmosférica con vapor de agua a alta temperatura, y abrir la puerta así puede quemar al operador. Con carga sólida, el equipo hace un minuto de vacío para retirar ese vapor y rompe el vacío con aire antes de dar la cámara por segura.
+**Pedido (Cristian Cubides, 5-nov):** tras un fallo, la cámara llega a la presión atmosférica con vapor de agua a alta temperatura, y abrir la puerta así puede quemar al operador. Con carga sólida, el equipo hace un minuto de vacío para retirar ese vapor y rompe el vacío con aire antes de dar la cámara por segura.
 
 > **Para el revisor: cambio de proceso clase C. Toca actuadores (bomba de vacío, vacío de cámara, aire atmosférico), el protocolo de fallo y el fin del estado seguro.** La revisión de seguridad obligatoria está pendiente. El implementador no puede lanzar el revisor: la debe pedir el director antes de unir.
 
@@ -227,7 +227,7 @@ El secado vive en `ProtocoloFallo` (`state_machine/cycle_phases/protocolo_fallo.
 
 - **AJ28B-06 (ALTA, corregido por el pedido):** tras un fallo con carga sólida, el estado seguro se daba por alcanzado con la cámara a la presión atmosférica pero llena de vapor caliente: riesgo de quemadura al abrir. Ahora se seca antes de contar las lecturas seguras.
 - **AJ28B-07 (MEDIA, informativo):** `camara_segura` (NO ABRIR en `/status`) no conoce el secado. Durante el vacío la presión ya da «no segura». En el primer tick del secado y en el último de la ruptura la cámara puede verse segura, pero la puerta está bloqueada por el estado seguro activo (`ser_puertas._estado_seguro_activo`), el inicio también, y la fila «NO ABRIR» ya se oculta con el estado seguro en curso (A10). No se cambió el criterio de cámara segura. Que lo decida el revisor.
-- **AJ28B-08 (BAJA):** los eventos `estado_seguro_secado_*` se registran como los demás `estado_seguro_*`, sin categoría propia (el filtro central los registra con aviso). Si Cristian quiere filtrarlos, hay que agregarlos a `bitacora.EVENTOS`/`_CATEGORIA`.
+- **AJ28B-08 (BAJA):** los eventos `estado_seguro_secado_*` se registran como los demás `estado_seguro_*`, sin categoría propia (el filtro central los registra con aviso). Si Cristian Cubides quiere filtrarlos, hay que agregarlos a `bitacora.EVENTOS`/`_CATEGORIA`.
 - **AJ28B-09 (BAJA):** en `CicloState`, mientras espera la confirmación, el protocolo no sabe si las DI están vigentes: solo ve la trama AI. Con una DI vencida en CICLO, el ciclo ya cae por FALLO_CONEXION, pero el secado podría ver una puerta «cerrada» congelada durante la tolerancia. En `ProtocoloEstadoSeguro` no pasa (solo actualiza con datos vigentes).
 - **`DECISIÓN SIN CONFIRMAR`:**
   1. CANCELADO y el arranque tras un ciclo interrumpido siguen la misma regla (lo marca el prompt).
@@ -250,7 +250,7 @@ El secado vive en `ProtocoloFallo` (`state_machine/cycle_phases/protocolo_fallo.
 ### Evaluación normativa (puerta de entrada, NTC-IEC 62304:2019 / IEC 62304:2006)
 
 - Clase C: cambio de proceso que mueve actuadores (bomba de vacío, vacío, aire atmosférico) después de un fallo.
-- Solicitud de cambio (8.2.1): punto A13 del prompt de la tanda 28, decisión de Cristian del 5-nov.
+- Solicitud de cambio (8.2.1): punto A13 del prompt de la tanda 28, decisión de Cristian Cubides del 5-nov.
 - 7.4.1/7.4.2: agrega una medida de control (contra la quemadura por vapor residual) y una causa nueva de situación peligrosa (vacío con la cámara caliente). La nueva causa queda acotada por las condiciones de omisión y de corte, con falla cerrada en cada una. No interfiere con las medidas existentes: el criterio de cámara segura y los 3 ticks no cambian, y el estado seguro solo espera más.
 - 5.2/5.3/5.4: requisito, parámetro y diseño en CLAUDE.md y el registro de riesgos.
 - 5.5.5/5.6.6/8.2.3: unidad e integración del protocolo, del estado seguro, del ticket y de la base. Falta la revisión de seguridad, la suite completa (paso del director) y el banco (T28-A13-01).
@@ -258,7 +258,7 @@ El secado vive en `ProtocoloFallo` (`state_machine/cycle_phases/protocolo_fallo.
 
 ### Revisión de seguridad de A13 (tanda 28b): correcciones sin decisión pendiente
 
-Dos revisores de seguridad rechazaron 4db38ed8. Se corrigió lo que no requiere decisión de Cristian.
+Dos revisores de seguridad rechazaron 4db38ed8. Se corrigió lo que no requiere decisión de Cristian Cubides.
 
 - **M1 (MEDIA, corregido).** `StateMachine.update` atrapa cualquier excepción de `estado_seguro.update` y el lazo sigue. Si `ProtocoloFallo.update()` lanzaba antes de `_tick_secado`, `bomba_vacio` y `vacio_camara` quedaban con la última orden ON y MOD-08 no apagaba (el lazo seguía vivo). Ahora:
   - `ProtocoloFallo.update()` envuelve el cuerpo (`_update()`): ante cualquier excepción con el secado en curso llama `cortar_secado("error")` (bomba, vacío y aire atmosférico OFF, resultado `cortado`, no se reanuda) y vuelve a lanzar, para que quien llama la registre como siempre. Cubre el bloque del secado y todo lo anterior, en `CicloState` y en el estado seguro.
@@ -280,14 +280,14 @@ Dos revisores de seguridad rechazaron 4db38ed8. Se corrigió lo que no requiere 
 
 **`DECISIÓN SIN CONFIRMAR`:** (1) un error interno antes de empezar también omite el secado (como el paro); (2) la referencia atmosférica se exige también durante el secado y la ruptura (corte, no espera); (3) redacción de los tres motivos nuevos.
 
-**Pendientes de decisión de Cristian (no implementados):**
+**Pendientes de decisión de Cristian Cubides (no implementados):**
 - **M3:** verificar que el vacío se logró durante el SECADO (hoy solo se cuenta el tiempo; una bomba que no hace vacío termina «hecho»).
 - **M4:** NO ABRIR durante el secado en `camara_segura` y `/status` (AJ28B-07: hoy la puerta queda bloqueada por el estado seguro activo, pero `camara_segura` no conoce el secado).
 - **M5:** tipo de carga en el ciclo interrumpido (el programa reconstruido o el desconocido decide si corre el secado).
 
 **Pendiente:** ~~CLAUDE.md (viñeta de A13)~~ (hecho con M3–M5, abajo). Revisión de seguridad de esta corrección y banco T28-A13-01.
 
-### Decisiones de Cristian sobre la revisión de A13 (6-nov): M3, M4 y M5
+### Decisiones de Cristian Cubides sobre la revisión de A13 (6-nov): M3, M4 y M5
 
 > **Para el revisor: cambio de proceso clase C** (bomba de vacío, aire atmosférico, criterio de cámara segura y arranque tras un ciclo interrumpido). La revisión de seguridad de estos tres cambios está pendiente; la pide el director antes de unir.
 

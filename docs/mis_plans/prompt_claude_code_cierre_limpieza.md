@@ -1,6 +1,6 @@
 # Tanda cierre_limpieza: cerrar lo pendiente y dejar el repositorio limpio (25-nov)
 
-Trabajo sin supervisión. Responde, escribe informes y commits en español. Lee primero `CLAUDE.md`. Trabaja en el repositorio principal `C:\Users\tecni\Documents\codigo_autoclave` (hoy en la rama `modo-fabrica`, ya unida a `dev`, con cambios sin commit). Decisiones de Cristian del 25-nov: las seis de abajo, todas aceptadas.
+Trabajo sin supervisión. Responde, escribe informes y commits en español. Lee primero `CLAUDE.md`. Trabaja en el repositorio principal `C:\Users\tecni\Documents\codigo_autoclave` (hoy en la rama `modo-fabrica`, ya unida a `dev`, con cambios sin commit). Decisiones de Cristian Cubides del 25-nov: las seis de abajo, todas aceptadas.
 
 ## Reglas
 

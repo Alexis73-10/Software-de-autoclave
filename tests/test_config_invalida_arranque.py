@@ -1,4 +1,4 @@
-# Configuración inválida al arrancar (decisión de Cristian del 2026-10-07,
+# Configuración inválida al arrancar (decisión de Cristian Cubides del 2026-10-07,
 # revisión de la etapa 1 de autenticación): rango_presion_atm debe estar en
 # 1–10 kPa. Fuera de rango, o ausente, el backend arranca bloqueado con la
 # alarma CONFIGURACION_INVALIDA: sin puertas, máquina de estados, ciclo ni

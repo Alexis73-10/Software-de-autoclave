@@ -1,4 +1,4 @@
-"""V8a (tanda 8), D8-5.1, decisión de Cristian de las 12:08: el programa se
+"""V8a (tanda 8), D8-5.1, decisión de Cristian Cubides de las 12:08: el programa se
 puede cambiar AUNQUE el módulo E/S no esté conectado ni haya datos vigentes.
 Seleccionar un programa no acciona nada; el inicio del ciclo sigue exigiendo
 datos, sensores y todas las condiciones actuales. Se conservan los bloqueos

@@ -27,7 +27,7 @@ Commits: `db21cafc` (A1+A2), `0f62f79a` (A3), `81c221b4` (A4). Suite: 10964 pasa
 - **Revisión (opus):** 1.ª pasada RECHAZÓ: el atrapamiento solo se evaluaba al recibir la orden (antes la renovación lo reevaluaba cada 500 ms). Corregido: vigilancia por tick en el lazo, solo en modo prueba, que apaga `cerrar_puerta_N` con atrapamiento o DI no vigentes (falla cerrada, sin bitácora, aviso en `avisos_corte_prueba`). 2.ª pasada: ACEPTAR. Ajuste registrado en `AJUSTES.md`.
 - HAZ-IO-07 en `docs/riesgos/registro_riesgos.md` (sección Tanda 27) con los controles reemplazados.
 - Hallazgos abiertos:
-  - **AJ27-A4-01 (MEDIA, decisión de Cristian):** con la pantalla abierta, el keepalive de 30 s y el rearme de inactividad hacen que el respaldo de 90 s del backend nunca venza: motor de puerta o bomba pueden quedar ON sin tope. Opciones: tope de tiempo para el movimiento de puerta, o que la inactividad no se rearme con puerta/bomba en ON. No se implementó: contradice «interruptor sin tope».
+  - **AJ27-A4-01 (MEDIA, decisión de Cristian Cubides):** con la pantalla abierta, el keepalive de 30 s y el rearme de inactividad hacen que el respaldo de 90 s del backend nunca venza: motor de puerta o bomba pueden quedar ON sin tope. Opciones: tope de tiempo para el movimiento de puerta, o que la inactividad no se rearme con puerta/bomba en ON. No se implementó: contradice «interruptor sin tope».
   - **AJ27-A4-02 (baja):** la ruta de `/io/...` solo trata como atrapada la lectura 0; el lazo también corta sin lectura (un pulso de un tick).
   - **AJ27-A4-03 (baja):** «OFF ya comandado» no es confirmación por relectura; depende de la detección de discrepancia.
   - **AJ27-A4-04 (baja):** apertura de puerta y bomba sin corte por tick equivalente.

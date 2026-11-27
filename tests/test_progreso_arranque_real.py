@@ -1,5 +1,5 @@
 """Intro de arranque con el progreso REAL del backend (GET /arranque), en lugar
-del simulador de tiempos fijos (observación de Cristian, 19-oct: "la barra de
+del simulador de tiempos fijos (observación de Cristian Cubides, 19-oct: "la barra de
 carga pareciera simulada; solo hay un paso, el de la base de datos").
 
 Contrato de /arranque: backend/arranque/registro.py (RegistroArranque.instantanea)."""

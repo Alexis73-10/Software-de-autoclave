@@ -4,7 +4,7 @@ Lo envía `tools/tandas/lanzar_tanda.ps1 -Tanda 15` (`claude -p`) y lo reenvía 
 
 ---
 
-Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español. Prioridad: velocidad.
+Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español. Prioridad: velocidad.
 
 1. **Primero y antes de leer nada más**, comprueba la precondición de A0 (tanda 13 cerrada y unida a `dev`, `licencia-l0` unida a `dev`, árbol limpio). Si falla, escribe `| A0 | Esperando | <qué falta> |` en `docs/informes/tanda15/estado.md` y TERMINA de inmediato.
 2. Lee COMPLETOS `docs/mis_plans/instruccion_claude_code_tanda_15.md` y `docs/mis_plans/decisiones_tanda_15.md`.

@@ -216,7 +216,7 @@ Parser de PowerShell: 15 archivos, 0 errores
 - **N11-11 (revisión):** la carpeta apartada `…_borrar` vive dentro de `Autoclave_respaldos\` (protegida y en la misma unidad). Si su borrado deja restos, la instalación sigue y solo se anota en el log de Inno.
 - **N11-12 (revisión):** con `DisplayVersion` desconocida y sin `VersionNum`, el Setup se niega a instalar (antes suponía "más vieja").
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 - **N11-P1:** ¿conservar `estacion\` en la limpia (N11-1) está bien, o la limpia debe además revertir la estación (desinstalar primero, como el antiguo Reinstalar)?
 - **N11-P2:** ¿cuántos respaldos de limpia se guardan? Hoy se acumulan sin límite en `Autoclave_respaldos\`, y cada uno ocupa lo que la carpeta de datos (la base crece con los ciclos).
@@ -225,7 +225,7 @@ Parser de PowerShell: 15 archivos, 0 errores
 
 ## Pendientes
 
-- Probar A-N11-01 a A-N11-05 en el PC de prueba (Cristian) antes de usar la limpia o el paso 06 en el equipo del autoclave.
+- Probar A-N11-01 a A-N11-05 en el PC de prueba (Cristian Cubides) antes de usar la limpia o el paso 06 en el equipo del autoclave.
 - No se lanzó ningún revisor (etapa no ★). La revisión de seguridad del coordinador se atendió (sección "Revisión de seguridad").
 - K11: compilar con `/DAppVer` y `/DAppVerNum` de la G, como en K10. Los valores por defecto del `.iss` siguen en la D.
 

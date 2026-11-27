@@ -72,7 +72,7 @@ Medios/Bajos no corregidos (documentados):
 3. Empaque sin lectura en ciclo = FALLO SEN-08 con solo la lenta (código nuevo, mismo criterio que SEN-04/05).
 4. La chaqueta se vigila también si `io_enabled` no se puede leer (falla cerrada).
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. SEN-05 (chaqueta sin lectura) fuerza solo la lenta y anula la contrapresión de los modos 4/5 con líquido: ¿es lo que quiere, o con la cámara leyendo debería seguir el modo del programa?
 2. `ACV-2026-001.yaml` declara `pres_empaque_1/2` en `io_enabled` aunque D8-1.4 dice que el equipo de pruebas no tiene sensor de empaque: si la puerta no es `simple`, sin sensor el inicio queda bloqueado (SEN-01) como ya pasaba con el 0. ¿Se corrige el perfil?
 3. Cuentas reales de la prueba de banco (atmosférica, lazo abierto, corto) para fijar `adc_falla_bajo`/`adc_falla_alto` o los márgenes y el piso calibrado. La calibración de fábrica actual (adc_min 5/50) no parece corresponder a 4 mA reales (la de usuario pone el 0 kPa en ≈546 cuentas).

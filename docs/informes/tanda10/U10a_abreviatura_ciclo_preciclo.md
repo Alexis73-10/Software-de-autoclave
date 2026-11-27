@@ -170,7 +170,7 @@ se cambió a las abreviaturas. No se corrió la suite completa (regla 8 del brie
    otros anchos la proporción texto/columna cambia un poco; si el equipo tiene otra resolución,
    agregarla a `RESOLUCIONES` en `tests/textos_caben_qml.py`.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 - ¿Son aceptables «Chbr.» y «Gskt.» en inglés? La alternativa es mover la etiqueta de presión
   (hoy empieza 26 px más a la derecha que la de temperatura por el icono) para ganar ancho, lo que

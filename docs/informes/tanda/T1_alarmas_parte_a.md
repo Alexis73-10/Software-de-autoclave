@@ -58,7 +58,7 @@ Cambios de comportamiento visibles en pruebas:
 - Textos i18n de las alarmas del catálogo (hoy en Python); la UI QML sigue leyendo `titulo`/`descripcion` de `/status`.
 - Partes B y C del sistema de alarmas (no forman parte de la tanda).
 
-## 7. Comprobaciones manuales de Cristian
+## 7. Comprobaciones manuales de Cristian Cubides
 
 - Con el equipo sin tarjeta: a los ~5 s debe aparecer COM-01 "Sin comunicación con la tarjeta".
 - Pulsar el paro en PREPARADO: SIS-01 con el texto del cableado NC; al soltarlo, desaparece.

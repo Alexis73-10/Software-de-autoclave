@@ -4,7 +4,7 @@ Rama `tanda26`. Detalle por punto en `CMP_informe.md`, `ALD_informe.md`, `SMP_in
 
 **No se compiló la entrega.**
 
-## Acción pendiente de Cristian (antes de compilar)
+## Acción pendiente de Cristian Cubides (antes de compilar)
 
 1. En el generador de códigos: ejecutar `exportar-transporte` (formato v2, no el de prueba) y guardar el resultado como `C:\Users\tecni\Documents\especifika_secretos\activacion_v2.json` (o apuntar `ESPECIFIKA_TRANSPORTE` a otra ruta). Debe ser versión 2 y distinto del K_t de prueba (§7.1) o la compilación se detiene.
 2. Copiar `vectores_formato_v2.json` del generador si aún no está (AUT-R3).
@@ -68,14 +68,14 @@ Etapas (corrida 1): instalación/procesos/servicios < 1 ms; configuración 0,026
 - ALD: nivel y color de las filas sintéticas; textos de «qué hacer» (es/en); hora de aparición tomada en la UI.
 - ARQ: 60 s de `ARR_SIN_INTERFAZ`; reinicio del backend con la UI abierta (vigilancia 1 s, reenvío, barra); `AUTOCLAVE_ESPERA_INTERFAZ=0` solo fuera del compilado; etapa 8 mínima con plazo de 10 s y degradable; 409 `arranque_retenido` en las rutas actuadoras. (Resueltos el 2026-11-05, ver §4: plazo de 3 s de SMP y residual, estado seguro de arranque diferido, ARQ-06, ARQ-07, H2.)
 
-## 4. Preguntas abiertas para Cristian
+## 4. Preguntas abiertas para Cristian Cubides
 
-1. ARQ-04 / H1 — **RESUELTA (2026-11-05, Cristian):** se acepta que el venteo del estado seguro de arranque espere a la liberación; no se exceptúa de la retención.
-2. ARQ-07 — **RESUELTA (2026-11-05, Cristian):** texto propio i18n es/en para el 409 `arranque_retenido` y `arranque_no_iniciado` en `sesion_backend`, con su prueba.
-3. ARQ-06 — **RESUELTA (2026-11-05, Cristian):** el latido de apagado arranca al quedar operable el contexto o al recibir `POST /arranque/iniciar`, lo que ocurra primero, sin esperar 120 s; no actúa sobre salidas (el tope de 75 s del ticket no cambia).
-4. H2 — **RESUELTA (2026-11-05, Cristian):** la pantalla 2 sola no pide iniciar; el equipo queda retenido; se acepta la dependencia de la puerta 1.
-5. SMP — **RESUELTA (2026-11-05, Cristian):** se aceptan el plazo de 3 s y el residual del revisor final (botón «Activar» deshabilitado hasta ≈3,2 s tras un OFF aceptado sin reflejo).
-6. Cosmético `temp_alta` — **RESUELTA (2026-11-05, Cristian):** la frase «el menor entre el del equipo y el del programa» solo cuando haya programa seleccionado.
+1. ARQ-04 / H1 — **RESUELTA (2026-11-05, Cristian Cubides):** se acepta que el venteo del estado seguro de arranque espere a la liberación; no se exceptúa de la retención.
+2. ARQ-07 — **RESUELTA (2026-11-05, Cristian Cubides):** texto propio i18n es/en para el 409 `arranque_retenido` y `arranque_no_iniciado` en `sesion_backend`, con su prueba.
+3. ARQ-06 — **RESUELTA (2026-11-05, Cristian Cubides):** el latido de apagado arranca al quedar operable el contexto o al recibir `POST /arranque/iniciar`, lo que ocurra primero, sin esperar 120 s; no actúa sobre salidas (el tope de 75 s del ticket no cambia).
+4. H2 — **RESUELTA (2026-11-05, Cristian Cubides):** la pantalla 2 sola no pide iniciar; el equipo queda retenido; se acepta la dependencia de la puerta 1.
+5. SMP — **RESUELTA (2026-11-05, Cristian Cubides):** se aceptan el plazo de 3 s y el residual del revisor final (botón «Activar» deshabilitado hasta ≈3,2 s tras un OFF aceptado sin reflejo).
+6. Cosmético `temp_alta` — **RESUELTA (2026-11-05, Cristian Cubides):** la frase «el menor entre el del equipo y el del programa» solo cuando haya programa seleccionado.
 7. CMP (sigue abierta): exportar `activacion_v2.json` y `vectores_formato_v2.json` (acción de arriba) para poder compilar.
 
 ## 5. Riesgos, trazabilidad y banco
@@ -84,16 +84,16 @@ Riesgos HAZ-ARQ-01 (ALTA), HAZ-ARQ-02 (MEDIA), HAZ-SMP-01 (MEDIA) y HAZ-ALD-01 (
 
 ## Resultado del revisor
 
-- **ARQ (primera revisión, opus): aprobado con condiciones.** Ninguna ruta enciende salidas durante la retención; paro, módulo E/S, MOD-08 y apagado siguen. Corregidos H3 (lazo nace retenido por defecto), H4 (ALL_OFF de retención con reintento), H5 (un solo vigilante del dueño de prueba), H6 (sensores solo con AI vigente) y H7 (`interfaz-lista` antes de `iniciar` responde 409 `arranque_no_iniciado`); ver `AJUSTES.md`. H1 = ARQ-04 y H2 (dependencia de la puerta 1) quedaron resueltos por Cristian el 2026-11-05 (§4).
-- **Diff completo (revisor final, opus): aprobado con condiciones.** Sin hallazgos Críticos ni Altos; ninguna aserción de seguridad relajada (las pruebas existentes cambiadas son legítimas). Cuatro Bajos: (1) SMP: con un OFF aceptado pero aún sin reflejo en `/status` y dudas del modo prueba, el botón queda en «Activar» deshabilitado hasta ≤3,2 s y no se puede repetir el OFF; **residual de HAZ-SMP-01 aceptado por Cristian el 2026-11-05** junto con el plazo de 3 s (corregirlo mostrando «Activar» sobre una salida realmente encendida sería peor); (2) etiqueta puede mostrar ON con la salida apagada hasta 3,2 s (dentro del diseño); (3) texto de `temp_alta`: la frase «el menor entre el del equipo y el del programa» aparece aunque no haya ciclo previo (cosmético; decidido el 2026-11-05, ver «Ajustes tras las respuestas»); (4) la sigla ESP sigue solo en el mensaje del commit 767e9015 (historial inmutable; el renombrado a SMP está en 6f79f586).
+- **ARQ (primera revisión, opus): aprobado con condiciones.** Ninguna ruta enciende salidas durante la retención; paro, módulo E/S, MOD-08 y apagado siguen. Corregidos H3 (lazo nace retenido por defecto), H4 (ALL_OFF de retención con reintento), H5 (un solo vigilante del dueño de prueba), H6 (sensores solo con AI vigente) y H7 (`interfaz-lista` antes de `iniciar` responde 409 `arranque_no_iniciado`); ver `AJUSTES.md`. H1 = ARQ-04 y H2 (dependencia de la puerta 1) quedaron resueltos por Cristian Cubides el 2026-11-05 (§4).
+- **Diff completo (revisor final, opus): aprobado con condiciones.** Sin hallazgos Críticos ni Altos; ninguna aserción de seguridad relajada (las pruebas existentes cambiadas son legítimas). Cuatro Bajos: (1) SMP: con un OFF aceptado pero aún sin reflejo en `/status` y dudas del modo prueba, el botón queda en «Activar» deshabilitado hasta ≤3,2 s y no se puede repetir el OFF; **residual de HAZ-SMP-01 aceptado por Cristian Cubides el 2026-11-05** junto con el plazo de 3 s (corregirlo mostrando «Activar» sobre una salida realmente encendida sería peor); (2) etiqueta puede mostrar ON con la salida apagada hasta 3,2 s (dentro del diseño); (3) texto de `temp_alta`: la frase «el menor entre el del equipo y el del programa» aparece aunque no haya ciclo previo (cosmético; decidido el 2026-11-05, ver «Ajustes tras las respuestas»); (4) la sigla ESP sigue solo en el mensaje del commit 767e9015 (historial inmutable; el renombrado a SMP está en 6f79f586).
 
 ## Suite final
 
 `pytest tests -n auto -q`: 10873 pasadas, 11 omitidas, 7 xfail, 1 roja (`test_registro_arranque::test_instantanea_inicial_cumple_el_contrato`, contrato de `GET /arranque` ampliado por diseño); corregida en 438491e3 y en verde. Salida en `suite_final_1.txt`. Suite base antes de la tanda: 10789 pasadas, 0 rojas.
 
-## Ajustes tras las respuestas de Cristian (tanda26b)
+## Ajustes tras las respuestas de Cristian Cubides (tanda26b)
 
-Fecha 2026-11-05. Decisiones de Cristian a las preguntas de §4; el código lo implementa otro agente en la misma rama.
+Fecha 2026-11-05. Decisiones de Cristian Cubides a las preguntas de §4; el código lo implementa otro agente en la misma rama.
 
 - ARQ-04/H1: sin cambio de código; el estado seguro de arranque sigue diferido hasta la liberación (aceptado).
 - ARQ-07: `sesion_backend.py` más `es.json`/`en.json` con texto propio para `arranque_retenido` y `arranque_no_iniciado`, con prueba.

@@ -29,7 +29,7 @@
   - `roles.json`: valores de `ROL_*`, `ROLES_CREABLES` y los nombres públicos de `validacion_usuario`;
   - `compilacion/<spec>.txt`: 4 subagentes en paralelo, uno por `.spec`, cada uno en su clon limpio de `dev` (`..\_build_t15_base_<spec>`), compilan; guarda la lista de archivos de `dist/<x>/` (ruta relativa, sin tamaño) y la lista ordenada de módulos de `build/<x>/PYZ-00.toc`.
 
-**G. Limpieza git (ORG-01).** `git worktree list` antes/después; `git worktree prune`; `git branch --merged dev | grep tanda-` → `git branch -d` (nunca `-D`). No toques `licencia-l0`, `tanda-13` ni las ramas de D3. Lista las ramas remotas `tanda-*` en el informe (Cristian decide si las borra). Lista los archivos sin seguimiento de D9. Sin commit.
+**G. Limpieza git (ORG-01).** `git worktree list` antes/después; `git worktree prune`; `git branch --merged dev | grep tanda-` → `git branch -d` (nunca `-D`). No toques `licencia-l0`, `tanda-13` ni las ramas de D3. Lista las ramas remotas `tanda-*` en el informe (Cristian Cubides decide si las borra). Lista los archivos sin seguimiento de D9. Sin commit.
 
 **R. Raíz y docs (ORG-02 a ORG-07).**
 - Antes de cada `git mv`, `git grep` de la ruta vieja; actualiza las referencias vigentes (D8) en el mismo commit.

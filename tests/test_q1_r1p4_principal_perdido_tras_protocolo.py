@@ -1,4 +1,4 @@
-"""Q1 / R1-P4 (tanda 7, decisión 1.3 de Cristian; SAF-05 de T2): si el
+"""Q1 / R1-P4 (tanda 7, decisión 1.3 de Cristian Cubides; SAF-05 de T2): si el
 protocolo de fallo ya corrió por otra causa y después se pierde el Principal
 (None o 0), se pasa igual a `solo_lenta`: criterio de P-2 sin importar el
 orden. Desde la revisión Q1 (SAF-01) exige 3 lecturas inválidas seguidas. Vale con el resultado pendiente (CICLO) y en el estado seguro."""

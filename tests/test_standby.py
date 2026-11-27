@@ -330,7 +330,7 @@ def test_fin_del_paro_cuenta_como_actividad():
     assert s.activo is False
 
 
-# ── 19-oct (observación de Cristian: "cambia de la pantalla de preciclo solo") ──
+# ── 19-oct (observación de Cristian Cubides: "cambia de la pantalla de preciclo solo") ──
 
 def test_modulo_es_sin_datos_no_saca_del_standby_ni_lo_hace_oscilar():
     # U4: PARO_EMERGENCIA solo (sin PARO_REAL) = módulo E/S sin datos, no un paro.

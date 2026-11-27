@@ -61,7 +61,7 @@ Suite completa: línea base 5020 passed / 2 skipped / 3 xfailed. Resultado de es
 4. **El tipo `otro` se conserva** mientras P-3 siga abierta. No reinicia el contador.
 5. **MNT-05 se limitó al catálogo i18n y a la constante.** Hoy no existe ninguna pantalla QML de historial de mantenimientos (llega en E5). `GET /maintenance/records` devuelve la fila con `tipo="calibracion"`, y la UI futura la rotulará con `opciones.mant_tipo_calibracion` = "Calibración (histórico)".
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 - Ninguna bloqueante. No hizo falta tocar `state_machine.py`.
 - Por confirmar (relacionadas): ¿se renombra el rótulo a "Último preventivo" (decisión 3)? P-3 (`otro`) y MNT-04 (admin consulta el historial) siguen abiertas; MNT-04 no forma parte de E1.
@@ -70,7 +70,7 @@ Suite completa: línea base 5020 passed / 2 skipped / 3 xfailed. Resultado de es
 
 El formulario del preventivo (P-1 a P-10), E2 a E7 (migración de tablas nuevas, plantilla, endpoints, PDF y correo), MNT-04 y el predictivo.
 
-## Comprobaciones manuales para Cristian
+## Comprobaciones manuales para Cristian Cubides
 
 1. Opciones › Mantenimiento: los chips de tipo son solo Preventivo, Correctivo y Otro (sin Calibración).
 2. Registrar un **correctivo**: "Próximo vencimiento", "Último mantenimiento" y "Ciclos restantes" no cambian.

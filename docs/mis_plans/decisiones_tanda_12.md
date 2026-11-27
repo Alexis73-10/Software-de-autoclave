@@ -1,6 +1,6 @@
 # Decisiones — Tanda 12 (correcciones de proceso: CALENTAMIENTO y ESTERILIZACION, 24-oct)
 
-Fuente de verdad de la tanda 12. Pedido de Cristian del 24-oct (C-01..C-13). Las DSC propuestas por el asistente fueron **confirmadas por Cristian el 24-oct (17:21)**, con los ajustes incorporados abajo (marcados "Confirmado 24-oct"). Lo que siga marcado **DSC** es nuevo y está pendiente de revisión.
+Fuente de verdad de la tanda 12. Pedido de Cristian Cubides del 24-oct (C-01..C-13). Las DSC propuestas por el asistente fueron **confirmadas por Cristian Cubides el 24-oct (17:21)**, con los ajustes incorporados abajo (marcados "Confirmado 24-oct"). Lo que siga marcado **DSC** es nuevo y está pendiente de revisión.
 
 ## Reglas generales
 - Presión siempre en **kPa absolutos**. Psat/Tsat solo con `core/runtime/steam.py`: `p_saturacion_kpa(T)` y la nueva `t_saturacion_c(p)` (inversa exacta de la misma ecuación de Antoine; fuera de 99–145 °C / su rango de presión equivalente devuelve el valor calculado sin recortar, igual que `p_saturacion_kpa`; `p<=0` o no finito → `ValueError`).

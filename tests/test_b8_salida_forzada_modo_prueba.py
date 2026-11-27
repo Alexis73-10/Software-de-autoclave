@@ -71,7 +71,7 @@ def test_queda_auditado_quien_fuerza_a_quien_y_por_que(api, caplog):
     assert f["usuario"] == "ing1" and f["rol"] == "ingeniero"
     assert f["detalle"]["dueno"] == "tec_dueno" and f["detalle"]["forzada_por"] == "ing1"
     assert f["detalle"]["motivo"] == "turno terminado"
-    # Tanda 17 (BIT-01, decisión de Cristian): modo_prueba_sale va al log de desarrollo
+    # Tanda 17 (BIT-01, decisión de Cristian Cubides): modo_prueba_sale va al log de desarrollo
     assert db.get_auditoria(evento="modo_prueba_sale") == []
     assert any("modo_prueba_sale" in r.getMessage() and "forzada" in r.getMessage()
                for r in caplog.records)

@@ -6,7 +6,7 @@ Detectores en `base/` (las 8 combinaciones): 144 solapes, 80 sale_del_cuadro, 76
 
 Resumen: 38 hallazgos (4 ALTA, 11 MEDIA, 23 BAJA): 9 de categoría 1 y 29 de categoría 2 (RV-06, RV-14, RV-15, RV-24, RV-25 y RV-26 pasaron a la 2 en la etapa D, al implementarlos o ampliarlos); 6 grupos de falsos positivos. RV-38 se encontró en la etapa D; 6 grupos de falsos positivos. La pasada de íconos en ventana real (B2) agregó RV-37 y no encontró otros íconos ausentes, deformados ni sin contraste.
 
-Categorías: 1 = corrección de maquetación (se corrige en la etapa D); 2 = decisión de Cristian; FP = falso positivo.
+Categorías: 1 = corrección de maquetación (se corrige en la etapa D); 2 = decisión de Cristian Cubides; FP = falso positivo.
 
 ## ALTA
 

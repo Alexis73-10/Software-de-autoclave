@@ -218,7 +218,7 @@ def test_tocar_la_fila_abre_su_detalle(r):
 
 
 def test_sin_boton_ni_modal_de_confirmacion_forzada(r):
-    # beta.2 (10-nov, Cristian): el botón se retiró de la pantalla
+    # beta.2 (10-nov, Cristian Cubides): el botón se retiró de la pantalla
     assert r["forzado_existe"] is False
 
 

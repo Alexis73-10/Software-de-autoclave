@@ -1,7 +1,7 @@
 # ui_pyside/services/renovacion_sesion.py
 #
 # P3 (tanda 5): la UI PySide renueva el token mientras la ventana está en uso y,
-# ante un 401, pide login sin perder lo editado (decisión 4 de Cristian, 20-oct).
+# ante un 401, pide login sin perder lo editado (decisión 4 de Cristian Cubides, 20-oct).
 #
 # - RenovadorSesion: lógica pura con reloj inyectable. Con sesión y actividad
 #   reciente (< SESION_INACTIVIDAD_S), avisa al backend con GET /auth/sesion

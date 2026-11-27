@@ -73,7 +73,7 @@ Pruebas existentes modificadas:
 6. **DSC-6** SIS-06: un aviso por programa y parámetro; queda activo hasta reiniciar el software o reconocer una FALLA (despeje de todas). Con DSC-1, no reaparece en el siguiente arranque.
 7. **DSC-7** Los defectos del hospital (`cycles/defecto`) también se migran en memoria (con log), pero sin auditoría ni aviso.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. **brecha 1.0 + histéresis de salida 0.3 (C-08.2) contra el techo de control.** Para salir de RECUPERACION hace falta T ≥ T_est + 1.3, es decir P ≥ Psat(T_est + 1.3): +11.6 kPa a 134 °C y +11.8 kPa a 134.5 °C. Pero el techo es P_control_max = Psat(T_est) + `presion_add_esterilizacion`, que vale 9 en los de usuario y 11 en los de fábrica. Con vapor saturado puro, a 134/134.5 °C la fase se quedaría siempre en RECUPERACION, sostenida por el techo (todo/nada en P_control_max), y el PWM no actuaría nunca. A 121 °C no pasa: hacen falta +8.4 kPa, menos que 9 y que 11. ¿Lo acepta así o sube `presion_add_esterilizacion` a 12 o más en los programas de 134?
 2. Los programas de usuario ya instalados en sitio conservan `brecha_segura_temperatura` 0.3: la migración solo agrega las claves que faltan y corrige presion_add > 30. ¿Hay que migrarla también a 1.0, o el Setup H reemplaza esos archivos?
 

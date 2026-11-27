@@ -12,7 +12,7 @@
 9. Wi-Fi/IP en solo lectura (O2g-1); scripts W1 sin ejecutar, con autologon en texto plano y botón de encendido "no hacer nada" (W1-5/6).
 10. Inglés: nombres de fábrica y traducciones nuevas "sin revisar"; el motivo de bloqueo del estado seguro sigue en español (I4Q-2); D1 deja varios campos "por completar".
 
-Formato: decisión · motivo · alternativa · commit · cómo revertir. Todas las "PREGUNTA PARA CRISTIAN" están en la sección final, agrupadas por etapa.
+Formato: decisión · motivo · alternativa · commit · cómo revertir. Todas las "PREGUNTA PARA CRISTIAN CUBIDES" están en la sección final, agrupadas por etapa.
 
 
 ## T2 (respuestas a T1)
@@ -34,7 +34,7 @@ Formato: decisión · motivo · alternativa · commit · cómo revertir. Todas l
 | C1-3 | DECISIÓN SIN CONFIRMAR. El teclado se conecta a todo QLineEdit y spinbox de las vistas PySide, incluida la calibración. El valor se valida contra el mín./máx. del spinbox. | "Cualquier lugar que pida texto" | Solo los QLineEdit | C1a | Quitar `conectar_todos(self)` de cada vista |
 | C1-4 | DECISIÓN SIN CONFIRMAR. El admin aterriza en Usuarios aunque Parámetros del equipo esté antes en la lista. | Conserva el comportamiento de la tanda 5 | Aterrizar en la primera sección visible | C1b | `seccion_inicial` en `permisos_opciones.py` |
 | C1-5 | DECISIÓN SIN CONFIRMAR. `vacio_empaque` y `presion_empaque` se clasifican como "absoluto". | `advanced_door.py` los compara directamente con la lectura del sensor de empaque | "diferencia", si el transductor es manométrico | C1c | Cambiar `clase` en `global_params.json` |
-| C1-6 | DECISIÓN SIN CONFIRMAR. `rango_calentamiento` se clasifica como "sin_conversion". | Banda de °C y de kPa a la vez en `calentamiento.py` | Separarlo en dos parámetros (PREGUNTA PARA CRISTIAN, de la tanda 5) | C1c | `clase` en los 8 JSON |
+| C1-6 | DECISIÓN SIN CONFIRMAR. `rango_calentamiento` se clasifica como "sin_conversion". | Banda de °C y de kPa a la vez en `calentamiento.py` | Separarlo en dos parámetros (PREGUNTA PARA CRISTIAN CUBIDES, de la tanda 5) | C1c | `clase` en los 8 JSON |
 | C1-7 | DECISIÓN SIN CONFIRMAR. Una clase desconocida no se convierte y se muestra en la unidad original. Sin clase, se usa la migración por prefijo con una advertencia en el log. Los programas viejos no se reescriben. | Lo más seguro y reversible | Reescribir los archivos al cargarlos | C1c | `clase_de_unidad` |
 | C1-8 | DECISIÓN SIN CONFIRMAR. "El catálogo" se interpreta como `catalogo_parametros.py`. No tiene hojas propias: una prueba exige que sus entradas absolutas tengan "clase": "absoluto" en los JSON. | El catálogo solo guarda límites | Agregar la clase al catálogo | C1c | `test_catalogo_absolutos_coinciden...` |
 
@@ -117,7 +117,7 @@ Formato: decisión · motivo · alternativa · commit · cómo revertir. Todas l
 ## X1 (solapamiento en Entradas/Salidas)
 | Id | Decisión | Motivo | Alternativa | Commit | Cómo revertir |
 |---|---|---|---|---|---|
-| X1-1 | DECISIÓN SIN CONFIRMAR. La causa probada (varias OPCIONES apiladas en la misma ventana y E/S sin fondo opaco) se da por la que vio Cristian; el caso con dos pantallas no se reprodujo | Reproducida offscreen (`[4,1,1,0]`) | Seguir investigando con dos pantallas | 15ffbbd (merge 8181b66) | `git revert 15ffbbd` (`irAOpciones` en `Main.qml`, páginas por segmento) |
+| X1-1 | DECISIÓN SIN CONFIRMAR. La causa probada (varias OPCIONES apiladas en la misma ventana y E/S sin fondo opaco) se da por la que vio Cristian Cubides; el caso con dos pantallas no se reprodujo | Reproducida offscreen (`[4,1,1,0]`) | Seguir investigando con dos pantallas | 15ffbbd (merge 8181b66) | `git revert 15ffbbd` (`irAOpciones` en `Main.qml`, páginas por segmento) |
 
 ## I4 (backend y salidas)
 | Id | Decisión | Motivo | Alternativa | Commit | Cómo revertir |
@@ -171,7 +171,7 @@ Formato: decisión · motivo · alternativa · commit · cómo revertir. Todas l
 | H1-1 | DECISIÓN SIN CONFIRMAR. Tolerancia de ±0,5 kPa contra el barómetro en D-30 (propuesta de H1); los criterios 60–105 kPa, dispersión ≤1,5 kPa y 5 kPa vienen de O2f | Sin dato del cliente | Otra tolerancia | 980a9f5 | `pruebas.py` + `generar.py` |
 | H1-2 | 26 pruebas nuevas (49 → 75), ids existentes sin renumerar; D-21 anota el SAF-05 de C1a y D-35 la limitación I4-4 | Instrucción H1 | — | 980a9f5 | ídem |
 
-# PREGUNTAS PARA CRISTIAN
+# PREGUNTAS PARA CRISTIAN CUBIDES
 
 ### T2
 - ¿Los segundos de tolerancia por DI vencida cuentan como exposición en ESTERILIZACION?

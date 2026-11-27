@@ -1,4 +1,4 @@
-"""Tanda 17 (s3) — ESG-01 y ESG-02 (decisiones de Cristian, 26-oct).
+"""Tanda 17 (s3) — ESG-01 y ESG-02 (decisiones de Cristian Cubides, 26-oct).
 
 ESG-01: retirado con el protocolo de estado seguro (hotfix ES, 6-nov); quedan
 las pruebas de ProtocoloFallo.bloqueado_motivo_sin_presion (dentro del ciclo).

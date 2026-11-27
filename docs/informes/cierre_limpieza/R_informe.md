@@ -1,6 +1,6 @@
 # Informe: cierre_limpieza (25-nov)
 
-Trabajo sin supervisión según `docs/mis_plans/prompt_claude_code_cierre_limpieza.md` (decisiones 1 a 6 de Cristian del 25-nov). Estado paso a paso en `estado.md`; dudas y desvíos en `dudas.md` (D-01 a D-09).
+Trabajo sin supervisión según `docs/mis_plans/prompt_claude_code_cierre_limpieza.md` (decisiones 1 a 6 de Cristian Cubides del 25-nov). Estado paso a paso en `estado.md`; dudas y desvíos en `dudas.md` (D-01 a D-09).
 
 **No se compiló la entrega (decisión 6).** El comando es `python tools/entrega/compilar_entrega.py`, desde `dev` limpio. **No se hizo push** ni se tocó ninguna rama remota.
 
@@ -50,7 +50,7 @@ Fallos de base (sin tocar): `test_c2_programas_persistentes` (1), `test_q1_r1p3_
 - `composicion-modulos` queda abierta, sin unir, pendiente del banco BCO-01 a BCO-07 y de las decisiones de su `R_informe.md` (decisión 3).
 - `CLAUDE.md`: modo fábrica y fuentes offscreen marcadas como unidas; composición de módulos anotada como abierta. El estado viejo de PAM queda sin tocar (D-08).
 
-## Pendiente para Cristian
+## Pendiente para Cristian Cubides
 
 1. D-01/D-02: unir A7 de `tanda28` a `dev` o descartarlo.
 2. D-03: quitar o no el worktree `codigo_autoclave_cmp`.

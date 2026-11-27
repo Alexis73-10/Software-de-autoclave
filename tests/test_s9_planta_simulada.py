@@ -239,7 +239,7 @@ def _modo_prueba_en_arranque(a, **_):
     for _ in range(10):
         _tick(a)
     ok, motivo = loop.enter_test_mode()
-    # Tanda 17 (ESG-02, decisión de Cristian; corrección R3 V17-s3-05): la
+    # Tanda 17 (ESG-02, decisión de Cristian Cubides; corrección R3 V17-s3-05): la
     # regla se evalúa con la presión vigente, como dentro del tick (el reloj
     # simulado ya avanzó tras el último tick y la presión quedaría vencida)
     loop._estado_publicado_mono = time.monotonic()

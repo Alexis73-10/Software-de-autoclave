@@ -64,6 +64,6 @@ C1-1 a C1-8 en `DECISIONES_PARA_REVISAR.md`. Todas son DECISIÓN SIN CONFIRMAR.
   - Control: solo lectura en la UI y 403 en el backend.
   - Verificación: `test_c1b_*`.
 
-## Preguntas para Cristian
+## Preguntas para Cristian Cubides
 - ¿Se reescriben con `clase` los programas duplicados antes de C1c, o basta con la migración con advertencia?
 - ¿El transductor de empaque mide en absoluto? Hoy `vacio_empaque` y `presion_empaque` están como "absoluto".

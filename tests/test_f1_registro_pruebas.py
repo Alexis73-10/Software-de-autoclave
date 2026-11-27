@@ -436,7 +436,7 @@ def test_anomalias_con_id_versionadas_y_validadas(entorno):
     c = _cliente(app, "ana")
     rid = c.post("/api/registros", json={"cabecera": CAB}).json()["id"]
     datos = {"prueba_id": "B-01", "descripcion": "El paro tardó 3 s", "gravedad": "seguridad",
-             "accion": "Revisar el cableado", "responsable": "Cristian", "estado": "abierta", "reensayo": ""}
+             "accion": "Revisar el cableado", "responsable": "Cristian Cubides", "estado": "abierta", "reensayo": ""}
     r = c.post(f"/api/registros/{rid}/anomalias", json={"datos": datos}).json()
     assert r["anomalia_id"] == "AN-001"
     assert c.post(f"/api/registros/{rid}/anomalias", json={"datos": datos}).json()["anomalia_id"] == "AN-002"

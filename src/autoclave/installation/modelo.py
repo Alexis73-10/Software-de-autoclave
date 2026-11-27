@@ -1,7 +1,7 @@
 # autoclave/installation/modelo.py
 #
 # Nombre comercial del equipo (M1, tanda 7; planeacion_asistente_modelo.md §2,
-# decisiones AM-1 a AM-6 de Cristian). Módulo puro: lo usan el puente del
+# decisiones AM-1 a AM-6 de Cristian Cubides). Módulo puro: lo usan el puente del
 # asistente de instalación, la validación del perfil y las pruebas.
 #
 #   SPK-SAT <capacidad><carga>[2][-LAB]

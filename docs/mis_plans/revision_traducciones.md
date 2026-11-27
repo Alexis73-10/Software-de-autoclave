@@ -105,7 +105,7 @@ Cada fila es una traducción nueva al inglés agregada después del borrador de 
 D8-5.4 (ningún texto abreviado ni recortado) y D8-5.5 (sin mezclar idiomas). Las pruebas
 `tests/test_v8b_textos.py` recorren TODO el catálogo con listas de abreviaturas conocidas,
 de anglicismos prohibidos en `es.json` y de palabras en español prohibidas en `en.json`.
-Estado: **sin revisar** (cambios de texto hechos por Claude Code sin Cristian).
+Estado: **sin revisar** (cambios de texto hechos por Claude Code sin Cristian Cubides).
 
 Resuelve el término dudoso **T-07** (abreviaturas `Temp. Ester.` / `Tiempo Est.` / `Tiempo Sec.`):
 ahora van completas en ambos idiomas.
@@ -187,7 +187,7 @@ Ahora cada parámetro de los perfiles tiene nombre en es y en (p. ej. `esteriliz
 = "Presión adicional de esterilización" / "Additional sterilization pressure";
 `esterilizacion.brecha_segura_presion` = "Margen de recuperación por presión" / "Pressure recovery margin").
 Lista completa en `src/autoclave/i18n/{es,en}.json` → `parametros`. Pendiente de revisión técnica
-de Cristian, en especial los "Margen de falla…" / "Margen de recuperación…" de Esterilización.
+de Cristian Cubides, en especial los "Margen de falla…" / "Margen de recuperación…" de Esterilización.
 
 ### Textos que Python arma fuera del catálogo y que se cambiaron
 

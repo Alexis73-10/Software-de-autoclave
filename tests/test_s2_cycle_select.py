@@ -1,4 +1,4 @@
-"""S2 (tanda 2, decisión 2 de Cristian): POST /cycle/select sin sesión y en
+"""S2 (tanda 2, decisión 2 de Cristian Cubides): POST /cycle/select sin sesión y en
 FALLA es lo deseado (ningún fallo exige técnico) y se conserva. Pero el cambio
 se rechaza con un ciclo EN CURSO en sentido amplio: CICLO, estado seguro en
 curso o pendiente de confirmar, recuperación pendiente tras un reinicio y paro

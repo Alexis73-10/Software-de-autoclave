@@ -1,6 +1,6 @@
 # Planeación — Tanda 14: pendientes de las tandas 12 y 13
 
-Estado: **borrador para decisión de Cristian** (25-oct). Recoge las PREGUNTAS y pendientes de `docs/informes/tanda12/DECISIONES_PARA_REVISAR.md`, `tanda12/V12_revision_seguridad.md` y `tanda13/S13_saturacion_if97.md`. Base: compilación I (IAPWS-IF97). Todas las cifras de presión están calculadas con IF97, en kPa absolutos.
+Estado: **borrador para decisión de Cristian Cubides** (25-oct). Recoge las PREGUNTAS y pendientes de `docs/informes/tanda12/DECISIONES_PARA_REVISAR.md`, `tanda12/V12_revision_seguridad.md` y `tanda13/S13_saturacion_if97.md`. Base: compilación I (IAPWS-IF97). Todas las cifras de presión están calculadas con IF97, en kPa absolutos.
 
 Cada punto trae el problema, la propuesta recomendada (**R**), las alternativas y la decisión que hace falta (**D-14.x**). Los marcados 🔬 conviene confirmarlos con los datos del banco del lunes 26-oct antes de lanzar la tanda.
 
@@ -111,10 +111,10 @@ A partir de ahí actúan las rutas que ya existen: Principal → SEN-02 FALLO; R
 1. Solo al final de la tanda, **después** de que terminen los agentes de la tanda 14 (no tocar sus worktrees activos): `git worktree remove` de los worktrees viejos de `.claude/worktrees/` sin cambios sin commit (los que tengan cambios se listan y no se tocan), `git worktree prune`, y `git branch -d` de las `tanda-*` y `worktree-agent-*` unidas a `dev`. Nunca `-D`: las que git se niegue a borrar se listan con su número de commits sin unir.
 2. Las tres ramas viejas: etiqueta `archivo/<rama>` en su último commit y borrado de la rama local con `-d` o, si git se niega, se deja y se lista.
 3. Los 3 commits de `main`: informe, sin integrar, de si su contenido ya está en `dev` (por archivo y por función; en especial AdvancedDoor). No se toca `main`.
-4. Remotas `origin/tanda-*`: solo listado; las borra Cristian.
+4. Remotas `origin/tanda-*`: solo listado; las borra Cristian Cubides.
 5. `.gitignore`: `/data/` completo (hoy solo algunos archivos).
 
-**D-14.10:** ¿Se aceptan las etiquetas `archivo/*` para las tres ramas viejas? ¿Se borran también las remotas `origin/tanda-*` (lo haría Cristian)?
+**D-14.10:** ¿Se aceptan las etiquetas `archivo/*` para las tres ramas viejas? ¿Se borran también las remotas `origin/tanda-*` (lo haría Cristian Cubides)?
 
 ---
 
@@ -140,6 +140,6 @@ P10 lo hace la sesión principal en el cierre, cuando ya no hay agentes activos.
 Después vienen la revisión V14 ★, la compilación J (desde el tag de P9) y el cierre Z. Duración estimada: 1 h 30 a 2 h, parecida a la tanda 12.
 
 ## Orden sugerido
-1. Cristian responde D-14.4, D-14.5, D-14.7, D-14.8, D-14.9 y D-14.10, que no dependen del banco.
+1. Cristian Cubides responde D-14.4, D-14.5, D-14.7, D-14.8, D-14.9 y D-14.10, que no dependen del banco.
 2. Banco del lunes: datos para D-14.1, D-14.3 y D-14.6. Hay que registrar el Principal, la Referencia, la presión de cámara y la de chaqueta durante la exposición.
 3. Con las respuestas, el asistente arma `decisiones_tanda_14.md`, la instrucción y el prompt.

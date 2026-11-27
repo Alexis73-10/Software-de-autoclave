@@ -66,7 +66,7 @@ Corregidos:
   - el resumen muestra "Cerrojo: controlado / NO controlado" y "Sensor de empaque";
   - con un tipo sin cerrojo, la confirmación final lo dice expresamente.
 
-  D-T9-5 CERRADA (Cristian, 2026-10-16): cualquier tipo de puerta puede ir con cualquier equipo; por eso el asistente los pide por separado. No hay matriz por clase; el aviso del resumen queda como información.
+  D-T9-5 CERRADA (Cristian Cubides, 2026-10-16): cualquier tipo de puerta puede ir con cualquier equipo; por eso el asistente los pide por separado. No hay matriz por clase; el aviso del resumen queda como información.
 - **TMG-03 / SAF-04 (medio / bajo)**: `storage.save` escribe el perfil de forma atómica (temporal, fsync y `os.replace`).
 - **TMG-02 (medio)**: al terminar, el asistente sale con el código 3 (`CODIGO_INSTALACION_TERMINADA`). El vigilante D-04 no lo relanza, no lo cuenta y registra en el log que hay que reiniciar el equipo.
 - **SAF-06 (bajo)**: un perfil ilegible por otras causas (raíz que no es objeto, permisos) se trata como inválido y abre el asistente; antes la UI caía sin mensaje.
@@ -81,7 +81,7 @@ Pendientes (no son altos ni críticos):
 - TMG-06: la puerta 2 no recarga el perfil (hay que reiniciar).
 - Pregunta 8 del revisor: `revisa_empaque` vigila `pres_empaque_N` para motorized/locking, pero `factory.py` solo lo mapea para advanced.
 
-## 6. Comprobaciones manuales de Cristian
+## 6. Comprobaciones manuales de Cristian Cubides
 
 - Renombrar `installation_profile.json` y arrancar las dos pantallas:
   - en la puerta 1 se abre el asistente;

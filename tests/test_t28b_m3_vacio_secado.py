@@ -1,4 +1,4 @@
-"""Tanda 28b (A13-M3, decisión de Cristian del 6-nov): el secado tras fallo
+"""Tanda 28b (A13-M3, decisión de Cristian Cubides del 6-nov): el secado tras fallo
 verifica el vacío.
 
 El SECADO solo termina «hecho» si la presión de cámara bajó de

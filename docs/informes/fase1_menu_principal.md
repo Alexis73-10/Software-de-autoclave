@@ -19,7 +19,7 @@ Alcance de esta fase: verificación complementaria de la sección 8 (solo lectur
 
 Además: `PantallaCicloEnCurso.qml` declara la señal `cancelarPulsado()`, pero no está conectada a nada (la cancelación de ciclo desde QML sigue sin existir, D-11).
 
-Conclusión: si se retiran de Home, el reinicio de falla no tiene acceso desde la UI QML (solo desde tkinter, que se elimina con la migración, D-07) y la puerta solo es accesible desde `Ciclo.qml`. Reconocer alarma no existe en el sistema. Decisión pendiente de Cristian (MP-12).
+Conclusión: si se retiran de Home, el reinicio de falla no tiene acceso desde la UI QML (solo desde tkinter, que se elimina con la migración, D-07) y la puerta solo es accesible desde `Ciclo.qml`. Reconocer alarma no existe en el sistema. Decisión pendiente de Cristian Cubides (MP-12).
 
 ### 1.2 Fuente del contador de alarmas (campana)
 
@@ -84,7 +84,7 @@ Contenido de la galería (sin títulos de pantalla ni anclaje de barra, que son 
 
 ### 3.2 Icono de Último ciclo
 
-En la primera entrega la galería usaba `historial.svg` (reloj con flecha). **No era el del mockup**: el mockup del diseñador (`docs/diseno/referencias/pantallas_1080x1920/pantalla_02_menu_principal_1080x1920.png`, "ULTIMO CICLO") muestra un triángulo de play dentro de un aro azul, y según Cristian el v3 conserva ese triángulo. El v3 no está en el repo, así que la comprobación se hizo contra mockup-01.
+En la primera entrega la galería usaba `historial.svg` (reloj con flecha). **No era el del mockup**: el mockup del diseñador (`docs/diseno/referencias/pantallas_1080x1920/pantalla_02_menu_principal_1080x1920.png`, "ULTIMO CICLO") muestra un triángulo de play dentro de un aro azul, y según Cristian Cubides el v3 conserva ese triángulo. El v3 no está en el repo, así que la comprobación se hizo contra mockup-01.
 
 Corregido: ahora usa `mono/reproducir.svg` (triángulo de play). Ese SVG, igual que `iniciar_ciclo.svg`, trae su propio aro (círculo de diámetro 40 en el viewBox de 48); dibujar otro aro encima daba un aro doble. Se agregó a `TarjetaResumen` la opción `iconoIncluyeAro`: no dibuja el aro y agranda el icono (× 48/40) para que su aro mida los mismos 106. Diferencia menor: el trazo del aro del SVG queda en unos 4.3 px de mockup frente a los 5 del aro dibujado en las otras tarjetas.
 
@@ -127,7 +127,7 @@ Suite completa: `python -m pytest` → ver §7.
 
 ## 6. Pendientes
 
-De Cristian:
+De Cristian Cubides:
 
 - MP-11: ¿"Tiempo adicional de secado" es `secado.tiempo_secado` o un parámetro nuevo?
 - MP-12: con el resultado de §1.1, ¿se acepta que el reinicio de falla quede sin acceso desde la UI QML por ahora?

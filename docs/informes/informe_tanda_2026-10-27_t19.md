@@ -8,7 +8,7 @@ Tanda 19 UNIDA a `dev` (junto con la tanda 18, merge 0bbc82f) y ENTREGADA como 1
 - Hoja de banco: bloque M en `docs/mis_plans/hoja_pruebas_banco_equipo_pruebas.md` (M-0 red, M-1..M-6)
 - Riesgos: MED-01..MED-03 en `docs/riesgos/registro_riesgos.md`; SOUP: pymodbus 3.16.1 en `docs/riesgos/lista_soup.md`
 
-## Para Cristian, primero
+## Para Cristian Cubides, primero
 
 1. **La adenda del banco (`docs/mis_plans/adenda_tanda_19_banco.md`) no está aplicada**: con los datos reales, la alpha.3 no conecta con los módulos (principal como esclavo 0, firmware con prefijo, 0x0C37 contador, posible reinicio tras configurar). Hace falta la sesión corta de corrección antes de usarla en el banco (AN-32).
 2. Pregunta abierta (AN-30, V19-s1-02): con Modbus, TARJETA_MODULOS_ORDEN o TARJETA_WATCHDOG en ciclo invalidan la conexión y el protocolo de fallo no puede ventear hasta reconectar. ¿Se acepta, o se pospone la invalidación durante el CICLO?

@@ -14,7 +14,7 @@ import Autoclave.I18n
 //   teclado.abrirNumerico(titulo, unidad, valorInicial, minimo, maximo,
 //                         decimales, valor => guardar(valor), siguiente)
 // `siguiente` (opcional) es una función que abre el campo que sigue.
-// Comportamiento pedido por Cristian (2026-10-01) en el uso real:
+// Comportamiento pedido por Cristian Cubides (2026-10-01) en el uso real:
 //   - Confirmar guarda el valor y pasa al campo siguiente; si no hay
 //     siguiente, cierra el panel.
 //   - Tocar otro campo sin Confirmar guarda lo escrito en el anterior (en el

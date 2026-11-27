@@ -2,7 +2,7 @@
 
 25-nov-2026. Prompt `docs/mis_plans/prompt_claude_code_sonda_ui.md`, plan `docs/mis_plans/planeacion_sonda_ui.md`. Rama `sonda-ui` (worktree `.claude/worktrees/sonda-ui`), creada desde `dev` 2cf5c314.
 
-**No se unió a `dev` ni se compiló la entrega.** Cristian decide tras revisar.
+**No se unió a `dev` ni se compiló la entrega.** Cristian Cubides decide tras revisar.
 
 ## Qué se hizo
 
@@ -72,7 +72,7 @@ Con `--buzon` la petición va por `_sonda_buzon/` del repositorio principal (par
 
 ## Pendientes
 
-- Decisiones de Cristian: las de la lista anterior y SUI-H04 (botón de puerta en Preciclo).
+- Decisiones de Cristian Cubides: las de la lista anterior y SUI-H04 (botón de puerta en Preciclo).
 - Probar la sesión `--visible` en el monitor del PC y en la estación (táctiles reales).
 - Registrar la sonda como herramienta del SGC si se usa como evidencia de verificación (SUI-L6).
 - Las capturas offscreen no recortan `Shape` ni dibujan `MultiEffect`/`IconoColor`: lo visual se confirma en ventana real.

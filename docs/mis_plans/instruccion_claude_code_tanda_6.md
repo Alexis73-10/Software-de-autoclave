@@ -2,29 +2,29 @@
 
 Objetivo: dejar el software completo para la instalación del equipo de pruebas (lunes 26-oct-2026).
 - Cerrar lo que quedó pendiente de la tanda 5.
-- Aplicar las respuestas de Cristian a las preguntas de T1.
+- Aplicar las respuestas de Cristian Cubides a las preguntas de T1.
 - Terminar Opciones completo y el inglés.
 - Cerrar los hallazgos Medios y Bajos de los revisores.
 - Preparar los scripts de la estación Windows y la documentación 62304.
 
-Es una tanda LARGA y sin supervisión: trabaja de corrido, etapa por etapa, sin detenerte a preguntar. Cristian no está presente: ante ambigüedad aplica la regla 4.
+Es una tanda LARGA y sin supervisión: trabaja de corrido, etapa por etapa, sin detenerte a preguntar. Cristian Cubides no está presente: ante ambigüedad aplica la regla 4.
 
 ## 0. Reglas generales
 Aplican TODAS las de la sección 0 de las instrucciones de las tandas noche, 3, 4 y 5, con estos cambios:
 1. **Rama y archivos.** Rama `tanda-6`, creada desde `dev` DESPUÉS de E0. Estado en `docs/informes/tanda6/estado.md`; informes en `docs/informes/tanda6/<id>_<nombre>.md`; índice en `docs/informes/informe_tanda_2026-10-21_t6.md`; decisiones en `docs/informes/tanda6/DECISIONES_PARA_REVISAR.md`. Si existe `estado.md`, REANUDA. Si se corta por límites de uso, continúa cuando se restablezcan.
 2. **Git.** Autorizado commit en `tanda-6`, unir a `dev` con `--no-ff` (suite verde) y `git push origin dev tanda-6`. NUNCA `main`, nunca `--force`, nunca `git add -A`; no agregues `data/`, `.claude/`, `*.db`, fotos ni logs. Si el push falla, anota el error exacto y sigue.
 3. **Prohibido** compilar el ejecutable, tocar hardware, cargar firmware, EJECUTAR scripts `.ps1` o instalar software del sistema. Sí puedes ESCRIBIR scripts `.ps1` (W1).
-4. **Ante ambigüedad,** elige lo más seguro y reversible, márcalo "DECISIÓN SIN CONFIRMAR" y regístralo. En la lógica de transiciones de ciclo y puertas, lo que no esté definido en la sección 1 NO se cambia salvo que sea inseguro: va como "PREGUNTA PARA CRISTIAN".
+4. **Ante ambigüedad,** elige lo más seguro y reversible, márcalo "DECISIÓN SIN CONFIRMAR" y regístralo. En la lógica de transiciones de ciclo y puertas, lo que no esté definido en la sección 1 NO se cambia salvo que sea inseguro: va como "PREGUNTA PARA CRISTIAN CUBIDES".
 5. **Textos e invariantes.** Todo texto visible nuevo va en i18n es/en y todo valor de presión o temperatura visible pasa por el módulo de unidades de U1 (salvo E/S y calibración). Nada nuevo puede bloquear un ciclo ni alterar la lógica de seguridad, salvo donde se indique.
 6. **Agentes.** Son obligatorios en las etapas ★: `safety-reviewer` y `timing-auditor` (y `sensor-role-auditor` si toca sondas o roles) sin hallazgos Altos/Críticos abiertos antes del commit. Suite completa en verde en cada commit. Anota la línea base al inicio (tanda 5: 4379/1/3).
 7. **Orden y prioridad.**
    - **Bloque 1 (sin UI nueva):** E0, T2, C1, X1, I4 (parte de backend y salidas), R1, W1, D1.
    - **Bloque 2 (UI nueva):** B1, O3, O2a–O2h, I4 (parte QML), H1.
-   - El Bloque 2 SOLO se ejecuta si existe `docs/mockups/tanda6/APROBADO.md`; los mockups aprobados que debes seguir están en `docs/mockups/tanda6/`. Antes de empezar el Bloque 2, vuelve a comprobar si el archivo existe (Cristian puede aprobarlo mientras trabajas en el Bloque 1). Si no existe, sáltalo entero, anótalo y ve a Z.
+   - El Bloque 2 SOLO se ejecuta si existe `docs/mockups/tanda6/APROBADO.md`; los mockups aprobados que debes seguir están en `docs/mockups/tanda6/`. Antes de empezar el Bloque 2, vuelve a comprobar si el archivo existe (Cristian Cubides puede aprobarlo mientras trabajas en el Bloque 1). Si no existe, sáltalo entero, anótalo y ve a Z.
    - Z se ejecuta SIEMPRE.
 8. **Árbol de trabajo.** No hay otra sesión activa. Si durante la tanda aparece un cambio en el árbol que no hiciste tú, no lo commitees: anótalo y sigue.
 
-## 1. Decisiones de Cristian (20-oct, noche) — fuente de verdad
+## 1. Decisiones de Cristian Cubides (20-oct, noche) — fuente de verdad
 1. **Preguntas de T1.** Acepta TODAS las recomendaciones del chat:
    - **P-1:** el reconocimiento de COMPLETADO pasa a estado seguro y "NO ABRIR" si la cámara no está segura. Es lo mismo que tras una falla o una cancelación: tras cualquier fin, "NO ABRIR" hasta cámara segura y sin ciclo nuevo hasta entonces.
    - **P-2:** sonda Principal perdida en ciclo. NO se continúa con la Referencia. El ciclo falla, ventea por la LENTA y el operador reconoce y vuelve a PREPARACION sin técnico. Mientras la Principal no tenga lectura válida, el inicio de ciclo queda bloqueado con el mensaje "Sonda principal sin lectura: llame a servicio". El estado seguro se libera solo por los caminos de CIC-10 vigentes. Que la sonda dañada requiera servicio no contradice D-06.
@@ -61,7 +61,7 @@ Aplican TODAS las de la sección 0 de las instrucciones de las tandas noche, 3, 
    - Usuarios y operadores (crear, desactivar, restablecer contraseña, agregar operador): admin e ingeniero, respetando `ROLES_CREABLES`.
 
    El técnico ve esos controles deshabilitados, con el motivo. El backend rechaza con 403 aunque la UI falle. Pruebas de la matriz completa por rol.
-10. **Fecha y hora (O2c):** por ahora es SOLO LECTURA, con la hora del PC (Windows). No implementes el ajuste. Muestra fecha, hora y zona, y avisa si el reloj es anterior a la instalación (M1-01). Si Cristian decide otra cosa durante la noche, lo dirá `docs/mockups/tanda6/APROBADO.md`.
+10. **Fecha y hora (O2c):** por ahora es SOLO LECTURA, con la hora del PC (Windows). No implementes el ajuste. Muestra fecha, hora y zona, y avisa si el reloj es anterior a la instalación (M1-01). Si Cristian Cubides decide otra cosa durante la noche, lo dirá `docs/mockups/tanda6/APROBADO.md`.
 11. **Pendientes que NO se tocan en esta tanda** (solo para el informe final, sección "Recordatorios"):
     - (a) El correo solo llega a los destinatarios guardados: a un correo escrito a mano no llega nada, aunque el software diga que se envió.
     - (b) El asistente de instalación debe pedir información y calcular el modelo del equipo.
@@ -80,7 +80,7 @@ Aplican TODAS las de la sección 0 de las instrucciones de las tandas noche, 3, 
 4. Deja `data/unidades.json` en °C/kPa y `data/idioma.json` en "es" (archivos de estado local; edítalos pero NO los commitees).
 5. Crea `tanda-6` desde `dev` e incluye en el primer commit `docs(tanda6)` los dos documentos de esta tanda.
 
-**X1. Solapamiento en Entradas/Salidas.** Cristian vio, por primera vez, la lista de Entradas dibujada debajo de la de Salidas (rótulos "Aire comprimido DI 01", "Presión de agua DI 02" y "○ INACTIVO" bajo los botones Activar). Ejecutaba desde consola (`python -m autoclave.backend.main` y `python -m autoclave.ui_qml.lanzar real`) con las dos ventanas abiertas en el mismo PC, y la ventana 2 estaba en otra pantalla.
+**X1. Solapamiento en Entradas/Salidas.** Cristian Cubides vio, por primera vez, la lista de Entradas dibujada debajo de la de Salidas (rótulos "Aire comprimido DI 01", "Presión de agua DI 02" y "○ INACTIVO" bajo los botones Activar). Ejecutaba desde consola (`python -m autoclave.backend.main` y `python -m autoclave.ui_qml.lanzar real`) con las dos ventanas abiertas en el mismo PC, y la ventana 2 estaba en otra pantalla.
 - Investiga la causa: delegados de `Repeater` no destruidos al cambiar el modelo con la actualización de 1 s, instancia duplicada de `OpcionesEntradasSalidas` en el `Loader` o el `StackView`, o fondo transparente entre ventanas.
 - Reprodúcelo con una prueba QML offscreen: cambio rápido Entradas↔Salidas mientras llegan lecturas, entrada al modo prueba y vuelta a Opciones.
 - Corrige con una estructura que no pueda solapar (p. ej. un `Repeater` por segmento con `visible`, o `StackLayout`) y verifica que exista una sola instancia de la pantalla por ventana.
@@ -129,7 +129,7 @@ Pruebas y capturas.
   - **Impresión:** impresora habilitada (ya existe), tasa de impresión general, tasa de impresión en esterilización.
   - **Drenaje:** temperatura segura de drenaje, rango de temperatura de drenaje.
   - **Empaque:** presión de empaque, vacío de empaque.
-  - **Chaqueta:** tiempo límite de chaqueta (`timeout_chaqueta`, nuevo: 60 min, 10–180; NO lo conectes a la lógica del ciclo en esta tanda; anota dónde se usaría como PREGUNTA PARA CRISTIAN).
+  - **Chaqueta:** tiempo límite de chaqueta (`timeout_chaqueta`, nuevo: 60 min, 10–180; NO lo conectes a la lógica del ciclo en esta tanda; anota dónde se usaría como PREGUNTA PARA CRISTIAN CUBIDES).
   - **Sistema:** suspensión, tiempo de estabilidad para alarma, presión atmosférica de referencia (solo lectura, con fecha y usuario de la última calibración).
   - **Configuración de la máquina:** idioma, unidades de temperatura, unidades de presión, número de serie y nombre de modelo (estos dos, solo lectura).
 
@@ -155,7 +155,7 @@ Pruebas y capturas.
   - Auditoría.
 - **O2c. Fecha y hora (todos los usuarios; SOLO LECTURA por la decisión 1.10, lo que sigue sobre el ajuste NO aplica salvo que `APROBADO.md` diga lo contrario).**
   - Ajuste de fecha y hora del sistema con confirmación; solo fuera de ciclo.
-  - En el informe va el mecanismo en Windows (permiso necesario) para que Cristian lo verifique.
+  - En el informe va el mecanismo en Windows (permiso necesario) para que Cristian Cubides lo verifique.
   - Si no se puede ajustar sin privilegios, deja la pantalla con la hora actual, la zona horaria y la explicación.
   - Auditoría con hora anterior y nueva.
   - Rechazar fechas anteriores a `installed_at` (coherente con M1-01).
@@ -200,7 +200,7 @@ Pruebas y capturas.
 
 **R1. Cerrar Medios y Bajos de los revisores.** Recorre los informes de las tandas 4, 5 y 6 y lista todos los hallazgos Medios/Bajos abiertos en una tabla (id, origen, severidad, estado).
 - Corrige los que sean de bajo riesgo y no cambien la lógica de seguridad, con prueba.
-- Los que toquen transiciones o seguridad van como "PREGUNTA PARA CRISTIAN" con recomendación.
+- Los que toquen transiciones o seguridad van como "PREGUNTA PARA CRISTIAN CUBIDES" con recomendación.
 - Entregable: `R1_hallazgos_pendientes.md`.
 
 **W1. Scripts de la estación Windows (solo escribir, NO ejecutar).** Según `docs/mis_plans/planeacion_estacion_windows.md`, escribe en `tools/estacion/` los `.ps1` necesarios:
@@ -215,7 +215,7 @@ Cada script debe ser idempotente, tener `-WhatIf` y su script inverso, y registr
 
 **D1. Documentación 62304 mínima para la entrega como demo** (solo documentos).
 - Fichero de riesgos actualizado (`docs/riesgos/`): las entradas acumuladas en las tandas noche a 6 (cámara segura, estado seguro, corte de energía, tarjeta desconectada, unidades, idioma, modo prueba, caducidad de sesión, D-19, etc.), con control y prueba que lo verifica.
-- Matriz de trazabilidad requisito–riesgo–prueba en `.md` (Cristian la pasa a xlsx): requisitos tomados de las specs de `docs/mis_plans/`, riesgos del fichero y pruebas (nombre del test o id de la hoja de banco).
+- Matriz de trazabilidad requisito–riesgo–prueba en `.md` (Cristian Cubides la pasa a xlsx): requisitos tomados de las specs de `docs/mis_plans/`, riesgos del fichero y pruebas (nombre del test o id de la hoja de banco).
 - Lista SOUP con versión exacta (de `requirements` o del entorno), uso, clase de riesgo y anomalías conocidas.
 - Marca como "por completar" lo que no puedas sustentar. No inventes.
 
@@ -226,5 +226,5 @@ Cada script debe ser idempotente, tener `-WhatIf` y su script inverso, y registr
 2. `git merge --no-ff tanda-6` en `dev`.
 3. Comprueba con `git merge-base --is-ancestor tanda-6 dev` y anota la salida.
 4. `git push origin dev tanda-6` y anota el resultado exacto.
-5. Escribe el índice, `estado.md` y `DECISIONES_PARA_REVISAR.md` (resumen de 10 líneas arriba), las "PREGUNTA PARA CRISTIAN" en sección aparte, la lista de pasos manuales previos al lunes 26-oct y una lista de lo que quedó sin hacer.
+5. Escribe el índice, `estado.md` y `DECISIONES_PARA_REVISAR.md` (resumen de 10 líneas arriba), las "PREGUNTA PARA CRISTIAN CUBIDES" en sección aparte, la lista de pasos manuales previos al lunes 26-oct y una lista de lo que quedó sin hacer.
 6. Nada a `main`.

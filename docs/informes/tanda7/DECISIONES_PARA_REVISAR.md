@@ -5,7 +5,7 @@
 - Unidas a `dev`: L1, P1, M1, C2, M2, Q1 (antes de K2) y D2 (después de K2). Suite final en verde.
 - Q1: revisores sin Altos/Críticos abiertos tras las correcciones; SEN-01 (Alto preexistente en `dev`) va como PREGUNTA (SP-7).
 - Las decisiones de cada etapa están en su informe (secciones "DECISIONES SIN CONFIRMAR"); aquí van las de la sesión principal.
-- Preguntas para Cristian y problemas conocidos para mañana: en el índice `docs/informes/informe_tanda_2026-10-22_t7.md`.
+- Preguntas para Cristian Cubides y problemas conocidos para mañana: en el índice `docs/informes/informe_tanda_2026-10-22_t7.md`.
 
 Formato: decisión, motivo, alternativa, commit, cómo revertir.
 
@@ -28,7 +28,7 @@ Formato: decisión, motivo, alternativa, commit, cómo revertir.
 - **Alternativa:** instalar en Archivos de programa (prohibido en esta tanda).
 
 ### SP-4. M2 se ejecuta
-- **Decisión:** la decisión 1.4 decía que el Mantenimiento E1 no entraba; Cristian corrigió la instrucción a las 00:30 (sin commit, en el árbol) para que E1 entre. Se commiteó su corrección (e8e42d7) y se lanzó M2.
+- **Decisión:** la decisión 1.4 decía que el Mantenimiento E1 no entraba; Cristian Cubides corrigió la instrucción a las 00:30 (sin commit, en el árbol) para que E1 entre. Se commiteó su corrección (e8e42d7) y se lanzó M2.
 
 ## Sesión principal (reanudación del 22-oct, 06:10)
 
@@ -42,7 +42,7 @@ Formato: decisión, motivo, alternativa, commit, cómo revertir.
 - **Motivo:** Q1 cita su rango (REQ-19 a REQ-26) en más documentos.
 
 ### SP-7. Q1 se une con un Alto preexistente abierto (SEN-01) — DECISIÓN SIN CONFIRMAR
-- **Decisión:** el sensor-role-auditor reportó SEN-01 (ALTO): `convert_pressures` recorta a 0,0 kPa un transductor de presión de cámara sin señal y el ciclo y el protocolo de fallo lo toman como lectura válida. Ese defecto **ya está en `dev`** (no lo introduce Q1, y Q1 no lo empeora). Se une Q1 igual; SEN-01 queda como PREGUNTA PARA CRISTIAN.
+- **Decisión:** el sensor-role-auditor reportó SEN-01 (ALTO): `convert_pressures` recorta a 0,0 kPa un transductor de presión de cámara sin señal y el ciclo y el protocolo de fallo lo toman como lectura válida. Ese defecto **ya está en `dev`** (no lo introduce Q1, y Q1 no lo empeora). Se une Q1 igual; SEN-01 queda como PREGUNTA PARA CRISTIAN CUBIDES.
 - **Motivo:** la regla de los revisores busca que la etapa no introduzca Altos; no unir Q1 no cierra SEN-01, que sigue en `dev`. Corregirlo cambia una transición de ciclo (presión 0 → sensor ausente → protocolo), y lo no definido en transiciones va como pregunta (regla 4).
 - **Alternativa:** dejar Q1 en su rama hasta resolver SEN-01.
 - **Revertir:** `git revert -m 1 <merge de tanda-7-q1>`.

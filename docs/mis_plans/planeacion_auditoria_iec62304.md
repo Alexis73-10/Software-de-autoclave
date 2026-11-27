@@ -77,7 +77,7 @@ Asignación preliminar de lo que se espera encontrar:
 - **Entregable:** columna "Evidencia encontrada" de la matriz completada a nivel documental.
 
 ### Fase 3 — Auditoría de código (Claude Code, solo lectura)
-Dividida en paquetes de instrucciones que Cristian le entrega a Claude Code. Cada paquete devuelve informe **en español** con rutas y líneas.
+Dividida en paquetes de instrucciones que Cristian Cubides le entrega a Claude Code. Cada paquete devuelve informe **en español** con rutas y líneas.
 
 **3.1 Inventario estructural (5.3.1, 5.4.1, 8.1.1)**
 - Árbol de módulos/paquetes, tamaño, lenguajes (Python, QML, firmware ESP32).
@@ -226,7 +226,7 @@ Pautas mínimas para que el desarrollo siguiente nazca conforme. Cada una será 
 3. Requisitos/arquitectura/diseño afectados actualizados.
 4. Unidad verificada contra criterios (5.5.5); pruebas de integración y regresión ejecutadas y registradas (5.6.6, 5.7.3).
 5. Trazabilidad actualizada.
-6. Cambio visualmente confirmado por Cristian antes del commit (flujo actual).
+6. Cambio visualmente confirmado por Cristian Cubides antes del commit (flujo actual).
 
 ---
 
@@ -248,7 +248,7 @@ Pautas mínimas para que el desarrollo siguiente nazca conforme. Cada una será 
 
 ## 8. Decisiones registradas
 
-Respuestas de Cristian, 2026-10-07:
+Respuestas de Cristian Cubides, 2026-10-07:
 
 | ID | Decisión | Efecto |
 |---|---|---|

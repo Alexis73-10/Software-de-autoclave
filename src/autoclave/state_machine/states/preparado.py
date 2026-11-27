@@ -193,7 +193,7 @@ class preparado_state:
             vaciado.terminar("datos de puerta no vigentes")
             self._apagar_salidas_vaciado()
             return True
-        # 12-nov (Cristian): cerrar la puerta ya no corta el vaciado; corre sus
+        # 12-nov (Cristian Cubides): cerrar la puerta ya no corta el vaciado; corre sus
         # _DURACION_S completos y luego retoma mantener_chaqueta()
         transcurrido = vaciado.transcurrido(ahora)
         if vaciado_chaqueta.terminado(transcurrido):
@@ -379,7 +379,7 @@ class preparado_state:
         ai_vigente, _ = vigencia_ai.leer(self.estado)
 
         # Sin dato (antes de la primera trama): sin órdenes y no lista (E0-3).
-        # 12-nov (Cristian): con las puertas confirmadas cerradas el aire queda
+        # 12-nov (Cristian Cubides): con las puertas confirmadas cerradas el aire queda
         # abierto (la toma tiene una check en serie: no sale vapor); si no, el
         # aire abierto por la regla de puertas se cierra (T29-08)
         if not lectura_valida(presion_camara):
@@ -440,7 +440,7 @@ class preparado_state:
         return False
 
     def _abrir_aire_reposo(self) -> None:
-        """12-nov (Cristian): puertas confirmadas cerradas y presión en banda
+        """12-nov (Cristian Cubides): puertas confirmadas cerradas y presión en banda
         o sin lectura (también con la trama AI vencida): aire abierto."""
         self.set_do.aire_admosferico_camara_on()
         self._confirmador_aire_camara.reset()

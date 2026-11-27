@@ -208,7 +208,7 @@ tests/test_o2g_conectividad.py tests/test_c2_correo_destinatarios.py
 - **E9-6:** `AutoclaveSettings.spec` también se dejó con correo neutro y solo `factory`.
 - **E9-7:** la protección de `estacion\` y la lista blanca se aplican también al usar los scripts a mano. La protección se aplica incluso con `-WhatIf`.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 - **E9-P1:** el equipo de pruebas conserva al actualizar los `cycles/user` de la B, con residuos del banco: Bowie-Dick en modo 4, 134,5 °C, etc. D9-13.1 prohíbe tocarlos. ¿Se restablecen a mano desde Parámetros del ciclo (valor por defecto) después de instalar la D, o se quiere una opción "restablecer programas a fábrica"?
 - **E9-P2:** la rama `instalador-setup` (2609644) queda absorbida por `tanda-9-e9`. ¿Se borra esa rama, o se une antes, para no chocar en `tools/instalador/*`?
@@ -216,7 +216,7 @@ tests/test_o2g_conectividad.py tests/test_c2_correo_destinatarios.py
 
 ## Pendientes
 
-- Validar el Setup en el PC de prueba con la lista de `tools/instalador/LEEME.md` (Cristian). Hasta entonces, no instalar la D con la casilla de la estación en el equipo del autoclave.
+- Validar el Setup en el PC de prueba con la lista de `tools/instalador/LEEME.md` (Cristian Cubides). Hasta entonces, no instalar la D con la casilla de la estación en el equipo del autoclave.
 - K9:
   - compilar el Setup con `/DEntrega=entrega\<fecha>_d`;
   - correr `tools/verificar_entrega_neutra.py` sobre la carpeta compilada;

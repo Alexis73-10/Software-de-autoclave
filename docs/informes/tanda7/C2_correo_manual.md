@@ -1,6 +1,6 @@
 # C2 — Correo a direcciones escritas a mano (tanda 7)
 
-Rama: `tanda-7-c2` (desde `e8e42d7`). Fallo reportado por Cristian (pendiente (a) de la tanda 6): a una dirección escrita a mano no llega nada, aunque el software diga que se envió.
+Rama: `tanda-7-c2` (desde `e8e42d7`). Fallo reportado por Cristian Cubides (pendiente (a) de la tanda 6): a una dirección escrita a mano no llega nada, aunque el software diga que se envió.
 
 ## 1. Causa raíz (con evidencia)
 
@@ -111,7 +111,7 @@ Suite completa (con `PYTHONPATH=<worktree>/src`, ver problemas conocidos):
    - Commit: `6a264a0`.
 6. **La dirección se envía con las mayúsculas tal como se escribieron.** El teclado arranca en mayúscula ("Juan@…"). La mayoría de los servidores no distinguen mayúsculas en la parte local, pero el estándar lo permite. No se cambió el teclado.
 
-## 5. PREGUNTAS PARA CRISTIAN
+## 5. PREGUNTAS PARA CRISTIAN CUBIDES
 
 - ¿El rechazo parcial debe verse en rojo (como quedó) o en verde con la nota?
 - ¿El paso de confirmación de la dirección escrita a mano le sirve así, o prefiere casillas para marcar varios destinos?
@@ -121,7 +121,7 @@ Suite completa (con `PYTHONPATH=<worktree>/src`, ver problemas conocidos):
 - **En los worktrees, `python -m pytest` importa el `src` de la carpeta principal**: el paquete está instalado en modo editable apuntando ahí y el repositorio no tiene `pythonpath` en la configuración de pytest. Las pruebas de esta rama se corrieron con `PYTHONPATH=<worktree>/src`. Sin eso, una corrida desde un worktree prueba el código de la carpeta principal, no el de la rama. Lo debe tener en cuenta quien integre.
 - Gmail acepta en el momento direcciones con dominios inexistentes (`@gmail.c`) y rebota después al buzón del remitente. Ningún software puede detectarlo al enviar. La confirmación visible de la dirección es la defensa. Los rebotes llegan al buzón del remitente del equipo.
 
-## 7. Comprobaciones manuales para Cristian (en el equipo, con internet)
+## 7. Comprobaciones manuales para Cristian Cubides (en el equipo, con internet)
 
 1. Historial → marcar un ciclo → ENVIAR POR CORREO → "Otro correo…" → escribir su correo completo. Mientras escribe no debe pasar nada.
 2. Confirmar → debe verse la dirección completa, el aviso "no se agrega a los guardados" y los botones. Tocar "ENVIAR SOLO A ESTA DIRECCIÓN" → el aviso debe nombrar la dirección completa y el correo debe llegar.

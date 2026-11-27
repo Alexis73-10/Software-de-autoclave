@@ -1,7 +1,7 @@
 """
 Generador interno de códigos de instalación y claves de fábrica (Especifika).
 
-Corre SOLO en el PC de Cristian, con su propia base (generador.db, no la del
+Corre SOLO en el PC de Cristian Cubides, con su propia base (generador.db, no la del
 software del autoclave); otros usuarios entran por navegador desde la red local
 (G1, tanda 2). Usuarios individuales con rol admin/usuario.
 

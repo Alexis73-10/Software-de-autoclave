@@ -1,6 +1,6 @@
 # Prompt para la sesión del generador: variante INSA/REIA (instalación por automatización)
 
-**Para pegar en la sesión del generador de códigos.** Decisiones ya tomadas por Cristian a partir de tu informe; impleméntalas. Si algo del código real contradice lo que dice este prompt, detente en ese punto y repórtalo antes de seguir.
+**Para pegar en la sesión del generador de códigos.** Decisiones ya tomadas por Cristian Cubides a partir de tu informe; impleméntalas. Si algo del código real contradice lo que dice este prompt, detente en ese punto y repórtalo antes de seguir.
 
 ## Objetivo
 
@@ -31,4 +31,4 @@ Que el código de activación INS/REI pueda indicar «instalación por automatiz
 
 ## Fuera de alcance
 
-El autoclave (otro prompt), etiqueta física y trámite regulatorio (decisión de Cristian). No hagas push.
+El autoclave (otro prompt), etiqueta física y trámite regulatorio (decisión de Cristian Cubides). No hagas push.

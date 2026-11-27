@@ -4,7 +4,7 @@ Estado: diseño a futuro (G1, tanda 2, 19-oct-2026). **Nada de este documento es
 
 ## 1. Situación actual (después de G1)
 
-- El generador corre **solo en el PC de Cristian**: `tools/generador/`, ejecutable `GeneradorCodigos.exe`. Tiene su propia base (`C:\ProgramData\Especifika\Generador\generador.db`).
+- El generador corre **solo en el PC de Cristian Cubides**: `tools/generador/`, ejecutable `GeneradorCodigos.exe`. Tiene su propia base (`C:\ProgramData\Especifika\Generador\generador.db`).
 - Los usuarios entran por navegador desde la red local. Cada uno tiene cuenta propia con rol admin o usuario, contraseña con hash PBKDF2, bloqueo por intentos, sesión con expiración y respaldo diario.
 - **Códigos** (`src/autoclave/installation/activation.py`): HMAC-SHA256 truncado sobre `serial + fecha` con dos secretos simétricos (instalación y fábrica) escritos en el código.
   - El generador los usa para generar.
@@ -15,7 +15,7 @@ Estado: diseño a futuro (G1, tanda 2, 19-oct-2026). **Nada de este documento es
 Con HMAC, quien valida tiene la misma clave que quien genera. Los dos secretos están dentro del código del software que se instala en cada equipo de cliente. Cualquiera con acceso al ejecutable o al código del autoclave puede extraerlos y **falsificar** códigos de instalación y claves de fábrica, para cualquier serial y cualquier día.
 
 Mientras eso no cambie:
-- el código del generador (y su ejecutable) no debe salir del PC de Cristian;
+- el código del generador (y su ejecutable) no debe salir del PC de Cristian Cubides;
 - **el ejecutable del generador no debe copiarse a ningún PC de cliente.**
 
 ## 3. Diseño propuesto: firmas asimétricas (Ed25519)
@@ -34,7 +34,7 @@ Mientras eso no cambie:
 
 ## 4. Servidor central
 
-- Un servidor de Especifika (VPS o servidor interno con VPN), no el PC de Cristian.
+- Un servidor de Especifika (VPS o servidor interno con VPN), no el PC de Cristian Cubides.
 - **HTTPS** obligatorio (certificado válido; nunca HTTP fuera de la red local).
 - Usuarios individuales con **MFA** para los administradores. Bitácora inmutable (solo anexar) de cada código emitido: quién, cuándo, serial, motivo y desde qué IP.
 - **Respaldos automáticos cifrados** fuera del servidor (otra ubicación), con prueba periódica de restauración.

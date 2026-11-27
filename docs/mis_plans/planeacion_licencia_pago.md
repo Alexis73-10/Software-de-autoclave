@@ -1,6 +1,6 @@
 # Planeación — Licencia por pago, código de activación y registro de equipos
 
-Versión: borrador v3 (24-oct-2026). Reemplaza la v2. Estado: **pendiente de aprobación de Cristian** (quedan P-L3 y P-L9, que no bloquean). Implementación: después de los ciclos de validación del equipo de pruebas; condición para liberar la 1.0.0.
+Versión: borrador v3 (24-oct-2026). Reemplaza la v2. Estado: **pendiente de aprobación de Cristian Cubides** (quedan P-L3 y P-L9, que no bloquean). Implementación: después de los ciclos de validación del equipo de pruebas; condición para liberar la 1.0.0.
 
 Dos partes:
 - **Parte A**: software del autoclave (módulo de licencia, pantallas, estado seguro).
@@ -27,7 +27,7 @@ Dos partes:
 | DL-13 | La pantalla de bloqueo permite **Apagar equipo**, con confirmación y sin iniciar sesión. |
 | DL-14 | Los 2 aprobadores son **los dueños de la empresa**. |
 | DL-15 | El generador y el registro son un **software aparte**, en su propio repositorio privado (§3.6). |
-| DL-16 | Mientras la empresa compra el servidor, el generador corre en el **PC de Cristian**, para pruebas y para los primeros equipos de 2026 (máximo 10). |
+| DL-16 | Mientras la empresa compra el servidor, el generador corre en el **PC de Cristian Cubides**, para pruebas y para los primeros equipos de 2026 (máximo 10). |
 | DL-17 | El **código de instalación** (y el de reinstalación) también requiere **doble aprobación** con TOTP. La **clave de fábrica no**. |
 | DL-18 | El rol Cartera (marcar "pago completo") lo ejerce **contabilidad**. |
 | DL-19 | La interfaz web del generador conserva la **identidad de Especifika**: similar a su página web (https://especifika.com/), con sus transiciones y efectos. |
@@ -39,7 +39,7 @@ Dos partes:
 ## 1. Hallazgos previos (bloquean la 1.0.0)
 
 **LIC-01 (CRÍTICO).** `src/autoclave/installation/activation.py` contiene en claro `_SECRET_INSTALL` y `_SECRET_FACTORY`, y el repositorio de GitHub es **público**. Cualquiera puede generar códigos de instalación y claves de fábrica válidos. El generador importa los mismos secretos.
-- Acción inmediata (Cristian): pasar el repositorio a privado.
+- Acción inmediata (Cristian Cubides): pasar el repositorio a privado.
 - Pasarlo a privado **no** borra el historial que alguien ya haya descargado o bifurcado. Los dos secretos actuales se consideran **comprometidos para siempre** y se rotan.
 - Rotar no afecta a los equipos instalados: el código de instalación solo se valida en el asistente (`puente_instalacion.py`), no en cada arranque.
 - Ningún secreto vuelve a estar en el código fuente (ver §2.2).
@@ -122,19 +122,19 @@ Mínimo recomendado. Con 4 TB sobra: la base ocupará megabytes, y el espacio si
 - Solo red local + **VPN** (WireGuard o Tailscale) para los técnicos en campo. Nunca expuesto directamente a internet.
 - Respaldo cifrado diario **fuera del sitio** (otra sede o almacenamiento en la nube), con prueba de restauración trimestral.
 
-### 3.1b Etapa provisional en el PC de Cristian (DL-16)
+### 3.1b Etapa provisional en el PC de Cristian Cubides (DL-16)
 Aceptable para un máximo de 10 equipos, con estos controles mínimos **desde el primer día**:
 - Disco cifrado con BitLocker y cuenta de Windows con contraseña; bloqueo de pantalla automático.
 - Respaldo cifrado diario de la base y del secreto maestro en dos lugares fuera del PC: un disco USB que no quede conectado y una nube.
 - **Custodia del secreto maestro (§3.5) antes de emitir el primer código real**: los 2 sobres sellados con los dueños. Es el control más importante: si el PC se daña o se lo roban sin esa copia, los equipos a plazos no se pueden activar nunca.
 - Acceso solo desde la red local de la oficina; sin VPN en esta etapa, así que los técnicos en campo piden los códigos por teléfono a la oficina.
 - La base y el secreto se diseñan para **exportarse e importarse** al servidor (L3) sin cambiar ningún código ya emitido.
-- Riesgo aceptado mientras dure: disponibilidad atada a que el PC esté encendido y Cristian disponible.
+- Riesgo aceptado mientras dure: disponibilidad atada a que el PC esté encendido y Cristian Cubides disponible.
 
 ### 3.2 Roles y personas
 | Rol | Quién | Puede |
 |---|---|---|
-| Administrador del sistema | Cristian | Usuarios y respaldos; **no** aprueba códigos |
+| Administrador del sistema | Cristian Cubides | Usuarios y respaldos; **no** aprueba códigos |
 | Técnico | Técnicos de instalación | Alta del equipo, código de instalación, solicitudes y consulta |
 | Cartera | Contabilidad (DL-18) | Registrar abonos y marcar "pago completo" |
 | Aprobador (×2) | Los dos dueños de la empresa (DL-14) | Aprobar claves finales y extensiones (los dos) y emergencias (uno) |
@@ -191,9 +191,9 @@ Sirve además para IEC 62304 §6 (saber qué versión hay en cada equipo) y para
 
 | Etapa | Qué | Cuándo |
 |---|---|---|
-| L0 | Repositorio privado (Cristian). Sacar los secretos del código, rotarlos y hacer que el generador lea el secreto de un archivo fuera del repo. LIC-02 (contraseñas en el asistente). | **Ya**, independiente del resto |
+| L0 | Repositorio privado (Cristian Cubides). Sacar los secretos del código, rotarlos y hacer que el generador lea el secreto de un archivo fuera del repo. LIC-02 (contraseñas en el asistente). | **Ya**, independiente del resto |
 | L1 | Parte A completa (módulo, estados, códigos, pantallas, reloj, auditoría, i18n), con un simulador de fecha para las pruebas | Tras los ciclos de validación |
-| L2 | Generador v2 en su repositorio aparte: registro, roles, aprobaciones TOTP (instalación, final, extensión, emergencia), clave de fábrica sin aprobación, auditoría encadenada, exportar/importar y controles de §3.1b. Corre en el PC de Cristian hasta que llegue el servidor | En paralelo con L1 |
+| L2 | Generador v2 en su repositorio aparte: registro, roles, aprobaciones TOTP (instalación, final, extensión, emergencia), clave de fábrica sin aprobación, auditoría encadenada, exportar/importar y controles de §3.1b. Corre en el PC de Cristian Cubides hasta que llegue el servidor | En paralelo con L1 |
 | L3 | Puesta en marcha del servidor: RAID, UPS, VPN, respaldos, migración del generador y custodia del secreto | Cuando llegue el servidor |
 | L4 | Procedimiento del SGC para la emisión de licencias | Antes de vender un equipo a plazos |
 
@@ -216,4 +216,4 @@ Sirve además para IEC 62304 §6 (saber qué versión hay en cada equipo) y para
 
 ## 6. Preguntas abiertas
 - **P-L3:** sistema operativo del servidor (Ubuntu Server LTS o Windows Server). Por definir; no bloquea L0 a L2.
-- **P-L9:** archivos de marca (logo vectorial, colores exactos, tipografías). Si no se tienen, se extraen de https://especifika.com/ y Cristian los valida en el mockup.
+- **P-L9:** archivos de marca (logo vectorial, colores exactos, tipografías). Si no se tienen, se extraen de https://especifika.com/ y Cristian Cubides los valida en el mockup.

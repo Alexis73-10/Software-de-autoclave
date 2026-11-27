@@ -1,6 +1,6 @@
 # Planeación: entrega de la cámara al terminar el ciclo (ENT)
 
-Fecha: 7-nov-2026. Decisiones de Cristian: todas las de este documento (7-nov), salvo las marcadas `DECISIÓN SIN CONFIRMAR`.
+Fecha: 7-nov-2026. Decisiones de Cristian Cubides: todas las de este documento (7-nov), salvo las marcadas `DECISIÓN SIN CONFIRMAR`.
 Referencia de comportamiento: ticket Tuttnauer 3870EL, ciclo 005355 (error «Presión baja» a 01:10:09; filas «E» cada 3 min hasta 01:58:30 con 96,7 °C; pie con F0, «Falló el Ciclo» y hora final 09:02:30).
 
 ## 1. Problema (estado actual, revisado en `dev` 2bfbee10)
@@ -43,7 +43,7 @@ Referencia de comportamiento: ticket Tuttnauer 3870EL, ciclo 005355 (error «Pre
 - HAZ-ENT-01: equipo retenido en CICLO sin poder confirmar si la condición nunca se cumple → control: ENT-04.
 - HAZ-ENT-02: confirmación forzada con la cámara no segura → control: solo ingeniero, reautenticación, advertencia, bitácora y ticket.
 - HAZ-ENT-03: corte de energía durante la espera → control: ENT-07.
-- HAZ-ENT-04 (ENT-05): confirmación tras paro sin verificar la cámara → riesgo residual, pendiente de Cristian.
+- HAZ-ENT-04 (ENT-05): confirmación tras paro sin verificar la cámara → riesgo residual, pendiente de Cristian Cubides.
 
 ## 4. Banco (bloque T31)
 Fallo en esterilización con cámara presurizada (CONFIRMAR oculto hasta presión y temperatura seguras; filas «E» cada 3 min; pie con la hora de la entrega); cancelación; COMPLETADO con `tiempo_espera_apertura`; Principal desconectado tras el fallo (confirmación forzada por ingeniero); corte de energía durante la espera; paro durante la espera.

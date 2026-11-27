@@ -21,7 +21,7 @@ from autoclave.ui_qml.domain import pantalla_ciclo as dominio
 ESTADO_DESCONOCIDO = "DESCONOCIDO"
 
 # Nivel del backend (campo level, compatibilidad) -> prioridad IEC 60601-1-8.
-# Decisión de Cristian (2026-09-29): EMERGENCIA alta, FALLA media, ALERTA baja.
+# Decisión de Cristian Cubides (2026-09-29): EMERGENCIA alta, FALLA media, ALERTA baja.
 _PRIORIDAD_POR_NIVEL = {"EMERGENCIA": "alta", "FALLA": "media", "ALERTA": "baja"}
 # Estado del módulo E/S en /status (campo estado_modulo_es; U4 de la tanda 2)
 _ESTADOS_MODULO_ES = ("desconectada", "sin_tramas_validas", "ok")
@@ -65,7 +65,7 @@ def estado_equipo(machine_state, listo) -> str:
     return "no_preparado"
 
 
-# 22-nov (pedido de Cristian): fases de un ciclo en curso, antes del resultado.
+# 22-nov (pedido de Cristian Cubides): fases de un ciclo en curso, antes del resultado.
 # Lista blanca: COMPLETADO, FALLO_*, CANCELADO, SENSOR_AUSENTE, EMERGENCIA o una
 # fase desconocida no cuentan (falla cerrada: la fila NO ABRIR se muestra).
 FASES_CICLO_EN_CURSO = frozenset({"PRECALENTAMIENTO", "PRE_VACIO", "CALENTAMIENTO",

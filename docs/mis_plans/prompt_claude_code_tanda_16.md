@@ -4,7 +4,7 @@ Lo envía `tools/tandas/lanzar_tanda.ps1 -Tanda 16` (`claude -p`) y lo reenvía 
 
 ---
 
-Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español. Prioridad: velocidad, sin sacrificar seguridad (código Clase C).
+Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español. Prioridad: velocidad, sin sacrificar seguridad (código Clase C).
 
 1. **Primero, antes de leer nada más**, comprueba la precondición de A0: `tanda-15` y `versionado` contenidas en `dev`, y árbol limpio (sin contar los archivos no versionados). Si falla, escribe `| A0 | Esperando | <qué falta> |` en `docs/informes/tanda16/estado.md` y TERMINA de inmediato.
 2. Lee COMPLETOS, en este orden:

@@ -39,7 +39,7 @@ Suites de integración (una por unión): `tanda8/suites/integ_*.log`. Las de R8,
 
 Decisiones de la sesión principal: `tanda8/DECISIONES_PARA_REVISAR.md` (SP-1 a SP-8). Las de cada etapa están en su informe.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 **Para la instalación de la C:**
 - **SP-5:** ¿el instalador debe refrescar `programa\autoclave\config\instances\` al actualizar, igual que `cycles\factory\`? Hoy hay que reemplazar el archivo a mano (LEEME 8b). Es la misma pregunta que E1-6.
 - **SP-3:** "calibración neutra" se entendió como calibración de usuario 1/0, conservando la sección de fábrica (escala ADC). ¿Correcto?

@@ -1,8 +1,8 @@
-# Tanda 27: elementos DUDOSOS para aprobación de Cristian
+# Tanda 27: elementos DUDOSOS para aprobación de Cristian Cubides
 
-Fecha: 5-nov-2026. Rama `tanda27`. Fuente: los 4 inventarios de esta carpeta (`inventario_esp32.md`, `inventario_python.md`, `inventario_qml_rutas_i18n.md`, `inventario_tools_pyside.md`). Nada de esto se borra hasta que Cristian lo apruebe. Criterios de borrado: a) sin referencia desde un punto de entrada vivo; b) fuera de `.spec`/Setup/estación; c) nombre no aparece como cadena en código vivo, QML, JSON o YAML; d) ningún proceso vigente lo nombra; e) sin prueba con `req(id)` ni cita en trazabilidad/riesgos. Ante la duda: DUDOSO (el 1-dic se entrega un equipo funcional).
+Fecha: 5-nov-2026. Rama `tanda27`. Fuente: los 4 inventarios de esta carpeta (`inventario_esp32.md`, `inventario_python.md`, `inventario_qml_rutas_i18n.md`, `inventario_tools_pyside.md`). Nada de esto se borra hasta que Cristian Cubides lo apruebe. Criterios de borrado: a) sin referencia desde un punto de entrada vivo; b) fuera de `.spec`/Setup/estación; c) nombre no aparece como cadena en código vivo, QML, JSON o YAML; d) ningún proceso vigente lo nombra; e) sin prueba con `req(id)` ni cita en trazabilidad/riesgos. Ante la duda: DUDOSO (el 1-dic se entrega un equipo funcional).
 
-## Resumen de decisiones pedidas a Cristian
+## Resumen de decisiones pedidas a Cristian Cubides
 
 | Decisión | DEP | Propuesta |
 |---|---|---|
@@ -36,7 +36,7 @@ Nota 1: BORRABLES que piden confirmación expresa aunque cumplen a–e: `Compone
 - **Elemento:** `ui_qml/domain/alarmas.py`, `reconexion.py`, `telemetria.py` (solo `test_alarmas_domain.py`, `test_reconexion.py`, `test_telemetria_validacion.py`, sin `req`).
 - **Motivo:** falla d: `planeacion_ui_dual_pantalla.md` (F3, F8) y `analisis_sistema_alarmas.md` los citan como base de las partes B/C de alarmas (pausadas); `D2_depuracion` (tanda 7) recomendó conservarlos.
 - **Requisito:** plan de alarmas B/C, WebSocket F3.
-- **Acción:** conservar; si Cristian cancela esos planes, borrar los 3 módulos y las 3 pruebas.
+- **Acción:** conservar; si Cristian Cubides cancela esos planes, borrar los 3 módulos y las 3 pruebas.
 
 ---
 
@@ -64,7 +64,7 @@ Nota 1: BORRABLES que piden confirmación expresa aunque cumplen a–e: `Compone
 - `hal/measures/converters.py` (`presion_en_falla`, `reiniciar_presiones`: `test_t19_s2_conversion`, `test_t23_ain_*`), `core/runtime/asignacion_io.py` (`canal_crudo`, `restablecer_memoria_fabrica_codigo`, `limpiar_pendiente`), `catalogo_parametros.errores_recuperacion` (`test_t16_s4_programas.py`), `_version.semver_a_pep440`/`pep440_a_semver` (`test_ver_version.py`). Falla e. Acción: conservar.
 
 ### DEP-11 (Baja): bloque de ~90 símbolos solo usados por pruebas
-- Lista en `inventario_python.md` §3 (p. ej. `build_hardware`, `programas_del_respaldo`, `ESQUEMA_VERSION`, `CODIGOS_CONSERVADOS`, propiedades de controladores QML, `TIPOS_HISTORICOS`). Sin llamador de producto, pero borrarlos obliga a editar pruebas; riesgo/beneficio desfavorable. Acción: conservar; borrar uno a uno con su prueba solo si Cristian lo pide.
+- Lista en `inventario_python.md` §3 (p. ej. `build_hardware`, `programas_del_respaldo`, `ESQUEMA_VERSION`, `CODIGOS_CONSERVADOS`, propiedades de controladores QML, `TIPOS_HISTORICOS`). Sin llamador de producto, pero borrarlos obliga a editar pruebas; riesgo/beneficio desfavorable. Acción: conservar; borrar uno a uno con su prueba solo si Cristian Cubides lo pide.
 
 ### DEP-12 (Media): licencia y activación
 - `installation/activation.py` (`configurar_secretos`, `huella_instalacion`, `validate_factory_key`) y `installation/secretos.py` (`entrada_compilacion*`, VIVO por los `.spec`). `validate_factory_key` solo en `tests/test_activation.py`. Zona de licencia/activación (AUT-R1..R8, LIC-01). Acción: conservar.
@@ -128,7 +128,7 @@ Nota 1: BORRABLES que piden confirmación expresa aunque cumplen a–e: `Compone
 - Último commit 2-nov (3 días), `test_importar_tuttnauer_programas.py`, HISTORIAL (programa Textiles). Reciente y de datos de otro equipo. Acción: conservar.
 
 ### DEP-27 (Media): `tools/registro_pruebas/`
-- App web de registro del banco; `test_f1_registro_pruebas.py`, `tests/js/cola.test.js`; lee `docs/mis_plans/hoja_pruebas_banco/pruebas.py`. En uso por Cristian en el banco. Acción: NO borrar sin decisión expresa.
+- App web de registro del banco; `test_f1_registro_pruebas.py`, `tests/js/cola.test.js`; lee `docs/mis_plans/hoja_pruebas_banco/pruebas.py`. En uso por Cristian Cubides en el banco. Acción: NO borrar sin decisión expresa.
 
 ---
 

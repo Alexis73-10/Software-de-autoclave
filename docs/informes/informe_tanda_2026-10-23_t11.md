@@ -19,7 +19,7 @@ Rama `tanda-11` (desde `dev` c607dc4), unida a `dev` con `--no-ff` y la suite en
 
 Suite final (25bbe81, con todas las etapas unidas; después solo documentación): **7218 passed, 10 skipped, 3 xfailed** (7216 con `-n auto` + 2 de impresión que fallan solo en paralelo y pasan en serie, como en la línea base). Hubo un rojo real de integración tras unir O11 (`test_o2e_bitacora::test_textos_de_todos_los_eventos`, evento `entradas_mostradas` sin texto) y se arregló en `tanda-11`.
 
-## DECISIONES SIN CONFIRMAR y PREGUNTAS PARA CRISTIAN
+## DECISIONES SIN CONFIRMAR y PREGUNTAS PARA CRISTIAN CUBIDES
 Están en `docs/informes/tanda11/DECISIONES_PARA_REVISAR.md`. Las preguntas:
 - **S11:** ¿la unión para SEN-03 incluye el programa del último ciclo?
 - **U11:**

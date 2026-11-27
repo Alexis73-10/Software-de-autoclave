@@ -1,6 +1,6 @@
 # Planeación: mejora del secado y precalentamiento de la carga
 
-Fecha: 20-nov-2026. Estado: borrador para revisión de Cristian. Sin implementación.
+Fecha: 20-nov-2026. Estado: borrador para revisión de Cristian Cubides. Sin implementación.
 Alcance: revisión física del equipo desde el ingreso de vapor hasta el secado, mejoras de software y una fase de precalentamiento de la carga al inicio del ciclo.
 Equipos objetivo: equipos de piso (chaqueta, bomba de anillo líquido). Los de mesa se tratan aparte.
 
@@ -8,7 +8,7 @@ Equipos objetivo: equipos de piso (chaqueta, bomba de anillo líquido). Los de m
 
 Hoy, con contenedores rígidos e instrumental pesado, el secado validado es de 30 min. Con 20 min la carga sale húmeda y los contenedores gotean al girarlos. El agua del sello entra a 20-24 °C, viene de la red, pasa por un tanque y va a drenaje. El intercambiador del vacío se enfría con agua de red.
 
-Aclaración de Cristian (20-nov): los 12 kPa medidos en el secado con carga corresponden a la bomba usada del equipo de pruebas y no representan un equipo nuevo; no se usan como dato de diseño. Aun con una bomba nueva, el secado es la etapa que más alarga el ciclo. Por eso el plan apunta a mejoras generales (calor a la carga, condensación, pulsos, precalentamiento y fin por criterio) y no solo a corregir una bomba.
+Aclaración de Cristian Cubides (20-nov): los 12 kPa medidos en el secado con carga corresponden a la bomba usada del equipo de pruebas y no representan un equipo nuevo; no se usan como dato de diseño. Aun con una bomba nueva, el secado es la etapa que más alarga el ciclo. Por eso el plan apunta a mejoras generales (calor a la carga, condensación, pulsos, precalentamiento y fin por criterio) y no solo a corregir una bomba.
 
 Criterio de éxito: bajar el tiempo de secado sin cambiar la exposición, con la carga patrón seca. Carga seca significa:
 - humedad residual de 0,2 % como máximo en metal (EN 285),
@@ -31,7 +31,7 @@ La carga no aprovecha su propio calor por debajo de la temperatura de ebullició
 
 ## 1b. Contenedores rígidos: el caso crítico
 
-Aclaración de Cristian (20-nov): los textiles secan rápido; el problema son los contenedores rígidos con instrumental pesado.
+Aclaración de Cristian Cubides (20-nov): los textiles secan rápido; el problema son los contenedores rígidos con instrumental pesado.
 
 Por qué cuestan más:
 - Mucha masa metálica dentro de una caja casi cerrada: se forma mucho condensado y se acumula en el fondo y en la tapa.
@@ -51,7 +51,7 @@ Programa propio: un programa «Contenedores» con secado pulsado, chaqueta calie
 
 ## 1c. El problema es de la industria, no de un equipo
 
-Aclaración de Cristian (20-nov): en los equipos de otros fabricantes a los que les ha hecho mantenimiento, sin importar la marca ni la antigüedad, pasa lo mismo con los contenedores, aunque ya hacen pulsos de vacío y tienen la chaqueta cerca de 380 kPa.
+Aclaración de Cristian Cubides (20-nov): en los equipos de otros fabricantes a los que les ha hecho mantenimiento, sin importar la marca ni la antigüedad, pasa lo mismo con los contenedores, aunque ya hacen pulsos de vacío y tienen la chaqueta cerca de 380 kPa.
 
 Lectura: el límite está dentro del contenedor, no en la cámara.
 - El agua del fondo solo recibe calor de las paredes del contenedor. En vacío casi no hay convección, y cada pulso de evaporación enfría esas paredes.
@@ -120,7 +120,7 @@ Estos datos dicen qué límite manda en cada modelo y sirven de base para los c�
 
 - Piso con pendiente hacia el drenaje, y drenaje en el punto más bajo.
 - Drenaje de la cámara con trampa durante la exposición, para que el condensado salga y no se acumule bajo la carga. Revisar cómo está hoy.
-- Puerta y marco aislados (confirmado por Cristian); revisar empaque y marco como superficies frías.
+- Puerta y marco aislados (confirmado por Cristian Cubides); revisar empaque y marco como superficies frías.
 - Bandejas y rieles: preferir malla; las bandejas lisas acumulan agua.
 
 ### 3.5 Línea de vacío
@@ -131,14 +131,14 @@ Estos datos dicen qué límite manda en cada modelo y sirven de base para los c�
 ### 3.6 Intercambiador o condensador del vacío
 
 - Tipo (de superficie), área, caudal y temperatura del agua de red. El calor que se lleva sale de la diferencia de temperatura del agua de enfriamiento por su caudal.
-- Confirmado por Cristian (20-nov): es un solo intercambiador físico para el vacío y para el drenaje (en software, la salida agua_intercambiador, AJ-02). Su capacidad se reparte entre condensar el vapor del vacío y enfriar el drenaje, y probablemente se dimensionó para el drenaje. Conviene verificar en un equipo nuevo si limita la velocidad de evacuación en el secado.
+- Confirmado por Cristian Cubides (20-nov): es un solo intercambiador físico para el vacío y para el drenaje (en software, la salida agua_intercambiador, AJ-02). Su capacidad se reparte entre condensar el vapor del vacío y enfriar el drenaje, y probablemente se dimensionó para el drenaje. Conviene verificar en un equipo nuevo si limita la velocidad de evacuación en el secado.
 - Prueba que lo confirma o lo descarta: temperatura del agua de enfriamiento a la salida durante el secado. Si sale caliente (más de unos 40 °C), el intercambiador está saturado. Si sale fría y la presión sigue alta, el límite está en la línea o en la bomba.
 - Opciones: un condensador propio para la línea de vacío, separado del drenaje, o el condensador de mezcla descrito abajo.
 - Alternativa o complemento: condensador de mezcla, es decir, inyección de agua fría rociada en la línea de vacío antes de la bomba. Es barato y muy efectivo; consume más agua.
 
 ### 3.7 Bomba de vacío de anillo líquido
 
-- Confirmado por Cristian (20-nov): el tanque del sello recibe solo agua de red. El sello entra frío y no es la causa principal del vacío pobre; falta confirmar la temperatura de salida y el caudal.
+- Confirmado por Cristian Cubides (20-nov): el tanque del sello recibe solo agua de red. El sello entra frío y no es la causa principal del vacío pobre; falta confirmar la temperatura de salida y el caudal.
 - Temperatura del agua del sello a la entrada y a la salida, y caudal del sello contra el que pide el fabricante.
 - Vacío final con la cámara vacía (M5). Con agua a unos 20 °C debería llegar a 3-5 kPa.
 - Estado de la bomba: desgaste, ruido de cavitación, incrustaciones.
@@ -240,7 +240,7 @@ Es un cambio del ciclo validado. Requiere solicitud de cambio (IEC 62304), anál
 - Etapa E. Secado adaptativo (S5) y registro (S6, S7), para la v1.1.
 - Etapa F. Revalidación de los programas con los tiempos nuevos.
 
-## 7. Preguntas abiertas para Cristian
+## 7. Preguntas abiertas para Cristian Cubides
 
 P1. Resuelta (20-nov): el sello usa solo agua de red.
 P2. Resuelta (20-nov): un solo intercambiador para el vacío y el drenaje.

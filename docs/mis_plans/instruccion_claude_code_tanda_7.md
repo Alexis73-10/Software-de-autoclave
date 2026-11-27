@@ -2,7 +2,7 @@
 
 > Arranca sola: la lanza `tools/tanda7/lanzar_tanda7.ps1` cuando termina la tanda 6. Esa sesión es headless (`claude -p`): si se corta, el lanzador te vuelve a abrir con el mismo prompt, así que REANUDA siempre desde `estado.md`.
 
-**Contexto:** el JUEVES 22-oct, hacia las 2 p. m., Cristian instala el software en el equipo de pruebas. Ese día solo hará:
+**Contexto:** el JUEVES 22-oct, hacia las 2 p. m., Cristian Cubides instala el software en el equipo de pruebas. Ese día solo hará:
 - instalación con el asistente;
 - verificación de Entradas/Salidas;
 - calibración de sensores.
@@ -27,7 +27,7 @@ Aplican las de la sección 0 de las tandas noche, 3, 4, 5 y 6, con estos cambios
 2. **Git.**
    - Commit en las ramas de la tanda; unir a `dev` con `--no-ff` solo con la suite en verde; `git push origin dev tanda-7` y las etiquetas.
    - NUNCA `main`, `--force` ni `git add -A`. No agregues `data/`, `.claude/`, `*.db`, `installation_profile.json*`, `dist/`, `build/`, `entrega/`, fotos ni logs.
-   - Si el push falla o lo bloquea el control de permisos, anota el error exacto y sigue: el push lo hace Cristian.
+   - Si el push falla o lo bloquea el control de permisos, anota el error exacto y sigue: el push lo hace Cristian Cubides.
 3. **Compilar está AUTORIZADO en esta tanda** (etapas K1 y K2), solo con PyInstaller y los `.spec` del repositorio. Sigue PROHIBIDO:
    - tocar hardware o puertos COM reales;
    - cargar firmware;
@@ -35,7 +35,7 @@ Aplican las de la sección 0 de las tandas noche, 3, 4, 5 y 6, con estos cambios
    - instalar software del sistema.
 
    Si PyInstaller falta en el entorno virtual del proyecto, puedes instalarlo con `pip` SOLO dentro de ese entorno virtual.
-4. **Ante ambigüedad,** haz lo más seguro y reversible, márcalo "DECISIÓN SIN CONFIRMAR" y regístralo. En transiciones de ciclo y puertas, lo que no esté definido en la sección 1 NO se cambia: va como "PREGUNTA PARA CRISTIAN".
+4. **Ante ambigüedad,** haz lo más seguro y reversible, márcalo "DECISIÓN SIN CONFIRMAR" y regístralo. En transiciones de ciclo y puertas, lo que no esté definido en la sección 1 NO se cambia: va como "PREGUNTA PARA CRISTIAN CUBIDES".
 5. **Textos y unidades.** Todo texto visible nuevo va en i18n es/en. Todo valor de presión o temperatura visible pasa por el módulo de unidades. Nada nuevo bloquea un ciclo ni altera la seguridad, salvo Q1.
 6. **Agentes.**
    - En las etapas ★, `safety-reviewer` y `timing-auditor` (y `sensor-role-auditor` si toca sondas) deben quedar sin hallazgos Altos/Críticos abiertos antes de unir.
@@ -46,12 +46,12 @@ Aplican las de la sección 0 de las tandas noche, 3, 4, 5 y 6, con estos cambios
 8. **Plazos (hora de Bogotá; usa la hora del sistema).**
    - K1 tiene prioridad absoluta sobre todo lo demás.
    - A las **12:30 del 22-oct** se congela el trabajo: lo que no esté unido y en verde queda en su rama, sin unir, y se pasa a K2 y Z.
-   - K2 tiene que estar lista a las **13:45**. Cristian instala hacia las 14:00.
+   - K2 tiene que estar lista a las **13:45**. Cristian Cubides instala hacia las 14:00.
    - D2 (depuración) NUNCA entra en las compilaciones de mañana: se une a `dev` solo DESPUÉS de K2.
 9. **Orden de prioridad** (si no alcanza el tiempo, se cae lo último): A0 → K1 → L1 → P1 → M1 → C2 → M2 → R6 → Q1 → K2 → D2 → Z. Z se hace SIEMPRE.
 10. **Si la tanda 6 sigue activa** (A0 lo detecta): NO toques la carpeta principal del repositorio, ni hagas checkout ni stash en ella. Trabaja todo en worktrees creados desde el último commit de `tanda-6`. Las uniones a `dev` esperan a que la tanda 6 cierre. Si no ha cerrado a las 12:30, compila K2 desde la rama `tanda-7` en un worktree y explícalo en el índice.
 
-## 1. Decisiones de Cristian (21-oct, noche) — fuente de verdad
+## 1. Decisiones de Cristian Cubides (21-oct, noche) — fuente de verdad
 1. **Asistente con cálculo de modelo:** según `docs/mis_plans/planeacion_asistente_modelo.md` (aprobado), que incluye:
    - el nombre `SPK-SAT <L><V|H>[2][-LAB]`;
    - solo piso y laboratorio de piso;
@@ -123,7 +123,7 @@ Aplican las de la sección 0 de las tandas noche, 3, 4, 5 y 6, con estos cambios
   9. apagado del equipo desde el software.
 - Con la tarjeta desconectada debe mostrar "tarjeta desconectada", no paro ni datos inválidos (U4).
 - Lo que no se pueda corregir sin riesgo va en el informe como "PROBLEMA CONOCIDO PARA MAÑANA", con un rodeo manual.
-- Escribe `entrega/LEEME_INSTALACION.md` y la copia versionada en `docs/instalacion/LEEME_INSTALACION.md`, con la lista de comprobación para Cristian:
+- Escribe `entrega/LEEME_INSTALACION.md` y la copia versionada en `docs/instalacion/LEEME_INSTALACION.md`, con la lista de comprobación para Cristian Cubides:
   - qué copiar y dónde;
   - cómo generar el código de activación del día con `tools/generador`;
   - datos que pide el asistente: serie, clase, puertas, cámara (litros y V/H), fuente de vapor (solo generador interno en este equipo), suministros (solo aire comprimido cableado) y sondas (cámara 1, cámara 2, referencia y drenaje);
@@ -160,7 +160,7 @@ Pruebas de §6 y capturas 1200×1920 de cada paso del asistente en `docs/informe
 
 **M2. Mantenimiento E1** (subagente). Ejecuta la §10 de `docs/mis_plans/planeacion_mantenimiento.md` (MNT-01, 02, 03 y 05, con sus pruebas), con estos cambios:
 - el commit está AUTORIZADO, sin esperar confirmación;
-- la frase "no toques `state_machine.py`" sigue vigente: si hace falta tocarlo, va como PREGUNTA PARA CRISTIAN.
+- la frase "no toques `state_machine.py`" sigue vigente: si hace falta tocarlo, va como PREGUNTA PARA CRISTIAN CUBIDES.
 
 El formulario del preventivo NO entra. Informe `M2_mantenimiento_e1.md`.
 
@@ -205,7 +205,7 @@ El formulario del preventivo NO entra. Informe `M2_mantenimiento_e1.md`.
 1. Suite completa en verde.
 2. `tanda-7` unida a `dev` con `--no-ff` y comprobada con `git merge-base --is-ancestor`.
 3. Push de `dev`, `tanda-7` y las etiquetas, con el resultado exacto anotado.
-4. Índice, `estado.md` y `DECISIONES_PARA_REVISAR.md`: arriba, un resumen de 10 líneas; las "PREGUNTA PARA CRISTIAN" en sección aparte; "PROBLEMAS CONOCIDOS PARA MAÑANA"; lo que quedó sin hacer y en qué rama está; y los recordatorios de la decisión 1.5.
+4. Índice, `estado.md` y `DECISIONES_PARA_REVISAR.md`: arriba, un resumen de 10 líneas; las "PREGUNTA PARA CRISTIAN CUBIDES" en sección aparte; "PROBLEMAS CONOCIDOS PARA MAÑANA"; lo que quedó sin hacer y en qué rama está; y los recordatorios de la decisión 1.5.
 5. Primera línea del índice: **qué carpeta de `entrega/` instalar**.
 6. Al final, en `estado.md`, escribe la fila exactamente así: `| Z | Hecha | ... |`. El lanzador busca ese patrón para saber que la tanda terminó; si no lo encuentra, te relanza.
 7. Limpia los worktrees de la tanda 7 ya unidos (`git worktree remove`) y deja los no unidos. Nada a `main`.

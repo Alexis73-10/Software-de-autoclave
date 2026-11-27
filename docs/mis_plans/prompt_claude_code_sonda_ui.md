@@ -6,12 +6,12 @@ Trabajo sin supervisión. Responde, escribe informes y commits en español. Lee 
 
 - Precondición: debe existir `docs/informes/cierre_limpieza/CERRADO.txt` sin `BLOQUEADO:` en la primera línea y `git status` limpio en `dev`. Si no se cumple, no hagas nada más: escribe `docs/informes/sonda_ui/CERRADO.txt` con `BLOQUEADO: falta cerrar la tanda cierre_limpieza`.
 
-- Rama `sonda-ui` creada desde `dev`, en un worktree propio (`.claude/worktrees/sonda-ui`). No toques la rama `modo-fabrica` ni el árbol de trabajo principal (tiene cambios sin commit de Cristian).
+- Rama `sonda-ui` creada desde `dev`, en un worktree propio (`.claude/worktrees/sonda-ui`). No toques la rama `modo-fabrica` ni el árbol de trabajo principal (tiene cambios sin commit de Cristian Cubides).
 - `docs/informes/sonda_ui/estado.md` (paso → Hecho/Pendiente, último commit) al día después de cada commit; al reanudar, sigue desde el primer paso pendiente.
 - Máximo 4 subagentes a la vez; los subagentes no corren la suite completa. Un solo revisor, al final.
 - No escribas código de producto en `src/` salvo lo de accesibilidad (etapa D). Nada en `src/` importa `tools.sonda_ui`.
-- Sin unir a `dev` y sin compilar la entrega: Cristian decide tras revisar.
-- Si algo bloquea y necesita a Cristian: anótalo en `docs/informes/sonda_ui/dudas.md`, sigue con lo que no dependa de eso; si nada puede seguir, cierra con `BLOQUEADO:`.
+- Sin unir a `dev` y sin compilar la entrega: Cristian Cubides decide tras revisar.
+- Si algo bloquea y necesita a Cristian Cubides: anótalo en `docs/informes/sonda_ui/dudas.md`, sigue con lo que no dependa de eso; si nada puede seguir, cierra con `BLOQUEADO:`.
 - Antes de diseñar, lee el código real: `src/autoclave/ui_qml/app.py`, `doble_pantalla.py`, `tests/banco/rv_interaccion.py`, `rv_backend_simulado.py`, `rv_flujos*.py`, `tests/helpers/solapes_qml.py`, `tests/helpers/m31_simulado.py`, `Componentes/PanelTeclado.qml`, `Componentes/DeslizadorInicio.qml`, `Componentes/GraficaCiclo.qml`. Reutiliza; no dupliques (si conviene, mueve la lógica común de `rv_interaccion.py` a un módulo compartido en `tools/sonda_ui/` y haz que `rv_interaccion.py` la importe sin cambiar su comportamiento).
 
 ## Etapas

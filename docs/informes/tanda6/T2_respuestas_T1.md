@@ -1,4 +1,4 @@
-# T2 — Respuestas de Cristian a las preguntas de T1 ★ (tanda 6)
+# T2 — Respuestas de Cristian Cubides a las preguntas de T1 ★ (tanda 6)
 
 Fuente: `instruccion_claude_code_tanda_6.md` §1.1. Matriz actualizada: `T2_matriz_actualizada.md`. Ensayo con la planta simulada de E1 en los 4 programas: `T2_ensayo_tabla.md` (`tests/test_t2_ensayo_simulador.py`: 12 casos, todos pasan).
 
@@ -51,7 +51,7 @@ Línea base: 4379/1/3. Resultados en verde después de cada grupo: P-1, 4386; P-
 - **T2-6 (P-8):** se conservan el nombre `DISTINTO_DE_CICLO_E_HIBERNACION` (alias de `DISTINTO_DE_CICLO`) y el manejador muerto de HIBERNACION en `Main.qml`.
 - **T2-7 (P-9):** la marca va en el pie del ticket solo para INTERRUMPIDO.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 - ¿Pueden contar como tiempo de exposición en ESTERILIZACION los segundos de tolerancia por DI vencida (hasta 4 s, con el vapor cortado)? ¿O hay que pausar el timer o marcar el ticket?
 - ¿El DESPEJAR de COM-02/03 debe exigir que el enlace vuelva a "ok", o una sesión?
 - ¿La marca "CARGA NO ESTÉRIL" también para FALLO, CANCELADO y EMERGENCIA?

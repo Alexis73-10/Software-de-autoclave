@@ -1,9 +1,9 @@
 # Adenda a E0/E1 — correcciones tras la revisión (safety-reviewer y timing-auditor)
 
 Base: sección 7 de `docs/informes/informe_e0_e1.md` y `instruccion_claude_code_e0_e1.md` (mismas reglas: informes en español, sin commit, pruebas primero, línea base `python -m pytest -q -p no:cacheprovider` = 2440, sin hardware, sin cambiar ids de alarma, `time.monotonic`, no tocar cambios ajenos).
-Decisiones de Cristian (2026-10-12): corregir ahora SAF-01, TMG-02, TMG-01, SAF-02 y los menores baratos; TMG-05 entra; TMG-04 y TMG-03 van a E3.
+Decisiones de Cristian Cubides (2026-10-12): corregir ahora SAF-01, TMG-02, TMG-01, SAF-02 y los menores baratos; TMG-05 entra; TMG-04 y TMG-03 van a E3.
 
-## Datos del equipo (confirmados por Cristian)
+## Datos del equipo (confirmados por Cristian Cubides)
 - Sondas de temperatura cableadas: **cámara 1, cámara 2, referencia y drenaje**. Ninguna otra.
 - Agua de la bomba de vacío: protección solo por hardware (flotador en la bobina del contactor); no hay DI para el software.
 - Los programas del 19-oct **usan prevacío y SECADO modo 1/2**.

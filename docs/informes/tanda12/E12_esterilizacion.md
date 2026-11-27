@@ -73,7 +73,7 @@ Ningún test de seguridad se borró.
 7. SEN-11: AVISO, no bloquea el inicio, **despeje manual** (queda en la bandeja hasta reconocerla aunque la Referencia vuelva).
 8. `tipo_carga` desconocido se trata como sólido (C-03 se vigila).
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. (De la DSC 1) ¿Se acepta la histéresis de 2 kPa del techo en RECUPERACION, o se ajusta la salida de C-08.2 al techo (p. ej. salir a PWM también si `P >= P_control_max - x` con T ≥ T_est + brecha)? Con los valores actuales, en vapor saturado la exposición corre siempre en RECUPERACION pegada al techo (ON/OFF por la histéresis), nunca en PWM.
 2. Sin F0 no hay timeout global de la fase: excursiones repetidas, cada una menor que `timeout_excursion_referencia`, pueden reiniciar la exposición indefinidamente. ¿Se quiere un tope (p. ej. 2×tiempo también sin F0, o un número máximo de reinicios)?
 3. ¿El ticket de un ciclo NO CONFORME debe cambiar el "Estado" (hoy dice COMPLETADO más la línea "NO CONFORME…") o llevar la marca "CARGA NO ESTÉRIL"?

@@ -223,7 +223,7 @@ def test_secuencia_5_5_hasta_30_s(reloj):
 
 
 def test_cierre_de_puerta_antes_de_30_s_no_corta(reloj):
-    """12-nov (Cristian): cerrar la puerta no corta el vaciado; termina a los
+    """12-nov (Cristian Cubides): cerrar la puerta no corta el vaciado; termina a los
     30 s y luego retoma mantener_chaqueta()."""
     p, estado, set_do, _ = _preparado(puertas=(0, 1))
     _abrir(p)

@@ -45,7 +45,7 @@ class AlarmManager:
         self._instancias: dict[str, InstanciaAlarma] = {}
         self._eventos: deque[InstanciaAlarma] = deque(maxlen=_MAX_EVENTOS_RECIENTES)
         self._oyentes = []
-        # T2-b (tanda 7, decisión 1.3 de Cristian): callable -> True si el
+        # T2-b (tanda 7, decisión 1.3 de Cristian Cubides): callable -> True si el
         # enlace con el módulo E/S volvió a "ok" (3 tramas vigentes seguidas). Lo
         # conecta el BackendContext. None = sin la exigencia (dobles de prueba).
         self.enlace_ok = None

@@ -8,7 +8,7 @@ Versión entregada: 1.0.0-alpha.8 (commit e8d5712, etiqueta `v1.0.0-alpha.8`).
 
 - La pantalla de ciclo terminado sin éxito muestra el **panel de fin de ciclo** («CARGA NO ESTÉRIL», causa, alarmas del ciclo en acordeón) en lugar de la gráfica; «Ver gráfica» con píldora roja y regreso automático a los 30 s.
 - Un ciclo exitoso con alarmas, avisos o pérdida de Referencia muestra la píldora ámbar «Observaciones (N)».
-- **FC-08:** con la Referencia sin lectura, en carga sólida el ciclo termina **COMPLETADO con una observación** (ya no NO CONFORME). En carga líquida termina en **FALLO CIC-19**. Es un riesgo aceptado por Cristian (HAZ-T21-01).
+- **FC-08:** con la Referencia sin lectura, en carga sólida el ciclo termina **COMPLETADO con una observación** (ya no NO CONFORME). En carga líquida termina en **FALLO CIC-19**. Es un riesgo aceptado por Cristian Cubides (HAZ-T21-01).
 - Todas las confirmaciones de Ciclo en curso y Preciclo usan `ModalConfirmacion`. CANCELAR envía el token de la sesión, si la hay (FC-12).
 - En Preciclo, una puerta sin actuador se muestra con un **indicador de estado sin acción** (FC-11).
 - **FC-10:** ningún botón revisado recorta su texto. «Confirmar y llevar a estado seguro» ya cabe.
@@ -43,7 +43,7 @@ Un subagente revisó el diff completo en solo lectura. No encontró hallazgos cr
 - **SAF-04 (BAJA):** la observación de Referencia se ve aunque falte su fila SEN-11 en la base (por ejemplo, sin BD).
 - **SAF-05 (BAJA):** el modal de cancelar se cierra si el ciclo termina con él abierto.
 
-Preguntas abiertas de R, para Cristian:
+Preguntas abiertas de R, para Cristian Cubides:
 
 1. `IndicadorPuerta` solo mira la conexión con el backend, no `estadoTarjeta`. Si el backend conserva el último `CERRADO` con la trama DI vencida, el indicador diría «PUERTA CERRADA». Hay que verificar en el banco qué publica `/status` en ese caso.
 2. CIC-19 en líquidos se dispara con el mismo criterio que SEN-11, es decir, sin debounce propio. Un `None` aislado (código de diagnóstico PT100) aborta el ciclo. Es seguro, pero afecta la disponibilidad. ¿Se confirma?

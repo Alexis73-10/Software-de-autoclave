@@ -191,7 +191,7 @@ def test_base_nueva_ingeniero_semilla_cambia_clave_crea_tecnico_y_entra_a_modo_p
     assert r.status_code == 200 and r.json()["debe_cambiar_clave"] is False
     cab = {"Authorization": f"Bearer {r.json()['token']}"}
     r = c.post("/usuarios", headers=cab,
-               json={"nombre": "Cristian", "usuario": "cristian", "clave": "Temporal2026",
+               json={"nombre": "Cristian Cubides", "usuario": "cristian", "clave": "Temporal2026",
                      "confirmacion": "Temporal2026", "rol": "tecnico"})
     assert r.status_code == 200, r.text
 

@@ -1,6 +1,6 @@
 # Planeación de la V1.1 — BORRADOR
 
-Fecha: 30-oct-2026. Estado: **BORRADOR para aprobación de Cristian. Todo este documento es DECISIÓN SIN CONFIRMAR**: objetivos, prioridades, alcance y esfuerzos son propuestas. Base: 1.0 según `docs/mis_plans/cierre_1_0_checklist.md`.
+Fecha: 30-oct-2026. Estado: **BORRADOR para aprobación de Cristian Cubides. Todo este documento es DECISIÓN SIN CONFIRMAR**: objetivos, prioridades, alcance y esfuerzos son propuestas. Base: 1.0 según `docs/mis_plans/cierre_1_0_checklist.md`.
 
 Convenciones:
 - **Esfuerzo:** S = una sesión, sin cambio de seguridad grande; M = una tanda con revisión R; L = varias tandas o una planeación propia antes de codificar.
@@ -15,7 +15,7 @@ Convenciones:
 1. **Bajar los residuales ALTOS** que la 1.0 deja aceptados: HAZ-IO-05 (a) y (e), y los abiertos de puertas con paro (HAZ-B9-03).
 2. **Cerrar lo que la 1.0 aplazó por falta de banco o de diseño:** líquidos (C-11/C-12, sensor de líquido secundario), red Modbus (MED-04) y la parte de MED-03 que no se vigila con la conexión ya verificada.
 3. **Licencia L1** si no entró en la 1.0 (ver C-02 del checklist).
-4. **Deuda menor** de anomalías conocidas (AN-15, AN-16, AN-17, AN-19) y de las decisiones sin confirmar que Cristian decida cambiar.
+4. **Deuda menor** de anomalías conocidas (AN-15, AN-16, AN-17, AN-19) y de las decisiones sin confirmar que Cristian Cubides decida cambiar.
 5. Preparar lo que pide una **liberación clínica** (si C-01 del checklist la deja para la 1.1).
 
 Fuera de alcance de esta propuesta: hardware nuevo, otro protocolo de E/S, nuevos tipos de programa.
@@ -44,8 +44,8 @@ Fuera de alcance de esta propuesta: hardware nuevo, otro protocolo de E/S, nuevo
 | P3 | V11-16 | Anuncios por voz | `planeacion_anuncios_voz.md` | M | Sí (audio) |
 | P3 | V11-17 | `/cycle/select` con sesión | HAZ-SEN-05 (pregunta abierta) | S | No |
 | P3 | V11-18 | Revisión de textos de seguridad por hablante nativo | HAZ-I18N-01 | S | No |
-| P2 | V11-19 | Tiempo mínimo de exposición según la temperatura de esterilización | Anotación de Cristian, 19-nov | S | No |
-| P2 | V11-20 | Profundidad automática del último vacío en líquidos según la temperatura del líquido | Anotación de Cristian, 19-nov | M | Sí (G) |
+| P2 | V11-19 | Tiempo mínimo de exposición según la temperatura de esterilización | Anotación de Cristian Cubides, 19-nov | S | No |
+| P2 | V11-20 | Profundidad automática del último vacío en líquidos según la temperatura del líquido | Anotación de Cristian Cubides, 19-nov | M | Sí (G) |
 
 Prioridad: P1 = baja un residual ALTO o MEDIO de seguridad; P2 = función aplazada con planeación o pedido existente; P3 = mejora o deuda menor.
 
@@ -55,7 +55,7 @@ Prioridad: P1 = baja un residual ALTO o MEDIO de seguridad; P2 = función aplaza
 
 ### V11-01 — Función analógica sin verificar no decide la cámara segura (P1)
 - **Problema.** HAZ-IO-05 (e), residual ALTO aceptado: tras reasignar `pres_camara` o el Principal, la lectura del puerto nuevo **sin verificar** (SEN-09) decide `camara_segura`, el fin del estado seguro, `no_abrir` y el interlock de puertas. Un puerto mal cableado que lea ~atm con la cámara presurizada habilita la puerta.
-- **Alcance (propuesta).** Mientras `pres_camara` o el Principal estén sin verificar: `camara_segura` = no segura, el estado seguro no termina por ellas, «NO ABRIR» se mantiene y las puertas no abren por software. Se conserva la verificación por lectura de RSB-07 (la decisión de Cristian del 30-oct). Texto propio en la pantalla («Verifique la función reasignada para liberar la puerta»).
+- **Alcance (propuesta).** Mientras `pres_camara` o el Principal estén sin verificar: `camara_segura` = no segura, el estado seguro no termina por ellas, «NO ABRIR» se mantiene y las puertas no abren por software. Se conserva la verificación por lectura de RSB-07 (la decisión de Cristian Cubides del 30-oct). Texto propio en la pantalla («Verifique la función reasignada para liberar la puerta»).
 - **Riesgo.** Reduce HAZ-IO-05 (e) de ALTO a BAJO. Introduce: equipo con puerta bloqueada por software hasta verificar; con puertas manuales sin enclavamiento no hay bloqueo físico (igual que HAZ-ESS-01). Suposición: que esto no contradice la intención de la tanda 24 (permitir reasignar, no liberar la puerta).
 - **Pruebas.** `tests/test_ess07_reasignacion_reinicio.py` (sección nueva), `tests/test_t4_camara_segura.py`; banco: reasignar la presión a un puerto con 101 kPa simulados y la cámara a presión → puerta no abre hasta verificar.
 - **Esfuerzo.** M. **Dependencias de banco:** en seco, con un transmisor en un puerto libre.
@@ -100,7 +100,7 @@ Prioridad: P1 = baja un residual ALTO o MEDIO de seguridad; P2 = función aplaza
 
 ### V11-07 — Sensor de líquido secundario (`temp_2_camara`) en equipos de dos puertas (P2)
 - **Problema.** `CLAUDE.md` y `planeacion_fase_esterilizacion.md`: «aplazado en ambas fases (CALENTAMIENTO y ESTERILIZACION), requiere levantamiento aparte antes de codificar». Hoy `has_liquid_sensor` solo habilita `temp_2_camara` en clases de laboratorio y el F0 (HAZ-SEN-02: F0 solo con el Principal).
-- **Alcance.** **Primero el levantamiento** (no hay requisito escrito): qué decide esa sonda (entrada a esterilización, exposición, F0, apertura) y en qué configuraciones. Suposición: que el pedido es para equipos de dos puertas con carga líquida; confirmarlo con Cristian.
+- **Alcance.** **Primero el levantamiento** (no hay requisito escrito): qué decide esa sonda (entrada a esterilización, exposición, F0, apertura) y en qué configuraciones. Suposición: que el pedido es para equipos de dos puertas con carga líquida; confirmarlo con Cristian Cubides.
 - **Riesgo.** HAZ-SEN-02 (F0 optimista), HAZ-LIQ-01. Se cruza con V11-06 (rol de la sonda del líquido): conviene hacerlas en la misma planeación.
 - **Pruebas.** A definir con el levantamiento.
 - **Esfuerzo.** L (incluye la planeación). **Banco:** G.
@@ -155,7 +155,7 @@ Prioridad: P1 = baja un residual ALTO o MEDIO de seguridad; P2 = función aplaza
 - **Esfuerzo.** S. **Banco:** H-05.
 
 ### V11-15 — Mantenimiento preventivo/correctivo con formulario y PDF (P3)
-- **Problema.** `planeacion_mantenimiento.md` v1 (20-oct) está como «borrador para revisión de Cristian». Suposición: que solo existe el registro básico de M1 (fecha y contador) y no los formularios; verificar antes de planear.
+- **Problema.** `planeacion_mantenimiento.md` v1 (20-oct) está como «borrador para revisión de Cristian Cubides». Suposición: que solo existe el registro básico de M1 (fecha y contador) y no los formularios; verificar antes de planear.
 - **Alcance.** El de esa planeación (solo informativo, sin bloquear ciclos). Mantenimiento predictivo sigue fuera.
 - **Riesgo.** Bajo (informativo).
 - **Esfuerzo.** M.
@@ -178,10 +178,10 @@ Prioridad: P1 = baja un residual ALTO o MEDIO de seguridad; P2 = función aplaza
 - **Esfuerzo.** S (sin código).
 
 ### V11-19 — Tiempo mínimo de exposición según la temperatura de esterilización (P2)
-- **Origen.** Anotación de Cristian (19-nov-2026) para la V1.1.
+- **Origen.** Anotación de Cristian Cubides (19-nov-2026) para la V1.1.
 - **Problema.** Hoy `esterilizacion.tiempo_esterilizacion` solo se valida contra su rango fijo del catálogo; no se relaciona con `temperatura_esterilizacion`. Se puede guardar, p. ej., 134 °C con menos de 3,5 min de exposición, que es menor al mínimo requerido para garantizar la esterilización, sin ningún aviso.
-- **Alcance (pedido).** Al configurar el tiempo de esterilización (Parámetros del ciclo), el mínimo depende de la temperatura del programa. Ejemplo dado por Cristian: a 134 °C, un tiempo menor a 3,5 min genera una alerta.
-- **Por definir con Cristian antes de planear.**
+- **Alcance (pedido).** Al configurar el tiempo de esterilización (Parámetros del ciclo), el mínimo depende de la temperatura del programa. Ejemplo dado por Cristian Cubides: a 134 °C, un tiempo menor a 3,5 min genera una alerta.
+- **Por definir con Cristian Cubides antes de planear.**
   1. Tabla temperatura → tiempo mínimo (solo está dado el punto 134 °C → 3,5 min) y su fuente normativa (ISO 17665 / validación propia), y cómo se trata una temperatura intermedia (interpolación o escalón por debajo).
   2. Alerta no bloqueante (advertencia al guardar, como `aviso_banda_pwm_techo`) o rechazo (`errores_coherencia`, como `COHERENCIA_RECUPERACION`).
   3. Si aplica también a los programas ya instalados al cargarlos (aviso SIS-06) y si F0 activo cambia el criterio.
@@ -191,14 +191,14 @@ Prioridad: P1 = baja un residual ALTO o MEDIO de seguridad; P2 = función aplaza
 - **Esfuerzo.** S.
 
 ### V11-20 — Profundidad automática del último vacío en líquidos según la temperatura del líquido (P2)
-- **Origen.** Anotación de Cristian (19-nov-2026) para la V1.1.
+- **Origen.** Anotación de Cristian Cubides (19-nov-2026) para la V1.1.
 - **Problema.** Hoy la profundidad de cada pulso de prevacío es fija por programa (`prevacio.presion_baja_pulso_<x>`, kPa abs). En líquidos, el último pulso no tiene en cuenta la temperatura del líquido: un vacío fijo puede quedarse corto con el líquido frío o hacerlo hervir con el líquido caliente.
-- **Alcance (pedido).** En el ciclo de líquidos, la profundidad del último pulso de vacío se decide sola según la temperatura del líquido. Ejemplos de Cristian:
+- **Alcance (pedido).** En el ciclo de líquidos, la profundidad del último pulso de vacío se decide sola según la temperatura del líquido. Ejemplos de Cristian Cubides:
   - Líquido por debajo de 40 °C: vacío lo más profundo posible, hasta que la bomba no baje más; criterio de fin propuesto: la presión no baja más de 5 kPa en los últimos 10 s.
   - Líquido a unos 70 °C: vacío a unos 35–40 kPa.
   - Entre esos puntos, «y así sucesivamente» (curva por definir).
 - **Referencia física (para la planeación, no es decisión).** El límite natural es no bajar de la presión de saturación del líquido más un margen: `Psat(70 °C)` ≈ 31,2 kPa, coherente con los 35–40 kPa del ejemplo (margen ≈ 4–9 kPa); `Psat(40 °C)` ≈ 7,4 kPa. Una regla del tipo `P_objetivo = max(Psat(T_liq) + margen, P_que_alcance_la_bomba)` cubriría los dos ejemplos con una sola fórmula (`steam.p_saturacion_kpa`, IF97).
-- **Por definir con Cristian antes de planear.**
+- **Por definir con Cristian Cubides antes de planear.**
   1. Qué sonda da la temperatura del líquido (Principal en la carga, `temp_2_camara`): se cruza con V11-06 y V11-07.
   2. Curva o fórmula entre 40 y 70 °C y por encima de 70 °C, y el margen sobre Psat si se usa esa regla.
   3. Bajo 40 °C con el criterio de la bomba: confirmar que el vacío alcanzable no queda por debajo de `Psat(T_liq)` (a 40 °C, ≈7,4 kPa) y si hace falta un piso.
@@ -220,7 +220,7 @@ Prioridad: P1 = baja un residual ALTO o MEDIO de seguridad; P2 = función aplaza
 5. **En paralelo, según negocio:** V11-08 (licencia).
 6. **Deuda menor cuando haya hueco:** V11-11 (tras C-08), V11-13, V11-14, V11-15, V11-16, V11-18.
 
-## 5. Preguntas para Cristian
+## 5. Preguntas para Cristian Cubides
 
 1. ¿La V1.1 es la de la liberación clínica, o sigue siendo para el equipo de pruebas?
 2. ¿Qué equipo hay para probar puertas avanzadas (V11-03) y modo chaqueta (VCH-01)?

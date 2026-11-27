@@ -1,9 +1,9 @@
 # Tanda 35: cascada de chaqueta con reposición integral y recuperación sobre Psat (CRI-01..04) (9-nov-2026)
 
-Responde e informa SOLO en español. Especificación: `docs/mis_plans/planeacion_cascada_integral.md` (aprobada por Cristian el 9-nov); léela completa antes de empezar y síguela. Ante ambigüedad, lo más simple y `DECISIÓN SIN CONFIRMAR` en el informe. Máximo 4 subagentes a la vez, sin suite completa en los subagentes. Revisor de seguridad obligatorio al terminar CRI-01/02 (lazo de control de presión, clase C).
+Responde e informa SOLO en español. Especificación: `docs/mis_plans/planeacion_cascada_integral.md` (aprobada por Cristian Cubides el 9-nov); léela completa antes de empezar y síguela. Ante ambigüedad, lo más simple y `DECISIÓN SIN CONFIRMAR` en el informe. Máximo 4 subagentes a la vez, sin suite completa en los subagentes. Revisor de seguridad obligatorio al terminar CRI-01/02 (lazo de control de presión, clase C).
 
 ## Requisito previo
-- Parte de `dev` (alpha.26, incluye CAS y PAM). Verifica que no haya cambios pendientes en `src/`, `tests/`, `tools/` ni `packaging/` (los de `docs/`, `AJUSTES.md`, `Hadware/`, los `.log` y `habblaud/` de Cristian no cuentan; no los toques). Si los hay, escribe `docs/informes/tanda35/CERRADO.txt` con `BLOQUEADO: árbol con cambios pendientes` y termina.
+- Parte de `dev` (alpha.26, incluye CAS y PAM). Verifica que no haya cambios pendientes en `src/`, `tests/`, `tools/` ni `packaging/` (los de `docs/`, `AJUSTES.md`, `Hadware/`, los `.log` y `habblaud/` de Cristian Cubides no cuentan; no los toques). Si los hay, escribe `docs/informes/tanda35/CERRADO.txt` con `BLOQUEADO: árbol con cambios pendientes` y termina.
 - Crea la rama `tanda35` desde `dev`. Lleva `docs/informes/tanda35/estado.md` al día tras cada commit; al reanudar, sigue desde el primer paso pendiente.
 
 ## Pasos
@@ -20,4 +20,4 @@ Responde e informa SOLO en español. Especificación: `docs/mis_plans/planeacion
 - Riesgos HAZ-CRI-01 y HAZ-CRI-02 en `docs/riesgos/registro_riesgos.md`; trazabilidad con los siguientes REQ libres (uno por CRI-01..04); bloque CRI en `docs/mis_plans/hoja_pruebas_banco_equipo_pruebas.md` con las mediciones de CRI-H1 (subida de chaqueta con `vapor_camara` cerrada y caída de cámara sin vapor con el escape lento abierto, carga de líquidos).
 - Informe `docs/informes/tanda35/R_informe.md`: cambios, tabla de planta antes y después (16 combinaciones y ciclos completos), pruebas modificadas, hallazgos del revisor, `DECISIÓN SIN CONFIRMAR`.
 - Merge a `dev`. NO compiles: al cerrar, di que no se compiló y da el comando `python tools/entrega/compilar_entrega.py`.
-- Último acto: `docs/informes/tanda35/CERRADO.txt` (fecha, commit del merge, resultado de la suite). Bloqueo que necesite a Cristian: igual, con `BLOQUEADO:` en la primera línea.
+- Último acto: `docs/informes/tanda35/CERRADO.txt` (fecha, commit del merge, resultado de la suite). Bloqueo que necesite a Cristian Cubides: igual, con `BLOQUEADO:` en la primera línea.

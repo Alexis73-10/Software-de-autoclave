@@ -13,7 +13,7 @@
   llamarlo ([Registry] corre antes de ssPostInstall).
   - $ErrorActionPreference = 'Stop': un error no terminante de un paso (que
     por si solo dejaria la salida en 0) cuenta como falla.
-  - Paso 01: la cuenta es la que instala (decision de Cristian, 23-oct); la
+  - Paso 01: la cuenta es la que instala (decision de Cristian Cubides, 23-oct); la
     contrasena llega por la variable de entorno AUTOCLAVE_CLAVE_AUTOLOGON del
     proceso, nunca por la linea de comandos; con -NoCrearCuenta no se crea
     ninguna cuenta.

@@ -1,7 +1,7 @@
 # Informe F1 — Infraestructura de idiomas (i18n)
 
 Plan: `docs/mis_plans/planeacion_i18n.md` (v3), instrucción `docs/mis_plans/instruccion_claude_code_f1_i18n.md`.
-Fecha: 14/10/2026. Rama `dev` (HEAD `2fcd5ab`). **Sin commit**: todo queda en el árbol de trabajo hasta la verificación visual de Cristian.
+Fecha: 14/10/2026. Rama `dev` (HEAD `2fcd5ab`). **Sin commit**: todo queda en el árbol de trabajo hasta la verificación visual de Cristian Cubides.
 
 ## 1. `git status` inicial
 
@@ -127,18 +127,18 @@ Detalle en `docs/mis_plans/revision_traducciones.md` (T-01 a T-14). Las principa
 
 | Código | Sev. | Hallazgo | Propuesta |
 |---|---|---|---|
-| I18N-27 | Media | Las 6 etapas reales del backend sin texto en `arranque.*`: `verificando_instalacion`, `liberando_procesos`, `cargando_configuracion`, `verificando_calibracion`, `conectando_modulos_es`, `preparando_interfaz` (`backend/arranque/registro.py`). Hoy la intro usa el simulador, pero al conectarla a `GET /arranque` el rótulo de proceso quedaría vacío | Cristian define los textos en español; se agregan a `es.json` y `en.json` |
+| I18N-27 | Media | Las 6 etapas reales del backend sin texto en `arranque.*`: `verificando_instalacion`, `liberando_procesos`, `cargando_configuracion`, `verificando_calibracion`, `conectando_modulos_es`, `preparando_interfaz` (`backend/arranque/registro.py`). Hoy la intro usa el simulador, pero al conectarla a `GET /arranque` el rótulo de proceso quedaría vacío | Cristian Cubides define los textos en español; se agregan a `es.json` y `en.json` |
 | I18N-28 | Media (usabilidad, IEC 62366) | `sistema.modo_prueba` ("MODO PRUEBA ACTIVO — los ciclos no son válidos para carga estéril") existe en el catálogo y está marcada como alarma-seguridad, pero ninguna pantalla QML la muestra, aunque el backend tiene modo de prueba (`server.py`, `control_loop.test_mode_active`) | Revisar si la UI QML debe mostrar el aviso de modo prueba; no es de idiomas |
 | I18N-29 | Alta (para la liberación) | `AutoclaveUI.spec` no empaqueta `src/autoclave/i18n/*.json`. En el ejecutable, `i18n.cargar()` lanza error y la UI no arranca. Ya estaba desactualizado (D-11) | Incluirlo en la tarea de empaquetado |
 | I18N-30 | Media | El worktree `alarmas-parte-a` (sin unir) sigue con `assets/textos/es.json`, `textosJson`, `cargar_textos` y `AccionesCiclos(backend, textos)`. Al unirla habrá conflictos y pruebas rotas | Rebasar sobre F1 antes de unir |
 | I18N-31 | Baja | `resource_path` depende del directorio de trabajo (`os.path.abspath("src")`); `i18n.cargar()` falla si la UI se lanza desde otra carpeta. Ya pasaba con `cargar_textos()` | Revisarlo en la tarea de empaquetado o arranque |
 | I18N-32 | Media | Los generadores de PDF reciben el diccionario completo y leen con `textos.get(k, "")`: con una clave faltante en `en` saldría vacío, sin respaldo al español ni aviso (incumple R-05 en PDF) | Pasar los PDF a `i18n.t` en F4 |
 
-Preguntas para Cristian:
+Preguntas para Cristian Cubides:
 1. ¿Se acepta que, en los sitios dinámicos sin respaldo propio, una clave desconocida muestre la clave en vez de `""` (R-05), o prefieres mantener `""` en alguno?
 2. ¿El commit de F1 incluye también los archivos sin seguimiento del asistente de instalación que se migraron (punto 8.4)?
 3. Textos en español para las 6 etapas de I18N-27.
 
-## Verificación visual pendiente (Cristian)
+## Verificación visual pendiente (Cristian Cubides)
 
 Con el idioma en español, recorrer las 9 pantallas de la instrucción (arranque y espera, login y cambio de clave, Menú Principal con Historial y detalle, Preciclo, Ciclo en curso con gráfica, Opciones, Nuevo usuario, teclados, exportación a PDF y correo) y confirmar que el texto no cambió. Si todo coincide, se hace el commit.

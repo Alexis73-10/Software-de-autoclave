@@ -3,7 +3,7 @@ sin PARO_REAL) durante el ciclo tiene una tolerancia antes de abortar y se
 registra como fallo de comunicación (FALLO_CONEXION + COM-03), no como
 EMERGENCIA. La prueba de la tolerancia contra el corte del enlace anterior
 se retiró en la tanda 20 (T20-03); el valor de 4 s queda
-fijado en tests/test_t20_s2_retiro_serial.py hasta que Cristian lo revise."""
+fijado en tests/test_t20_s2_retiro_serial.py hasta que Cristian Cubides lo revise."""
 
 import time
 from unittest.mock import MagicMock

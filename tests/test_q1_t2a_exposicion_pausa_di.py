@@ -1,4 +1,4 @@
-"""Q1 / T2-a (tanda 7, decisión 1.3 de Cristian; SAF-02 de T2): los segundos
+"""Q1 / T2-a (tanda 7, decisión 1.3 de Cristian Cubides; SAF-02 de T2): los segundos
 de tolerancia por DI vencida NO cuentan como exposición en ESTERILIZACION.
 El temporizador de exposición se pausa durante la tolerancia (time.monotonic)
 y el ticket anota "Sin datos del módulo E/S: n s" (es/en, cp437)."""

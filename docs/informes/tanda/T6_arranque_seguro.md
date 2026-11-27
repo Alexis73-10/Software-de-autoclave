@@ -49,7 +49,7 @@ Instrucción: tanda 2026-10-14 §2 T6; `planeacion_arranque_y_modo_sin_bd.md` §
 - Corregidos (Medio/Bajo): SAF-02 (3 ticks seguros seguidos antes de descartar la recuperación; una excepción no la pierde); SAF-03 (el modo prueba se rechaza durante la recuperación o el estado seguro); SAF-04 (= SAF-01: el último ciclo cuenta aunque haya terminado en COMPLETADO); SAF-05 (un programa sin `tipo_carga` se recupera como líquido).
 - Pendiente SAF-06: alarma visible y copia del contador ilegible (hoy solo log; la base decide el mínimo).
 
-## 7. Comprobaciones manuales de Cristian
+## 7. Comprobaciones manuales de Cristian Cubides
 
 - Cortar la energía del PC a mitad de un ciclo y volver a encender: el ciclo debe aparecer en el historial como INTERRUMPIDO y el número del siguiente no debe repetirse. Si la cámara quedó presurizada o caliente, el equipo debe pedir confirmación antes de mover válvulas.
 - Borrar `autoclave.db` (con copia) y arrancar: el siguiente ciclo debe seguir la numeración de `data/ciclo_contador.json`.

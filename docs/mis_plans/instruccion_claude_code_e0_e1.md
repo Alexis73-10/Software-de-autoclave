@@ -1,7 +1,7 @@
 # Instrucción para Claude Code — Etapas E0 y E1 (fin de ciclo y puertas manuales)
 
 Rama `dev`. Spec de referencia: `docs/mis_plans/planeacion_fin_de_ciclo_y_puertas.md` (v3). Informe base: `docs/informes/informe_verificaciones_fin_de_ciclo.md`.
-**Responde y escribe el informe en español.** No hagas commit: Cristian confirma visualmente antes. El árbol tiene cambios ajenos sin confirmar (`docs/catalogo_alarmas.md` y otros): no los toques.
+**Responde y escribe el informe en español.** No hagas commit: Cristian Cubides confirma visualmente antes. El árbol tiene cambios ajenos sin confirmar (`docs/catalogo_alarmas.md` y otros): no los toques.
 
 ## Reglas
 1. Antes de cada cambio: lee el código afectado y, si algo es ambiguo o contradice el informe, **detente y pregunta** (numerado y breve).
@@ -42,7 +42,7 @@ Hoy las cinco entradas (`agua_bomba`, `agua_generador`, `aire_comprimido`, `vapo
 - Una entrada declarada en False es "no aplica": se omite en `verificar_suministros()` de PREPARACION y PREPARADO, en `esta_preparado()`, en `SuministroElectrico.update()` / `control_loop.py:191-194` y en `ciclo.py:214-225`. **No** se trata como "presente y sana": no genera alarma, no apaga la chaqueta y no bloquea.
 - Efecto concreto sobre `vapor_suministro` en False: `vapor_chaqueta` se controla solo por presión (se elimina la orden OFF forzada y su alarma `SUMINISTRO_VAPOR`). Esto debe resolver el conflicto ON/OFF del mismo tick en PRECALENTAMIENTO (`ciclo.py:517` contra `precalentamiento.py:74,88`); confírmalo con una prueba.
 - Expón en `/status` la lista `entradas_no_monitoreadas` y escribe un `logger.warning` al arrancar con esa lista (aparecerá en Información del sistema).
-- **No edites** el `installation_profile.json` real de Cristian (está `locked`). Entrega el procedimiento exacto (comando o script) para declarar para este equipo: solo `aire_comprimido` en True y las otras cuatro en False. Revisa también el asistente de instalación (`wizard.py`) para que permita fijarlas.
+- **No edites** el `installation_profile.json` real de Cristian Cubides (está `locked`). Entrega el procedimiento exacto (comando o script) para declarar para este equipo: solo `aire_comprimido` en True y las otras cuatro en False. Revisa también el asistente de instalación (`wizard.py`) para que permita fijarlas.
 
 ### E1-2 Puertas según el perfil
 - `preparado.puertas_cerradas()` y `CicloState._verificar_puertas()` iteran sobre las puertas que declara el perfil (`door_count`), no sobre dos fijas.
@@ -61,7 +61,7 @@ Hoy las cinco entradas (`agua_bomba`, `agua_generador`, `aire_comprimido`, `vapo
 - `EmergencyStop.update()` interpreta ahora el valor invertido: **paro = entrada en 0**, y también **sin datos** de la tarjeta (antes del primer cuadro). Entrada en 1 = sin paro.
 - `preparacion.py:63` debe usar el flag `PARO_EMERGENCIA` en vez del DI crudo.
 - Busca todo lugar que lea el DI del paro y reporta cuáles encontró. Actualiza el simulador y las pruebas que asumen 1 = paro.
-- Aviso: con el cableado actual (contacto NO, lee 1 al pulsar) el equipo mostrará paro permanente hasta que Cristian cambie el cableado a NC. Es el fallo deseado; déjalo escrito en el informe y en el mensaje de la alarma.
+- Aviso: con el cableado actual (contacto NO, lee 1 al pulsar) el equipo mostrará paro permanente hasta que Cristian Cubides cambie el cableado a NC. Es el fallo deseado; déjalo escrito en el informe y en el mensaje de la alarma.
 
 **Pruebas E1:** perfil de una y de dos puertas; `simple` sin sensores de empaque inicia ciclo; `advanced` sin cambios; puerta `None` = abierta; cada combinación de `supply_inputs` (incluyendo campo ausente = todas requeridas); `vapor_suministro` en False no apaga la chaqueta; `suministro_electrico` en False permite `LISTO_PARA_CICLO`; apertura automática silenciosa sin actuador; paro con 0, con 1 y sin datos.
 
@@ -78,4 +78,4 @@ El selector de fuente de vapor del menú de instalación (generador interno, cal
 3. Respuestas a E0-2 (qué hace `_mantener_drenaje` ante `None`) y E0-4 (opciones).
 4. Procedimiento para declarar `supply_inputs` en este equipo.
 5. Qué no pudiste verificar y las preguntas pendientes.
-6. Recordatorio: sin commit. Cristian confirma visualmente.
+6. Recordatorio: sin commit. Cristian Cubides confirma visualmente.

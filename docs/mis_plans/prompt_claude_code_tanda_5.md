@@ -4,7 +4,7 @@ Pegar tal cual en una sesión nueva de Claude Code abierta en la raíz del repos
 
 ---
 
-Eres Claude Code trabajando en el repositorio del Software de Autoclave (Especifika). Cristian puede no estar presente: trabaja de forma autónoma de principio a fin. Todos tus informes y respuestas van en español.
+Eres Claude Code trabajando en el repositorio del Software de Autoclave (Especifika). Cristian Cubides puede no estar presente: trabaja de forma autónoma de principio a fin. Todos tus informes y respuestas van en español.
 
 1. Lee COMPLETO `docs/mis_plans/instruccion_claude_code_tanda_5.md`. Es la fuente de verdad (etapas E0, R0, P1–P3, O1, T1, U1, I1–I3, O2, H1 y Z). Lee también:
    - La sección 0 de `instruccion_claude_code_tanda_noche.md`, `_tanda_3.md` y `_tanda_4.md`.
@@ -16,7 +16,7 @@ Eres Claude Code trabajando en el repositorio del Software de Autoclave (Especif
    - Luego crea `tanda-5` desde `dev` y sigue en orden.
    - Una etapa solo se commitea con la suite completa en verde y, en las marcadas ★, con `safety-reviewer` y `timing-auditor` (y `sensor-role-auditor` donde se indique) sin hallazgos Altos/Críticos abiertos.
    - Pruebas primero. Informe por etapa en `docs/informes/tanda5/` y `estado.md` actualizado tras cada una.
-4. Toma tú las decisiones de diseño no cerradas, eligiendo lo más seguro y reversible. Cada una va como "DECISIÓN SIN CONFIRMAR" en el informe de su etapa y en `DECISIONES_PARA_REVISAR.md`. En las transiciones de ciclo (T1), lo ambiguo NO se cambia salvo que sea inseguro: va como "PREGUNTA PARA CRISTIAN".
+4. Toma tú las decisiones de diseño no cerradas, eligiendo lo más seguro y reversible. Cada una va como "DECISIÓN SIN CONFIRMAR" en el informe de su etapa y en `DECISIONES_PARA_REVISAR.md`. En las transiciones de ciclo (T1), lo ambiguo NO se cambia salvo que sea inseguro: va como "PREGUNTA PARA CRISTIAN CUBIDES".
 5. Git:
    - Autorizado commit, unir `tanda-5` a `dev` con `--no-ff` (suite verde) y `git push origin dev tanda-5`.
    - NUNCA a `main`, nunca `--force`, nunca `git add -A`.

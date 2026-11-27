@@ -84,7 +84,7 @@ Commits `bfad8e0` (SAF-01 a SAF-03) y `a71623e` (SAF-04).
 4. **Pantallas cerradas con `terminate()`.** El lanzador las cierra con `terminate()` y, si no cierran en 5 s, con `kill()`, igual que el Ctrl+C de `vigilar_pantallas`. Las pantallas no tienen salidas ni base: solo hablan con el backend por HTTP.
 5. **Tope de 60 s para la instancia anterior.** Coincide con el "1 minuto" del aviso. Si vence, la instancia nueva sigue y usa el backend que responda; nunca lanza un segundo.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 - Ninguna bloqueante. Riesgo residual a observar en el equipo: si algún hilo no daemon del backend impidiera que el proceso termine tras `sys.exit(76)`, el lanzador no vería el código y no relanzaría. El equipo quedaría con las salidas ya apagadas y la pantalla con el aviso "apague y encienda el equipo". Es el mismo camino de salida que el reinicio de R8, que ya existía.
 
 ## Pendientes

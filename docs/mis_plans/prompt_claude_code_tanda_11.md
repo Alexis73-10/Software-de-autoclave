@@ -4,7 +4,7 @@ Lo envía `tools/tandas/lanzar_tanda.ps1 -Tanda 11` (`claude -p`) y lo reenvía 
 
 ---
 
-Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español.
+Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español.
 
 1. Lee COMPLETOS `docs/mis_plans/instruccion_claude_code_tanda_11.md` y `docs/mis_plans/decisiones_tanda_11.md`. De la tanda 10, lee solo el índice (`docs/informes/informe_tanda_*_t10.md`) y el informe K10, que es la plantilla de K11.
 2. Si existe `docs/informes/tanda11/estado.md`, REANUDA desde la primera etapa sin terminar, sin rehacer lo commiteado en `tanda-11-*`.

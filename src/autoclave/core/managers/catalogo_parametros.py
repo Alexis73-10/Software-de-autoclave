@@ -57,7 +57,7 @@ MARGEN_CHAQUETA_EST_DEFECTO = 8.0          # kPa (clase diferencia, 2–30)
 PRESION_INICIO_VACIO_DEFECTO = 10.0        # kPa sobre la atmosférica (diferencia, 0–30)
 TIMEOUT_DESCOMPRESION_DEFECTO = 5          # min (int, 1–30)
 ORIGEN_MIGRACION_T28_A12 = "migración tanda 28 (A12)"
-# Tanda 29 (T29-03, decisión de Cristian): DESCOMPRESION termina (modos 1 a 5,
+# Tanda 29 (T29-03, decisión de Cristian Cubides): DESCOMPRESION termina (modos 1 a 5,
 # sólidos y líquidos) con pres <= atm + presion_fin_descompresion (antes atm +
 # rango_presion_atm: el vapor residual la sostenía apenas encima). El modo 0
 # no cambia. Defecto y rango DECISIÓN SIN CONFIRMAR hasta el banco.
@@ -74,7 +74,7 @@ ORIGEN_MIGRACION_T29_05 = "migración tanda 29 (T29-05)"
 # (tiempo_apertura_chaqueta / tiempo_cierre_chaqueta).
 PRESION_DESPRESURIZACION_CHAQUETA_DEFECTO = 20.0   # kPa sobre la atmosférica (diferencia, 5–50)
 TIMEOUT_DESPRESURIZACION_CHAQUETA_DEFECTO = 3      # min (int, 1–15)
-# DECISIÓN SIN CONFIRMAR (no lo pidió Cristian): tope de la presurización
+# DECISIÓN SIN CONFIRMAR (no lo pidió Cristian Cubides): tope de la presurización
 TIMEOUT_PRESURIZACION_ENFRIAMIENTO_DEFECTO = 3     # min (int, 1–15)
 # Tanda 32 (LIQ-03): opción lenta → rápida en el modo 5
 DESCOMPRESION_LENTA_RAPIDA_DEFECTO = False
@@ -98,7 +98,7 @@ SECCIONES_RETIRADAS_SIN_EFECTO = ("estabilizacion",)
 PARAMETROS_RETIRADOS_SIN_EFECTO = (("globals", "enfriar_chaqueta_secado"),)
 ORIGEN_RETIRO_SIN_EFECTO = "retiro de parámetros sin sentido (9-nov)"
 CODIGO_COHERENCIA_DESCOMPRESION = "COHERENCIA_DESCOMPRESION"
-# Ajuste 7-nov (pedido de Cristian): presión adicional de calentamiento para
+# Ajuste 7-nov (pedido de Cristian Cubides): presión adicional de calentamiento para
 # líquidos. Con carga líquida y valor > 0, la rampa de CALENTAMIENTO apunta a
 # Psat(T_obj) + este valor hasta alcanzar T_obj; 0 desactiva la función.
 PRESION_ADD_LIQUIDO_CALENTAMIENTO_DEFECTO = 15.0   # kPa (diferencia, 0–30)
@@ -155,10 +155,10 @@ CODIGO_COHERENCIA_RECUPERACION = "COHERENCIA_RECUPERACION"
 # P2 (D-14.2): subida de presion_add_esterilizacion al mínimo de P1,
 # redondeado hacia arriba a este paso (DECISIÓN SIN CONFIRMAR: 0,5 kPa). El
 # paso 1 de P2 (brecha_segura_temperatura 0,3 → 1,0) lo retiró la tanda 28
-# (A14-M3, decisión de Cristian): se aplicaba en cada carga y revertiría el 0,3.
+# (A14-M3, decisión de Cristian Cubides): se aplicaba en cada carga y revertiría el 0,3.
 PASO_MIGRACION_PRESION_ADD = 0.5
 ORIGEN_MIGRACION_T16 = "migración tanda 16"
-# A14-M3 (tanda 28, decisión de Cristian): brecha_segura_temperatura = 0,3 °C
+# A14-M3 (tanda 28, decisión de Cristian Cubides): brecha_segura_temperatura = 0,3 °C
 # (defecto). Migración única al cargar: un programa con 1,0 (el valor de la
 # tanda 12/16) pasa a 0,3; un valor distinto de 1,0 y 0,3 no se toca. La marca
 # MARCA_MIGRACION_T28_M3 en la hoja del parámetro la hace idempotente: un 1,0
@@ -323,7 +323,7 @@ for _m in _MODOS_ENFRIAMIENTO:
 _poner("descompresion", "modo", 0, 5, "modo 0 conservado (enfriamiento natural)")
 
 TIPOS_CARGA = ("solido", "liquido")
-# D8-5.7 (tanda 8, Cristian 22-oct 12:08): con carga líquida solo los modos de
+# D8-5.7 (tanda 8, Cristian Cubides 22-oct 12:08): con carga líquida solo los modos de
 # descompresión 4, 5 y 0 (en ese orden en la UI): descomprimir rápido con
 # líquido caliente produce ebullición violenta. El 0 (natural) no abre ninguna
 # válvula hasta llegar a la atmosférica y al final deja la lenta (líquidos).
@@ -839,7 +839,7 @@ def errores_coherencia(parameters: dict) -> list[str]:
     modo = _valor(parameters, "descompresion", "modo")
     if modo not in MODOS_LIQUIDO:
         errores.append(MOTIVO_MODO_LIQUIDO)
-    # Prevacío permitido con carga líquida (decisión de Cristian, 7-nov): igual que sólidos.
+    # Prevacío permitido con carga líquida (decisión de Cristian Cubides, 7-nov): igual que sólidos.
     if _valor(parameters, "secado", "tiempo_secado", defecto=0):
         errores.append("Carga líquida: sin secado (tiempo_secado = 0)")
     if _valor(parameters, "finalizacion", "apertura_automatica", defecto=False) is True:

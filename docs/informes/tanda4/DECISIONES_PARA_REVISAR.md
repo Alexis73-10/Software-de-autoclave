@@ -1,7 +1,7 @@
 # Decisiones para revisar — tanda 4 (20-oct-2026)
 
 ## Resumen (10 líneas) — qué mirar primero
-1. **Revisión con agentes hecha después (a pedido de Cristian):** B5, B7, B8 y B9a dieron 2 Altos (SAF-01 modo prueba huérfano al caducar el token; TMG-01 contador no escribible) y varios Medios: **todos los Altos y Medios corregidos**; quedan 3 Bajos pendientes. Ver `R_revision_agentes.md`.
+1. **Revisión con agentes hecha después (a pedido de Cristian Cubides):** B5, B7, B8 y B9a dieron 2 Altos (SAF-01 modo prueba huérfano al caducar el token; TMG-01 contador no escribible) y varios Medios: **todos los Altos y Medios corregidos**; quedan 3 Bajos pendientes. Ver `R_revision_agentes.md`.
 2. **Otra sesión trabajó en el mismo árbol** (teclados QML, Entradas/Salidas, calibración, `server.py`, `sesion_backend.py`, i18n). Mis commits llevan solo mis hunks; sus cambios sin commit siguen en el árbol. Ver "Coordinación" abajo antes de unir su trabajo.
 3. **B7 caducidad de tokens (5 min)**: la UI avisa al backend cada 30 s mientras se usa; sin uso el token caduca (401). El PySide no tiene aviso periódico: si se deja inactivo >5 min, el siguiente guardado pide iniciar sesión otra vez.
 4. **B8**: `POST /io/test/force-exit` (solo ingeniero, con confirmación, solo con el dueño sin sesión). **No hay botón en pantalla** todavía.
@@ -35,7 +35,7 @@ Cómo revertir: cada decisión está en el commit de su etapa (`git revert <hash
 | 17 | Revisión | Plazo del token del backend = 360 s (UI 300 s + 2 avisos); vigilante de 2 s del dueño del modo prueba; el técnico dueño puede forzar su propio modo prueba | SAF-01/02/03 | plazo igual al de la UI | (ver git log) | `sesion_inactividad.py`, `_revisar_dueno_modo_prueba` |
 | 16 | B9b | Permisos de puertas por rol DIFERIDO con `xfail(strict)` | el equipo de pruebas tiene 2 puertas manuales | implementar ya | 6ead212 | quitar el `xfail` al implementar |
 
-★ = sin revisión de agentes de seguridad/temporización (orden de Cristian), salvo B3 (revisada, sin Críticos/Altos).
+★ = sin revisión de agentes de seguridad/temporización (orden de Cristian Cubides), salvo B3 (revisada, sin Críticos/Altos).
 
 ## Coordinación con la otra sesión (archivos con cambios ajenos sin commit)
 `server.py` (modo prueba/calibración/E-S), `sesion_backend.py` (claves `io.*`), `Main.qml`, `Opciones.qml`, `PantallaPreciclo.qml`, `es.json`, `en.json` y varios QML de teclado. Mis cambios en esos archivos están commiteados como hunks mínimos y son compatibles con los suyos (se editaron árbol e índice por separado). Dos pequeños retoques míos se hicieron SOLO en el árbol sobre código suyo sin commit: `tokens.obtener(..., renovar=False)` en `_caducar_momentanea` y `_salir_por_inactividad` de `server.py` (para que una consulta interna no renueve el token del dueño). Si esa sesión reescribe esas funciones, repetir el `renovar=False`.

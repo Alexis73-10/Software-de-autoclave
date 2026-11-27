@@ -7,7 +7,7 @@ Responde e informa SOLO en español. Trabajo sin supervisión. Lleva `docs/infor
 - `dev` (fa18324a) trae la tanda 28b (merge 7e454049): A9 arranque sin protocolo con marca persistente, A10 el estado seguro dice qué le falta, A13 secado tras fallo. Tocan el mismo código: 18 archivos en conflicto.
 - `AJUSTES.md` tiene cambios sin commitear que no son tuyos: no los descartes ni los incluyas en tus commits. Si algún paso exige árbol limpio, `git stash push AJUSTES.md` antes y `git stash pop` después.
 
-## Decisiones de Cristian (6-nov) para resolver los conflictos
+## Decisiones de Cristian Cubides (6-nov) para resolver los conflictos
 - D1. Manda el hotfix: `ProtocoloEstadoSeguro` no actúa después de CICLO ni en el arranque. Ninguna resolución puede reintroducirlo, ni parcialmente.
 - D2. A9: la marca persistente se retira si solo sirve para decidir si arranca el protocolo. Si además la usa el cierre del ciclo interrumpido (bitácora, ticket), se conserva solo para eso.
 - D3. A10 y el punto 5 del hotfix hacen lo mismo (motivo con valor y límite en NO ABRIR y en el bloqueo de inicio): queda UN solo mecanismo, el más completo de los dos, sin claves i18n duplicadas. Lo de A10 que describe el protocolo activo (p. ej. la pausa por modo prueba) se retira.
@@ -22,5 +22,5 @@ Responde e informa SOLO en español. Trabajo sin supervisión. Lleva `docs/infor
 4. Suite completa (`pytest tests -n auto`) en verde, salvo la roja preexistente si sigue documentada.
 5. 1 subagente revisor de seguridad, solo sobre el diff de la unión contra las dos ramas: protocolo reintroducido, A13 que bloquee o deje la bomba o válvulas encendidas, salidas tras soltar el paro sin confirmar, FALLA/PREPARACION con presión congelada. Corrige ALTA y MEDIA y repite la suite.
 6. Merge de `hotfix-es-merge` a `dev` (sin reescribir historia) y push de `dev` si el remoto está configurado como en las tandas anteriores.
-7. Desde `dev` limpio: `python tools/entrega/compilar_entrega.py` (debe salir la 1.0.0-alpha.18). Si se detiene (p. ej. LIC-01), anota el motivo y el comando exacto para Cristian.
-8. Último acto: `docs/informes/hotfix_es_merge/CERRADO.txt` (fecha, commit del merge, suite, versión compilada y ruta del instalador, o motivo de no compilar). Si te bloqueas por algo que necesite a Cristian, escríbelo igual con `BLOQUEADO:` en la primera línea.
+7. Desde `dev` limpio: `python tools/entrega/compilar_entrega.py` (debe salir la 1.0.0-alpha.18). Si se detiene (p. ej. LIC-01), anota el motivo y el comando exacto para Cristian Cubides.
+8. Último acto: `docs/informes/hotfix_es_merge/CERRADO.txt` (fecha, commit del merge, suite, versión compilada y ruta del instalador, o motivo de no compilar). Si te bloqueas por algo que necesite a Cristian Cubides, escríbelo igual con `BLOQUEADO:` en la primera línea.

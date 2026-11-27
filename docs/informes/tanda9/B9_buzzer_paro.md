@@ -5,7 +5,7 @@ Rama `tanda-9-b9` (desde `tanda-9`, 090a8bf). Subagente B9, noche del 23-oct-202
 ## Resumen
 
 - **Causa confirmada en el código:** con el paro activo, las **puertas avanzadas** (`AdvancedDoor.update()`, paso 3 de `ControlLoop._tick`, que también corre durante el paro) vuelven a mandar `cerrar_on()` (puerta CERRADO) y `bloquear_on()` (empaque bajo) **en cada tick**. Esas salidas estaban activas antes del paro y se encendían en el mismo tick que el buzzer, hasta el siguiente ALL_OFF del paro (espaciado 1 s). Las hipótesis 1 (firmware) y 2 (reenvío del enlace) quedan descartadas; la 3 (ALL_OFF espaciado) solo decide cuánto dura el encendido.
-- **Advertencia (leer antes de cerrar H-nuevo 12):** según la hoja de banco, el equipo de pruebas tiene **puertas abatibles manuales**. Si su perfil es `door_type=simple` (`SimpleDoor`, sin salidas), esta causa **no aplica al banco**. Con puertas simples y el firmware 1.0.0 del repositorio, la simulación **no reproduce** el síntoma: ninguna salida de control se re-enciende. Si el síntoma sigue con la compilación D, la causa está fuera del PC. Según el log, sería el firmware cargado (¿distinto de 1.0.0?) o el cableado y la tarjeta. El caso de banco B-13 lo discrimina. Ver «Preguntas para Cristian».
+- **Advertencia (leer antes de cerrar H-nuevo 12):** según la hoja de banco, el equipo de pruebas tiene **puertas abatibles manuales**. Si su perfil es `door_type=simple` (`SimpleDoor`, sin salidas), esta causa **no aplica al banco**. Con puertas simples y el firmware 1.0.0 del repositorio, la simulación **no reproduce** el síntoma: ninguna salida de control se re-enciende. Si el síntoma sigue con la compilación D, la causa está fuera del PC. Según el log, sería el firmware cargado (¿distinto de 1.0.0?) o el cableado y la tarjeta. El caso de banco B-13 lo discrimina. Ver «Preguntas para Cristian Cubides».
 - **Corrección (PC, independiente de la causa):**
   - `SetOutput.set_output` deja de encender cualquier salida distinta del buzzer mientras dure el paro: la orden sale como `SET DOn OFF` y se avisa una sola vez en el log.
   - `ControlLoop` manda ALL_OFF con ACK de inmediato en el flanco del paro.
@@ -148,9 +148,9 @@ Antes del paro se encienden DO3, DO6, DO14 y DO17. Se registra cada orden `SET`/
 - **SAF-01 / HAZ-B9-02 (Alto, depende del hardware):**
   - Con el paro y la cámara presurizada, la puerta avanzada ya no repone el empaque (`bloquear_on`) ni mantiene `cerrar_on`.
   - Antes recibía pulsos *accidentales* entre dos ALL_OFF.
-  - D9-9 («ninguna salida distinta del buzzer») y §15.1 («con el paro, ALL_OFF y ninguna válvula») piden exactamente esto, así que **se mantiene** y queda como PREGUNTA PARA CRISTIAN.
+  - D9-9 («ninguna salida distinta del buzzer») y §15.1 («con el paro, ALL_OFF y ninguna válvula») piden exactamente esto, así que **se mantiene** y queda como PREGUNTA PARA CRISTIAN CUBIDES.
   - El revisor acepta dejarlo abierto como decisión del dueño, registrada (no como preexistente), con prueba de banco.
-- **SAF-02 / HAZ-B9-03 (Alto, preexistente):** una puerta en movimiento reanuda sola al soltar el paro. La máquina de la puerta está fuera del alcance de D9-9. El revisor acepta dejarlo abierto como preexistente; queda como PREGUNTA PARA CRISTIAN.
+- **SAF-02 / HAZ-B9-03 (Alto, preexistente):** una puerta en movimiento reanuda sola al soltar el paro. La máquina de la puerta está fuera del alcance de D9-9. El revisor acepta dejarlo abierto como preexistente; queda como PREGUNTA PARA CRISTIAN CUBIDES.
 
 ## DECISIONES SIN CONFIRMAR
 
@@ -159,7 +159,7 @@ Antes del paro se encienden DO3, DO6, DO14 y DO17. Se registra cada orden `SET`/
 3. Se bloquea también la apertura automática por atrapamiento (`ATRAPADA → ABRIENDO`) y la orden invertida de `/io/test/output` mientras dure el paro, porque D9-9 no deja excepciones. Ver la pregunta 3.
 4. Sin cambios en el firmware ni en su versión: la causa no es el firmware.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. **Tipo de puerta del equipo de pruebas:** ¿el perfil instalado tiene `door_type=simple` o `advanced`?
    - Si es `advanced`, la causa confirmada explica el banco.

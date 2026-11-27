@@ -51,7 +51,7 @@ Instrucción: tanda 2026-10-14 §1.1 y §2 T3. Base: `planeacion_sensores_ciclo.
 
 **i18n**: `sensores_ciclo.*` y los tres códigos de validación en es/en (registrados como sin revisar).
 
-**Riesgos**: se creó `docs/riesgos/registro_riesgos.md` (no existía archivo ISO 14971) con HAZ-SEN-01 (Principal = sonda fría → "NO ABRIR" optimista, sin advertencia en UI, por decisión de Cristian), HAZ-SEN-02 a 04 y HAZ-VAP-01 (de T2).
+**Riesgos**: se creó `docs/riesgos/registro_riesgos.md` (no existía archivo ISO 14971) con HAZ-SEN-01 (Principal = sonda fría → "NO ABRIR" optimista, sin advertencia en UI, por decisión de Cristian Cubides), HAZ-SEN-02 a 04 y HAZ-VAP-01 (de T2).
 
 ## 2. Pruebas
 
@@ -85,13 +85,13 @@ Ver §6.
 `safety-reviewer`: 1 Alto, corregido.
 - **SAF-01 (Alto)**: fuera de CICLO, el interlock tomaba el Principal del programa *seleccionado*; seleccionar otro programa (o cambiar roles) tras un ciclo podía pasar a medir con una sonda fría con la carga caliente. **Corrección**: `temp_seguridad` = máximo de los Principales del programa seleccionado y del último ciclo ejecutado (este último hasta que la cámara sea segura; se conserva en `ControlLoop._programa_ultimo_ciclo`, sobrevive a `set_active_cycle`); si falta una lectura, o el Principal no está declarado por la instalación (SAF-07), no es segura; si el provider falla, no es segura (SAF-08). Aplica al interlock de puertas y a `camara_segura`. Registrado como HAZ-SEN-05. DECISIÓN SIN CONFIRMAR: se aparta de la letra de §1.1 ("Principal del programa seleccionado") solo en ese tramo, del lado seguro.
 - Corregidos (Medio/Bajo): SAF-02 (el registro de riesgos decía "hardware y software"; ahora "mecánico, D-02, no verificable por software"); SAF-03 (b) (la calibración del técnico re-verifica que no haya ciclo antes de recargar); SAF-04 (CIC-09 deja "Aviso: Uniformidad térmica fuera de rango" en el pie del ticket); SAF-05 (PUT de roles re-verifica estado y rol al fijar la asignación y revierte el archivo); SAF-06 (F0 se rechaza con cualquier valor verdadero; el ticket solo imprime F0 en lab); SAF-09 (0 °C = sin lectura en todos los puntos).
-- Pendientes: SAF-03 (a) sin límites de plausibilidad de ganancia/desplazamiento en la calibración (decisión de valores, para Cristian); SAF-10 el rechazo de RS-06 en la máquina de estados no genera alarma (la UI ya recibe el 409 de `/cycle/start`).
+- Pendientes: SAF-03 (a) sin límites de plausibilidad de ganancia/desplazamiento en la calibración (decisión de valores, para Cristian Cubides); SAF-10 el rechazo de RS-06 en la máquina de estados no genera alarma (la UI ya recibe el 409 de `/cycle/start`).
 
 `timing-auditor`: sin Crítico ni Alto. Corregidos: TMG-02 (la escritura de `/cycle/parameter` también es atómica: función común `_escribir_json_programa`, borra el `.tmp` si falla, TMG-06); TMG-03 (migración con `BEGIN IMMEDIATE` y `timeout=10` en la conexión SQLite); TMG-04 (= SAF-05); TMG-05 (`/status` lee una sola instantánea de la asignación). Pendientes: TMG-01 (SENSOR_AUSENTE de una Referencia sin debounce: es la regla de la tanda, "mismo flujo"); TMG-07 (auditoría de rechazos con `_lock_archivos` tomado; sin riesgo de interbloqueo); TMG-08 (hueco de F0 en desconexiones < 5 s, previo a T3).
 
-Preguntas abiertas de los revisores para Cristian: ¿`/cycle/select` debe pedir sesión y prohibirse en FALLA?; ¿una Referencia ausente debe abortar (hoy sí, sin debounce)?; la consigna de las Referencias en calentamiento es `temperatura_calentamiento` (vinculada a la de esterilización).
+Preguntas abiertas de los revisores para Cristian Cubides: ¿`/cycle/select` debe pedir sesión y prohibirse en FALLA?; ¿una Referencia ausente debe abortar (hoy sí, sin debounce)?; la consigna de las Referencias en calentamiento es `temperatura_calentamiento` (vinculada a la de esterilización).
 
-## 7. Comprobaciones manuales de Cristian
+## 7. Comprobaciones manuales de Cristian Cubides
 
 - Con el equipo de pruebas (`piso_lab`): `GET /cycle/sensors?programa=2` debe listar Cámara 1, Cámara 2 y Referencia.
 - Desconectar Cámara 2 en PREPARADO: aparece "Sensor de temperatura sin señal" y el equipo sigue listo para un programa que no la use.

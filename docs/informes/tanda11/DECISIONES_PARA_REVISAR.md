@@ -1,4 +1,4 @@
-# Tanda 11 — DECISIONES SIN CONFIRMAR y PREGUNTAS PARA CRISTIAN
+# Tanda 11 — DECISIONES SIN CONFIRMAR y PREGUNTAS PARA CRISTIAN CUBIDES
 
 Resumen. El detalle y el porqué de cada punto están en el informe de cada etapa (`docs/informes/tanda11/<ID>_*.md`). Para cambiar una decisión basta con decir el número.
 
@@ -58,7 +58,7 @@ Resumen. El detalle y el porqué de cada punto están en el informe de cada etap
 - **Revisores de seguridad:** además del exigido para U11, se pasó un `safety-reviewer` a R11 (toca el apagado y ALL_OFF) y a N11 (la limpia borra datos). Ninguno encontró bloqueantes. Sus hallazgos se corrigieron en cada rama antes de unir; los que quedan pendientes se listan en el índice.
 - **Rojo de integración de O11:** `test_o2e_bitacora::test_textos_de_todos_los_eventos`. Se arregló en `tanda-11` agregando el evento `entradas_mostradas` a `bitacora.EVENTOS`, con texto en es y en.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. **S11:** ¿la unión de programas para SEN-03 debe incluir el del último ciclo mientras la cámara no sea segura (así quedó)?
 2. **U11:** si al migrar otro usuario choca con `Admin` o `Ingeniero` sin distinguir mayúsculas, ¿se renombra al otro usuario o se deja así?
 3. **U11:** con `Ingeniero` no desactivable, la regla del «último ingeniero activo» casi nunca actúa. ¿Se mantiene?

@@ -2,7 +2,7 @@
 
 # Planeación: firmware 1.0.0 de la tarjeta ESP32 y su contraparte en el PC
 
-Estado: v2 (2026-10-12), aprobado por Cristian (§9). Sin código. Nota: el nombre del archivo conserva "1_5" por historial; la versión de firmware aprobada es 1.0.0.
+Estado: v2 (2026-10-12), aprobado por Cristian Cubides (§9). Sin código. Nota: el nombre del archivo conserva "1_5" por historial; la versión de firmware aprobada es 1.0.0.
 Marco: IEC 62304 Clase C. Equipo: piso de laboratorio, instalación objetivo 19-oct-2026.
 Documento normativo del protocolo: `planeacion_protocolo_serial_esp32.md` (v2, aprobado 2026-10-02). **Este documento no lo reemplaza**: lo hace ejecutable para el 19-oct y agrega lo decidido después (versión, ID de tarjeta, arranque seguro, latido atado al lazo de control).
 Relación con `planeacion_fin_de_ciclo_y_puertas.md`: etapa E6 (§9 de ese documento, ruta crítica).
@@ -23,7 +23,7 @@ Conclusión: con este PC y el firmware actual **el equipo no funciona**. El firm
 
 ## 2. Decisiones heredadas (no se reabren)
 
-CRC en ambas direcciones en modo estricto; trama `ST:`; comprobación de errores I2C; lectura de vuelta de salidas; tolerancia de 2 tramas (1 s); fallos de PCF y discrepancia de salida bloqueantes en arranque y FALLO en ciclo; `disc_do` solo diagnóstico hasta validarlo en hardware real (D-05); salidas activas en bajo, estado seguro 0xFFFF; `WD_TIMEOUT_MS = 5000`; mapa de pines y direcciones I2C del `.ino` actual (confirmado por Cristian, 2026-10-12); librería PCF8575 de Rob Tillaart 0.2.5; ADC1 a 12 bits, 11 dB, promedio de 64 muestras sin cambios.
+CRC en ambas direcciones en modo estricto; trama `ST:`; comprobación de errores I2C; lectura de vuelta de salidas; tolerancia de 2 tramas (1 s); fallos de PCF y discrepancia de salida bloqueantes en arranque y FALLO en ciclo; `disc_do` solo diagnóstico hasta validarlo en hardware real (D-05); salidas activas en bajo, estado seguro 0xFFFF; `WD_TIMEOUT_MS = 5000`; mapa de pines y direcciones I2C del `.ino` actual (confirmado por Cristian Cubides, 2026-10-12); librería PCF8575 de Rob Tillaart 0.2.5; ADC1 a 12 bits, 11 dB, promedio de 64 muestras sin cambios.
 
 ## 3. Decisiones nuevas para esta versión (aprobadas 2026-10-12: FW-D1 a FW-D6 explícitas; FW-D7 y FW-D2 según el borrador)
 
@@ -88,7 +88,7 @@ PC (con serial doble, sin hardware): handshake completo y cada fallo con su alar
 | HAZ-FC-11 | Firmware cargado equivocado (V2) en la tarjeta | `VER` + protocolo 2; rechazo explícito |
 | HAZ-FC-12 | Salida mantenida por falla de la etapa de potencia aunque el bit esté en OFF | Fuera del alcance del software: protección de hardware (paro físico corta DO) |
 
-## 8. Procedimiento de carga (lo hace Cristian)
+## 8. Procedimiento de carga (lo hace Cristian Cubides)
 
 1. Respaldo del firmware actual: el `.ino` V2 ya está en el repositorio (retorno).
 2. Compilar en Arduino IDE; librería PCF8575 Rob Tillaart 0.2.5 y el mismo paquete de placas ESP32 que compiló V2 (anotar la versión del paquete en el informe).
@@ -96,11 +96,11 @@ PC (con serial doble, sin hardware): handshake completo y cada fallo con su alar
 4. Leer `BOOT` en el monitor serie a 115200: versión `1.0.0`, protocolo `2`, ID. Registrar el ID con `tools/emparejar_tarjeta.py`.
 5. Pruebas 2–9 de §6 antes de conectar al autoclave.
 
-## 9. Respuestas de Cristian (2026-10-12)
+## 9. Respuestas de Cristian Cubides (2026-10-12)
 
 1. Versión `1.0.0`.
 2. FW-D4 aprobado (rechazar `SET` hasta `ALL_OFF` tras reinicio o watchdog).
 3. FW-D6 aprobado (`HB` atado al tick del lazo, margen 1,5 s).
-4. Arduino IDE con librerías y paquete de placas disponible en `programacion`: Code escribe el `.ino` y Cristian compila y carga.
+4. Arduino IDE con librerías y paquete de placas disponible en `programacion`: Code escribe el `.ino` y Cristian Cubides compila y carga.
 5. Hay osciloscopio o multímetro para la prueba de arranque (§6.2).
 6. Dónde mostrar versión e ID: criterio de Claude = solo "Información del sistema" (el splash queda fuera de alcance por tiempo).

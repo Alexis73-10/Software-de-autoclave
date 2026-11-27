@@ -24,7 +24,7 @@ Ningún valor de secreto real aparece en este informe, en el código, en los log
 | `docs/superpowers/plans/2026-05-24-temporal-codes.md` | Tenía los dos secretos antiguos en claro: reemplazados por un marcador (se comprobó sin imprimirlos que ningún otro archivo versionado los contiene). |
 
 ### Historial (§1.4)
-No se reescribió el historial. Los dos secretos antiguos siguen en commits viejos (activation.py y el plan de mayo) y en cualquier copia o bifurcación del repositorio público: se consideran **comprometidos para siempre**. La rotación (archivo nuevo de Cristian) los invalida para todo lo que se compile después. Los equipos ya instalados no se ven afectados: el código de instalación solo se valida en el asistente. Explicado también en el aviso «Licencia L0» al inicio de `docs/instalacion/LEEME_INSTALACION.md`.
+No se reescribió el historial. Los dos secretos antiguos siguen en commits viejos (activation.py y el plan de mayo) y en cualquier copia o bifurcación del repositorio público: se consideran **comprometidos para siempre**. La rotación (archivo nuevo de Cristian Cubides) los invalida para todo lo que se compile después. Los equipos ya instalados no se ven afectados: el código de instalación solo se valida en el asistente. Explicado también en el aviso «Licencia L0» al inicio de `docs/instalacion/LEEME_INSTALACION.md`.
 
 ### Riesgo aceptado hasta L1
 El ejecutable del autoclave sigue conteniendo el secreto (uno solo para todos los equipos). Además, `Autoclave.spec` es *onedir*: el recurso queda como archivo plano en `<instalación>\_internal\config\activacion_secretos.json`, legible por cualquiera con acceso al PC del equipo. Quien lo copie puede generar códigos de instalación y claves de fábrica válidos para cualquier serie. Se cierra en L1 (secreto por equipo).
@@ -51,7 +51,7 @@ Leído en modo solo lectura con el proveedor ACE de Windows (no se instaló nada
 - Búsqueda de patrones en los textos (correo, URL, ruta de archivo, palabras de contraseña/secreto, hexadecimal largo, teléfono): **0 coincidencias**. Texto más largo: 324 caracteres.
 - Ningún código, `.spec` ni instalador lo usa (solo un commit, 1302c00, 28-jul).
 
-**Conclusión:** es un catálogo de definición de parámetros de ciclo (nombre, unidad, rangos, descripción), el antecedente de los perfiles JSON. No se vio información personal, credenciales ni secretos. No es sensible por sí mismo, pero sí es conocimiento de proceso de Especifika en un repositorio que fue público. Queda la pregunta a Cristian (sección 6). No se borró ni se sacó del índice.
+**Conclusión:** es un catálogo de definición de parámetros de ciclo (nombre, unidad, rangos, descripción), el antecedente de los perfiles JSON. No se vio información personal, credenciales ni secretos. No es sensible por sí mismo, pero sí es conocimiento de proceso de Especifika en un repositorio que fue público. Queda la pregunta a Cristian Cubides (sección 6). No se borró ni se sacó del índice.
 
 ---
 
@@ -79,7 +79,7 @@ No se compiló con PyInstaller: la función que lee el archivo para los `.spec` 
 
 ---
 
-## 6. Decisiones sin confirmar y preguntas para Cristian
+## 6. Decisiones sin confirmar y preguntas para Cristian Cubides
 
 1. **DECISIÓN SIN CONFIRMAR — recurso en `config/` de la raíz del paquete**, no en `autoclave/config/`: esa carpeta se siembra en disco escribible (`%ProgramData%\...\programa\`) y el secreto quedaría copiado ahí. En *onedir* igual queda como archivo plano en `_internal\config\` (riesgo de §1, hasta L1).
 2. **DECISIÓN SIN CONFIRMAR — generador sin secretos:** como el ejecutable no tiene consola, el servidor arranca pero solo muestra la página con el motivo (503); el generador no genera nada. `/salud` responde `sin_secretos: true`.
@@ -95,7 +95,7 @@ No se compiló con PyInstaller: la función que lee el archivo para los `.spec` 
 
 ---
 
-## 7. Pasos para Cristian
+## 7. Pasos para Cristian Cubides
 
 1. Ejecutar `python tools\secretos\generar_secretos.py` (desde la raíz del repositorio). Anotar las dos huellas que imprime.
 2. Guardar una copia del archivo `%USERPROFILE%\Documents\especifika_secretos\activacion.json` fuera del PC (USB que no quede conectada) hasta que exista la custodia definitiva.

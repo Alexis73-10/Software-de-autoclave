@@ -6,7 +6,7 @@
 - `OpcionesFechaHora.qml` (mockup 7 con el cambio aprobado): hora grande que avanza cada segundo con el reloj del PC, fecha larga en el idioma vigente, zona, fecha ISO, fecha de instalación, origen ("Reloj del PC (Windows)"), explicación y aviso rojo si el reloj es anterior a la instalación. Sin campos ni botón Aplicar.
 - Textos `fecha_hora.*` y nombres de sección `opciones.secciones.{fecha_hora,info_sistema,bitacora}` (es/en).
 
-## Mecanismo en Windows (para que Cristian lo verifique; NO implementado)
+## Mecanismo en Windows (para que Cristian Cubides lo verifique; NO implementado)
 Cambiar la hora requiere el privilegio `SeSystemtimePrivilege` ("Cambiar la hora del sistema"), que por defecto solo tienen Administradores y LOCAL SERVICE; la zona, `SeTimeZonePrivilege`. Habilitarlo sería: conceder ese privilegio a la cuenta local del quiosco por directiva local (secpol.msc › Asignación de derechos de usuario) o un servicio auxiliar con privilegios, y llamar `SetLocalTime`/`Set-Date`. Queda fuera por la decisión 1.10.
 
 ## Auditoría

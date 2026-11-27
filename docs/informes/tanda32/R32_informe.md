@@ -58,7 +58,7 @@ Pruebas nuevas: `test_t32_catalogo_migraciones.py` (M-A: rechazo 376/380/400 en 
 12. `presion_cambio` siempre visible en la UI (descripción «Solo con … activa»); no verificado en pantalla real.
 13. En un FALLO del componente todas las salidas quedan en False.
 14. El suministro `aire_comprimido` no se vigila durante CICLO ni el protocolo (solo SUM-05 en PREPARACION/PREPARADO); se detecta indirectamente por CIC-23/24/25.
-15. (M2) Equipos sin `pres_chaqueta` o sin `agua_chaqueta` en `io_enabled`: (b) no se cumple nunca y todo ciclo líquido modo 4/5 termina en CIC-22. No se rechaza ni avisa al guardar o iniciar; pendiente de decisión de Cristian (rechazo con código propio, aviso, o variante sin chaqueta).
+15. (M2) Equipos sin `pres_chaqueta` o sin `agua_chaqueta` en `io_enabled`: (b) no se cumple nunca y todo ciclo líquido modo 4/5 termina en CIC-22. No se rechaza ni avisa al guardar o iniciar; pendiente de decisión de Cristian Cubides (rechazo con código propio, aviso, o variante sin chaqueta).
 16. (B2) Los relojes del componente (topes de LIQ-01 y conteo de LIQ-02) siguen corriendo durante una pausa por desconexión del módulo E/S dentro de CICLO (monotonic; las salidas no se reafirman en la pausa).
 17. (B3) `ProtocoloFallo.reanudar()` crea un componente nuevo: (a), (b), topes y conteo de LIQ-02 desde cero (el tope ya registrado en el protocolo se conserva).
 18. (B5) El aire comprimido se reafirma (ON) cada 3 s mientras corresponde, sin ciclo ON/OFF propio.

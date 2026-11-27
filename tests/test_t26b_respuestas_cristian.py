@@ -1,4 +1,4 @@
-"""Tanda 26b: respuestas de Cristian a las preguntas abiertas de R26.
+"""Tanda 26b: respuestas de Cristian Cubides a las preguntas abiertas de R26.
 
 (A) ARQ-07: los 409 `arranque_retenido` y `arranque_no_iniciado` llegan a la
     UI como códigos conocidos, con texto propio en es y en (no el genérico).

@@ -1,12 +1,12 @@
 # Prompt para Claude Code: revisión visual, prueba de interacción de todas las pantallas y correcciones de maquetación
 
-Trabajo sin supervisión (lo lanza Cristian con `tools\tandas\lanzar_prompt.ps1 -Nombre revision_visual`). Todo en español: informes, commits, comentarios y mensajes. Usa siempre el código local de `C:\Users\tecni\Documents\codigo_autoclave`. No supongas nada sin leer el código.
+Trabajo sin supervisión (lo lanza Cristian Cubides con `tools\tandas\lanzar_prompt.ps1 -Nombre revision_visual`). Todo en español: informes, commits, comentarios y mensajes. Usa siempre el código local de `C:\Users\tecni\Documents\codigo_autoclave`. No supongas nada sin leer el código.
 
 ## Objetivo
 
-Revisar visualmente TODAS las pantallas, modales, paneles y diálogos QML del Software de Autoclave, encontrar textos o controles que se sobreponen, se tapan, se recortan, se salen de la pantalla o de su cuadro, están desalineados o no tienen contraste, y corregir los que sean ajustes de maquetación. Además, operar las pantallas como lo haría un usuario (tocar botones, deslizar, escribir con los teclados en pantalla, abrir y cerrar modales, navegar por todo el menú) y entregar un informe de lo que funciona y lo que falla. Lo que cambie el contenido, el comportamiento o la información mostrada queda para decisión de Cristian.
+Revisar visualmente TODAS las pantallas, modales, paneles y diálogos QML del Software de Autoclave, encontrar textos o controles que se sobreponen, se tapan, se recortan, se salen de la pantalla o de su cuadro, están desalineados o no tienen contraste, y corregir los que sean ajustes de maquetación. Además, operar las pantallas como lo haría un usuario (tocar botones, deslizar, escribir con los teclados en pantalla, abrir y cerrar modales, navegar por todo el menú) y entregar un informe de lo que funciona y lo que falla. Lo que cambie el contenido, el comportamiento o la información mostrada queda para decisión de Cristian Cubides.
 
-Excepción para esta primera vez, autorizada por Cristian: se permite abrir ventanas visibles (plataforma `windows`) para la etapa B2 (íconos) y para la etapa E (interacción). Todo lo demás sigue en offscreen.
+Excepción para esta primera vez, autorizada por Cristian Cubides: se permite abrir ventanas visibles (plataforma `windows`) para la etapa B2 (íconos) y para la etapa E (interacción). Todo lo demás sigue en offscreen.
 
 ## Herramienta
 
@@ -20,7 +20,7 @@ Limitaciones de offscreen, que no son hallazgos: `MultiEffect` no se dibuja (los
 - Lleva `docs/informes/revision_visual/estado.md` (paso → Hecho/Pendiente, último commit) al día después de cada commit; al reanudar, sigue desde el primer paso pendiente.
 - Máximo 4 subagentes a la vez. Los subagentes no corren la suite completa. Un solo revisor independiente, en la etapa E.
 - Ventanas visibles solo en las etapas B2 y E; en el resto, todo proceso Qt con `QT_QPA_PLATFORM=offscreen`.
-- Sin merge a `dev` y sin compilar la entrega: Cristian confirma visualmente antes.
+- Sin merge a `dev` y sin compilar la entrega: Cristian Cubides confirma visualmente antes.
 
 ## Etapa A: detector automático de solapes
 
@@ -44,7 +44,7 @@ Repite las capturas de 1200x1920 y 1920x1200, tema claro y oscuro, idioma es, co
 1. Lee todos los `resumen_*.json` y revisa visualmente TODAS las PNG con la lista de la skill: texto sobre texto o bajo un control, controles encimados, modales, teclado y paneles que no cubren o tapan un campo, contenido cortado en bordes, columnas desalineadas, espaciado irregular, contraste en oscuro y claro, textos en inglés que rompen el diseño, zonas táctiles pequeñas, y diferencias de posición entre claro/oscuro, es/en y vertical/horizontal del mismo escenario. Puedes repartir los grupos de escenarios entre hasta 4 subagentes; cada uno devuelve hallazgos con evidencia, y tú los consolidas sin duplicados.
 2. Escribe `docs/informes/revision_visual/hallazgos.md`, sin tablas, un hallazgo por entrada RV-NN con: pantalla y escenario, tamaño, tema, idioma, qué se ve, evidencia (PNG y zona en píxeles), origen (detector y tipo, o visual), componente QML probable (archivo y línea), severidad (ALTA si tapa información de seguridad, alarmas, NO ABRIR, valores del ciclo o un control operativo; MEDIA si afecta la lectura; BAJA si es estética) y categoría:
    - **Categoría 1, corrección de maquetación:** se arregla con anclas, Layouts, tamaños, márgenes, z, wrapMode, fontSizeMode/minimumPixelSize o el valor oscuro de un color en `Tema/Colores.qml`, sin cambiar qué se muestra.
-   - **Categoría 2, decisión de Cristian:** cambiar o abreviar un texto o una clave i18n, quitar, mover o agregar elementos, cambiar la posición o el tamaño de un control operativo o de seguridad (deslizadores de inicio y cancelar, CONFIRMAR, paro, botones de puerta, filas de alarma), cambiar un valor claro de `Colores.qml`, o cualquier cosa que toque lógica, backend o un controlador Python.
+   - **Categoría 2, decisión de Cristian Cubides:** cambiar o abreviar un texto o una clave i18n, quitar, mover o agregar elementos, cambiar la posición o el tamaño de un control operativo o de seguridad (deslizadores de inicio y cancelar, CONFIRMAR, paro, botones de puerta, filas de alarma), cambiar un valor claro de `Colores.qml`, o cualquier cosa que toque lógica, backend o un controlador Python.
    - **Falso positivo:** con el motivo.
 3. Commit: «RV etapa C: hallazgos».
 
@@ -111,7 +111,7 @@ Dos informes en español, sin tablas.
 `docs/informes/revision_visual/R_informe.md`:
 - Resumen: escenarios revisados, combinaciones, hallazgos por severidad y categoría.
 - Corregidos: cada RV-NN con el cambio hecho (archivo) y las PNG de antes y después.
-- Pendientes de decisión de Cristian: preguntas numeradas, una por hallazgo de categoría 2, con tu recomendación concreta.
+- Pendientes de decisión de Cristian Cubides: preguntas numeradas, una por hallazgo de categoría 2, con tu recomendación concreta.
 - Falsos positivos descartados y por qué.
 - Pruebas: suite completa, pruebas nuevas, resultado del revisor.
 - Limitaciones: lo que debe verse en la pantalla real de la estación (táctiles, escalado, brillo).
@@ -121,4 +121,4 @@ Dos informes en español, sin tablas.
 1. Actualiza `CLAUDE.md` con una sección breve «Revisión visual (RV)» (detector de solapes, escenarios nuevos, arnés de interacción, informes).
 2. Quita el worktree de la etapa E (`git worktree remove`) después de copiar las capturas e informes a la rama, y comprueba que la `data/` del repositorio principal no cambió.
 3. Último commit en la rama `revision-visual`, sin merge a `dev`.
-4. Escribe `docs/informes/revision_visual/CERRADO.txt` con la fecha, el último commit, el resultado de la suite y la línea: «No se compiló la entrega ni se unió a dev». Si te detiene un bloqueo que necesite a Cristian, escríbelo igual con `BLOQUEADO:` y el motivo en la primera línea.
+4. Escribe `docs/informes/revision_visual/CERRADO.txt` con la fecha, el último commit, el resultado de la suite y la línea: «No se compiló la entrega ni se unió a dev». Si te detiene un bloqueo que necesite a Cristian Cubides, escríbelo igual con `BLOQUEADO:` y el motivo en la primera línea.

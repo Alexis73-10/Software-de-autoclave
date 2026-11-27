@@ -1,6 +1,6 @@
 # Informe — Opciones › Entradas / Salidas y barra inferior (20-oct-2026)
 
-Rama: `tanda-4`. **Sin commit**: todo queda en el árbol de trabajo para que Cristian lo revise. La suite completa quedó en verde: **3977 pruebas pasan, 1 se omite**.
+Rama: `tanda-4`. **Sin commit**: todo queda en el árbol de trabajo para que Cristian Cubides lo revise. La suite completa quedó en verde: **3977 pruebas pasan, 1 se omite**.
 
 ## Qué se hizo del plan `planeacion_opciones_entradas_salidas.md`
 
@@ -29,7 +29,7 @@ Rama: `tanda-4`. **Sin commit**: todo queda en el árbol de trabajo para que Cri
 
 ## Qué NO se hizo (y por qué)
 
-1. **Cableado en `Opciones.qml` (ES-F4): hecho después, a petición de Cristian**, con cuatro ediciones pequeñas en el archivo que la otra sesión tiene abierto: un `Loader` (`cargadorEntradasSalidas`), la condición de "Próximamente", Atrás sube un nivel de la calibración y salir de OPCIONES cierra el modo prueba. No se añadió el diálogo de confirmación de Cerrar sesión con modo prueba activo (el backend apaga las salidas al cerrar sesión de todos modos).
+1. **Cableado en `Opciones.qml` (ES-F4): hecho después, a petición de Cristian Cubides**, con cuatro ediciones pequeñas en el archivo que la otra sesión tiene abierto: un `Loader` (`cargadorEntradasSalidas`), la condición de "Próximamente", Atrás sube un nivel de la calibración y salir de OPCIONES cierra el modo prueba. No se añadió el diálogo de confirmación de Cerrar sesión con modo prueba activo (el backend apaga las salidas al cerrar sesión de todos modos).
 2. **Instrucción de la barra flotante (T1 a T5).** Omitida por completo: `Login.qml`, `CambioClave.qml`, `NuevoUsuario.qml` y `BarraInferiorMenu.qml` ya tienen cambios de la otra sesión. No se tocó ningún archivo de esa tarea ni se capturó nada.
 3. **B-ES-10** (renombrar `presion_admosferica` → `presion_atmosferica`). Toca `global_params.json`, `validacion_config.py`, `camara_segura.py` y `advanced_door.py` (código de seguridad) y requiere migrar la configuración guardada. Tras retirar R-02, el servidor ya no lee esa clave. Queda como tarea separada.
 4. **Método de ganancia y offset directos** (§5.4). El backend no tiene endpoint para eso (solo calibra por puntos); no estaba en la tabla B-ES.

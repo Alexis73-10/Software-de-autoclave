@@ -15,7 +15,7 @@
 #   - solo el INGENIERO (403 a técnico y admin);
 #   - solo fuera de CICLO (PREPARACION, PREPARADO o FALLA), sin modo prueba y
 #     sin apagado en curso (409, en ese orden: ciclo, estado, modo_prueba,
-#     apagando). Tanda 24 (RSB-01/02, decisión de Cristian del 29-oct, riesgo
+#     apagando). Tanda 24 (RSB-01/02, decisión de Cristian Cubides del 29-oct, riesgo
 #     aceptado HAZ-IO-05): NINGUNA otra condición bloquea. Se permite con
 #     sensores sin lectura, el Principal dañado, la cámara no segura, el paro
 #     de emergencia activo, la confirmación «Confirmar y llevar a estado

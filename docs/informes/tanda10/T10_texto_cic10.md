@@ -56,7 +56,7 @@ esperado de C-05b se actualizó). `tests/cap9_capturas_banco.py`: motivo nuevo, 
 2. La acción variante arranca con «No abra la puerta.» como la de la sonda Principal (NO ABRIR sigue vigente).
 3. No se agregó la acción a la tarjeta de Preciclo ni a la campana (hoy no muestran la acción de ninguna alarma); el aviso de la campana ya lleva en el propio motivo «revise la conexión… o llame a servicio técnico».
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 Ninguna: no hizo falta tocar la lógica del protocolo.
 

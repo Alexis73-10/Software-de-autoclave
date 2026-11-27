@@ -53,7 +53,7 @@ docs\mis_plans\verificacion_ticket_ciclo.md, con:
 - Qué quedó "no verificado" y por qué.
 - Severidad propuesta para cada confirmación, con el formato de hallazgos del proyecto (código I18N-26a, I18N-26b, …).
 - Opciones de corrección en lenguaje de planeación (qué habría que cambiar y el riesgo), SIN escribir código ni parches.
-- Preguntas abiertas para Cristian.
+- Preguntas abiertas para Cristian Cubides.
 
 Informe en el chat (en español): resumen de dos o tres frases por hipótesis (confirmada / refutada / no verificada) y la ruta del entregable.
 ```

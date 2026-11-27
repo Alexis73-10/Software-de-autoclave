@@ -8,6 +8,6 @@
 | F (REP-13 y diagnóstico DR-H06) | Hecho |
 | G (textos, riesgos, trazabilidad) | Hecho |
 | H (revisión de seguridad + correcciones) | Hecho |
-| J (AJ-01 deslizador) | Hecho, pendiente aprobación visual de Cristian |
+| J (AJ-01 deslizador) | Hecho, pendiente aprobación visual de Cristian Cubides |
 | K (suite completa y unión a dev) | Hecho |
 Último commit: 3eec8a0a (merge a dev)

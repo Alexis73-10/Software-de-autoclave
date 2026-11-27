@@ -141,7 +141,7 @@ textos ni de las dos pruebas cambiadas después.
    `OpcionesBitacora.qml:111` y `TypeError` en `OpcionesCalibracionSensor.qml` con el doble de
    sesión sin datos. No se tocaron.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. En inglés, el motivo de CIC-10 sale traducido por la plantilla del catálogo; ¿el texto
    libre del motivo (que arma ProtocoloFallo) debe tener también su versión en inglés en todos los

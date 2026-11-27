@@ -6,7 +6,7 @@ import QtQuick
 // del repositorio oficial de la fuente (licencia SIL OFL 1.1) y se eligió por semejanza
 // visual con los mockups. tokens.css y tokens.json declaran "Inter" y están desactualizados.
 // Relojes: Tahoma es fuente de sistema de Windows (licencia de Microsoft, no se redistribuye
-// ni se copia a assets). Elegida por Cristian por semejanza visual con los relojes del mockup.
+// ni se copia a assets). Elegida por Cristian Cubides por semejanza visual con los relojes del mockup.
 // Dependencia del sistema operativo: Windows 11. Solo tiene Regular y Bold, así que los pesos
 // Light/Medium de los relojes se ven Regular y SemiBold se ve Bold.
 QtObject {

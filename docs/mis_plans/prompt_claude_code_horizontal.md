@@ -6,7 +6,7 @@ Trabajo sin supervisión posible con `tools\tandas\lanzar_prompt.ps1 -Nombre hor
 
 **Agregar** a **todas** las pantallas de la interfaz QML (`src/autoclave/ui_qml/qml`) una disposición horizontal sobre un lienzo **fijo de 1920×1200** (8:5): mismos px de diseño, misma escala, mismos tamaños de letra, botones, márgenes y colores; solo cambia la orientación y la disposición. **No se elimina el vertical** (1200×1920, 5:8, el actual): el software soporta las dos orientaciones y sigue la configuración de pantalla de Windows. Cada ventana decide según la geometría real de su monitor: alto > ancho → lienzo vertical actual (sin ningún cambio visible); ancho ≥ alto → lienzo horizontal nuevo; y reacciona si la orientación cambia en ejecución. **Sin cambio funcional**: ninguna lógica, ruta, controlador ni texto cambia.
 
-## Fuera de alcance (decidido por Cristian)
+## Fuera de alcance (decidido por Cristian Cubides)
 
 - Responsive a otras resoluciones o proporciones: por ahora el lienzo es fijo. No se cambia el cálculo de `Escala.factor` más allá de lo necesario para 1920×1200.
 - `ui_pyside` (AutoclaveSettings.exe) no se toca.

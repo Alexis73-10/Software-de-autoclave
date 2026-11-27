@@ -8,9 +8,9 @@ Imagen de referencia obligatoria: `pantalla_ciclo_sin_grafica.png` (1196 × 1917
 ## 0. Reglas de trabajo para Claude Code
 
 1. Leer el código existente de la capa UI (`src/autoclave/ui_pyside/`, `ui/window/main_window.py`, `ui/cycle/cycle_window.py`) antes de proponer o modificar nada. Si el stack de la vista (QML o Widgets) no es evidente, detenerse y preguntar (PC-02).
-2. No asumir datos faltantes. Todo lo que este documento marca como pendiente (sección 9) se resuelve preguntando a Cristian, no decidiendo por cuenta propia.
+2. No asumir datos faltantes. Todo lo que este documento marca como pendiente (sección 9) se resuelve preguntando a Cristian Cubides, no decidiendo por cuenta propia.
 3. Si encuentra discrepancias entre este documento y el código o la imagen, reportarlas como notas de consistencia; no corregirlas en silencio.
-4. Trabajar en la rama `dev`. No hacer commit hasta que Cristian confirme visualmente el resultado.
+4. Trabajar en la rama `dev`. No hacer commit hasta que Cristian Cubides confirme visualmente el resultado.
 5. No tocar archivos ajenos a esta pantalla. No modificar la lógica de puertas, del ciclo ni del backend: esta tarea es de presentación y de enlace con los servicios que ya existen.
 6. Tono de reporte: técnico, directo. Sin explicaciones largas salvo que la complejidad lo exija.
 
@@ -176,7 +176,7 @@ Vacía (donde estaba el contador de tiempo transcurrido). No colocar ningún ele
 - Tarjeta: `x=33, y=1744, w=1130, h≈141` (borde superior y=1744–1745, inferior y≈1884). Borde de 2 px muy claro (≈ `#F5F5F5`), radio ≈ 26 px, fondo blanco.
 - Divisores verticales de 2 px, color ≈ `#BEBEBE`, en `x=346` y `x=833`, de y=1763 a y=1869.
 - Izquierda: ícono de equipo (`x=70, y=1763`) y dos líneas de texto: "Modelo: SPK-SAT 45H" y "Serie: Sn123456". Montserrat SemiBold ≈ 15 px, color `#3B3B3B`. El bloque completo ocupa `x=70, y=1763, w=187, h=99`.
-- Centro: avatar de usuario, círculo de 88 px de diámetro con centro en `(594, 1806)` (`x=550, y=1762`). Mismo avatar que la pantalla de login (círculo gris claro con silueta de usuario). Toque → misma acción que abría la carpeta solo si Cristian lo confirma (PC-05b); por ahora el destino es indefinido.
+- Centro: avatar de usuario, círculo de 88 px de diámetro con centro en `(594, 1806)` (`x=550, y=1762`). Mismo avatar que la pantalla de login (círculo gris claro con silueta de usuario). Toque → misma acción que abría la carpeta solo si Cristian Cubides lo confirma (PC-05b); por ahora el destino es indefinido.
 - Derecha: ícono de inicio (casa), `x=957, y=1769, w=88, h=77`, color `#232323`. Texto "V: 1.0": `x=1091, y=1852, w=50, h=15`, color `#8F8F8F`, negrita ≈ 18 px.
 
 ---
@@ -199,11 +199,11 @@ Información tomada del código actual; verificar antes de reutilizar.
 2. Comparar contra `pantalla_ciclo_sin_grafica.png` y generar una imagen de diferencia.
 3. Umbral inicial sugerido: diferencia media por canal menor a 8/255 en zonas sin texto (fondo, tarjetas, botones, bordes). Las diferencias en texto se aceptan mientras las tipografías reales del diseñador estén pendientes (PC-03), pero cada texto debe conservar posición y tamaño dentro de ±2 px.
 4. Verificar a mano: alineación de las cinco columnas de parámetros, centrado del nombre del programa, los dos botones en las posiciones indicadas y la zona central de la fila vacía.
-5. Cristian confirma visualmente. Solo después se hace el commit.
+5. Cristian Cubides confirma visualmente. Solo después se hace el commit.
 
 ---
 
-## 9. Puntos abiertos (resolver preguntando a Cristian)
+## 9. Puntos abiertos (resolver preguntando a Cristian Cubides)
 
 - PC-01: Resolución real de la pantalla táctil (Faytech 12.1") en orientación vertical y política de escalado. El lienzo de referencia (1196 × 1917) no es una resolución nativa conocida.
 - PC-02: Stack de esta vista. El plan de UI eligió QML/Qt Quick sobre PySide6, pero `ui_pyside/views/login.py` está hecho con Widgets y hojas de estilo. Confirmar cuál corresponde para la pantalla de ciclo.
@@ -211,4 +211,4 @@ Información tomada del código actual; verificar antes de reutilizar.
 - PC-04: Enlace de datos. Definir la fuente y el formato de cada campo. Además, el mockup muestra "No preparado" junto a "Ejecutando" y un botón "Iniciar ciclo" en una pantalla de ciclo en ejecución; confirmar la lógica de estados y cuándo se habilita el botón. Definir también qué cuenta la insignia de la campana.
 - PC-05: Comportamiento del botón de puerta en estados intermedios (abriendo, cerrando, atrapada, desconocida, error) y texto del estado alterno ("CERRAR PUERTA"; el mockup solo muestra "ABRIR PUERTA"). Definir además el destino del toque en el avatar de la barra inferior.
 - PC-06: Formato del listado de alarmas y avisos (fila, prioridad, colores, sonido). Debe cumplir IEC 60601-1-8 en colores de prioridad.
-- PC-07: Ortografía y unidades del mockup. "BOWE & DICK" está escrito así por indicación de Cristian (la grafía habitual es "Bowie & Dick"); "Temp cámara" lleva tilde por decisión mía; la unidad de presión aparece como "°Kpa" y lo correcto es "kPa". Implementar estos textos como constantes fáciles de cambiar hasta que se confirmen.
+- PC-07: Ortografía y unidades del mockup. "BOWE & DICK" está escrito así por indicación de Cristian Cubides (la grafía habitual es "Bowie & Dick"); "Temp cámara" lleva tilde por decisión mía; la unidad de presión aparece como "°Kpa" y lo correcto es "kPa". Implementar estos textos como constantes fáciles de cambiar hasta que se confirmen.

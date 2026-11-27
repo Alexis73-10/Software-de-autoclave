@@ -107,7 +107,7 @@ Pendientes (no son altos ni críticos):
 - TMG-07: resuelto en parte por SIS-03.
 - Además, `_numero_nuevo` sigue leyendo `MAX(numero)` en el tick al iniciar (pendiente de T6).
 
-## 6. Comprobaciones manuales de Cristian
+## 6. Comprobaciones manuales de Cristian Cubides
 
 - Renombrar `data/autoclave.db` a un archivo que no sea SQLite y arrancar. Debe pasar lo siguiente:
   - la base queda apartada como `autoclave.db.corrupta-…`;

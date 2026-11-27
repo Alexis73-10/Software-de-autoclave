@@ -45,7 +45,7 @@
 2. Los cambios de correo se rechazan con un ciclo en curso (R-01), también para el ingeniero.
 3. Con el interruptor de envío apagado, el Historial no envía.
 
-## PREGUNTA PARA CRISTIAN
+## PREGUNTA PARA CRISTIAN CUBIDES
 - ¿El remitente y el servidor SMTP deben poder editarse desde aquí (ingeniero)? Hoy siguen en `config/correo.json`, y la contraseña en el almacén de credenciales de Windows (`python -m autoclave.ui_qml.exportacion.config_correo`).
 
 ## Pruebas

@@ -1,5 +1,5 @@
 """Unión del hotfix ES con la tanda 28 (6-nov-2026, decisiones D4 y D6 de
-Cristian): el secado tras fallo (A13) corre solo en CICLO, en el
+Cristian Cubides): el secado tras fallo (A13) corre solo en CICLO, en el
 ProtocoloFallo de CicloState mientras espera la confirmación, y NUNCA deja la
 cámara no segura indefinidamente: al salir de CICLO `estado.secado_tras_fallo`
 queda en un estado final (hecho, omitido, sin_vacio, sin_ruptura o cortado),

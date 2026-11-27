@@ -1,6 +1,6 @@
 # tests/test_adenda_decisiones.py
 #
-# Decisiones de Cristian sobre las preguntas de la adenda E0/E1 (2026-10-12):
+# Decisiones de Cristian Cubides sobre las preguntas de la adenda E0/E1 (2026-10-12):
 #   P1  temp_drenaje_cam ya no existe; su entrada (posición 4) la ocupa
 #       temp_drenaje. La posición 5 queda sin sensor.
 #   P3  tras (re)conectar, la máquina de estados no corre hasta la primera

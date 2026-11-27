@@ -62,7 +62,7 @@ Desvíos del plan y DECISIÓN SIN CONFIRMAR:
 7. **Anillo de mantenimiento:** su título va en un `Text` propio que se ajusta en varias líneas (el del `AnilloProgreso` no cabe en una línea en la columna de un tercio).
 8. `ReporteResumen`, `ResumenPeriodo.qml` y las claves `reportes.pestana_*` quedan sin uso en la UI (se conservan; sus pruebas siguen verdes). `ventana.reporte` sigue inyectado en `Main.qml` pero nadie lo usa; se puede retirar en una etapa posterior.
 9. Hay dos archivos modificados en el árbol que no son de esta etapa (`simulador/servidor.py`, `Componentes/CirculoFaseLiquido.qml`).
-Pendiente de banco para Cristian: navegación táctil real de la pantalla, rendimiento de la vista Año con datos reales y el umbral del consolidado.
+Pendiente de banco para Cristian Cubides: navegación táctil real de la pantalla, rendimiento de la vista Año con datos reales y el umbral del consolidado.
 
 ## Etapa G — Riesgos, trazabilidad y documentación (2026-11-02)
 
@@ -77,7 +77,7 @@ Pendiente de banco para Cristian: navegación táctil real de la pantalla, rendi
 - D: (1) título de alarma en el idioma del backend; (2) el ciclo en curso cuenta como «sin cierre» y en `total` del dashboard, no en el calendario; (3) el selector de programas se calcula con el periodo pedido; (4) con `semana` el calendario usa el mes que contiene `fecha`; (5) `por_programa.programa_nombre` del ciclo más reciente del periodo; (6) `day-cycles` con el número de programa efectivo; (7) claves extra `sin_operador` y `operadores_otros`.
 - E: (1) Inicio vuelve al Menú Principal y Salir a la pantalla principal; (2) encabezado sin equipo ni puerta; (3) panel del día debajo del calendario; (4) consolidado grande: 0,1 MB por ciclo y umbral de 300 ciclos; (5) notas bajo los botones de envío; (6) títulos de alarma en el idioma de la pantalla; (7) anillo de mantenimiento con título propio; (8) `ReporteResumen`, `ResumenPeriodo.qml` y `reportes.pestana_*` sin uso pero conservados.
 - AJ-01: sin decisión (no se subió la saturación).
-- Pendiente de banco para Cristian: navegación táctil, rendimiento de la vista Año con datos reales, umbral del consolidado, envío sin sesión, aprobación visual de AJ-01.
+- Pendiente de banco para Cristian Cubides: navegación táctil, rendimiento de la vista Año con datos reales, umbral del consolidado, envío sin sesión, aprobación visual de AJ-01.
 
 ### Archivos tocados por toda la tanda (`git diff --name-only dev..HEAD` más el trabajo sin commit de la etapa G; sin las capturas PNG de `docs/informes/dashboard_reportes/capturas/`)
 - `CLAUDE.md`

@@ -8,7 +8,7 @@ Precondición A0: `tanda8/estado.md` tiene `| Z | Hecha |` y `git merge-base --i
 |---|---|---|---|
 | A0 | Hecha | 090a8bf | Línea base de la suite en `_suites_t9/base` (`dev` 1ff5afa): **6201 passed, 7 skipped, 3 xfailed** (24 min, `suites/base.log`). |
 | S9 ★ | Hecha, unida a `tanda-9` (3044b7f y ce8fa3a). Suite: **6575 passed, 8 skipped, 3 xfailed** (`suites/integ_s9_r3.log`) | `tanda-9-s9` (4e4e9e9) | Revisión ★ en 4 pasadas (safety, timing, sensor-role): sin Altos/Críticos propios abiertos. Alto anterior (CICLO con AI vencida) como PREGUNTA 18. |
-| B9 ★ | Hecha, unida a `tanda-9` (82da39d). Suite: **6606 passed, 10 skipped, 3 xfailed** (`suites/integ_b9.log`) | `tanda-9-b9` (581710a) | 2 Altos aceptados por el revisor como decisión de Cristian (D9-9) o anteriores: ver informe y DECISIONES_PARA_REVISAR. |
+| B9 ★ | Hecha, unida a `tanda-9` (82da39d). Suite: **6606 passed, 10 skipped, 3 xfailed** (`suites/integ_b9.log`) | `tanda-9-b9` (581710a) | 2 Altos aceptados por el revisor como decisión de Cristian Cubides (D9-9) o anteriores: ver informe y DECISIONES_PARA_REVISAR. |
 | E9 | Hecha, unida a `tanda-9` (bafc067). Suite tras unir: **6236 passed, 7 skipped, 3 xfailed** (`suites/integ_e9.log`) | `tanda-9-e9` (59db092) | Refresco de config de fábrica lo hace el programa al arrancar (E9-2, DECISIÓN SIN CONFIRMAR). Absorbe la rama `instalador-setup`. |
 | A9 | Hecha, unida a `tanda-9` (98c9897). Suite tras unir: **6251 passed, 7 skipped, 3 xfailed** (`suites/integ_a9.log`) | `tanda-9-a9` (4b69be7) | Informe sin commitear al corte: la sesión 10 corrió la pasada final (435 passed) y lo commiteó. |
 | P9 | Hecha, unida a `tanda-9` (92417ce). Suite tras unir: **6284 passed, 7 skipped, 3 xfailed** (`suites/integ_p9.log`) | `tanda-9-p9` (8ec67c6) | |

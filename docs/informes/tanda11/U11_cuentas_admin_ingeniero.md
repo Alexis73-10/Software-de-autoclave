@@ -42,7 +42,7 @@
 - No reescribe la auditoría ni los ciclos: `audit_log` además es de solo anexar.
 - Agrega una fila `usuario_renombrado` por cuenta, con `usuario="sistema"`, `entidad`=nombre nuevo, anterior y nuevo `{usuario, nombre}` y `detalle.origen="migracion_v11"`.
 - **Idempotente:** `user_version` evita que se repita, y además la función, llamada a mano otra vez, no cambia nada ni audita (probado).
-- **Choque:** si otro usuario coincide sin distinguir mayúsculas con el nombre nuevo, la semilla **no se renombra**, se registra un WARNING en el log («… choca sin distinguir mayúsculas … (pregunta para Cristian)») y queda como PREGUNTA 1. Aun así la semilla se marca.
+- **Choque:** si otro usuario coincide sin distinguir mayúsculas con el nombre nuevo, la semilla **no se renombra**, se registra un WARNING en el log («… choca sin distinguir mayúsculas … (pregunta para Cristian Cubides)») y queda como PREGUNTA 1. Aun así la semilla se marca.
 - Los triggers se crean después del renombre.
 - **Sesiones:** los tokens viven solo en memoria (`AlmacenTokens`), y la migración corre al abrir la BD, en el arranque, cuando no hay sesiones. No hay nada que conservar ni que romper.
 
@@ -120,12 +120,12 @@
 
 1. **Rutas `DELETE /usuarios/{u}` y `PATCH /usuarios/{u}` solo de rechazo.** El backend no tenía borrar, renombrar ni cambiar rol para nadie. Para cumplir «el backend las rechaza igual (409, con auditoría del intento)» se agregaron estas dos rutas, que nunca modifican nada: 409 `cuenta_sistema` auditado para las 2 cuentas, 409 genérico (sin auditar) para el resto. La alternativa era no exponer rutas y confiar solo en los triggers. Reversible: se borran las dos funciones.
 2. **Una semilla inactiva en una BD antigua sigue inactiva tras migrar.** No se reactiva sola; se puede reactivar desde la UI y desde ahí ya no se puede desactivar. Lo más conservador es no cambiar el estado en silencio.
-3. **Ante un choque de nombres, la semilla se marca aunque no se renombre.** La protección va por la marca. Si Cristian prefiere que no quede protegida, basta con no marcarla en ese caso.
+3. **Ante un choque de nombres, la semilla se marca aunque no se renombre.** La protección va por la marca. Si Cristian Cubides prefiere que no quede protegida, basta con no marcarla en ese caso.
 4. **Búsqueda ambigua sin coincidencia exacta → nadie inicia sesión.** Con dos usuarios que solo difieren en mayúsculas, solo es posible en bases anteriores a la unicidad.
 5. **Las filas semilla de bases anteriores a la columna `creado_por` (`creado_por=''`) no se migran ni se marcan**, por la letra de D11-6.5. Quedan como `admin`/`ingeniero` sin protección, aunque el ingreso funciona igual porque no distingue mayúsculas.
 6. **La fila `usuario_renombrado` va con `usuario="sistema"`**, como `ciclo_interrumpido`. La bitácora la muestra como «renombró la cuenta {anterior} → {nuevo}».
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. **Choque al migrar** (D11-6.5): si en una BD existe un usuario no semilla como `Admin`/`ADMIN` o `Ingeniero`, la semilla se queda con su nombre anterior (marcada) y el log lo avisa. ¿Qué hacer en ese caso: renombrar al otro usuario, o dejarlo así?
 2. Con la cuenta `Ingeniero` no desactivable, la regla del «último ingeniero activo» prácticamente deja de actuar. ¿Se mantiene tal cual (así se dejó) o se replantea?
@@ -136,7 +136,7 @@
 2. **Hoja de banco: el `.md` está desincronizado del generador.** El `.md` tiene unas 300 líneas editadas a mano (tanda 10) que `generar.py` borraría al regenerar. Por eso el `.md` se editó a mano (D-26 y D-26b más la fila del índice) y solo el `.html` se regeneró. Alguien debería pasar esas ediciones a `pruebas.py`.
 3. **Documentos que nombran `admin`/`ingeniero` y no se tocaron:**
    - informes históricos (`docs/informes/**`, `docs/handoff`, `docs/superpowers`);
-   - planes de Cristian en `docs/mis_plans/planeacion_*.md` e instrucciones de tandas anteriores: los planes no se redactan, ver memoria;
+   - planes de Cristian Cubides en `docs/mis_plans/planeacion_*.md` e instrucciones de tandas anteriores: los planes no se redactan, ver memoria;
    - el usuario `admin` del **Generador** (LEEME, línea del paso 2 de la sección del generador), que es otra aplicación con su propia BD, fuera de D11-6.
 4. **Ensayo F → G** (instrucción, sección de entrega) sobre una copia de la BD real de la F: lo hace la etapa K11. La migración ya se probó sobre una BD v10 construida con el código anterior.
 
@@ -175,7 +175,7 @@ Revisión de la sesión principal, sin hallazgos bloqueantes. Cada hallazgo se c
 - Los otros 17 archivos que importan `DbManager`, la validación, el contador o el simulador: `263 passed, 2 skipped`.
 - Ajustada `test_nuevo_usuario_qml.py::test_errores_no_escriben_ni_navegan`, por el texto nuevo de `validacion.formato`.
 
-**PREGUNTA PARA CRISTIAN 3 (SAF-03):** si una fila semilla `admin`/`ingeniero` tiene un rol distinto del esperado, la migración no la toca: queda sin renombrar y sin protección, con un WARNING en el log. ¿Qué hacer en ese caso?
+**PREGUNTA PARA CRISTIAN CUBIDES 3 (SAF-03):** si una fila semilla `admin`/`ingeniero` tiene un rol distinto del esperado, la migración no la toca: queda sin renombrar y sin protección, con un WARNING en el log. ¿Qué hacer en ese caso?
 
 ## Puntos de choque tocados
 

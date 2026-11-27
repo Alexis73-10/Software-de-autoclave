@@ -5,7 +5,7 @@ import Autoclave.I18n
 // Encabezado del Menú Principal: logo, hora y fecha centradas y campana con
 // contador (planeacion_menu_principal_ui_qml.md §5 y §6.1). Sin engranaje: el
 // menú se abre desde el engranaje de las pantallas de preciclo y de ciclo en
-// curso, y la configuración se alcanza por Iniciar sesión (decisión de Cristian,
+// curso, y la configuración se alcanza por Iniciar sesión (decisión de Cristian Cubides,
 // 2026-10-02).
 // Misma geometría que el encabezado inline de PantallaPreciclo.qml (marco del diseñador,
 // 1196 de ancho), copiada y no compartida: PantallaPreciclo.qml y PantallaCicloEnCurso.qml

@@ -2,7 +2,7 @@
 
 Recorrido: `docs/informes/tanda4/`, `docs/informes/tanda5/`, `docs/informes/tanda6/` (T2, C1, I4, X1, W1, D1) e índices `informe_tanda_2026-10-20_t4.md`/`_t5.md`. Solo se listan hallazgos de revisores (safety, timing, sensor-role) que quedaron **abiertos** en su informe; los marcados "corregido" allí no se repiten.
 
-Criterio: se corrigen los de bajo riesgo que no cambian la lógica de seguridad, con prueba primero (`tests/test_r1_hallazgos_bajos.py`). Los que tocan transiciones, actuadores o seguridad quedan como **PREGUNTA PARA CRISTIAN** con recomendación. Los de pantallas Preciclo/Ciclo/BarraInferiorMenu no se tocan (B1 trabaja en paralelo).
+Criterio: se corrigen los de bajo riesgo que no cambian la lógica de seguridad, con prueba primero (`tests/test_r1_hallazgos_bajos.py`). Los que tocan transiciones, actuadores o seguridad quedan como **PREGUNTA PARA CRISTIAN CUBIDES** con recomendación. Los de pantallas Preciclo/Ciclo/BarraInferiorMenu no se tocan (B1 trabaja en paralelo).
 
 ## Tabla
 
@@ -52,7 +52,7 @@ Prueba: `tests/test_r1_hallazgos_bajos.py` (7 casos; 4 en rojo antes del cambio)
 
 Ninguna toca actuadores, fallas, umbrales ni transiciones.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 - **R1-P1 (SAF-04 t4):** ¿auditar si el ALL_OFF de la salida del modo prueba fue confirmado por la tarjeta? *Rec.:* sí. Que `exit_test_mode` devuelva el ACK y se anote en la bitácora, sin cambiar qué se apaga.
 - **R1-P2 (T1-01-C):** `mantener_presion_camara` corre dos veces por tick en PREPARADO y el debounce del aire avanza de a 2. *Rec.:* que `esta_preparado()` use el resultado del tick y no vuelva a llamar el control. Pide banco (el aire cerraría a los 3 ticks reales, no a 1,5).
 - **R1-P3 (`rango_calentamiento`):** *Rec.:* separarlo en `rango_calentamiento_temp` (°C) y `rango_calentamiento_pres` (kPa), con el mismo valor por defecto, en una tanda con banco.

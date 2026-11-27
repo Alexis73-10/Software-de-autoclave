@@ -23,7 +23,7 @@ import Autoclave.I18n
 // ejemplo directamente.
 // Comandos (ComandosCicloEnCurso): CANCELAR CICLO con modal de confirmación
 // (FC-09, tanda 21); al terminar el ciclo (resultado del backend) el botón pasa
-// a CONFIRMAR, que tras su modal envía /cycle/acknowledge; nunca se confirma solo (decisión de Cristian,
+// a CONFIRMAR, que tras su modal envía /cycle/acknowledge; nunca se confirma solo (decisión de Cristian Cubides,
 // 2026-10-01: un fallo no debe salir de FALLA sin que alguien lo vea). La
 // navegación de entrada y salida la decide Main.qml con el estado de la máquina.
 Item {
@@ -93,7 +93,7 @@ Item {
     property bool entregada: progreso?.entregada ?? false
     readonly property bool puedeConfirmar: terminado && (entregada || ackEstadoSeguro)
     readonly property bool esperandoEntrega: terminado && !puedeConfirmar
-    // Beta.2 (10-nov, Cristian): mientras la cámara no está entregada la barra
+    // Beta.2 (10-nov, Cristian Cubides): mientras la cámara no está entregada la barra
     // inferior dice solo «Terminando» (el motivo está en la fila NO ABRIR de la
     // campana). El botón «Confirmar sin condiciones seguras» se retiró de esta
     // pantalla (el backend lo conserva; se ofrecerá en otra parte).
@@ -523,7 +523,7 @@ Item {
         visible: !raiz.terminado
         x: raiz.m(970); y: raiz.m(254); width: raiz.m(80); height: width; radius: width / 2
         color: raiz.paleta.verdeEjecutando
-        // Engranaje animado (decisión de Cristian, 2026-10-01): images/IconoEjecucion.qml.
+        // Engranaje animado (decisión de Cristian Cubides, 2026-10-01): images/IconoEjecucion.qml.
         // Sus SVG son verdes: brightness 1.0 los lleva a blanco. Las flechas ocupan el
         // 92 % del viewBox: con 72 px el anillo (≈ 66 px) cabe en el círculo de 80.
         IconoEjecucion {
@@ -969,7 +969,7 @@ Item {
         Item {
             objectName: "indicadorEntrega"
             visible: raiz.esperandoEntrega
-            // 12-nov (Cristian): en las dos orientaciones dentro de la celda derecha
+            // 12-nov (Cristian Cubides): en las dos orientaciones dentro de la celda derecha
             // (del separador de x 800 al borde, margen 12); antes en vertical
             // empezaba en x 616 y tapaba la mitad de la celda central
             x: barraInferior.xCeldaDer + raiz.m(12); y: raiz.m(1760 - 1746)

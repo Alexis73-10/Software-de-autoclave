@@ -362,7 +362,7 @@ class _EntradasBody(BaseModel):
 def get_entradas_mostradas(programa: int):
     """Entradas mostradas del programa (1 a 3), las AI habilitadas del equipo y
     las que ofrece el selector (O11, D11-7.1: sin los sensores No en uso)."""
-    # Tanda 17 (SON-01, decisión de Cristian): el selector ofrece también las
+    # Tanda 17 (SON-01, decisión de Cristian Cubides): el selector ofrece también las
     # sondas instaladas No en uso; `no_en_uso` (solo las instaladas) sirve
     # para rotularlas «(monitoreo)». El docstring de arriba queda igual
     # porque forma parte del OpenAPI fijado por test_t15_rutas_equivalentes.
@@ -492,7 +492,7 @@ def put_sensor_roles(body: _SensorRolesBody,
                 raise _Rechazo(422, sc.SENSOR_NO_DISPONIBLE,
                                f"Sensores sin lectura o no instalados: {faltan}",
                                extra={"sensores": faltan})
-        # Tanda 17 (SON-01, decisión de Cristian): al pasar una sonda a No en
+        # Tanda 17 (SON-01, decisión de Cristian Cubides): al pasar una sonda a No en
         # uso ya no se quita de las Entradas mostradas (se retira O11, D11-7.3)
         # archivo fuera de _sm_lock (no detener el tick); si falla, nada cambió
         try:

@@ -16,7 +16,7 @@
 # OPTIMISMO (OperacionCritica): nada se da por hecho sin un 200 o una
 # relectura que coincida. Los slots devuelven True = «enviado» (el resultado
 # llega por operacionResuelta) y False = rechazo local. Siguen síncronas, por
-# decisión de Cristian, las salidas (PATCH /io/test/output, `accionar`) y la
+# decisión de Cristian Cubides, las salidas (PATCH /io/test/output, `accionar`) y la
 # salida del modo prueba al cerrar sesión. Tanda 27 (A4): sin salidas
 # momentáneas ni su renovación de 500 ms; todas son interruptor.
 
@@ -96,7 +96,7 @@ ANTIGUEDAD_MAX_S = 3.0
 # Tanda 26 (SMP): orden pendiente por salida sostenida. Tras un PATCH aceptado
 # el botón muestra lo ORDENADO (con marca «pendiente») hasta que un /status
 # pedido después de la respuesta lo refleje o pasen PLAZO_ORDEN_PENDIENTE_S;
-# vencido, manda el /status. Plazo de 3 s confirmado por Cristian (tanda 26b).
+# vencido, manda el /status. Plazo de 3 s confirmado por Cristian Cubides (tanda 26b).
 PLAZO_ORDEN_PENDIENTE_S = 3.0
 # Con alguna orden pendiente el caché se relee cada 200 ms (el caché de
 # UIServiceBackend se refresca a 5 Hz) en vez de esperar al Timer de 1 s.
@@ -735,7 +735,7 @@ class EntradasSalidasController(QObject):
 
     def _al_cerrar_sesion(self) -> None:
         """Corre antes del logout (síncrona, plazo corto, por decisión de
-        Cristian). Sea cual sea la respuesta, la sesión muere: el estado local
+        Cristian Cubides). Sea cual sea la respuesta, la sesión muere: el estado local
         queda limpio y, si la salida no se confirmó, la cierra el backend al
         invalidarse la sesión dueña (SAF-01)."""
         s = self._s()
@@ -827,7 +827,7 @@ class EntradasSalidasController(QObject):
 
     @Slot(str, bool, result=bool)
     def accionar(self, nombre: str, encender: bool) -> bool:
-        """Enciende o apaga una salida (SÍNCRONA, decisión de Cristian). Si el
+        """Enciende o apaga una salida (SÍNCRONA, decisión de Cristian Cubides). Si el
         backend rechaza, se muestra su motivo; el estado real lo corrige el
         siguiente tick. FASE 6: encender exige salidasHabilitadas (si no,
         False sin enviar); apagar sale siempre. Tanda 27 (A4): toda salida es

@@ -2,7 +2,7 @@
 
 Estado: **liberada en la planta simulada con el ajuste del tope de la baja (8-nov)**. Sin merge a `dev` ni compilación todavía. Rama `tanda33`.
 
-## Resumen para Cristian
+## Resumen para Cristian Cubides
 
 - En modo chaqueta, la cascada decide `vapor_chaqueta` en ESTERILIZACION y en CALENTAMIENTO (en sostenimiento y después del enclave de líquidos). Según la presión de la cámara (baja, banda o alta) fija una consigna para la chaqueta, con histéresis de 3 kPa. En el modo chaqueta reemplaza al PWM, al corte A14-M2 y a la exención M2-REC-01. El modo cámara no cambia.
 - `liquidos.json` (fábrica y usuario): `presion_add_esterilizacion` pasa de 11 a 15.
@@ -38,7 +38,7 @@ Escenarios que cumplen. Cada celda dice alpha.24 / tanda 33 anterior / tanda 33 
 
 La tabla completa (55 escenarios, en tres columnas) está en `CAS04_tabla.md`.
 
-## Qué decidir (Cristian)
+## Qué decidir (Cristian Cubides)
 
 1. ¿Basta con calibrar `pres_chaqueta` contra un patrón como precondición para k ≠ 1 (HAZ-CAS-02)?
 2. Confirmar en el banco el tope de 350 kPa del nivel baja.
@@ -84,7 +84,7 @@ La tabla completa (55 escenarios, en tres columnas) está en `CAS04_tabla.md`.
 
 `backend/context.py:306` solo reescribe el archivo de los programas con `source == "user"`. Un programa de fábrica con `brecha_segura_temperatura` 1,0 se migra en memoria (`_migrar_brecha_t28`) en cada arranque y nunca queda marcado ni reescrito. Los JSON de fábrica del repo ya traen 0,3, así que no se pudo confirmar qué programa lo dispara (probablemente `textiles` en la copia instalada del equipo).
 
-## Decisión de Cristian (8-nov)
+## Decisión de Cristian Cubides (8-nov)
 
 - **Ajuste autorizado:** el nivel «baja» de la cascada usa `min(presion_max_chaqueta_control − 10, presion_suministro_vapor)` (350 kPa con los defectos). `DECISIÓN SIN CONFIRMAR` hasta el banco.
 - **Criterio de liberación:** k = 1,00 con caudal abierto Y restrictivo. Abierto 9/9; restrictivo 4/8 (los otros 4 quedan como caracterización). Excluido: el timeout de CALENTAMIENTO a 134 °C (viene de la rampa A14-M2, también en la alpha.24). Se libera con el ajuste.

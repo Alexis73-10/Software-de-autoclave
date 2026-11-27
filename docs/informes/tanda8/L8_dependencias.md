@@ -57,7 +57,7 @@ No hay pruebas nuevas (L8 no cambia código). No se corrió la suite completa: L
 2. El bootloader de PyInstaller figura en las dos tablas SOUP (producto, porque va dentro del `.exe`; herramientas, porque se instala con dev). Se mantuvo como lo dejó `66993dd`.
 3. Las versiones se congelaron iguales a las de la tanda 7 (no se actualizó nada), para que la C difiera de la B solo en lo que el programa no usa.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. ¿Se deja constancia en el procedimiento de compilación (LEEME o K8) de que se compila desde PowerShell/cmd y no desde Git Bash, por la OpenSSL de Git?
 2. ¿El generador de códigos y sus dependencias (python-multipart, FastAPI dentro del generador) deben tener su propia lista SOUP o basta con la tabla de herramientas?
 3. Las columnas "Anomalías conocidas" siguen "Por completar": ¿quién y cuándo revisa las listas de errores de cada proyecto?

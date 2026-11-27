@@ -1,6 +1,6 @@
 # Inventario de fallos de ciclo: qué muestra el equipo y qué debería decir
 
-Fecha: 6-nov-2026 · Base: `dev` en `41992c81` (1.0.0-alpha.17) · Para revisión de Cristian
+Fecha: 6-nov-2026 · Base: `dev` en `41992c81` (1.0.0-alpha.17) · Para revisión de Cristian Cubides
 
 Origen: el 5-nov falló la válvula de aire atmosférico de cámara. En el secado modo 3, la cámara no salió del vacío y el ciclo terminó en CIC-06. El motivo era correcto («no se alcanzó la presión alta de aire a tiempo»), pero la acción recomendada mandaba a revisar la bomba de vacío. Además, el estado seguro no pudo romper el vacío y la puerta se abrió a mano.
 
@@ -150,7 +150,7 @@ Observación sobre el estado de la carga: todas imprimen «CARGA NO ESTÉRIL». 
 
 ---
 
-## 4. Preguntas para Cristian
+## 4. Preguntas para Cristian Cubides
 
 1. Sobre FAL-02: ¿aceptas el texto «EXPOSICIÓN COMPLETA — SECADO INCOMPLETO» con «no libere paquetes húmedos», en lugar de «CARGA ESTÉRIL» a secas? Y para el registro: ¿un ciclo así cuenta como **éxito con observación** (como hoy las observaciones ámbar: calendario `exito`, sin protocolo de fallo) o sigue siendo **FALLO** con una marca nueva (calendario `sin_exito`)? Recomiendo FALLO con marca: el equipo sí tuvo una falla y el protocolo de estado seguro debe seguir corriendo.
 2. Sobre FAL-05: un fallo después de la exposición (descompresión, o un sensor o comunicación perdidos en DESCOMPRESION o SECADO), ¿lleva el mismo tratamiento que el secado («exposición completa»), o lo dejamos solo para CIC-06? Recomiendo solo CIC-06 por ahora. En la descompresión la cámara puede seguir presurizada y la prioridad del mensaje es «no abra la puerta».

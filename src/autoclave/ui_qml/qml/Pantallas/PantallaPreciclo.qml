@@ -80,7 +80,7 @@ Item {
     property string cicloActivo: puente?.cicloActivo ?? ""   // "cycle_number" del ciclo (01, 02...)
     property string estadoTexto: I18n.t("estados." + (puente?.estadoEquipo ?? "no_preparado"), I18n.lang)
     // Insignia de ESTADO: check verde si el equipo está listo (decisión de
-    // Cristian, 2026-10-01); "!" naranja en los demás estados.
+    // Cristian Cubides, 2026-10-01); "!" naranja en los demás estados.
     readonly property bool estadoListo: (puente?.estadoEquipo ?? "") === "listo"
     property int puerta: puente?.door ?? 1
     // ABIERTO/ABRIENDO -> "abierta" (acción: cerrar); regla en UiBridge.doorOpen,
@@ -112,7 +112,7 @@ Item {
     readonly property bool enFalla: (puente?.machineState ?? "") === "FALLA"
     // B6 (tanda 4) y D8-5.1 (tanda 8): el programa se puede cambiar en
     // PREPARACION, PREPARADO y FALLA (decisión del 19-oct), sin paro ni modo
-    // prueba, AUNQUE no haya datos vigentes del módulo E/S (Cristian, 22-oct
+    // prueba, AUNQUE no haya datos vigentes del módulo E/S (Cristian Cubides, 22-oct
     // 12:08: elegir un programa no acciona nada). S9 (tanda 9, D9-1.3): también
     // con el estado seguro activo (la seguridad sigue usando el programa del
     // protocolo). En ciclo en curso NO. El backend vuelve a decidirlo (POST
@@ -218,7 +218,7 @@ Item {
     readonly property bool hz: Escala.horizontal
     readonly property real _escalaHz: Escala.px(Escala.anchoVertical) / anchoMockup
     // ancho y alto del marco en px del mockup (solo horizontal)
-    // Tanda responsive (sin franjas, decisión de Cristian): en vertical la
+    // Tanda responsive (sin franjas, decisión de Cristian Cubides): en vertical la
     // escala tampoco pasa la del ancho de diseño (_anchoRefV); lo que el lienzo
     // tenga de más ancho (_dxV) o de más alto que 5:8 (_dyV), en px del mockup,
     // lo reparten la tarjeta principal y la de alarmas, que crecen; la cabecera

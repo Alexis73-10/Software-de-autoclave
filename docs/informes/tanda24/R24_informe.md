@@ -71,7 +71,7 @@ Nota de proceso (DECISIÓN SIN CONFIRMAR): P1 y P2 se hicieron en la sesión pri
   - `falta_calibracion_requerida` y `verificar_texto_ai`.
 
   Ninguna prueba de i18n exigía conservarlas. Se conserva `motivo_estado_seguro` de **otra** sección del catálogo, que es otra cosa.
-- **Documentación.** Se actualizaron `CLAUDE.md` (sección nueva «Reasignación de E/S sin bloqueos (tanda 24)») y `docs/riesgos/registro_riesgos.md`. HAZ-IO-05 pasa a riesgo aceptado por Cristian, con las mitigaciones y la nota del paro. El residual queda ALTO en (a) H1 y (e) lectura sin verificar.
+- **Documentación.** Se actualizaron `CLAUDE.md` (sección nueva «Reasignación de E/S sin bloqueos (tanda 24)») y `docs/riesgos/registro_riesgos.md`. HAZ-IO-05 pasa a riesgo aceptado por Cristian Cubides, con las mitigaciones y la nota del paro. El residual queda ALTO en (a) H1 y (e) lectura sin verificar.
 
 ### RSB-07: verificación de una analógica sin calibrar de nuevo
 

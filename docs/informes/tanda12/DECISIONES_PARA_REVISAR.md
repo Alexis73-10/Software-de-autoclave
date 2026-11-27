@@ -1,6 +1,6 @@
 # Tanda 12: decisiones para revisar
 
-Este documento reúne las DECISIONES SIN CONFIRMAR y las PREGUNTAS PARA CRISTIAN de la tanda 12 (24-oct). Cada una tiene su detalle en el informe de su etapa (`J12_*`, `P12_*`, `E12_*`, `L12_*`, `V12_*`). Primero van las que más pueden afectar a los ciclos del lunes 26-oct.
+Este documento reúne las DECISIONES SIN CONFIRMAR y las PREGUNTAS PARA CRISTIAN CUBIDES de la tanda 12 (24-oct). Cada una tiene su detalle en el informe de su etapa (`J12_*`, `P12_*`, `E12_*`, `L12_*`, `V12_*`). Primero van las que más pueden afectar a los ciclos del lunes 26-oct.
 
 ## Urgentes para el banco del lunes
 

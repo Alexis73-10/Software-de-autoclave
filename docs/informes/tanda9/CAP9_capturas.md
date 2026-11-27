@@ -86,7 +86,7 @@ Total: 44 + 20 + 16 + 16 + 6 = **102** PNG.
    (`_normalizar_alarmas`) no usa `textos[<idioma>]`, que el servidor sí manda. En
    `CAP9_en_preciclo_2_*` las filas de CIC-10 y SEN-06 salen en español mientras el resto de la
    tarjeta (incluida la fila de seguridad con el mismo motivo) sale en inglés. PREGUNTA PARA
-   CRISTIAN: ¿se corrige en la tanda siguiente (tomar `textos[I18n.lang].descripcion` con
+   CRISTIAN CUBIDES: ¿se corrige en la tanda siguiente (tomar `textos[I18n.lang].descripcion` con
    `description` como respaldo)?
 2. **Fila de CIC-10 ilegible.** El motivo largo con `fontSizeMode: Text.HorizontalFit` se achica
    hasta la fuente mínima y aun así se corta («…La cámara sigue sin considerar…»), en es y en.

@@ -1,6 +1,6 @@
 # FOF etapa D: capturas con fuentes reales y hallazgos
 
-Fecha: 23-nov-2026. Rama `fuentes-offscreen`. No se corrigió ningún QML: todo queda para decisión de Cristian.
+Fecha: 23-nov-2026. Rama `fuentes-offscreen`. No se corrigió ningún QML: todo queda para decisión de Cristian Cubides.
 
 ## Qué se capturó
 
@@ -35,7 +35,7 @@ PNG revisadas con Read: Reposo (reloj grande en Tahoma, 1200x1920 es claro), `e_
 - `hor_capturas.py` no tiene ningún escenario con filas del Catálogo de carga ni con la ventana de carga del Preciclo con códigos, que son los únicos lugares que usan `Tipografia.familiaMono`.
 - Qué pasa: las capturas con fuentes reales confirman Tahoma (relojes y fechas), pero Consolas solo queda verificada por el diagnóstico de la etapa A (se resuelve y mide 294 px en el texto de prueba) y por la medición de FOF-01.
 - Evidencia: lista de escenarios (`hor_capturas.py --listar`); `grep familiaMono` solo encuentra `OpcionesCatalogoCarga.qml`.
-- Severidad: BAJA (falta de cobertura de la revisión, no un defecto visible). Sugerencia para Cristian: agregar un escenario del catálogo con códigos de 1, 27 y 64 caracteres.
+- Severidad: BAJA (falta de cobertura de la revisión, no un defecto visible). Sugerencia para Cristian Cubides: agregar un escenario del catálogo con códigos de 1, 27 y 64 caracteres.
 
 ### FOF-03. Una prueba QML relacionada no carga desde antes de esta tanda
 - `tests/test_hor_b_textos_contraste_qml.py` (6 casos, es y en): el QML de la prueba asigna `forzable: true` a `PantallaCicloEnCurso`, propiedad que se retiró en el commit ef04d191, y el componente no carga. No es un hallazgo de la fuente: esa prueba no mide nada desde entonces. Detalle en `C_revision_invalida.md`.

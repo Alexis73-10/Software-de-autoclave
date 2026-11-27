@@ -1,6 +1,6 @@
 # Tanda responsive: informe
 
-Rama `responsive` desde `dev` (d89577eb, merge de la tanda horizontal). Sin merge ni push: lo decide Cristian. Entrega no compilada. Prompt: `docs/mis_plans/prompt_claude_code_responsive.md`, con la **decisión de Cristian recibida durante la tanda (10-nov)**: la interfaz se ajusta a la pantalla, **sin barras ni franjas** (negras ni del color de fondo) a los lados ni arriba o abajo, en cualquier proporción y escala de Windows. Esa decisión reemplazó la propuesta por defecto del prompt (franjas laterales y `AreaFija` centrada).
+Rama `responsive` desde `dev` (d89577eb, merge de la tanda horizontal). Sin merge ni push: lo decide Cristian Cubides. Entrega no compilada. Prompt: `docs/mis_plans/prompt_claude_code_responsive.md`, con la **decisión de Cristian Cubides recibida durante la tanda (10-nov)**: la interfaz se ajusta a la pantalla, **sin barras ni franjas** (negras ni del color de fondo) a los lados ni arriba o abajo, en cualquier proporción y escala de Windows. Esa decisión reemplazó la propuesta por defecto del prompt (franjas laterales y `AreaFija` centrada).
 
 Diagnóstico previo (sobre dev, sin tocar código): `diagnostico.md`.
 

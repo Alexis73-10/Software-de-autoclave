@@ -1,4 +1,4 @@
-# Q1 / R1-P2 (tanda 7, decisión 1.3 de Cristian; hallazgo T1-01-C de la
+# Q1 / R1-P2 (tanda 7, decisión 1.3 de Cristian Cubides; hallazgo T1-01-C de la
 # tanda 5): en PREPARADO, esta_preparado() usa el resultado de los lazos del
 # tick y no vuelve a llamar a mantener_presion_camara (ni a chaqueta/drenaje).
 # Con la doble llamada el debounce del aire (ConfirmadorApagado, 3 ticks)

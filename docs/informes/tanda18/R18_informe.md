@@ -80,10 +80,10 @@ Tabla de propiedad: s1 = `tools/estacion/07_*`, `_comun.ps1`, `tools/instalador/
 | V18-07 | Baja | Sin `-Usuario` ni `DefaultUserName`, el 07 actúa sobre la cuenta que ejecuta. | Residual (AN-26): el PC tiene una sola cuenta. |
 | V18-08 | Baja | CLAUDE.md describía la cubierta como vigente. | Corregido en Z. |
 
-Preguntas abiertas del revisor para Cristian: (1) ¿la tarjeta de E/S tiene watchdog que apague salidas sin comunicación? (relevante para cualquier reinicio con backend vivo; mitigado por V18-02); (2) ¿`SPIF_SENDCHANGE` puede colgar la difusión `WM_SETTINGCHANGE` y dejar el Setup esperando al paso 07? (medir en banco); (3) ¿REI-01 acepta reinicio sin `/f`?
+Preguntas abiertas del revisor para Cristian Cubides: (1) ¿la tarjeta de E/S tiene watchdog que apague salidas sin comunicación? (relevante para cualquier reinicio con backend vivo; mitigado por V18-02); (2) ¿`SPIF_SENDCHANGE` puede colgar la difusión `WM_SETTINGCHANGE` y dejar el Setup esperando al paso 07? (medir en banco); (3) ¿REI-01 acepta reinicio sin `/f`?
 
 ## 6. Evaluación IEC 62304 / ISO 14971
-- Solicitud de cambio: `decisiones_tanda_18.md` (ARR-06, REI-01, EST-08, EST-09), aprobadas por Cristian el 27-oct.
+- Solicitud de cambio: `decisiones_tanda_18.md` (ARR-06, REI-01, EST-08, EST-09), aprobadas por Cristian Cubides el 27-oct.
 - Peligros:
   - REI-01 — reinicio no deseado del PC. Controles: solo con `CODIGO_INSTALACION_TERMINADA` y perfil válido; sin perfil no hay backend ni salidas, y ahora además se comprueba que no haya un backend escuchando; desactivado en desarrollo. Residual: reinicio bloqueado → hasta 120 s sin pantallas y arranque normal.
   - EST-08 — sin absorción de toques sobre el escritorio durante el arranque. Control: EST-09 (sin íconos ni barra). Residual: AN-28.

@@ -1,6 +1,6 @@
 """Tanda responsive (10-nov): «sin barras» y desbordes en la tabla de tamaños.
 
-Decisión de Cristian (10-nov): la interfaz se ajusta a la pantalla, sin barras
+Decisión de Cristian Cubides (10-nov): la interfaz se ajusta a la pantalla, sin barras
 ni franjas, en cualquier proporción. Criterio medible: cada pantalla completa
 se captura con la ventana pintada de un color centinela (magenta puro, que
 ningún tema usa; tests/banco/resp_capturas.py) y en la captura NO queda ningún

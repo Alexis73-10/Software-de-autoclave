@@ -129,13 +129,13 @@ Interpretación de §6.3 y §6.5 (dicen cosas distintas sobre el backend sin res
 
 ### 2.4 Decisiones de presentación
 
-- "Último ciclo" muestra la fecha y hora de **inicio** del ciclo (`fecha_inicio`). Confirmado por Cristian el 2026-10-02.
+- "Último ciclo" muestra la fecha y hora de **inicio** del ciclo (`fecha_inicio`). Confirmado por Cristian Cubides el 2026-10-02.
 - "—" (raya) como sin dato en el menú, como pide el plan. La pantalla de preciclo usa "---" (`pantalla_ciclo.SIN_DATO`); no se unificaron.
 - Programa en "Último ciclo": solo el número (§6.3, "número de programa"). El nombre queda disponible en `ultimoProgramaNombre` para la ventana flotante.
 
 ### 2.5 Ampliación aprobada: curva y operador del último ciclo
 
-Aprobada por Cristian el 2026-10-02, con base en §1. También aprobó tomar el número de programa del programa actual (§2.2) y la interpretación de "sin conexión" (§2.3).
+Aprobada por Cristian Cubides el 2026-10-02, con base en §1. También aprobó tomar el número de programa del programa actual (§2.2) y la interpretación de "sin conexión" (§2.3).
 
 - La curva **no** va dentro de `GET /cycle/summary`: ese endpoint se consulta cada 10 s y la curva de un ciclo tiene miles de puntos (~1 por segundo). Va en un endpoint propio, `GET /cycle/history/{ciclo_id}/graph`, que el puente llama solo al abrir la ventana flotante de Último ciclo. El resumen agrega el `id` del ciclo para poder pedirla.
 - `GET /cycle/history/{ciclo_id}/graph`: lee `lecturas_grafica` de un ciclo del historial con el mismo formato que `GET /cycle/current/graph` (`id`, `t_s`, `fase`, `fase_ui`, `temp_camara`, `temp_ref`, `pres_camara`). Ciclo inexistente: 404. Sin lecturas: lista vacía. Solo lectura.
@@ -169,7 +169,7 @@ Nota: en la primera corrida de la ampliación falló `test_grafica_historica` po
 
 ## 5. Pendientes
 
-De Cristian:
+De Cristian Cubides:
 
 - MP-11, MP-12, MP-14 (contenido de las ventanas de Ciclos totales y Ciclos hoy).
 - Mockup v3: `docs/mockups/` ya existe en el árbol (sin versionar); se revisará al iniciar la Fase 3.

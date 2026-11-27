@@ -19,7 +19,7 @@ Rama `tanda29` desde `dev` (9775fc68). Entrega NO compilada.
 2. T29-05: el arrastre a sólido con defecto 4/5 pasa al modo 1; la migración no actúa sobre la copia del programa ni sobre la instantánea de un ciclo interrumpido; el JSON de usuario de Bowie & Dick se corrigió a mano (4 → 1).
 3. T29-04: en CICLO `temp_max_tras_ciclo` devuelve el valor del programa; techo de 120 °C aplicado en `camara_segura`.
 4. T29-08: en PREPARADO exige trama AI vigente; se cierra el aire al entrar a CICLO; al pasar de sobrepresión a vacío se resuelve el aviso contrario.
-5. T29-02: PRE-04 tras un ciclo de líquidos en modo 4 sigue saliendo a los ~5 s porque el venteo por la lenta dura más. Pendiente de Cristian: subir `tiempo_estable`, espera propia tras COMPLETADO, o aceptarlo. PRE-01, PRE-02 y PRE-06 de PREPARADO conservan el temporizador compartido.
+5. T29-02: PRE-04 tras un ciclo de líquidos en modo 4 sigue saliendo a los ~5 s porque el venteo por la lenta dura más. Pendiente de Cristian Cubides: subir `tiempo_estable`, espera propia tras COMPLETADO, o aceptarlo. PRE-01, PRE-02 y PRE-06 de PREPARADO conservan el temporizador compartido.
 6. T29-07: la línea de F0 mide 27 caracteres y el ticket 24 columnas; se dejó con el texto pedido.
 
 ## Pruebas
@@ -32,4 +32,4 @@ Sin ALTA. Corregido en la tanda:
 Pendientes (BAJA, `DECISIÓN SIN CONFIRMAR`, sin corregir):
 - **B1:** con `presion_fin_descompresion` hasta 20 kPa, SECADO modo 2 abre `aire_admosferico_camara` desde su primer tick con la cámara hasta 20 kPa sobre la atmosférica (posible salida de vapor por la toma si no hay antirretorno) y los modos 1 y 2 de SECADO parten de más presión con `timeout_pulso` de 10 s (posible `sec_sin_vacio` falso). Confirmar en banco el antirretorno del P&ID y el `timeout_pulso`. Se suma a HAZ-DSC-01.
 - **B2:** si `set_active_cycle` reconstruye la máquina con el aire abierto por la regla de T29-08 y en ese tick se pierde la lectura y las DI, el aire queda abierto sin orden (en PREPARADO no entra vapor). Opcional: cerrar siempre el aire sin lectura ni DI vigentes.
-- **B3:** no hay regla de coherencia que limite `finalizacion.temp_max_apertura` en programas de líquidos (hasta 120 °C por el techo). Decide Cristian. Se suma a HAZ-T29-04-01.
+- **B3:** no hay regla de coherencia que limite `finalizacion.temp_max_apertura` en programas de líquidos (hasta 120 °C por el techo). Decide Cristian Cubides. Se suma a HAZ-T29-04-01.

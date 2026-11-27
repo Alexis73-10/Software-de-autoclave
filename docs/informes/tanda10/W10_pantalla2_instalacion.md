@@ -95,7 +95,7 @@ igual que el Reposo actual.)
 5. **Aspecto del aviso.** Blanco, Montserrat medio, tamaño `campoValorTam`, 40 px de diseño bajo la
    fecha, con salto de línea. No hay referencia del diseñador para este aviso.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 Ninguna: no se tocó lógica de ciclo, estado seguro ni puertas mecánicas («puerta» aquí = pantalla).
 
 ## Pendientes

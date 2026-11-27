@@ -1,6 +1,6 @@
 # Informe de la tanda registro_carga (RCB): registro de la carga con lector de código de barras
 
-Fecha: 19-nov-2026. Rama `registro-carga` desde `dev` (75189880, 1.0.0-beta.4). Especificación: `docs/mis_plans/planeacion_registro_carga.md` (decisiones de Cristian del 19-nov). Entrega **no compilada**.
+Fecha: 19-nov-2026. Rama `registro-carga` desde `dev` (75189880, 1.0.0-beta.4). Especificación: `docs/mis_plans/planeacion_registro_carga.md` (decisiones de Cristian Cubides del 19-nov). Entrega **no compilada**.
 
 ## 1. Resumen
 
@@ -99,7 +99,7 @@ Correcciones encontradas al correr la suite completa: `Connections` de Preciclo 
 - Dependen del orden porque la suite reescribe `src/autoclave/cycles/user` y deja `.bak` (también en `dev`, verificado corriendo `test_c2` antes de `test_t28`): `test_t28_a14_m3_brecha` (2) y `test_c2_programas_persistentes` (1). Pasan solas con los archivos limpios.
 - Pasan solas, en esta rama y en `dev`: `test_nuevo_usuario_puente` (3), `test_p1_salida_modo_prueba` (1), `test_t21_pantalla_fin_ciclo_qml` (1), `test_t26_arq_revision` (1); fallos de tiempo dentro de la corrida larga.
 
-La suite no queda en verde por esos fallos de `dev`, que están fuera del alcance de la tanda (varios son de control: s9, s1, t12_v12). Quedan para Cristian.
+La suite no queda en verde por esos fallos de `dev`, que están fuera del alcance de la tanda (varios son de control: s9, s1, t12_v12). Quedan para Cristian Cubides.
 
 Pantalla del catálogo comparada con `rcb_3_catalogo.png` en captura offscreen: coincide en estructura; sin el ícono de lupa en el buscador.
 
@@ -125,7 +125,7 @@ Revisión de seguridad (un subagente) sobre HAZ-RCB-01/02/03. Confirmó que no s
 - **SAF-04 (BAJA, residual):** si falla la lectura de la carga, el PDF y el detalle del Historial omiten la sección y su aviso de no estéril; el pie del ticket (en la tirilla y en el PDF) y el resultado siguen diciendo «CARGA NO ESTÉRIL».
 - **SAF-05 (BAJA, residual):** la reimportación del respaldo no revisa `nombre` ni `impresion` de la carga (solo lote, códigos y cantidades).
 
-## 8. Pendiente de Cristian
+## 8. Pendiente de Cristian Cubides
 - Las `DECISIÓN SIN CONFIRMAR` de §6, en especial la 1 y la 9.
 - Los residuales SAF-02 a SAF-05.
 - Banco RCB-B1..B6 (lector real, distribución del teclado, foco, tirilla con 20 elementos, CSV en USB, ciclo fallido con carga).

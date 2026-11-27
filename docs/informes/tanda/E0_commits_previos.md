@@ -36,7 +36,7 @@ Pruebas nuevas: `test_e6_control_loop_tarjeta.py` (+8) y `test_e6_enlace_handsha
 
 - SAF-05: corte y reapertura del puerto en < 5 s durante un ciclo sin FALLO; un `BOOT` fuera de handshake se descarta.
 - SAF-06: `conectada` despeja por id; una EMERGENCIA de ciclo con el mismo id que una FALLA fuera de ciclo podría despejarse. **Se resuelve en T1** (el catálogo nuevo distingue instancia y origen).
-- SAF-07: tras WD/BOOT en ciclo con un expansor de entradas caído, el re-handshake no se completa y el protocolo de fallo no puede ventear. Requiere definir un handshake degradado (decisión de seguridad: PENDIENTE para Cristian).
+- SAF-07: tras WD/BOOT en ciclo con un expansor de entradas caído, el re-handshake no se completa y el protocolo de fallo no puede ventear. Requiere definir un handshake degradado (decisión de seguridad: PENDIENTE para Cristian Cubides).
 - SAF-08: el firmware no suscribe `loop()` al TWDT; un cuelgue del firmware deja los PCF con su último estado. Revisar al compilar (fuera de alcance).
 - SAF-09: AI/DI congeladas por el firmware (FW-01) durante el debounce; `ai_inv` no se usa en el PC.
 - SAF-11, SAF-12 / TMG-04: aborto fuera de `_sm_lock`; `al_conectar` escribe SQLite desde el hilo de supervisión.
@@ -70,7 +70,7 @@ Fuera de los commits: `.claude/`, `docs/informes/analisis_sistema_alarmas.md`, e
 - **D-E0-3.** SAF-01 se resolvió solo en el PC. No se cambió el firmware (FW-01 "conservar el último valor válido" es decisión de spec). Alternativa recomendada por el revisor: forzar a inactivo los bits de un expansor caído en el firmware.
 - **D-E0-4.** Textos en español de las 9 alarmas: derivados de la columna "Acción del operador" del catálogo, reescritos en segunda persona.
 
-## 6. Comprobaciones manuales de Cristian
+## 6. Comprobaciones manuales de Cristian Cubides
 
 - Verificación visual de F1 (lista en `informe_f1_i18n.md`): queda pendiente; el commit se hizo por orden de la tanda.
 - Banco (con la tarjeta, sin autoclave): las 13 del informe E6 §4, más:

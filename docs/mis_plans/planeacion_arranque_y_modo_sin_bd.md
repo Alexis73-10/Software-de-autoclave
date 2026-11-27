@@ -17,7 +17,7 @@ Documento hermano: `planeacion_protocolo_serial_esp32.md` (CRC, handshake con la
 - Retiro del ejecutable viejo en tkinter.
 - Fuera de alcance: pantallas de ciclo en curso, opciones y nuevo usuario (documentos propios).
 
-## 2. Decisiones aprobadas por Cristian
+## 2. Decisiones aprobadas por Cristian Cubides
 
 1. Un solo ejecutable arranca las dos UI y el backend. Las UI arrancan primero.
 2. El backend corre como subproceso independiente del lanzador: si una UI se cierra o falla, el `ControlLoop` sigue corriendo.
@@ -96,7 +96,7 @@ Hallazgos:
 - SEN-01 [Alto] `ERROR_AI_*` nunca detecta un canal de temperatura abierto: un abierto produce `None` y `None == 0` es falso, de modo que la alarma se limpia. Además el criterio `raw == 0` es frágil con el promedio de 64 muestras.
 - SEN-02 [Alto] Presión: `converters.py` recorta a `max(0.0, valor)`, así que un mínimo en el valor convertido nunca dispara; un transmisor abierto lee 0.0 y un corto a VCC lee unos 400 kPa o más sin alarma. Que un lazo abierto sea distinguible de la presión mínima depende del comportamiento de la tarjeta fuera de 4-20 mA y está pendiente de prueba de banco.
 - SEN-03 [Alto] `evaluar_banda()` compara `None < float` sin protección: con `temp_drenaje = None` lanza `TypeError` en cada tick y el tick se interrumpe antes de F0, `cycle_logger` y buzzer.
-- SEN-04 [Medio] Con 0-10 V, un PT100 abierto o en corto da 0 V en ambos casos (informado por Cristian); ambos se detectan por crudo bajo, pero no se distinguen entre sí.
+- SEN-04 [Medio] Con 0-10 V, un PT100 abierto o en corto da 0 V en ambos casos (informado por Cristian Cubides); ambos se detectan por crudo bajo, pero no se distinguen entre sí.
 - SEN-05 [Medio] No existe ningún rango de plausibilidad de ingeniería aplicado a las lecturas; los umbrales actuales son los de proceso de cada fase.
 
 Especificación:
@@ -171,7 +171,7 @@ Orden obligatorio, para no eliminar funciones que aún no tienen equivalente:
 
 ## 9. Orden de implementación sugerido
 
-Cada fase termina con la confirmación visual de Cristian antes del commit.
+Cada fase termina con la confirmación visual de Cristian Cubides antes del commit.
 
 1. Fase A (pausada): A1 y A2 implementados en el PC y respaldados en la rama `feat/serial-v2-wip`; el resto se reemplaza por la capa de E/S abstracta (Modbus TCP) cuando lleguen los módulos M31-U.
 2. Fase B (backend): arranque por etapas con endpoint de estado, `CycleLogger` protegido, respaldo, contador, UNIQUE, instantánea de programa y marcado de ciclos interrumpidos.

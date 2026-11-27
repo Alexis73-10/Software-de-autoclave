@@ -1,6 +1,6 @@
 # Tanda horizontal: estado
 
-Rama `horizontal` (desde `dev` 839f7a66), sin merge ni push (lo decide Cristian). Alcance corregido por Cristian (9-nov): el vertical 1200x1920 se conserva intacto y se agrega el horizontal 1920x1200, elegido por la orientación real de la pantalla (`Escala.horizontal`).
+Rama `horizontal` (desde `dev` 839f7a66), sin merge ni push (lo decide Cristian Cubides). Alcance corregido por Cristian Cubides (9-nov): el vertical 1200x1920 se conserva intacto y se agrega el horizontal 1920x1200, elegido por la orientación real de la pantalla (`Escala.horizontal`).
 
 | Paso | Estado | Commit |
 |---|---|---|

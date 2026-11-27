@@ -106,7 +106,7 @@ El banco no tiene teclado, así que no hay captura del paso del nombre: es el te
 6. **Valores en la bitácora:** crear, duplicar y borrar muestran los campos crudos (`numero=…, cycle_id=…, nombre=…`), como otros eventos con diccionario. Deshabilitar tiene texto propio para no mostrar `True`/`False`.
 7. **Textos que quedan sin uso:** las claves `opciones.gestion_titulo`, `habilitar_programa`, `deshabilitar_programa`, `duplicar_programa`, `borrar_programa`, `borrar_programa_pregunta` y `nombre_programa` ya no se usan. Se dejaron en el catálogo para no chocar al unir con P9 y se pueden borrar en una limpieza.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 Ninguna sobre transiciones de ciclo, estado seguro ni puertas: esta etapa no las toca.
 

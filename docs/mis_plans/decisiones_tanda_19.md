@@ -2,7 +2,7 @@
 
 Fuente de verdad de la tanda: este archivo y `docs/mis_plans/planeacion_enlace_modbus.md` (MOD-01 a MOD-17), que se leen completos. Si chocan, prevalece este archivo.
 
-## Decisiones de Cristian (27-oct, no reabrir)
+## Decisiones de Cristian Cubides (27-oct, no reabrir)
 
 1. **Migrar ya a Modbus TCP** con los módulos Ebyte M31-U. No se harán pruebas de banco con la ESP32: la validación es con Modbus.
 2. **El enlace serial (ESP32) se conserva como alternativa**, seleccionable por configuración (MOD-01). Su retiro es una tanda posterior.
@@ -19,8 +19,8 @@ Fuente de verdad de la tanda: este archivo y `docs/mis_plans/planeacion_enlace_m
 
 ## Precondición
 
-Si la tanda 18 ya está unida a `dev`, la rama sale de `dev`. Si no, sale de `tanda-18` y la unión a `dev` de K lleva las dos. Urgencia de Cristian: que el software reconozca los módulos hoy mismo.
+Si la tanda 18 ya está unida a `dev`, la rama sale de `dev`. Si no, sale de `tanda-18` y la unión a `dev` de K lleva las dos. Urgencia de Cristian Cubides: que el software reconozca los módulos hoy mismo.
 
 ## Riesgos que se registran (MOD-16)
 
-MED-01 (exactitud de las PT100), MED-02 (exactitud de las AI) y MED-03 (configuración en el módulo) van al registro de riesgos y a las anomalías conocidas. No bloquean esta tanda. Se cierran con las mediciones M-4 del banco y la decisión de Cristian.
+MED-01 (exactitud de las PT100), MED-02 (exactitud de las AI) y MED-03 (configuración en el módulo) van al registro de riesgos y a las anomalías conocidas. No bloquean esta tanda. Se cierran con las mediciones M-4 del banco y la decisión de Cristian Cubides.

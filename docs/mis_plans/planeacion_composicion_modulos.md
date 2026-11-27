@@ -13,7 +13,7 @@ Permitir que cada equipo trabaje con la cantidad de módulos M31-U que realmente
 
 Hoy la composición es fija (COMPOSICION_INTERNA en modbus_link_config.py: principal XAXX0A00G + esclavos ID 0..4 GXAXX0A00, GAXXXA000, GXXAX00A0, GXXAX00A0, GXDXX0600) y los rangos de puertos también (asignacion_io.py: DI 1-16, DO 1-32, RTD 1-6, AI 1-16). Cualquier diferencia bloquea con TARJETA_VERSION_INCOMPATIBLE.
 
-## 2. Decisiones de Cristian (21-nov)
+## 2. Decisiones de Cristian Cubides (21-nov)
 
 - D1. La composición se fija en la instalación y también desde Opciones, solo con rol ingeniero.
 - D2. Método de fijar la composición: a criterio de Claude → detección + confirmación contra catálogo de modelos conocidos (sección 4).
@@ -49,7 +49,7 @@ Hoy la composición es fija (COMPOSICION_INTERNA en modbus_link_config.py: princ
   c) se persiste, se registra en bitácora (antes/después, usuario, fecha) y se rehace la conexión verificada;
   d) se valida la asignación vigente: puerto inexistente → CONFIGURACION_INVALIDA bloqueante y pantalla de asignación de E/S para reasignación manual;
   e) si la necesidad del perfil supera la nueva capacidad → no se permite confirmar la composición.
-- CMP-14. Prueba de salidas tras cambiar composición o asignación (desde instalación u Opciones): el equipo queda bloqueado para ciclos hasta registrar una prueba de salidas una por una. Confirmado por Cristian el 21-nov (D9).
+- CMP-14. Prueba de salidas tras cambiar composición o asignación (desde instalación u Opciones): el equipo queda bloqueado para ciclos hasta registrar una prueba de salidas una por una. Confirmado por Cristian Cubides el 21-nov (D9).
 - CMP-16. Recomendación de calibración (D10): al confirmar un cambio de composición o de asignación que mueva alguna función de AI o RTD a otro puerto, se muestra un aviso bilingüe recomendando calibrar los sensores afectados, con la lista de funciones movidas. No bloquea ciclos ni la prueba de salidas. Se registra en bitácora que el aviso se mostró.
 - CMP-15. configurar_modulo.py (rol del Setup): informa la composición detectada y la verifica contra el catálogo; deja la confirmación de la composición al asistente de instalación. POR CONFIRMAR: cómo encaja con el flujo actual del Setup (paso 08).
 
@@ -107,7 +107,7 @@ Solicitud de cambio nueva (afecta configuración de seguridad de salidas y asign
 - BCO-01. Composición actual: modelos 0x0C20, esclavos 0x0C80 ID 0..6, firmware 0x0D80, error 0x7587, máscara 0x7588, negociación 0x758A.
 - BCO-02. Con dos módulos de DO: qué devuelve leer bobinas 0..47 (fc01) — dónde empieza la excepción o si entrega ceros.
 - BCO-03. Retirando un módulo de DO (mismo orden, D3): repetir BCO-01/02; si las bobinas siguen empezando en 0x0000, si 16..31 dan excepción o ceros, y si la PT100 (0x0DAC) y las DI siguen en las mismas direcciones.
-- BCO-04. Con un módulo de DO: lectura de 0x1B58, 0x2904 y 0x32C8 canales 17-32; con autorización de Cristian y sin cargas conectadas, escritura de un canal inexistente y relectura (¿excepción, descarte silencioso o se guarda?).
+- BCO-04. Con un módulo de DO: lectura de 0x1B58, 0x2904 y 0x32C8 canales 17-32; con autorización de Cristian Cubides y sin cargas conectadas, escritura de un canal inexistente y relectura (¿excepción, descarte silencioso o se guarda?).
 - BCO-05. RESUELTO el 23-nov en el manual (ver CMP-06): continua por tipo de canal en el orden del riel. El banco solo lo confirma.
 - BCO-06. Si 0x0C80 o algún otro registro entrega un identificador único por esclavo (serie o MAC), para CMP-R01.
 - BCO-07. Qué devuelve 0x0C80 al retirar un módulo del medio del riel.

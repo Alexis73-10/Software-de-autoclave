@@ -1,6 +1,6 @@
 # Cierre de la 1.0 — lista de lo que falta
 
-Fecha: 30-oct-2026. Base: `dev` en 89ab62ef (`1.0.0-alpha.12`, compilada). Estado: **BORRADOR para Cristian**. Nada de esta lista está decidido ni implementado; las recomendaciones de la sección C son solo eso.
+Fecha: 30-oct-2026. Base: `dev` en 89ab62ef (`1.0.0-alpha.12`, compilada). Estado: **BORRADOR para Cristian Cubides**. Nada de esta lista está decidido ni implementado; las recomendaciones de la sección C son solo eso.
 
 Fuentes leídas: `CLAUDE.md`; `docs/informes/tanda21/R21_informe.md`, `tanda23/R23_informe.md`, `tanda24/R24_informe.md` (preguntas abiertas y verificación en el equipo); `docs/riesgos/registro_riesgos.md`; `docs/versiones/anomalias_conocidas_1.0.0-alpha.4.md` (la última que existe); `docs/mis_plans/hoja_pruebas_banco_equipo_pruebas.md`; `docs/mis_plans/planeacion_licencia_pago.md`. Donde el informe y el código no coinciden, se leyó el código (se cita el archivo).
 
@@ -8,11 +8,11 @@ Fuentes leídas: `CLAUDE.md`; `docs/informes/tanda21/R21_informe.md`, `tanda23/R
 
 1. Todo lo de la sección A marcado **Bloquea 1.0** está hecho, con su prueba en la suite.
 2. Todo lo de la sección B marcado **Bloquea 1.0** está aprobado en la hoja de banco, con el valor medido anotado.
-3. Cada punto de la sección C tiene decisión escrita de Cristian (aceptar, cambiar o aplazar a la 1.1 con riesgo aceptado en el registro).
+3. Cada punto de la sección C tiene decisión escrita de Cristian Cubides (aceptar, cambiar o aplazar a la 1.1 con riesgo aceptado en el registro).
 4. Suite `pytest tests -n auto` verde **sin** repetir en serie (ver A-04), y entrega compilada con `tools/entrega/compilar_entrega.py` desde `dev` limpio.
 5. Anomalías conocidas de la 1.0 publicadas (A-06) y registro de riesgos aprobado (A-07 y C-01).
 
-Uso clínico: hoy toda la 1.0.0-alpha es «sin uso clínico» (anomalías de la alpha.3 y alpha.4). Declarar la 1.0 **no** implica liberación clínica salvo que Cristian lo decida (C-01).
+Uso clínico: hoy toda la 1.0.0-alpha es «sin uso clínico» (anomalías de la alpha.3 y alpha.4). Declarar la 1.0 **no** implica liberación clínica salvo que Cristian Cubides lo decida (C-01).
 
 ---
 
@@ -25,7 +25,7 @@ Uso clínico: hoy toda la 1.0.0-alpha es «sin uso clínico» (anomalías de la 
 | Indicador de puerta con trama DI vencida (R21, pregunta 1) | **Abierto.** `IndicadorPuerta.datosVigentes` = `UiBridge.connected` (solo la conexión con el backend); `/status.doors` publica `estado.estado_puertas` sin marca de vigencia. | `ui_qml/qml/Pantallas/PantallaPreciclo.qml` 60 y 766; `backend/rutas/sistema.py` 573–576. |
 | CIC-19 sin debounce (R21, pregunta 2) | **Abierto** (decisión). Un solo tick con la Referencia en `None` o 0 aborta un ciclo de líquidos. | `state_machine/states/ciclo.py` 1187–1213. |
 | `/cycle/abort`: doble cancelación y base ocupada (R21) | **Abierto.** No hay comprobación de bandera ya puesta: una segunda llamada escribe otra fila `ciclo_cancelado` y **sobrescribe `cancelado_por`** con el segundo usuario. La consulta a la base va después de poner la bandera. | `backend/rutas/ciclo.py` 404–427. |
-| Tests de impresión que fallan con `-n auto` | **Abierto.** Registrados: `test_home_view.py::test_home_view_tarjeta_impresion_general_navega_a_impresion_menu` y `test_impresion_menu.py::test_impresion_menu_instancia_sin_crash` (R24: 2 fallos, 13 passed en serie). Cristian menciona 4: confirmar la lista con la salida de la entrega alpha.12. | `docs/informes/tanda24/CERRADO.txt`. |
+| Tests de impresión que fallan con `-n auto` | **Abierto.** Registrados: `test_home_view.py::test_home_view_tarjeta_impresion_general_navega_a_impresion_menu` y `test_impresion_menu.py::test_impresion_menu_instancia_sin_crash` (R24: 2 fallos, 13 passed en serie). Cristian Cubides menciona 4: confirmar la lista con la salida de la entrega alpha.12. | `docs/informes/tanda24/CERRADO.txt`. |
 | fc04 0x0000 ×16 del principal (R23, pregunta 1) | **Abierto, solo banco** (B-03). | `protocols/modbus_link.py`. |
 | Reasignar el propio paro con el paro pulsado (R24, SAF-01) | **Mitigado en software** (inhibición de energía mientras `paro_emergencia` está sin verificar), **DECISIÓN SIN CONFIRMAR**; falta decidir si HAZ-IO-05 lo cubre (C-05). | R24 «Revisión R». |
 | VCH-01, AIN-R3, M-2, `apertura_automatica` | **Abiertos, solo banco** (B-06, B-04, B-02, B-09). | Registro de riesgos; `CLAUDE.md`. |
@@ -73,10 +73,10 @@ Cada punto: qué, criterio de aceptación, prueba. «Bloquea 1.0» es una propue
 ### A-06 — Anomalías conocidas de la 1.0 · Bloquea 1.0
 - **Qué.** `docs/versiones/anomalias_conocidas_1.0.0.md` consolidado: la última es la de la alpha.4. Revisar AN-01..AN-36: cerrar las que ya no aplican (p. ej. **AN-04 y AN-18** hablan de NO CONFORME, retirado en FC-08) y agregar lo abierto de las tandas 21–24 (CIC-19 sin debounce, doble cancelación, indicador de puerta, gráfica que tapa el aviso, HAZ-ESS-01 residual en puertas manuales, HAZ-IO-05 residual ALTO).
 - **Aceptación.** Cada anomalía tiene efecto, mitigación y destino (1.0 / 1.1 / decisión). Exigido por IEC 62304 §5.8.2–5.8.3.
-- **Prueba.** Revisión de Cristian.
+- **Prueba.** Revisión de Cristian Cubides.
 
 ### A-07 — Registro de riesgos: estimación de probabilidad y severidad · Bloquea 1.0
-- **Qué.** El registro está como «BORRADOR» y dice «Por completar global: estimación de probabilidad/severidad (ISO 14971 §5) de todas las entradas; aprobación de Cristian». Completar las entradas con «por completar» (HAZ-FC-04, HAZ-FC-06, HAZ-TAR-01, HAZ-I18N-01, HAZ-BD-01) y migrar la tabla a un formato con P, S y nivel antes y después.
+- **Qué.** El registro está como «BORRADOR» y dice «Por completar global: estimación de probabilidad/severidad (ISO 14971 §5) de todas las entradas; aprobación de Cristian Cubides». Completar las entradas con «por completar» (HAZ-FC-04, HAZ-FC-06, HAZ-TAR-01, HAZ-I18N-01, HAZ-BD-01) y migrar la tabla a un formato con P, S y nivel antes y después.
 - **Aceptación.** Ninguna celda «por completar»; criterio de aceptabilidad escrito; lista de residuales ALTOS con su decisión (ver C-01).
 - **Prueba.** Revisión documental; actualizar `docs/riesgos/matriz_trazabilidad.md` (REQ ↔ riesgo ↔ prueba) con las tandas 21–24 y comprobar `docs/riesgos/lista_soup.md` (pymodbus 3.16.1).
 
@@ -101,7 +101,7 @@ Cada punto: qué, criterio de aceptación, prueba. «Bloquea 1.0» es una propue
 
 ### A-12 — `parametros_software.accdb` versionado (LIC-03) · Recomendado para 1.0
 - **Qué.** Sigue en `docs/referencia/parametros_software.accdb` (git). Revisar su contenido y, si tiene algo sensible, sacarlo del repositorio.
-- **Aceptación.** Revisión escrita del contenido; decisión de Cristian si hay que reescribir la historia (ver C-11).
+- **Aceptación.** Revisión escrita del contenido; decisión de Cristian Cubides si hay que reescribir la historia (ver C-11).
 
 ### A-13 — Prueba de humo dentro del script de entrega (AN-13) · Opcional
 - **Qué.** Arrancar el .exe compilado con el simulador en 127.0.0.1, esperar `/status` y cerrar.
@@ -111,7 +111,7 @@ Cada punto: qué, criterio de aceptación, prueba. «Bloquea 1.0» es una propue
 
 ## (B) Verificaciones solo de banco o equipo
 
-Quién: **Cristian** (o el técnico que él designe) en el equipo de pruebas. Cada paso se anota en la hoja de banco con el valor medido. Orden: los en seco antes de los de operación (orden de la hoja).
+Quién: **Cristian Cubides** (o el técnico que él designe) en el equipo de pruebas. Cada paso se anota en la hoja de banco con el valor medido. Orden: los en seco antes de los de operación (orden de la hoja).
 
 ### B-01 — Primer ciclo real (mañana) · Bloquea 1.0
 1. Antes: bloques A, B, C y D en seco aprobados, en especial **B-01 paro, B-03 NO ABRIR, B-04 puertas, A-04 DO1/DO2** (regla 2 de la hoja).
@@ -153,7 +153,7 @@ Los 5 pasos de «Qué verificar en el equipo» de R24 (A-03 los lleva a la hoja)
 4. Desconectar el cable del módulo con Preciclo abierto en una puerta sin actuador → anotar qué dice el indicador (cierra la pregunta 1 de R21 y valida A-01).
 
 ### B-09 — `apertura_automatica` en campo · No bloquea 1.0 (queda en `false`)
-1. Solo si Cristian decide habilitarla (C-07): un programa de prueba con `apertura_automatica=true`, puerta de descarga con actuador.
+1. Solo si Cristian Cubides decide habilitarla (C-07): un programa de prueba con `apertura_automatica=true`, puerta de descarga con actuador.
 2. **Esperado:** espera `tiempo_espera_apertura`, abre solo con `temp_camara` y `pres_camara` seguras, CICLO_CONFIRMADO solo con la puerta observada en ABRIENDO/ABIERTO; con el bloqueo mecánico activo, `APERTURA_AUTOMATICA_DENEGADA` a los 60 s.
 3. El equipo de pruebas tiene puertas abatibles manuales (hoja de banco): **no se puede validar ahí**.
 
@@ -175,7 +175,7 @@ Los 5 pasos de «Qué verificar en el equipo» de R24 (A-03 los lleva a la hoja)
 
 ---
 
-## (C) Decisiones que son de Cristian
+## (C) Decisiones que son de Cristian Cubides
 
 No se toman aquí. Cada una: opciones, recomendación (marcada) y riesgo de cada opción.
 
@@ -220,7 +220,7 @@ No se toman aquí. Cada una: opciones, recomendación (marcada) y riesgo de cada
 - **Recomendación:** opción 1.
 
 ### C-08 — HAZ-IO-03: CONFIGURACION_INVALIDA bloquea también el estado seguro tras un corte
-- Con `asignacion_io.json` dañado no corre la recuperación de ciclo interrumpido ni el estado seguro: con la cámara presurizada queda sin venteo hasta restaurar (MEDIO, «PREGUNTA PARA CRISTIAN» desde la tanda 8).
+- Con `asignacion_io.json` dañado no corre la recuperación de ciclo interrumpido ni el estado seguro: con la cámara presurizada queda sin venteo hasta restaurar (MEDIO, «PREGUNTA PARA CRISTIAN CUBIDES» desde la tanda 8).
 - **Opción 1:** aceptar. Riesgo: cámara presurizada sin venteo por software (el enclavamiento mecánico D-02 sigue).
 - **Opción 2:** con la asignación inválida, correr el estado seguro con la asignación de fábrica solo para la lenta y la presión de cámara. Riesgo: usar la fábrica es justo lo que HAZ-IO-03 quería evitar (puerto dañado).
 - **Recomendación:** opción 1 para la 1.0, con el procedimiento de servicio escrito; revisar en la 1.1.
@@ -240,7 +240,7 @@ Cada una con su entrada en el registro. Para cada una: aceptar (y escribirlo) o 
 - **Recomendación:** revisar una por una las que afectan control o actuadores (AN-14, AN-29, R21-11 (SAF-02), R24-2 (SAF-01)) y confirmar en bloque las de textos y presentación.
 
 ### C-11 — Repositorio y secretos (LIC-01, LIC-03)
-- Confirmar que el repositorio de GitHub es privado y que los secretos se rotaron (L0 lo pedía a Cristian). Decidir si `parametros_software.accdb` se saca de la historia (reescribirla rompe los clones existentes).
+- Confirmar que el repositorio de GitHub es privado y que los secretos se rotaron (L0 lo pedía a Cristian Cubides). Decidir si `parametros_software.accdb` se saca de la historia (reescribirla rompe los clones existentes).
 - Recomendación: privado sí o sí; reescribir la historia solo si A-12 encuentra algo sensible.
 
 ### C-12 — Ramas para preparar la 1.1

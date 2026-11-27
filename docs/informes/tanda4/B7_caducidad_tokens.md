@@ -14,4 +14,4 @@ Reloj monotónico inyectable (sin `time.sleep`): mismo plazo que la UI; vigente 
 ## DECISIONES SIN CONFIRMAR
 1. Aviso periódico cada 30 s desde la UI (alternativa: renovar solo con escrituras; el operador que solo navega vería 401 al primer cambio tras 5 min).
 2. PySide sin aviso periódico (ver arriba).
-3. Revisión con agentes `safety-reviewer`/`timing-auditor`: NO ejecutada por orden de Cristian (20-oct); revisar aparte.
+3. Revisión con agentes `safety-reviewer`/`timing-auditor`: NO ejecutada por orden de Cristian Cubides (20-oct); revisar aparte.

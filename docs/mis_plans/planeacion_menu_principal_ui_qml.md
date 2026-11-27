@@ -26,20 +26,20 @@ Fuera de alcance (no tocar):
 - Cambios en la app PySide (login y configuración).
 - Pantallas Historial, Reportes e Información (no existen todavía).
 - Login QML (pospuesto; se usa el login de PySide).
-- Reubicación de Programas, Mantenimiento, Conectividad e Impresión (Cristian las ubicará en login y Reportes en planes propios).
+- Reubicación de Programas, Mantenimiento, Conectividad e Impresión (Cristian Cubides las ubicará en login y Reportes en planes propios).
 - Lógica de control, sensores, actuadores, HAL, firmware.
 - Cualquier escritura en base de datos o parámetros desde esta pantalla.
 - Ejecución en equipos de campo: por ahora solo PC de desarrollo.
 
 ## 2. Referencias
 
-- Mockup de referencia: `menu_principal_v3.png` (1188 × 1906 px). Cristian lo copia a `docs\mockups\menu_principal_v3.png` (el informe de Fase 0 confirmó que aún no está en el repo; sin él no se inicia la Fase 3). Es referencia visual, no fuente de assets: los iconos nuevos del mockup (usuario, ciclos totales, secado) están dibujados solo ahí.
+- Mockup de referencia: `menu_principal_v3.png` (1188 × 1906 px). Cristian Cubides lo copia a `docs\mockups\menu_principal_v3.png` (el informe de Fase 0 confirmó que aún no está en el repo; sin él no se inicia la Fase 3). Es referencia visual, no fuente de assets: los iconos nuevos del mockup (usuario, ciclos totales, secado) están dibujados solo ahí.
 - Mockup original del diseñador: `mockup-01` (pantallas espera, menú principal, login, nuevo usuario, opciones, ciclo).
 - Plan vigente previo: `docs\mis_plans\planeacion_menu_principal.md` (roles, numeración de programas, operadores). Claude Code debe leerlo antes de nada y reportar contradicciones con este documento, sin corregirlas en silencio.
 - Plan de teclados: `docs\mis_plans\planeacion_teclados_qml.md` (solo como referencia de estilo de plan; esta pantalla no usa teclados).
 - Plan de pantalla de ciclo en curso: `planeacion_pantalla_ciclo_en_curso.md` (convenciones de responsividad y de formato de presión).
 
-## 3. Decisiones ya tomadas por Cristian
+## 3. Decisiones ya tomadas por Cristian Cubides
 
 D-01. Del Menú Principal se eliminan las tarjetas Iniciar ciclo, Programas, Conectividad, Impresión y Mantenimiento. Las reubica él: Mantenimiento dentro de iniciar sesión; Impresión dentro de Reportes; el resto en login o Reportes.
 D-02. La tarjeta Iniciar ciclo se reemplaza por Iniciar sesión, con la misma forma (ancha, borde verde).
@@ -50,7 +50,7 @@ D-06. Barra inferior: se quita el icono de usuarios; Salir queda a la izquierda 
 D-07. Migración a QML total y sin coexistencia con tkinter; canal backend→UI por polling; login PySide por ahora; engranaje abre la configuración PySide por ahora.
 D-08. Decimal con punto, nunca coma, en toda la interfaz.
 D-09. Pantalla responsiva ajustable a 9:16 (la convención de escala concreta quedó fijada en D-18).
-D-10. Commits solo después de que Cristian confirme visualmente el resultado. Git es respaldo; no se hace `git pull` en el PC del autoclave.
+D-10. Commits solo después de que Cristian Cubides confirme visualmente el resultado. Git es respaldo; no se hace `git pull` en el PC del autoclave.
 D-11. El menú se construye y valida en un arnés de pruebas; su cableado a la navegación espera a que `PantallaCicloEnCurso` esté integrada en `Main.qml` y exista cancelación de ciclo desde QML (plan aparte).
 D-12. Iniciar sesión no muestra usuario ni rol (la sesión vive en el subproceso PySide). Salir queda deshabilitado con `TODO(MP-03)`. Home inactivo.
 D-13. Historial, Reportes e Información: visibles, atenuadas y deshabilitadas.
@@ -61,14 +61,14 @@ D-17. La campana muestra el contador de alarmas con la fuente existente; sin fue
 D-18. Escala: convención `m()` de `Ciclo.qml`, no `Escala.px`. Las secciones de `planeacion_menu_principal.md` (v0.3) contradichas por este plan quedan marcadas como reemplazadas, sin borrarlas.
 D-20. Las cuatro tarjetas del Resumen del Sistema también son botones: emiten su propia señal y tienen estado presionado y deshabilitado; sin flecha (el mockup no la tiene). Cada una abre una ventana flotante de solo visualización (D-21); si todavía no hay datos que mostrar, queda deshabilitada o muestra "—".
 D-21. Las tarjetas del Resumen del Sistema abren una ventana flotante (superpuesta, dentro de la misma pantalla), solo de visualización y sin escritura. Próximo mantenimiento: fecha del último mantenimiento y cuántos ciclos faltan para el próximo. Último ciclo: gráfica del ciclo, datos del ciclo y quién lo envió. Contenido de Ciclos totales y Ciclos hoy: por definir (MP-14).
-D-22. Archivos compartidos con otros trabajos (`db_manager.py`, `server.py`, `es.json`): se edita sobre el estado actual y en el commit se incluyen solo los bloques de este trabajo (`git add -p`). Propuesta de Claude Code aceptada por defecto; Cristian puede cambiarla.
-D-23. Fase 2 hecha: `GET /cycle/summary` (total, ciclos de hoy, último ciclo con fecha de inicio, programa, resultado y operador) y `GET /cycle/history/{id}/graph` (curva del ciclo, un punto por segundo, mismo formato que la gráfica del ciclo en curso; se pide solo al abrir la ventana flotante de Último ciclo). La fecha mostrada de Último ciclo es la de inicio (Claude Code la dio por confirmada por Cristian; confirmar).
+D-22. Archivos compartidos con otros trabajos (`db_manager.py`, `server.py`, `es.json`): se edita sobre el estado actual y en el commit se incluyen solo los bloques de este trabajo (`git add -p`). Propuesta de Claude Code aceptada por defecto; Cristian Cubides puede cambiarla.
+D-23. Fase 2 hecha: `GET /cycle/summary` (total, ciclos de hoy, último ciclo con fecha de inicio, programa, resultado y operador) y `GET /cycle/history/{id}/graph` (curva del ciclo, un punto por segundo, mismo formato que la gráfica del ciclo en curso; se pide solo al abrir la ventana flotante de Último ciclo). La fecha mostrada de Último ciclo es la de inicio (Claude Code la dio por confirmada por Cristian Cubides; confirmar).
 D-24. El operador que inició el ciclo no se guarda hoy: la ventana de Último ciclo muestra "—" con `TODO(MP-14b)`. Guardarlo exige identificar al operador al iniciar el ciclo y cambiar el esquema de `ciclos`; va en un plan aparte.
 D-19. No se tocan ni se incluyen en commits los cambios sin commit existentes; el commit contiene solo archivos de este trabajo.
 
 ## 4. Hallazgos y estado
 
-Estado tras la respuesta de Cristian al informe de Fase 0.
+Estado tras la respuesta de Cristian Cubides al informe de Fase 0.
 
 MP-01 — Posición del Menú Principal en el flujo. Alta. DIFERIDO (D-11). Recomendación vigente: espera → Menú Principal; la pantalla de ciclo previa se alcanza tras identificación. Se implementa en la Fase 4.
 
@@ -92,11 +92,11 @@ MP-10 — Dos procesos de UI. Baja. RESUELTO por la Fase 0: la tabla `ciclos` no
 
 MP-11 — "Tiempo adicional de secado". Media. RESUELTO: es un parámetro nuevo por programa (distinto de `secado.tiempo_secado`). Crearlo afecta parámetros de programa, validación, interfaz de configuración y ejecución del ciclo (control, Clase C), por lo que va en un plan aparte; no se implementa aquí. Hasta que exista, el campo del menú muestra "—" y no lee ningún parámetro (`TODO(MP-11)`).
 
-MP-14 — Contenido de las ventanas flotantes del resumen. Media. PARCIALMENTE RESUELTO. Verificado en la Fase 2: (a) la curva del ciclo existe y se lee por `GET /cycle/history/{id}/graph`; (b) el operador no se guarda (D-24); (c) no hay datos de mantenimiento, la ventana de Próximo mantenimiento muestra "—" (plan aparte de mantenimiento por ciclos). Pendiente de Cristian: contenido de las ventanas de Ciclos totales y Ciclos hoy. Hasta que lo defina, esas dos tarjetas quedan deshabilitadas.
+MP-14 — Contenido de las ventanas flotantes del resumen. Media. PARCIALMENTE RESUELTO. Verificado en la Fase 2: (a) la curva del ciclo existe y se lee por `GET /cycle/history/{id}/graph`; (b) el operador no se guarda (D-24); (c) no hay datos de mantenimiento, la ventana de Próximo mantenimiento muestra "—" (plan aparte de mantenimiento por ciclos). Pendiente de Cristian Cubides: contenido de las ventanas de Ciclos totales y Ciclos hoy. Hasta que lo defina, esas dos tarjetas quedan deshabilitadas.
 
-MP-12 — Acciones que desaparecen de Home (puerta, reinicio de falla, reconocer alarma). Alta (Clase C). SEPARADO por decisión de Cristian: se trata en un plan aparte de alarmas y fallas y no forma parte de esta pantalla. Hallazgos de la Fase 1 para ese plan: la puerta existe solo en `Ciclo.qml`; el reinicio de falla no existe en QML ni en PySide; "reconocer alarma" no existe en ninguna capa (`/cycle/acknowledge` confirma el resultado del ciclo, no reconoce alarmas).
+MP-12 — Acciones que desaparecen de Home (puerta, reinicio de falla, reconocer alarma). Alta (Clase C). SEPARADO por decisión de Cristian Cubides: se trata en un plan aparte de alarmas y fallas y no forma parte de esta pantalla. Hallazgos de la Fase 1 para ese plan: la puerta existe solo en `Ciclo.qml`; el reinicio de falla no existe en QML ni en PySide; "reconocer alarma" no existe en ninguna capa (`/cycle/acknowledge` confirma el resultado del ciclo, no reconoce alarmas).
 
-MP-13 — Visibilidad de estado, alarmas y conexión. Alta. RESUELTO parcialmente (D-16, D-17): el menú nuevo no tiene tarjetas de estado de máquina, puertas, alimentación ni versiones, y esas se perderían de la vista del menú. Se aceptan como ausentes por decisión de Cristian; se cubren solo alarmas (campana) y conexión (aviso).
+MP-13 — Visibilidad de estado, alarmas y conexión. Alta. RESUELTO parcialmente (D-16, D-17): el menú nuevo no tiene tarjetas de estado de máquina, puertas, alimentación ni versiones, y esas se perderían de la vista del menú. Se aceptan como ausentes por decisión de Cristian Cubides; se cubren solo alarmas (campana) y conexión (aviso).
 
 ## 5. Especificación visual (referencia: mockup v3, 1188 × 1906)
 
@@ -139,7 +139,7 @@ Colores de referencia del mockup (usar tokens existentes si los hay): verde `#00
 6.2 Tarjetas de acción
 - Iniciar sesión: abre el login PySide (MP-07). Estados según MP-03.
 - Historial, Reportes, Información: según MP-04.
-- Tiempo adicional de secado: según MP-05 y MP-11. Hasta que Cristian responda MP-11 muestra "—" con `TODO(MP-11)`.
+- Tiempo adicional de secado: según MP-05 y MP-11. Hasta que Cristian Cubides responda MP-11 muestra "—" con `TODO(MP-11)`.
 
 6.3 Resumen del Sistema
 - Ciclos totales del equipo: último `numero_ciclo`, entero sin separador de miles; rótulo del subtexto "Realizados"; ver D-14 y MP-06a.
@@ -186,9 +186,9 @@ Fase 3 — Pantalla en arnés. Incluye un componente genérico de ventana flotan
 
 Fase 4 — Navegación e integración. DIFERIDA (D-11). Se planea aparte cuando `PantallaCicloEnCurso` esté integrada y exista cancelación de ciclo desde QML. Contenido previsto: transición desde espera (MP-01), comportamiento con ciclo en curso (MP-02), lanzamiento del login PySide y de la configuración, y regreso.
 
-Fase 5 — Cierre de lo autorizado. Suite completa (`python -m pytest`), pruebas QML con `QT_QPA_PLATFORM=offscreen`, revisión de que solo se tocaron los archivos de este trabajo. Cristian valida visualmente; solo entonces se hace el commit en `dev`, únicamente con archivos de este trabajo (D-19).
+Fase 5 — Cierre de lo autorizado. Suite completa (`python -m pytest`), pruebas QML con `QT_QPA_PLATFORM=offscreen`, revisión de que solo se tocaron los archivos de este trabajo. Cristian Cubides valida visualmente; solo entonces se hace el commit en `dev`, únicamente con archivos de este trabajo (D-19).
 
-Entre fases, Claude Code se detiene y reporta; no encadena fases sin confirmación de Cristian.
+Entre fases, Claude Code se detiene y reporta; no encadena fases sin confirmación de Cristian Cubides.
 
 ## 9. Criterios de aceptación
 
@@ -213,9 +213,9 @@ Entre fases, Claude Code se detiene y reporta; no encadena fases sin confirmaci�
 - Texto o iconos no conformes con Qt SVG Tiny 1.2 rompen el renderizado en silencio (MP-08).
 - Endpoints del backend sin autenticación (hallazgo H-03): esta pantalla solo debe usar lecturas, y mientras no se resuelva H-03 no se habilita en equipos de campo.
 
-## 11. Pendientes de Cristian y de diseñador
+## 11. Pendientes de Cristian Cubides y de diseñador
 
-De Cristian:
+De Cristian Cubides:
 - MP-14: qué muestran las ventanas de Ciclos totales y Ciclos hoy.
 - D-23: confirmar que la fecha de Último ciclo es la de inicio.
 - Copiar `menu_principal_v3.png` a `docs\mockups\` (bloquea la Fase 3).

@@ -1,4 +1,4 @@
-# Q1 / R1-P3 (tanda 7, decisión 1.3 de Cristian): `rango_calentamiento` se
+# Q1 / R1-P3 (tanda 7, decisión 1.3 de Cristian Cubides): `rango_calentamiento` se
 # separa en `rango_calentamiento_temp` (°C, clase "diferencia") y
 # `rango_calentamiento_pres` (kPa, clase "diferencia"), con el mismo defecto
 # que hoy (2.0). Un archivo viejo se migra al cargar copiando el valor a los dos.

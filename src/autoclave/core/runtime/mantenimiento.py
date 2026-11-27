@@ -14,7 +14,7 @@
 # - Vencido es solo informativo: genera un aviso no bloqueante y NUNCA impide
 #   un ciclo.
 #
-# VALORES POR DEFECTO (aprobados por Cristian el 2026-10-20): 365 días y 1000
+# VALORES POR DEFECTO (aprobados por Cristian Cubides el 2026-10-20): 365 días y 1000
 # ciclos, contados desde la instalación (o desde el último mantenimiento
 # registrado); vence por lo que ocurra primero.
 

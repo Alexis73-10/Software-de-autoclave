@@ -1,6 +1,6 @@
 # M1 — Asistente de instalación con cálculo del modelo comercial
 
-Tanda 7 (noche 21/22-oct-2026). Rama `tanda-7-m1` (desde `e8e42d7`). Spec: `docs/mis_plans/planeacion_asistente_modelo.md` (§2 a §7, aprobada por Cristian).
+Tanda 7 (noche 21/22-oct-2026). Rama `tanda-7-m1` (desde `e8e42d7`). Spec: `docs/mis_plans/planeacion_asistente_modelo.md` (§2 a §7, aprobada por Cristian Cubides).
 
 ## Resumen
 
@@ -111,7 +111,7 @@ Tanda 7 (noche 21/22-oct-2026). Rama `tanda-7-m1` (desde `e8e42d7`). Spec: `docs
 8. **Se quitaron las claves i18n `instalacion.modelo`, `instalacion.modelo_marcador` e `instalacion.error_modelo`.** Ya no se usan. Si otra rama las usa, al unir aparecerán como claves faltantes en `tests/test_i18n.py`.
 9. **Fila del resumen de 64 px (antes 72 px).** Así caben el bloque del nombre y las dos filas nuevas sin que el aviso de error de guardado tape la última fila.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 - El ticket de arranque imprime "Clase: piso_lab", el valor crudo, sin traducir. No se tocó (fuera de alcance). ¿Se quiere el nombre legible?
 - ¿Se quiere la capacidad y el tipo de carga también en el ticket o el PDF? La spec solo los pide en Información del sistema.
@@ -129,7 +129,7 @@ Tanda 7 (noche 21/22-oct-2026). Rama `tanda-7-m1` (desde `e8e42d7`). Spec: `docs
 - Al unir, conserva los pasos y el diseño de M1 y aplica encima los arreglos de P1.
 - En los JSON de i18n, une las claves y quita solo las tres claves de la decisión 8.
 
-## Comprobaciones manuales para Cristian
+## Comprobaciones manuales para Cristian Cubides
 
 1. En el equipo sin perfil:
    - el asistente muestra 8 pasos;

@@ -6,7 +6,7 @@
 # persistencia en data/, bitácora, reinicio y restauración de fábrica; y su
 # paso por el respaldo (O2h).
 #
-# Tanda 19 (decisión 4 de Cristian, MOD-05): el buzzer ocupa DO 25. Las pruebas
+# Tanda 19 (decisión 4 de Cristian Cubides, MOD-05): el buzzer ocupa DO 25. Las pruebas
 # que usaban DO 25 como puerto libre (vapor_camara, y descompresion_lenta para
 # el conflicto con vapor_camara) usan ahora DO 27 (DO 26 ya lo usan otras
 # pruebas de este archivo); la intención y las expectativas no cambian.

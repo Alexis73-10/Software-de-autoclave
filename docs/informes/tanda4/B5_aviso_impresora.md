@@ -21,4 +21,4 @@ conexión (conectada, sin papel, ausente, cola offline ×3, no consultable ×3, 
 4. `desconocida` (no se pudo consultar) no avisa, por instrucción.
 
 ## Revisión
-Por orden de Cristian (20-oct) no se ejecutó el agente `safety-reviewer` en esta sesión. Comprobación propia: nada del módulo importa ni llama al `ControlLoop`; el aviso es AVISO sin bloqueo; toda excepción se contiene en el hilo de verificación; revisar aparte.
+Por orden de Cristian Cubides (20-oct) no se ejecutó el agente `safety-reviewer` en esta sesión. Comprobación propia: nada del módulo importa ni llama al `ControlLoop`; el aviso es AVISO sin bloqueo; toda excepción se contiene en el hilo de verificación; revisar aparte.

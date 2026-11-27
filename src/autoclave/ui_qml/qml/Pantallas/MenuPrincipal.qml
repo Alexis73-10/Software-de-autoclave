@@ -232,7 +232,7 @@ Item {
         onPulsada: raiz.iniciarSesionPulsado()
     }
     // Historial: listado de ciclos con filtro diario / semanal / mensual, solo
-    // para ver (decisión de Cristian, 2026-10-02)
+    // para ver (decisión de Cristian Cubides, 2026-10-02)
     Fila1 {
         objectName: "tarjetaHistorial"
         x: raiz.m(raiz.hx(789)); width: raiz.m(raiz.hw(350))
@@ -244,7 +244,7 @@ Item {
         iconoIncluyeAro: true
         onPulsada: { raiz.historialPulsado(); ventanaHistorial.abrir() }
     }
-    // Reportes: resumen por periodo (decisión de Cristian, 2026-10-06); el
+    // Reportes: resumen por periodo (decisión de Cristian Cubides, 2026-10-06); el
     // consolidado y las alarmas se agregan después como pestañas
     // U5 (tanda 3): sin la tarjeta "Tiempo adicional de secado", Reportes e
     // Información ocupan la fila a mitad de ancho cada una (54..1139 con 19 de
@@ -263,7 +263,7 @@ Item {
         objectName: "tarjetaInformacion"
         x: raiz.m(raiz.hx(606)); width: raiz.m(raiz.hw(533))
         // Abre la información del equipo, el mismo panel que el recuadro de modelo
-        // y serie de PantallaPreciclo.qml (decisión de Cristian, 2026-10-02)
+        // y serie de PantallaPreciclo.qml (decisión de Cristian Cubides, 2026-10-02)
         titulo: I18n.t("modulos.informacion", I18n.lang)
         descripcion: I18n.t("menu.informacion_desc", I18n.lang)
         icono: raiz.iconosMono + "informacion.svg"
@@ -295,7 +295,7 @@ Item {
         }
         function xHz(col) { return raiz.m(raiz._xDer + col * (raiz._anchoResumenHz + 19)) }
 
-        // Solo informativa: se ve normal pero no es botón (decisión de Cristian, 2026-10-02)
+        // Solo informativa: se ve normal pero no es botón (decisión de Cristian Cubides, 2026-10-02)
         Resumen {
             objectName: "resumenCiclosTotales"
             x: raiz.hz ? bloqueResumen.xHz(0) : raiz.m(54); width: raiz.m(raiz.hz ? raiz._anchoResumenHz : raiz.hw(230))

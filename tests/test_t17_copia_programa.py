@@ -258,7 +258,7 @@ def test_descompresion_lee_el_modo_al_iniciar_la_fase():
     assert fase._modo == nuevo
 
 
-# ── Parámetros vinculados (SAF-02, decisión de Cristian) ──────────────────────
+# ── Parámetros vinculados (SAF-02, decisión de Cristian Cubides) ──────────────────────
 
 @pytest.mark.parametrize("seccion,nombre", [("calentamiento", "temperatura_calentamiento"),
                                             ("esterilizacion", "temperatura_esterilizacion")])

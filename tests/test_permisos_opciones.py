@@ -26,7 +26,7 @@ _ESPERADO = {
     # de ciclos); la reasignación de E/S, solo el ingeniero (puede_reasignar_io)
     "tecnico":   _TECNICAS + _ADMIN + ["respaldo"],
     "biomedico": [],      # rol eliminado (planeacion_backend_autenticacion.md, decisión 25)
-    # Usuarios también para el ingeniero (Cristian, 2026-10-08; T-8, R3-5)
+    # Usuarios también para el ingeniero (Cristian Cubides, 2026-10-08; T-8, R3-5)
     "ingeniero": _TECNICAS + _ADMIN + ["respaldo", "catalogo_carga"],   # O2h, RCB-08.1
     "operador":  [],      # defecto de la tabla usuarios, fuera de roles.py
     "":          [],
@@ -70,7 +70,7 @@ def test_edicion_permitida(estado, permitida):
     assert edicion_permitida(estado) is permitida
 
 
-# Excepción (Cristian, 2026-10-07): el ingeniero modifica cualquier sección en
+# Excepción (Cristian Cubides, 2026-10-07): el ingeniero modifica cualquier sección en
 # cualquier estado; técnico y admin solo en PREPARACION / PREPARADO.
 @pytest.mark.parametrize("estado,rol,seccion,permitida", [
     ("CICLO", "ingeniero", "parametros_ciclo", True),

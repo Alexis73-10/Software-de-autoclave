@@ -18,7 +18,7 @@
 - El origen **nunca** es el estado de la máquina (spec §4.3, corregida). Es la puerta (PUE), el sensor legible (SEN-01) o la fase legible (CIC-01…06, SUM-01, SEN-02, COM-02). En el resto es `None`.
 - `motivo_fallo` = `"{codigo} · {titulo}: {descripcion}"`. En los tickets térmicos se usa `" - "` como separador, no `"·"` ni `"—"`, por compatibilidad con la impresora.
 - Las horas de los registros usan `datetime.now()`. Todo temporizador sigue con `time.monotonic()` (`CLAUDE.md`).
-- **Commits:** el árbol de trabajo tiene cambios ajenos sin confirmar en `server.py`, `db_manager.py`, `ui_bridge.py` y otros archivos (serial, nuevo usuario). **No se hace commit por tarea.** El único commit va en la tarea 10, con aprobación explícita de Cristian, y entra solo lo de alarmas (ver tarea 10, paso 6).
+- **Commits:** el árbol de trabajo tiene cambios ajenos sin confirmar en `server.py`, `db_manager.py`, `ui_bridge.py` y otros archivos (serial, nuevo usuario). **No se hace commit por tarea.** El único commit va en la tarea 10, con aprobación explícita de Cristian Cubides, y entra solo lo de alarmas (ver tarea 10, paso 6).
 - Comando de pruebas: `python -m pytest -q -p no:cacheprovider <ruta>`. Suite base al iniciar: **1794 passed**.
 
 ## Foco de revisión
@@ -2410,9 +2410,9 @@ Corregir los hallazgos confirmados, volver a correr la suite y registrar los des
 
 Escribir `docs/informes/sistema_alarmas_parte_a.md` (en español) con: qué se hizo por tarea, el resultado de la suite (números exactos), los hallazgos de las revisiones y su tratamiento, las desviaciones de la spec (ninguna esperada, salvo las ya anotadas del 2026-10-07) y lo pendiente para las partes B y C.
 
-- [ ] **Paso 6: commit (solo con aprobación de Cristian)**
+- [ ] **Paso 6: commit (solo con aprobación de Cristian Cubides)**
 
-Mostrar a Cristian el resumen y **esperar su aprobación explícita**. El commit lleva solo los archivos y fragmentos de alarmas:
+Mostrar a Cristian Cubides el resumen y **esperar su aprobación explícita**. El commit lleva solo los archivos y fragmentos de alarmas:
 - Archivos nuevos o solo de alarmas: `git add` directo (catálogo, instancia, `alarm_manager.py`, `historial_alarmas.py`, `state_machine/states/*.py` tocados, `advanced_door.py`, `ticket_formatter.py`, `cycle_logger.py`, `status.py`, las pruebas nuevas y las migradas, la spec, el plan y el informe), y `git rm` de `alarm.py`/`alarm_types.py`.
 - Archivos con cambios ajenos previos (`server.py`, `db_manager.py`, `control_loop.py`, `context.py`, `impresion_menu.py`; confirmar con `git diff --stat` cuáles tienen fragmentos que no son de alarmas): generar `git diff <archivo> > %TEMP%/<archivo>.patch`, editar el parche para dejar solo los fragmentos de alarmas y aplicarlo con `git apply --cached`. Verificar con `git diff --cached <archivo>` antes del commit.
 

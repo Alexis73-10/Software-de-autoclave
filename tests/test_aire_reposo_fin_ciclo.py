@@ -1,4 +1,4 @@
-# 12-nov (Cristian): fin de ciclo con las puertas confirmadas cerradas, el aire
+# 12-nov (Cristian Cubides): fin de ciclo con las puertas confirmadas cerradas, el aire
 # atmosférico queda abierto en banda, en vacío y sin lectura; solo la
 # sobrepresión (lectura vigente sobre atm + rango_presion_atm) lo cierra.
 from unittest.mock import MagicMock

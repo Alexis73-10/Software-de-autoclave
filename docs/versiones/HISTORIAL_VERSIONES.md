@@ -101,7 +101,7 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
   - 12f4bbc6 feat(ver): entrega con --etapa alpha|beta|rc|final y --base
   - 89415f03 refactor(params): retirar parámetros sin efecto (timeout_chaqueta, estabilizacion, enfriar_chaqueta_secado)
   - 05c58fe3 fix(pri): programa de fabrica nuevo sin copia de usuario queda sin numero (PRI-07)
-  - f0c08dff feat(pri): Prion se siembra deshabilitado (decision de Cristian, MEDIA-3); nombre confirmado
+  - f0c08dff feat(pri): Prion se siembra deshabilitado (decision de Cristian Cubides, MEDIA-3); nombre confirmado
   - d78a9aed fix(pri): el programa de usuario conserva su numero frente a fabrica, siembra respeta numeros usados y JSON ilegibles, fsync
   - 23027d8c feat(pri): siembra al cargar de programas de fabrica faltantes, pruebas, planta y documentacion de Prion
   - 0f1b5240 feat(pri): programa Prion 134 C / 30 min (pasos 1 a 3; detenido por DECISION PENDIENTE de llegada a equipos instalados)
@@ -145,7 +145,7 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
   - fe7fd559 feat(t34): colores de vapor, burbujas, lupa de zoom y deslizador de cancelar
   - b05080f4 chore(t33): CERRADO.txt, tanda liberada y unida a dev
   - 593ffdac docs(cas): HAZ-CAS-01 recoge los hallazgos MEDIA de la revision de seguridad
-  - dc3c5b65 docs(cas): tanda 33 en CLAUDE.md, riesgos HAZ-CAS-01/02, REQ-87..91, banco T33 y decision de Cristian
+  - dc3c5b65 docs(cas): tanda 33 en CLAUDE.md, riesgos HAZ-CAS-01/02, REQ-87..91, banco T33 y decision de Cristian Cubides
   - a4064e26 feat(cas): tope del nivel baja a min(D-CHQ - 10, suministro) y criterio CAS-04 k=1,00 abierto y restrictivo
   - 868940b9 test(cas): planta simulada CAS-04, informe R33 y cierre BLOQUEADO
   - 978a7c6e feat(cas): cascada de chaqueta (CAS-01..03) y liquidos presion_add_esterilizacion 15 (CAS-05)
@@ -158,7 +158,7 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 - SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-alpha.24_2026-11-07/SHA256SUMS.txt` (solo existen después de compilar)
 - Commits desde `v1.0.0-alpha.23`:
   - f5ffd656 docs(m2-rec): CLAUDE.md, HAZ-M2-REC-01, REQ-86, banco M2-REC-01 e informe
-  - abad2554 fix(m2-rec): exencion del corte A14-M2 solo bajo la banda (opcion 1 de Cristian)
+  - abad2554 fix(m2-rec): exencion del corte A14-M2 solo bajo la banda (opcion 1 de Cristian Cubides)
   - a761ff1b test: lista de migracion con presion_add_liquido_calentamiento (ajuste 7-nov)
   - c243153e test: pruebas desactualizadas por el ajuste de liquidos del 7-nov
   - 7409303e feat(m2-rec): exencion del corte A14-M2 en RECUPERACION y bajo la banda (M2-REC-01)
@@ -199,7 +199,7 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 - AppVerNum: `1.0.0.1020`
 - SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-alpha.20_2026-11-07/SHA256SUMS.txt` (solo existen después de compilar)
 - Commits desde `v1.0.0-alpha.19`:
-  - 1f23a230 fix: permitir pulsos de prevacio con carga liquida (decision de Cristian)
+  - 1f23a230 fix: permitir pulsos de prevacio con carga liquida (decision de Cristian Cubides)
 
 
 ## 1.0.0-alpha.19 — 2026-11-07
@@ -285,7 +285,7 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 - AppVerNum: `1.0.0.1017`
 - SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-alpha.17_2026-11-05/SHA256SUMS.txt` (solo existen después de compilar)
 - Commits desde `v1.0.0-alpha.16`:
-  - 5aaa1f72 A12: rango de presion_inicio_vacio recortado a 2–15 kPa (decisión de Cristian tras la revisión H1)
+  - 5aaa1f72 A12: rango de presion_inicio_vacio recortado a 2–15 kPa (decisión de Cristian Cubides tras la revisión H1)
   - 4dac79d2 docs: prompt de la tanda 28 con A9-A14
   - d0cc1d0b A12: prevacío, descompresión del pulso con presion_inicio_vacio y timeout_descompresion
   - 32de931d A14-M3: brecha_segura_temperatura 0,3 con migración única 1,0 → 0,3
@@ -326,7 +326,7 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
   - 12bcc504 feat(arranque): el latido de apagado arranca con iniciar u operable (ARQ-06)
   - f14fb8cb feat(ald): NO ABRIR por temperatura sin programa dice que rige el límite del equipo
   - 00e26e42 feat(arranque): texto propio para los 409 arranque_retenido y arranque_no_iniciado (ARQ-07)
-  - f4387c3c docs(tanda26b): respuestas de Cristian a las preguntas abiertas de la tanda 26
+  - f4387c3c docs(tanda26b): respuestas de Cristian Cubides a las preguntas abiertas de la tanda 26
   - ff916221 docs(tanda26): CERRADO
   - 7ab0c947 docs(tanda26): resultado de los revisores y suite final en R26
   - 438491e3 test(arranque): contrato de la instantanea incluye instancia, esperandoIniciar y liberado (ARQ-D1)

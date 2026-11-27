@@ -16,7 +16,7 @@ Definir de forma cerrada: (a) cómo termina un ciclo según su causa, (b) a dón
 
 Fuera de alcance: voz (se deja para el final), bilingüe (diferido para este equipo), puertas automáticas, nuevas alarmas de las Partes B y C (solo lo que toque este plan), autenticación de la tarjeta (ver §9).
 
-## 2. Decisiones confirmadas por Cristian (11-oct)
+## 2. Decisiones confirmadas por Cristian Cubides (11-oct)
 
 | ID | Decisión |
 |---|---|
@@ -163,7 +163,7 @@ No existe archivo de gestión de riesgos ISO 14971 en el proyecto. Se proponen e
 | HAZ-FC-05 | Reanudar un ciclo tras corte de energía | Nunca se reanuda | Prueba de arranque con ciclo sin cierre |
 | HAZ-FC-06 | Reconocer un fallo con presión residual y soltar el control (V-01) | Por verificar | Prueba con simulador |
 | HAZ-FC-07 | Usar carga de un ciclo fallido o cancelado como esterilizada | Ticket y pantalla marcan el resultado | Revisión del ticket |
-| HAZ-FC-08 | Bomba de anillo líquido sin agua y generador sin nivel, porque no hay entradas de agua cableadas (D-17) | Protecciones por hardware (confirmadas por Cristian el 12-oct): el generador tiene controles, protecciones y sensores propios; la bomba de agua tiene flotador que interrumpe la bobina del contactor | Revisión del esquema; prueba física |
+| HAZ-FC-08 | Bomba de anillo líquido sin agua y generador sin nivel, porque no hay entradas de agua cableadas (D-17) | Protecciones por hardware (confirmadas por Cristian Cubides el 12-oct): el generador tiene controles, protecciones y sensores propios; la bomba de agua tiene flotador que interrumpe la bobina del contactor | Revisión del esquema; prueba física |
 
 Riesgo residual a registrar: la protección contra apertura bajo presión depende de un elemento mecánico fuera del alcance del software.
 
@@ -202,7 +202,7 @@ Todos los supuestos S-01 a S-05 quedaron resueltos (ver D-11 a D-14 y §8, §9).
 
 ## 14. Liberación en dos fases (uso demo con uso real posterior)
 
-- **Fase A, banco y validación:** sin uso real. Incluye todas las pruebas del §11, la prueba física del enclavamiento (§6.5) y la validación del proceso de esterilización con los indicadores y el protocolo que defina Cristian.
+- **Fase A, banco y validación:** sin uso real. Incluye todas las pruebas del §11, la prueba física del enclavamiento (§6.5) y la validación del proceso de esterilización con los indicadores y el protocolo que defina Cristian Cubides.
 - **Fase B, uso real en laboratorio:** solo se autoriza con (1) la Fase A completa y registrada, (2) archivo de riesgos mínimo con los HAZ-FC del §10 y sus verificaciones, y (3) la lista de limitaciones conocidas entregada al laboratorio.
 - Sin los documentos del SGC, el criterio de "listo" se apoya directamente en la NTC-IEC 62304 (Clase C).
 

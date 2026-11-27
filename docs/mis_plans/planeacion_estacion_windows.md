@@ -1,6 +1,6 @@
 # Planeación — Estación Windows (quiosco) del PC industrial
 
-Estado: documento de planeación (W1, tanda 2, 20-oct-2026). **Solo diseño: no se ejecutó ningún cambio de sistema.** Los pasos de configuración los hace Cristian en el PC industrial; lo que depende de la edición de Windows se marca como tal.
+Estado: documento de planeación (W1, tanda 2, 20-oct-2026). **Solo diseño: no se ejecutó ningún cambio de sistema.** Los pasos de configuración los hace Cristian Cubides en el PC industrial; lo que depende de la edición de Windows se marca como tal.
 
 ## 1. Objetivo
 
@@ -58,7 +58,7 @@ Que el PC industrial arranque directo en el software del autoclave, sin escritor
 | Limpieza de registros | Semanal | Rotar `logs` y los registros del lanzador |
 | Revisión de espacio en disco | Diaria | Aviso si queda poco espacio (la base y los respaldos crecen) |
 
-Todas con cuenta del sistema y sin ventanas. **No se crearon**: se describen para que Cristian las cree.
+Todas con cuenta del sistema y sin ventanas. **No se crearon**: se describen para que Cristian Cubides las cree.
 
 ## 9. Qué se prueba en el PC industrial
 
@@ -73,7 +73,7 @@ Todas con cuenta del sistema y sin ventanas. **No se crearon**: se describen par
 9. **Rendimiento del fsync** del respaldo con el antivirus activo (relacionado con S3d).
 10. **Respaldo diario:** que se cree, se verifique y se pueda restaurar.
 
-## 10. Decisiones pendientes de Cristian
+## 10. Decisiones pendientes de Cristian Cubides
 
 1. Edición de Windows del PC industrial (Pro o Enterprise para Shell Launcher y Keyboard Filter; con Home, solo la tarea programada y las directivas básicas).
 2. Cómo entra el técnico a Windows (§4).

@@ -1,6 +1,6 @@
 # Decisiones para la tanda 8 (en curso, 22-oct-2026)
 
-Las fue tomando Cristian en el chat del 22-oct, a partir de las preguntas de la tanda 7. Esta es la fuente de verdad para la instrucción de la tanda 8.
+Las fue tomando Cristian Cubides en el chat del 22-oct, a partir de las preguntas de la tanda 7. Esta es la fuente de verdad para la instrucción de la tanda 8.
 
 ## D8-0. Nombres de familia: Hospitalario y Laboratorio
 - Ya no hay equipos de mesa, así que las dos familias se llaman así en la interfaz:
@@ -38,7 +38,7 @@ Contexto: `hal/measures/converters.py::convert_pressures` recorta con `max(0.0, 
    - casos en la hoja de banco;
    - revisores safety, timing y sensor-role sin Altos.
 
-### Prueba de banco para HOY, en el equipo (la hace Cristian; alimenta D8-1)
+### Prueba de banco para HOY, en el equipo (la hace Cristian Cubides; alimenta D8-1)
 Con el software en Opciones › Entradas/Salidas › Presión, que muestra las cuentas ADC:
 1. Anota las cuentas del sensor de cámara y del de chaqueta a presión atmosférica.
 2. Con el equipo sin presión, desconecta el lazo de cada transmisor y anota las cuentas: es el caso de lazo abierto.
@@ -47,7 +47,7 @@ Con el software en Opciones › Entradas/Salidas › Presión, que muestra las c
 Pásame los valores para fijar los umbrales.
 
 ## D8-2. Transiciones del ciclo ★ (aceptadas las recomendaciones, 22-oct 10:38)
-Base: el informe de Q1 y el índice de la tanda 7, sección "PREGUNTAS PARA CRISTIAN".
+Base: el informe de Q1 y el índice de la tanda 7, sección "PREGUNTAS PARA CRISTIAN CUBIDES".
 - **D8-2.6 (`permite_salir_de_falla` + R1-P4):** se mantiene la regla de P-2. Una vez el protocolo está en `solo_lenta`, se sale de FALLA sin técnico, aunque se haya llegado ahí con el protocolo ya en marcha. "NO ABRIR" sigue hasta que la cámara esté segura.
 - **D8-2.7 (T2-a ampliado):** la desconexión total de la tarjeta de menos de 5 s (antes de COM-02) y la ventana después de reconectar también pausan la exposición en ESTERILIZACION. Principio: los segundos sin datos válidos nunca cuentan como esterilización. El F0 tampoco se acumula en esos segundos.
 - **D8-2.8 (tope de pausa):** si en una misma exposición las pausas suman más de `pausa_max_esterilizacion_s` (parámetro del equipo, 30 s por defecto, rango 5–120), el ciclo falla con un código propio, "Comunicación inestable en esterilización", con textos en es/en.
@@ -101,7 +101,7 @@ Base: el informe de Q1 y el índice de la tanda 7, sección "PREGUNTAS PARA CRIS
 
   Los borrados de ramas con `-D` (P8–P11) están autorizados SOLO después de que exista la etiqueta o la rama en `origin`.
 
-## D8-4. Navegación en Opciones y cierre de sesión (Cristian, 22-oct 11:08)
+## D8-4. Navegación en Opciones y cierre de sesión (Cristian Cubides, 22-oct 11:08)
 - **D8-4.1 (Atrás con historial):** Opciones lleva su propio historial de navegación: una pila que guarda sección y subnivel (por ejemplo, Parámetros del ciclo › programa › Calentamiento).
   - Cambiar de sección desde el cajón (por ejemplo, a Mantenimiento) agrega un nivel.
   - Atrás regresa exactamente al nivel anterior (de Mantenimiento a Parámetros del ciclo › Calentamiento), con el mismo programa, la misma fase y el desplazamiento de la lista conservados.
@@ -117,14 +117,14 @@ Base: el informe de Q1 y el índice de la tanda 7, sección "PREGUNTAS PARA CRIS
   - El cierre por inactividad (5 min) mantiene su comportamiento actual.
   - Prueba QML del recorrido.
 
-## D8-5. Observaciones de Cristian sobre la UI (22-oct 11:58)
+## D8-5. Observaciones de Cristian Cubides sobre la UI (22-oct 11:58)
 - **D8-5.1 (cambiar el ciclo tocando el número en Preciclo):** el selector existe desde la tanda 4 (B6, `zonaProgramaTocable` y `ventanaSelectorCiclo`), pero solo responde si se cumple todo esto:
   - hay datos vigentes de la tarjeta;
   - el estado es PREPARACION o PREPARADO;
   - no hay estado seguro, paro ni modo prueba;
   - la zona que se toca es el recuadro "Programa".
 
-  **Decisión de Cristian (12:08):** el programa se puede cambiar AUNQUE la tarjeta no esté conectada ni haya datos vigentes. Seleccionar un programa no acciona nada: el inicio del ciclo sigue exigiendo datos, sensores y todas las condiciones actuales.
+  **Decisión de Cristian Cubides (12:08):** el programa se puede cambiar AUNQUE la tarjeta no esté conectada ni haya datos vigentes. Seleccionar un programa no acciona nada: el inicio del ciclo sigue exigiendo datos, sensores y todas las condiciones actuales.
   - Se quita `datosVigentes` de `programaTocable`, y el backend (`POST /cycle/select`) tampoco lo exige.
   - Se conservan los bloqueos con ciclo en curso, paro, estado seguro y modo prueba.
   - En FALLA se conserva el cambio de ciclo (decisión del 19-oct).
@@ -151,7 +151,7 @@ Base: el informe de Q1 y el índice de la tanda 7, sección "PREGUNTAS PARA CRIS
 - **D8-5.9:** la explicación de los modos se muestra como lista, una viñeta por modo con nombre y una línea de descripción, no como texto corrido.
 - **D8-5.10:** TODAS las pantallas y submenús de Opciones llevan la barra inferior flotante (decisión 1.7 de la tanda 6), que no se aplicó a los menús de Opciones. Verificación pantalla por pantalla, con capturas.
 - **D8-5.11:** faltan textos por traducir. Hay que hacer el barrido completo de literales QML y de cadenas que Python entrega a la UI sin pasar por el catálogo, con una prueba que falle si una clave existe en es y no en en, o al revés. Capturas de todas las pantallas en inglés.
-- **D8-5.12 (Opciones avanzadas = reasignación de E/S, por ahora)** ★. Cristian (12:08): por el momento, Opciones avanzadas contiene solo la reasignación de entradas y salidas. La configuración de la máquina ya está en Parámetros del equipo y el respaldo en su propia sección. Aplica la regla R-03 de `planeacion_opciones.md` v4 y OPC-03:
+- **D8-5.12 (Opciones avanzadas = reasignación de E/S, por ahora)** ★. Cristian Cubides (12:08): por el momento, Opciones avanzadas contiene solo la reasignación de entradas y salidas. La configuración de la máquina ya está en Parámetros del equipo y el respaldo en su propia sección. Aplica la regla R-03 de `planeacion_opciones.md` v4 y OPC-03:
   - solo el INGENIERO (§3.5). Hoy el código da la sección a técnico e ingeniero; se corrige y se marca DECISIÓN SIN CONFIRMAR;
   - solo fuera de ciclo (R-01);
   - pide reautenticación;
@@ -163,5 +163,5 @@ Base: el informe de Q1 y el índice de la tanda 7, sección "PREGUNTAS PARA CRIS
   - la asignación vigente se guarda en la carpeta de datos persistente del equipo (`ProgramData`), nunca dentro del ejecutable. La de fábrica sigue en el YAML de la instancia. Respaldo y restauración (O2h) la incluyen;
   - la bitácora registra la función, el puerto anterior, el puerto nuevo y el usuario;
   - para aplicar, se reinicia el backend con la confirmación "Se reiniciará el control"; después se verifica que la lectura de la función en su puerto nuevo responde;
-  - sin mockup aprobado, sigue el estilo de la pantalla de Entradas/Salidas, con barra flotante y textos del catálogo en es y en, y deja capturas para que Cristian la revise;
+  - sin mockup aprobado, sigue el estilo de la pantalla de Entradas/Salidas, con barra flotante y textos del catálogo en es y en, y deja capturas para que Cristian Cubides la revise;
   - pruebas: conflictos, permisos, cambios en ciclo, persistencia tras reiniciar, restauración, y que una función reasignada se lee y se acciona en su puerto nuevo con la planta simulada.

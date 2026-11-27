@@ -81,7 +81,7 @@ Pruebas:
    lista de alarmas hasta reconocerla (comportamiento estándar de ALARMA en `AlarmManager`). SEN-01 tiene una
    instancia por sensor: con varias sondas desconectadas y reconectadas habrá que reconocer una por una.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 - `tests/test_b9b_puertas_permisos_por_rol_diferido.py::test_la_orden_de_servicio_queda_auditada_con_el_usuario`
   (xfail estricto, B9b diferido) espera `puerta_orden` en la bitácora con el usuario. Con D9-6 la orden de puerta

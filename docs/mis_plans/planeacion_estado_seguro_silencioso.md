@@ -1,7 +1,7 @@
 # Estado seguro silencioso por sensor sin lectura (ESS)
 
 Fecha: 2026-10-28. Base: `dev` en 1.0.0-alpha.8 (acb33873). Clase C.
-Origen: requisito de Cristian del 26-oct (punto 5.1, "que actúe en silencio sin mostrarse en alarmas, solo se muestran las alertas del sensor"), implementado solo en parte por ESG-01 (tanda 17), y su respuesta del 28-oct.
+Origen: requisito de Cristian Cubides del 26-oct (punto 5.1, "que actúe en silencio sin mostrarse en alarmas, solo se muestran las alertas del sensor"), implementado solo en parte por ESG-01 (tanda 17), y su respuesta del 28-oct.
 
 ## 1. Diagnóstico
 
@@ -19,7 +19,7 @@ Causas:
 - `filaNoAbrir` (fuera del estado seguro) tampoco distingue el motivo.
 - Por V17-s3-02, con la presión perdida CIC-10 toma el siguiente motivo (p. ej. Principal sin lectura). ESG-01 solo cubría la presión.
 
-## 2. Decisiones de Cristian (28-oct)
+## 2. Decisiones de Cristian Cubides (28-oct)
 
 - D-1. Alcance: todos los sensores que activan o detienen el estado seguro, o que dejan la cámara no segura.
 - D-2. A la alarma de cada uno de esos sensores se le agrega "No abrir la puerta", visible en el nombre de la fila.
@@ -86,7 +86,7 @@ Residual: medio en equipos de puertas manuales sin enclavamiento mecánico. Anot
 
 ## 6. ESS-07 · Cierre de cambios rápidos sin prueba ni revisión
 
-Pedido de Cristian (28-oct): en la misma sesión se cierran los cambios rápidos que quedaron sin pruebas o sin revisión.
+Pedido de Cristian Cubides (28-oct): en la misma sesión se cierran los cambios rápidos que quedaron sin pruebas o sin revisión.
 
 ### 6.1 Inventario
 - Buscar en `git log` de `dev` desde el merge de la tanda 21 (3531c194) los commits con «urgente», «sin pruebas», «sin revisión» o «Pendiente:» en el mensaje.
@@ -114,4 +114,4 @@ Puntos mínimos:
 ### 6.3 Resultado
 - Riesgo HAZ-IO-04 (o el siguiente libre) en `registro_riesgos.md`.
 - Comentario de cabecera actualizado.
-- Si la revisión encuentra un hallazgo Alto, no corregirlo: reportarlo como DECISIÓN PARA CRISTIAN con la opción más segura y reversible.
+- Si la revisión encuentra un hallazgo Alto, no corregirlo: reportarlo como DECISIÓN PARA CRISTIAN CUBIDES con la opción más segura y reversible.

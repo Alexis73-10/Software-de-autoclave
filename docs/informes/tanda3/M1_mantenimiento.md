@@ -9,7 +9,7 @@
 - Pruebas nuevas: cálculo (21), servicio y endpoints (permisos, auditoría, reloj, solo-anexar), UI (controlador y carga de pantalla), puente/domino del resumen, información del equipo.
 
 ## DECISIONES SIN CONFIRMAR
-1. **Intervalos por defecto PROVISIONALES: 180 días, sin límite de ciclos.** No se encontró ningún intervalo documentado en `docs/`, `docs/riesgos/` ni `Documentacion/` (solo "B-03: no existe configuración de intervalos"). Cristian debe dar los definitivos (cambiarlos: `PUT /maintenance/config` o editar `data/mantenimiento.json`).
+1. **Intervalos por defecto PROVISIONALES: 180 días, sin límite de ciclos.** No se encontró ningún intervalo documentado en `docs/`, `docs/riesgos/` ni `Documentacion/` (solo "B-03: no existe configuración de intervalos"). Cristian Cubides debe dar los definitivos (cambiarlos: `PUT /maintenance/config` o editar `data/mantenimiento.json`).
 2. Los intervalos se configuran por API/archivo; no hay pantalla de edición (Parámetros del sistema sigue en PySide; la pantalla mínima pedida no la incluía).
 3. La pantalla de OPCIONES solo captura el tipo (sin observaciones; el endpoint las admite).
 4. La configuración vive en `data/mantenimiento.json` (no en `global_params.json`, que es un recurso empaquetado de solo lectura en el exe congelado).
@@ -21,5 +21,5 @@ safety-reviewer solo para confirmar que no bloquea ciclos: ver abajo.
 ## Hallazgos del revisor (safety-reviewer): sin Críticos ni Altos; no bloquea ciclos
 - Confirmado: ningún módulo de control referencia M1; SIS-04 es AVISO no bloqueante; todo el servicio captura excepciones; nada corre en el hilo del lazo.
 - M1-03/M1-04 (Bajas) corregidas: una sola instancia del servicio y vigilancia idempotente; `/maintenance` nunca devuelve 500 (sin_dato / lista vacía).
-- **M1-01 (Media, ACEPTADO como riesgo):** un reloj ADELANTADO puede sellar un mantenimiento con fecha futura que, por ser tabla de solo anexar, no se corrige y deja inutilizado el registro hasta esa fecha. No hay una referencia de tiempo independiente en el equipo (cada login escribe audit_log con la hora actual). Mitigación: la fecha la sella el servidor, el usuario/rol quedan auditados y el aviso es solo informativo. Alternativa: fila de anulación o confirmación explícita si la fecha supera en >30 días a la última actividad. Pendiente de decisión de Cristian.
+- **M1-01 (Media, ACEPTADO como riesgo):** un reloj ADELANTADO puede sellar un mantenimiento con fecha futura que, por ser tabla de solo anexar, no se corrige y deja inutilizado el registro hasta esa fecha. No hay una referencia de tiempo independiente en el equipo (cada login escribe audit_log con la hora actual). Mitigación: la fecha la sella el servidor, el usuario/rol quedan auditados y el aviso es solo informativo. Alternativa: fila de anulación o confirmación explícita si la fecha supera en >30 días a la última actividad. Pendiente de decisión de Cristian Cubides.
 - M1-02 (Baja): un aviso SIS-04 que aparezca durante un ciclo queda asociado a ese ciclo en el historial de alarmas. Aceptado.

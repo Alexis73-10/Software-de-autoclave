@@ -22,10 +22,10 @@ Objetivo: dejar el software listo para instalar el equipo de pruebas el lunes 26
 Línea base 3793 pasan / 1 omitida. Al cierre: **3938 pasan, 1 omitida, 3 xfailed** sobre `tanda-4` limpia (worktree sin los cambios ajenos) y **4008 pasan, 1 omitida, 3 xfailed** sobre el árbol de trabajo (con los cambios sin commit de la otra sesión). Los 3 `xfail` son B9b (contrato diferido, a propósito).
 
 ## Revisiones de seguridad/temporización
-Por orden de Cristian durante la tanda, NO se ejecutaron `safety-reviewer` ni `timing-auditor` salvo el de B3 (sin Críticos ni Altos; hallazgos Medios/Bajos en `B3_mantenimiento.md`). **Quedan sin revisión de agentes: B5, B7, B8 y B9a.** Cada informe lista las comprobaciones propias hechas.
+Por orden de Cristian Cubides durante la tanda, NO se ejecutaron `safety-reviewer` ni `timing-auditor` salvo el de B3 (sin Críticos ni Altos; hallazgos Medios/Bajos en `B3_mantenimiento.md`). **Quedan sin revisión de agentes: B5, B7, B8 y B9a.** Cada informe lista las comprobaciones propias hechas.
 
 ## Entrega
-- `tanda-4` se une a `dev` con `--no-ff` solo con la suite verde; luego `git push origin dev tanda-4` (si falla, lo hace Cristian a mano). **`main` no se tocó.** (Resultado real del push en `estado.md`.)
+- `tanda-4` se une a `dev` con `--no-ff` solo con la suite verde; luego `git push origin dev tanda-4` (si falla, lo hace Cristian Cubides a mano). **`main` no se tocó.** (Resultado real del push en `estado.md`.)
 - El árbol de trabajo conserva cambios SIN commit de otra sesión (teclados QML, Entradas/Salidas, calibración, parte de `server.py` y `sesion_backend.py`, `es.json`/`en.json`). No se incluyeron en ningún commit de esta tanda.
 
 ## Pasos manuales previos al lunes 26-oct

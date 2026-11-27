@@ -272,7 +272,7 @@
 ### M2-REC-01 — Líquidos 121 °C con carga máxima
 - **Modo:** Con vapor  ·  **Origen:** M2-REC-01; HAZ-M2-REC-01, HAZ-EST-07
 - **Pasos:** equipo con chaqueta (modo chaqueta), programa Líquidos 121 °C con la carga máxima. Registrar durante ESTERILIZACION `pres_camara`, `pres_chaqueta` y `temp_camara` (gráfica y `backend.log`), las líneas «exención del corte A14-M2 (M2-REC-01, motivo bajo_banda)» y su fin, los cortes A14-M2 y los aislamientos «cámara AISLADA». Anotar la presión de chaqueta al entrar a ESTERILIZACION, la máxima de chaqueta, la mínima y la máxima de cámara en esterilización y el número de aislamientos.
-- **Criterio:** Aprobado si el ciclo completa sin CIC-04 ni CIC-16, la cámara no baja de Psat(121) - 2 = 203,0 kPa, los aislamientos no se repiten (anotar cuántos) y la chaqueta queda bajo 375 kPa. Si la cámara oscila en el borde de la banda o hay aislamientos, anotarlo para la decisión de Cristian (histéresis o tope de chaqueta).
+- **Criterio:** Aprobado si el ciclo completa sin CIC-04 ni CIC-16, la cámara no baja de Psat(121) - 2 = 203,0 kPa, los aislamientos no se repiten (anotar cuántos) y la chaqueta queda bajo 375 kPa. Si la cámara oscila en el borde de la banda o hay aislamientos, anotarlo para la decisión de Cristian Cubides (histéresis o tope de chaqueta).
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
@@ -745,7 +745,7 @@
   4. Si alguna quedó encendida antes del paso 2, observar que el lazo la apaga.
 - **Resultado esperado:** Paso 1 aceptado. Paso 3 rechazado con «No se puede desbloquear ni abrir la puerta: la cámara no es segura…». Paso 4: apagada en el tick siguiente y `salida_prueba_cortada` en la bitácora.
 - **Criterio de aprobado/fallo:** Aprobado si con la cámara no segura ninguna orden de prueba desbloquea ni abre la puerta.
-- **Nota:** en el equipo de pruebas SIN sensores la cámara nunca es segura: la apertura de puertas no se puede probar desde el modo prueba (PREGUNTA PARA CRISTIAN en el informe S9).
+- **Nota:** en el equipo de pruebas SIN sensores la cámara nunca es segura: la apertura de puertas no se puede probar desde el modo prueba (PREGUNTA PARA CRISTIAN CUBIDES en el informe S9).
 - **Valor observado:** ______________________________________________
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
@@ -2349,7 +2349,7 @@
 ### F-T12-02 — Referencia desconectada: el ciclo sigue, SEN-11 y observación en el ticket (carga sólida)
 
 - **Modo:** En operación (vapor)  ·  **Origen:** E12 C-13.7b (tanda 12); FC-08 (tanda 21)
-- **Objetivo:** Una Referencia sin lectura ya no hace fallar el ciclo: el ciclo continúa con las sondas que leen, aparece la alarma no bloqueante SEN-11 (Referencia sin lectura) con el nombre de la sonda y, desde la tanda 21 (FC-08, riesgo HAZ-T21-01 aceptado por Cristian), el ciclo puede terminar COMPLETADO con una **observación** («Observación: {sensor} sin lectura desde HH:MM ({fase})») en el ticket, el PDF y el registro, aunque la Referencia vuelva a leer; ya no existe la marca NO CONFORME. Con la observación no hay apertura automática. Con carga líquida es FALLO CIC-19 (H-08). El Principal o la presión sin lectura siguen siendo FALLO (SEN-02 / código de presión).
+- **Objetivo:** Una Referencia sin lectura ya no hace fallar el ciclo: el ciclo continúa con las sondas que leen, aparece la alarma no bloqueante SEN-11 (Referencia sin lectura) con el nombre de la sonda y, desde la tanda 21 (FC-08, riesgo HAZ-T21-01 aceptado por Cristian Cubides), el ciclo puede terminar COMPLETADO con una **observación** («Observación: {sensor} sin lectura desde HH:MM ({fase})») en el ticket, el PDF y el registro, aunque la Referencia vuelva a leer; ya no existe la marca NO CONFORME. Con la observación no hay apertura automática. Con carga líquida es FALLO CIC-19 (H-08). El Principal o la presión sin lectura siguen siendo FALLO (SEN-02 / código de presión).
 - **Precondiciones:** Programa con una Referencia asignada (como F-T12-01; puede ser la sonda real). Si se quiere comprobar la apertura automática, una copia del programa con `apertura_automatica` = true.
 - **Pasos:**
   1. Iniciar el ciclo. Durante la exposición, desconectar el conector de la Referencia (o el simulador) unos 30 s y volverlo a conectar.
@@ -2469,7 +2469,7 @@
 ### H-08 — Referencia sin lectura: observación en sólidos, CIC-19 en líquidos
 
 - **Modo:** En operación (vapor)  ·  **Origen:** P4 / D-14.4; FC-08 (tanda 21, reemplaza NO CONFORME)
-- **Objetivo:** NO CONFORME se retiró en la tanda 21 (FC-08, HAZ-T21-01, riesgo aceptado por Cristian). Una Referencia sin lectura con carga sólida deja el ciclo COMPLETADO con una observación; con carga líquida es FALLO CIC-19.
+- **Objetivo:** NO CONFORME se retiró en la tanda 21 (FC-08, HAZ-T21-01, riesgo aceptado por Cristian Cubides). Una Referencia sin lectura con carga sólida deja el ciclo COMPLETADO con una observación; con carga líquida es FALLO CIC-19.
 - **Precondiciones:** Dos ciclos cortos con la sonda de Referencia asignada: uno con programa de carga sólida y otro con carga líquida (`globals.tipo_carga` distinto de sólido). Para el sólido, `apertura_automatica` = true en una copia del programa.
 - **Pasos:**
   1. Ciclo sólido: desconectar la sonda de Referencia durante la exposición y dejar terminar el ciclo.
@@ -2790,8 +2790,8 @@
   1. PT100 contra patrón a 121 y 134 °C: anotar el error de cada canal antes de la calibración de usuario.
   2. Presión contra patrón a 100, 200 y 300 kPa abs: anotar el error de cada transmisor antes de la calibración de usuario.
   3. Hacer la calibración de usuario y repetir las mediciones.
-- **Resultado esperado:** Errores anotados antes y después; la decisión de Cristian sobre MED-01 y MED-02 se toma con estos valores.
-- **Criterio de aprobado/fallo:** Aprobado si, tras la calibración de usuario, el error es compatible con los umbrales (0,1 °C, 1 K y 2 K; 1,5 y 2 kPa) o Cristian acepta el riesgo por escrito.
+- **Resultado esperado:** Errores anotados antes y después; la decisión de Cristian Cubides sobre MED-01 y MED-02 se toma con estos valores.
+- **Criterio de aprobado/fallo:** Aprobado si, tras la calibración de usuario, el error es compatible con los umbrales (0,1 °C, 1 K y 2 K; 1,5 y 2 kPa) o Cristian Cubides acepta el riesgo por escrito.
 - **Valor observado:** ______________________________________________
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
@@ -2822,7 +2822,7 @@
   3. Encender la salida con tráfico de lectura cada 0,1 s y quitar el cable de red: cronometrar si el relé abre.
   4. Reiniciar el módulo (0x0C1D = 0x5BB5 o sin energía) y repetir el paso 3.
   5. Hacer otro Reload, arrancar el software y confirmar en el log que reescribe, reinicia y relee antes de dar la conexión por verificada.
-- **Resultado esperado:** Se anota en qué caso abre el relé (antes o después del reinicio). Si abre también antes del reinicio, el reinicio de ADB-04 es innecesario pero inofensivo (se informa a Cristian).
+- **Resultado esperado:** Se anota en qué caso abre el relé (antes o después del reinicio). Si abre también antes del reinicio, el reinicio de ADB-04 es innecesario pero inofensivo (se informa a Cristian Cubides).
 - **Criterio de aprobado/fallo:** Aprobado si después del reinicio el relé abre en menos de 2 s y el software reinicia el módulo cuando reescribe la configuración.
 - **Valor observado:** ______________________________________________
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
@@ -3133,7 +3133,7 @@
   3. Contar los aislamientos de cámara (avisos en el log, CIC-15/CIC-16) hasta el final.
   4. Al terminar, exportar la gráfica y el ticket; leer la temperatura máxima, la mínima en exposición y la presión máxima.
 - **Resultado esperado:** Ciclo COMPLETADO sin CIC-16 ni aislamientos; la cámara se sostiene cerca de `P_sp` (≈309,6 kPa, banda 307,6 a 310,6 kPa) y la presión máxima queda claramente bajo el techo de 319,2 kPa; sobreimpulso menor que el del 5-nov; temperatura mínima en exposición claramente por encima de 133,9 °C; en el log, `vapor_chaqueta` cortada cuando `pres_chaqueta` supera `P_sp + 8` (≈317,6 kPa) y reabre al bajar.
-- **Criterio de aprobado/fallo:** Aprobado si no hay aislamientos ni CIC-16 y la temperatura mínima en exposición queda por encima de 133,9 °C con margen. Es Fallo si hay CIC-15/16, si la temperatura baja a 133,9 °C o menos, o si la presión cae por el corte de chaqueta hasta repetir RECUPERACION. Cualquier ajuste de `margen_chaqueta_est` o de la brecha lo decide Cristian.
+- **Criterio de aprobado/fallo:** Aprobado si no hay aislamientos ni CIC-16 y la temperatura mínima en exposición queda por encima de 133,9 °C con margen. Es Fallo si hay CIC-15/16, si la temperatura baja a 133,9 °C o menos, o si la presión cae por el corte de chaqueta hasta repetir RECUPERACION. Cualquier ajuste de `margen_chaqueta_est` o de la brecha lo decide Cristian Cubides.
 - **Valor observado:** T máx ______ °C · T mín exposición ______ °C · P máx cámara ______ kPa · P máx chaqueta ______ kPa · aislamientos ______ · cortes de chaqueta ______
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
@@ -3141,14 +3141,14 @@
 ### T28-A14-02 — Conmutaciones de `vapor_chaqueta` en el tramo ON con presión de chaqueta ruidosa (A14-M2, H1)
 
 - **Modo:** Con vapor  ·  **Origen:** A14-M2, defecto H1 (tanda 28); HAZ-EST-07
-- **Objetivo:** Medir cuántas veces conmuta `vapor_chaqueta` cuando `pres_chaqueta` oscila alrededor del umbral del corte por consigna (`P_sp + margen_chaqueta_est`, ≈317,6 kPa a 134 °C), ahora que el corte se reevalúa en cada tick del tramo ON del PWM (y en RECUPERACION y CALENTAMIENTO), sin histéresis. Con el resultado Cristian decide si hace falta histéresis o enclavar el corte por tramo.
+- **Objetivo:** Medir cuántas veces conmuta `vapor_chaqueta` cuando `pres_chaqueta` oscila alrededor del umbral del corte por consigna (`P_sp + margen_chaqueta_est`, ≈317,6 kPa a 134 °C), ahora que el corte se reevalúa en cada tick del tramo ON del PWM (y en RECUPERACION y CALENTAMIENTO), sin histéresis. Con el resultado Cristian Cubides decide si hace falta histéresis o enclavar el corte por tramo.
 - **Precondiciones:** Equipo en modo chaqueta con esta entrega; programa de 134 °C de fábrica. Log del backend a nivel INFO (líneas «cortada por consigna (A14-M2)» y «fin del corte de vapor_chaqueta») y registro de `pres_chaqueta` con la mayor frecuencia disponible. Si se puede, captura del tráfico Modbus (órdenes fc05 a la bobina de `vapor_chaqueta`). Opcional: un programa de prueba con `intervalo_segmentos_ester` largo (p. ej. 30 s) y `factor_esterilizacion` bajo para alargar el tramo ON; anotar los valores usados.
 - **Pasos:**
   1. Correr el ciclo hasta ESTERILIZACION y esperar a que `pres_chaqueta` llegue cerca del umbral (si no se acerca, ajustar `margen_chaqueta_est` en un programa de prueba y anotar el valor).
   2. Durante al menos 5 min de exposición contar los pares inicio/fin del corte en el log y, si hay captura, las órdenes fc05 a `vapor_chaqueta`; anotar el ruido de `pres_chaqueta` (pico a pico) cerca del umbral.
   3. Repetir el conteo en CALENTAMIENTO (ESTABLE_PREESTERILIZACION) si la chaqueta se acerca a su umbral (`Psat(T_obj) + presion_add_calentamiento + margen`).
   4. Revisar si hay alarmas del módulo E/S o discrepancias de salidas durante las conmutaciones.
-- **Resultado esperado:** Sin conmutaciones por tick sostenidas; si las hay, quedan cuantificadas (conmutaciones por minuto y ruido de la lectura) para la decisión de Cristian.
+- **Resultado esperado:** Sin conmutaciones por tick sostenidas; si las hay, quedan cuantificadas (conmutaciones por minuto y ruido de la lectura) para la decisión de Cristian Cubides.
 - **Criterio de aprobado/fallo:** Es una medición: se aprueba si queda el conteo con su ruido y no hay alarmas del módulo E/S ni discrepancias. Si la válvula conmuta en ticks consecutivos de forma sostenida, se anota como hallazgo para la decisión de histéresis o enclavamiento (no se cambia nada en el banco).
 - **Valor observado:** Conmutaciones en ESTERILIZACION ______ en ______ min · en CALENTAMIENTO ______ · órdenes fc05 ______ · ruido de `pres_chaqueta` ______ kPa p-p · `margen_chaqueta_est` usado ______ kPa · intervalo/factor ______
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
@@ -3166,7 +3166,7 @@
   4. Aparte, con un valor de `timeout_descompresion` de 1 min y el escape bloqueado o simulado, provocar el vencimiento y comprobar CIC-20 (escape OFF, bomba apagada, protocolo de fallo, despeje manual).
   5. Comprobar con el P&ID si la línea de `descompresion_lenta` tiene antirretorno y anotar la presión mínima de la cámara en VAPOR_ALTO/HOLD_ALTO (AJ28C-05).
 - **Resultado esperado:** Todos los pulsos avanzan a VACIO_BAJO con la cámara a no más de 10 kPa sobre la atmosférica; la bomba arranca sin cavitación ni sobrecalentamiento del agua del anillo; CIC-20 solo aparece en la provocación del paso 4.
-- **Criterio de aprobado/fallo:** Aprobado si no hay pulsos detenidos, la bomba no muestra daño ni cavitación y CIC-20 se comporta como se describe. Es Fallo si la bomba cavita o se sobrecalienta (Cristian decide bajar el defecto de `presion_inicio_vacio`; el tope es 15), si un pulso se detiene o si el CIC-20 no corta el escape y la bomba. Si la cámara baja de la atmosférica con el escape abierto y no hay antirretorno, anotar como hallazgo para la decisión de AJ28C-05.
+- **Criterio de aprobado/fallo:** Aprobado si no hay pulsos detenidos, la bomba no muestra daño ni cavitación y CIC-20 se comporta como se describe. Es Fallo si la bomba cavita o se sobrecalienta (Cristian Cubides decide bajar el defecto de `presion_inicio_vacio`; el tope es 15), si un pulso se detiene o si el CIC-20 no corta el escape y la bomba. Si la cámara baja de la atmosférica con el escape abierto y no hay antirretorno, anotar como hallazgo para la decisión de AJ28C-05.
 - **Valor observado:** Presión de arranque de la bomba por pulso ______ kPa · Pulsos atascados ______ · Estado de la bomba ______ · CIC-20 en la provocación ______ · Antirretorno en el P&ID (sí/no) ______ · P mínima de cámara en VAPOR_ALTO ______ kPa
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
@@ -3182,7 +3182,7 @@
   3. Arrastrar el cursor con rapidez durante 30 s y anotar la CPU del proceso de la interfaz.
 - **Resultado esperado:** La card queda entera a un costado de la línea y del punto del cursor, dentro del área, en un hueco sin curvas cuando existe (si no, donde menos las cruza); no parpadea ni cambia de lado sin motivo (AJ28D-03); la CPU no se dispara ni la interfaz se traba al arrastrar (AJ28D-02/04).
 - **Criterio de aprobado/fallo:** Aprobado si no tapa curvas ni cursor, los saltos no molestan y el arrastre es fluido. Fallo si tapa el cursor, se sale del área, salta de lado repetidamente o la interfaz se traba.
-- **Observación:** La regla de ubicación de la tarjeta (hueco libre, menor cruce, reserva alrededor del cursor) es `DECISIÓN SIN CONFIRMAR` con Cristian.
+- **Observación:** La regla de ubicación de la tarjeta (hueco libre, menor cruce, reserva alrededor del cursor) es `DECISIÓN SIN CONFIRMAR` con Cristian Cubides.
 - **Valor observado:** ______________________________________________
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
@@ -3364,7 +3364,7 @@
 ### T33-02 — Líquidos 121 °C con la cascada
 - **Modo:** Con vapor  ·  **Origen:** CAS-01..03, CAS-05; HAZ-CAS-01
 - **Pasos:** equipo con chaqueta (modo chaqueta), programa Líquidos 121 °C con carga máxima. Registrar `pres_camara`, `pres_chaqueta` y `temp_camara`; en `backend.log` revisar las líneas «Cascada chaqueta» y contar los «cámara AISLADA». Anotar la presión mínima de cámara en ESTERILIZACION, la chaqueta máxima y confirmar el tope de 350 kPa del nivel «baja».
-- **Criterio:** Aprobado si el ciclo completa sin CIC-04 ni CIC-16, la cámara no baja de 204,5 kPa (falla a 203,0), a lo sumo 1 aislamiento y la chaqueta queda bajo 375 kPa. Si conmuta en el borde o la chaqueta pasa de 350 kPa, anotarlo para la decisión de Cristian.
+- **Criterio:** Aprobado si el ciclo completa sin CIC-04 ni CIC-16, la cámara no baja de 204,5 kPa (falla a 203,0), a lo sumo 1 aislamiento y la chaqueta queda bajo 375 kPa. Si conmuta en el borde o la chaqueta pasa de 350 kPa, anotarlo para la decisión de Cristian Cubides.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
@@ -3379,7 +3379,7 @@
 
 ### T34-01 — Vapor y burbujas de la barra de fases en la pantalla del equipo
 - **Modo:** Con vapor  ·  **Origen:** VAP-01..06; HAZ-T34-VAP-01
-- **Pasos:** correr un ciclo y mirar la barra de fases: vapor del tubo y bocanadas en la fase activa (la primera solo bocanadas), burbujas solo en la última fase completada, nada en las demás, y todo se apaga sin datos vigentes y al terminar el ciclo. Medir el tiempo de cuadro y la CPU en el PC de la estación (la medición de 7,0 ms a 1024 px es del PC de desarrollo, no del hardware destino). Comparar con las capturas `vap_*` de `docs/informes/tanda34/capturas/` y que Cristian las apruebe.
+- **Pasos:** correr un ciclo y mirar la barra de fases: vapor del tubo y bocanadas en la fase activa (la primera solo bocanadas), burbujas solo en la última fase completada, nada en las demás, y todo se apaga sin datos vigentes y al terminar el ciclo. Medir el tiempo de cuadro y la CPU en el PC de la estación (la medición de 7,0 ms a 1024 px es del PC de desarrollo, no del hardware destino). Comparar con las capturas `vap_*` de `docs/informes/tanda34/capturas/` y que Cristian Cubides las apruebe.
 - **Criterio:** Aprobado si se ve como las capturas aprobadas, sin tirones en la estación y el nivel de los círculos sigue igual que antes (tope 0,90 en la activa).
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
@@ -3412,7 +3412,7 @@ Precondiciones: T33-01 (calibración de `pres_chaqueta`, HAZ-CAS-02) y PAM-00. P
 ### PAM-00 — Comparar la Principal, temp_2_camara y el transmisor de cámara contra patrón a 121 °C (PRIMER PASO)
 - **Modo:** Con vapor  ·  **Origen:** PAM-H1; HAZ-PAM-02
 - **Pasos:** con la cámara estable a 121 °C (vapor saturado), medir con patrón la temperatura junto a la Principal y la presión de cámara; anotar Principal, `temp_2_camara`, `pres_camara`, Tsat(P) y el desfase Tsat(P) − Principal.
-- **Criterio:** Aprobado si la Principal y el transmisor coinciden con el patrón dentro de su tolerancia. Si la Principal está descalibrada se calibra antes de seguir; si está bien y el punto es más frío, es un hallazgo de proceso (drenaje, aire) para Cristian.
+- **Criterio:** Aprobado si la Principal y el transmisor coinciden con el patrón dentro de su tolerancia. Si la Principal está descalibrada se calibra antes de seguir; si está bien y el punto es más frío, es un hallazgo de proceso (drenaje, aire) para Cristian Cubides.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
@@ -3433,7 +3433,7 @@ Precondiciones: T33-01 (calibración de `pres_chaqueta`, HAZ-CAS-02) y PAM-00. P
 ### PAM-03 — Sobreimpulso con la Principal calibrada
 - **Modo:** Con vapor  ·  **Origen:** PAM-01, PAM-04; HAZ-PAM-01
 - **Pasos:** con PAM-00 aprobado, correr Instrumental 121 y 134 °C sólidos. Anotar d y la temperatura máxima de la Principal y del patrón en ESTERILIZACION.
-- **Criterio:** Aprobado si la carga no supera T_est + 2 K, no hay falla de temperatura alta y d queda bajo 5 kPa. Valores de margen (histeresis + 1, P_control_max − 3, paso 1 kPa) para la decisión de Cristian.
+- **Criterio:** Aprobado si la carga no supera T_est + 2 K, no hay falla de temperatura alta y d queda bajo 5 kPa. Valores de margen (histeresis + 1, P_control_max − 3, paso 1 kPa) para la decisión de Cristian Cubides.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
@@ -3465,7 +3465,7 @@ Precondiciones: T33-01 (calibración de `pres_chaqueta`, HAZ-CAS-02) y PAM-00. P
 ### CRI-00 — Mediciones de capacidad física (CRI-H1, PRIMER PASO)
 - **Modo:** Con vapor  ·  **Origen:** CRI-H1; HAZ-CRI-01
 - **Pasos:** con carga de líquidos y la cámara en ≈203 kPa: (a) con `vapor_chaqueta` abierta y `vapor_camara` cerrada, medir la subida de `pres_chaqueta` en kPa/s; (b) con `vapor_camara` cerrada y el escape lento abierto, medir la caída de `pres_camara` en kPa/s; (c) con `vapor_camara` abierta y la chaqueta a 300–350 kPa, medir el paso chaqueta → cámara. Anotar la temperatura de la carga y el tiempo de cada medición.
-- **Criterio:** Aprobado si la capacidad medida (a, c) supera la pérdida (b) con holgura. Si no, es un límite físico (paso o llenado) para Cristian; ningún ajuste de control lo resuelve.
+- **Criterio:** Aprobado si la capacidad medida (a, c) supera la pérdida (b) con holgura. Si no, es un límite físico (paso o llenado) para Cristian Cubides; ningún ajuste de control lo resuelve.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
@@ -3486,7 +3486,7 @@ Precondiciones: T33-01 (calibración de `pres_chaqueta`, HAZ-CAS-02) y PAM-00. P
 ### CRI-03 — Confirmar KI_CRI, DP_MIN y DT_MAX
 - **Modo:** Con vapor  ·  **Origen:** CRI-01 (`DECISIÓN SIN CONFIRMAR`)
 - **Pasos:** con los ciclos de CRI-01 y CRI-02, revisar la curva de `dp` y de la chaqueta: velocidad de subida con la cámara bajo `p_ref`, ausencia de oscilación y descenso tras un ascenso de cámara.
-- **Criterio:** Aprobado si `dp` sigue la necesidad sin oscilar ni embalarse; si no, registrar los valores propuestos para `KI_CRI` (0,15 kPa/(kPa·s)), `DP_MIN_KPA` (3) y `DT_MAX_S` (2) para decisión de Cristian.
+- **Criterio:** Aprobado si `dp` sigue la necesidad sin oscilar ni embalarse; si no, registrar los valores propuestos para `KI_CRI` (0,15 kPa/(kPa·s)), `DP_MIN_KPA` (3) y `DT_MAX_S` (2) para decisión de Cristian Cubides.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
@@ -3537,7 +3537,7 @@ Precondiciones: lector USB elegido por Especifika (HID, sufijo Enter) conectado 
 ### RCB-B3 — Lector con el foco en otra pantalla o campo
 - **Modo:** Sin vapor  ·  **Origen:** RCB-01.2; HAZ-RCB-03
 - **Pasos:** con la ventana de carga cerrada, leer una etiqueta en Preciclo, en el Login, en un campo de Opciones con el teclado en pantalla abierto y en la pantalla de la puerta 2.
-- **Criterio:** Aprobado si ninguna lectura cambia la carga, ningún campo envía nada sin Confirmar y no aparece texto en campos de contraseña. Anotar lo observado para la aceptación de Cristian.
+- **Criterio:** Aprobado si ninguna lectura cambia la carga, ningún campo envía nada sin Confirmar y no aparece texto en campos de contraseña. Anotar lo observado para la aceptación de Cristian Cubides.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
@@ -3639,6 +3639,6 @@ Precondiciones: compilado de la rama `modo-fabrica` (Setup); un código de insta
 ### FAB-B11 — Revisión visual de la franja en todas las pantallas
 - **Modo:** Sin vapor  ·  **Origen:** D-13, §5.4, E1-D1; HAZ-FAB-03
 - **Pasos:** con el equipo en FÁBRICA, correr la skill revision-visual-pantallas sobre todas las pantallas (menú principal, Preciclo, Ciclo en curso, Opciones y sus secciones, Historial, Reportes, Bitácora, teclados y modales) en claro y oscuro, vertical y horizontal; luego recorrerlas en las táctiles reales.
-- **Criterio:** Aprobado si la franja se ve en todas, no tapa ningún texto ni control (sin solapes reportados) y sigue visible sobre modales y teclados. Captura para Cristian.
+- **Criterio:** Aprobado si la franja se ve en todas, no tapa ningún texto ni control (sin solapes reportados) y sigue visible sobre modales y teclados. Captura para Cristian Cubides.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________

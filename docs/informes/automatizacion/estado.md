@@ -12,5 +12,5 @@
 | 6 Pruebas | Suite completa 9541 pasadas, 1 fallo corregido (v8b); suite no repetida tras el último cambio |
 | 7 Documentación y riesgos | Hecho (CLAUDE.md, registro AUT-R1..R8, R_informe) |
 
-Último commit: ninguno (rama `automatizacion-instalacion` con todo sin commit, a decisión de Cristian).
+Último commit: ninguno (rama `automatizacion-instalacion` con todo sin commit, a decisión de Cristian Cubides).
 Bloqueante de entrega: vectores INSA/REIA finales (AUT-R3).

@@ -3,7 +3,7 @@
 # Llenado de fases (planeacion_llenado_fases.md §8.2, paso 4a): capturas de la
 # barra de fases con líquido, a 1024 px de ancho (1024 x 1638) y en la base
 # 1200 x 1920, en docs/informes/llenado_fases/capturas/. No es una prueba
-# automática: Cristian las revisa a ojo. Usa la plataforma real (no offscreen)
+# automática: Cristian Cubides las revisa a ojo. Usa la plataforma real (no offscreen)
 # para ver el antialias y las animaciones.
 #
 #   set PYTHONPATH=<raíz del worktree>\src     (si hay otro checkout instalado)

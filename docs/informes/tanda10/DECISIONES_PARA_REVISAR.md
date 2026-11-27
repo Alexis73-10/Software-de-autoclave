@@ -14,7 +14,7 @@
 - **U10a:** convención `abrev.<ruta completa>`; margen de 4 px; abreviaturas distintas de las sugeridas donde no cabían (es «Temp. referencia», «Temp. dren. cám.», «Pres. chaq.», «Pres. emp. 1/2»; en «Reference temp.», «Chamber temp. 2», «Chbr. drain temp.», «Gskt. press. 1/2»); probadas a 1024x1638 y 1200x1920.
 - **U10b:** las alarmas se traducen con los `textos` por idioma que ya manda el servidor (si faltan, español como antes); filas de alarma en varias líneas en vez de abreviar un motivo de seguridad; «Canc.» en español; Historial con columnas reproporcionadas en vez de abreviar datos; nombres de programa en Reportes aún se achican si no caben; dos avisos QML ajenos tolerados en la prueba.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 1. (U10a) ¿Son aceptables «Chbr.» y «Gskt.» en inglés, o se mueve la etiqueta de presión (cambia el mockup)?
 2. (U10b) ¿Todo motivo de texto libre de ProtocoloFallo debe tener versión en inglés? CIC-10 sí la tiene; no se revisaron todos.
 3. (U10b) En Reportes la causa de fallo sale como código crudo (`FALLO_SECADO`) en ambos idiomas: ¿se traduce?

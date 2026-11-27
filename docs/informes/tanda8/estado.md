@@ -28,7 +28,7 @@ Instrucciones comunes de los subagentes: `tanda8/brief_subagentes.md`. Si la ses
 Los subagentes S1, S2a, S2b, V8a, V8b, L8, R8, E2, N8 y E1 se detuvieron por el límite de sesión (se restablece a las 16:00). Su trabajo quedó en sus worktrees `.claude/worktrees/agent-*` (ramas `tanda-8-<id>` o `worktree-agent-*` si no alcanzaron a crearla), en parte sin commit. Al reanudar: NO relanzar desde cero; continuar cada subagente (o, si se perdió, revisar `git status` del worktree, commitear lo suyo y terminar la etapa). U8, M8 y D8 estaban corriendo su suite.
 
 
-## CAMBIO DE REGLAS (Cristian, 22-oct 12:51), aplicar al reanudar
+## CAMBIO DE REGLAS (Cristian Cubides, 22-oct 12:51), aplicar al reanudar
 Lee de nuevo la sección "Modo" de la instrucción y la regla 8 del brief:
 - máximo 4 subagentes a la vez;
 - los subagentes NO corren la suite completa, solo sus pruebas;
@@ -57,7 +57,7 @@ Al reanudar, retoma primero las etapas con commits (S1, S2a, S2b, N8, R8, V8a, E
 - Se relanzan, CONTINUANDO en sus worktrees, S1 (falta commitear correcciones y su informe), R8 (cambios sin commit + informe), V8a (falta el informe; D8-5.6 por confirmar) y E1 (cambios sin commit en serial_link/control_loop/server; faltan D8-3.21, 3.22, 3.20 e informe).
 - En cola: L8 (1 commit, falta informe), D8 (2 commits, falta el resto de D8-3.27 e informe), V8b (cambios sin commit; se une la última).
 
-## REGLA NUEVA (Cristian, 22-oct 22:00)
+## REGLA NUEVA (Cristian Cubides, 22-oct 22:00)
 No termines el turno con subagentes activos: en modo `-p` el CLI los mata a los 10 min (pasó a las 21:48). Espera a que terminen, une y lanza el siguiente. Ver regla 3 del prompt.
 
 ## Reanudación (sesión 02, 21:58)

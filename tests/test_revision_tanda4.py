@@ -57,7 +57,7 @@ def test_dueno_caducado_el_vigilante_apaga_todo_y_lo_registra(srv_prueba, caplog
         assert modulo_backend("rutas.io")._revisar_dueno_modo_prueba() is True
     ctx.control_loop.exit_test_mode.assert_called_once()        # ALL_OFF y se reanuda
     assert modulo_backend("rutas.io")._token_modo_prueba is None
-    # Tanda 17 (BIT-01, decisión de Cristian): modo_prueba_sale va al log de desarrollo,
+    # Tanda 17 (BIT-01, decisión de Cristian Cubides): modo_prueba_sale va al log de desarrollo,
     # no a audit_log; el dueño y el motivo siguen quedando registrados ahí
     assert db.get_auditoria(evento="modo_prueba_sale") == []
     assert any("modo_prueba_sale" in r.getMessage() and "tec_dueno" in r.getMessage()
@@ -104,7 +104,7 @@ def test_tmg08_el_paro_registra_al_dueno_aunque_su_sesion_haya_caducado(srv_prue
     ctx.control_loop.test_mode_active = False
     with caplog.at_level(logging.INFO):
         srv._prueba_cancelada_por_paro()
-    # Tanda 17 (BIT-01, decisión de Cristian): modo_prueba_sale va al log de desarrollo,
+    # Tanda 17 (BIT-01, decisión de Cristian Cubides): modo_prueba_sale va al log de desarrollo,
     # no a audit_log; el dueño y el motivo siguen quedando registrados ahí
     assert db.get_auditoria(evento="modo_prueba_sale") == []
     assert any("modo_prueba_sale" in r.getMessage() and "tec_dueno" in r.getMessage()

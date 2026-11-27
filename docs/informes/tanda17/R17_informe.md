@@ -15,7 +15,7 @@ Documentos de detalle de esta carpeta: `estado.md` (etapas y tabla de propiedad)
 | P | Hecha | s1 `892a29b`, s2 `10b9427`, s3 `8daaa0b`, s4 `783c968` |
 | I | Hecha | merges s3, s1, s2, s4 sin conflictos; integración `32efe11` |
 | R | Hecha | 4 revisores; 2 altos (V17-s1-01, V17-s1-03) corregidos; correcciones r1–r4 unidas |
-| K | Hecha | unión `584aa7a`; anomalías `a51a120`; entrega `1.0.0-alpha.2` (`61f06fa`, etiqueta `v1.0.0-alpha.2`) al relanzar el script con orden de Cristian tras un primer intento detenido por memoria (§8) |
+| K | Hecha | unión `584aa7a`; anomalías `a51a120`; entrega `1.0.0-alpha.2` (`61f06fa`, etiqueta `v1.0.0-alpha.2`) al relanzar el script con orden de Cristian Cubides tras un primer intento detenido por memoria (§8) |
 | L | Hecha | §9 |
 | Z | Hecha | este informe, CLAUDE.md, hoja de banco (bloque I), índice, push de `tanda-17` |
 
@@ -66,7 +66,7 @@ Suite final en `tanda-17` (= árbol de `dev` tras la unión): **8486 passed**, 1
 
 Pruebas nuevas (marcador `req`): `test_t17_f1_ruta_datos.py`, `test_t17_f2_bitacora.py`, `test_t17_s1_setup.py`, `test_t17_s1_instalador_exe.py`, `test_t17_s2_asociar_tactiles.py`, `test_t17_s2_cubierta_arranque.py`, `test_t17_s3_son01.py`, `test_t17_s3_esg.py`, `test_t17_s3_bitacora.py`, `test_t17_s4_alarmas_qml.py`, `test_t17_s4_opciones_qml.py`, `test_t17_s4_ver08.py`, `test_t17_s4r_capas_qml.py`.
 
-Pruebas existentes tocadas (solo la aserción que cambia por una decisión de Cristian, con comentario que la cita):
+Pruebas existentes tocadas (solo la aserción que cambia por una decisión de Cristian Cubides, con comentario que la cita):
 
 | Prueba | Decisión |
 |---|---|
@@ -88,7 +88,7 @@ Pruebas existentes tocadas (solo la aserción que cambia por una decisión de Cr
 
 Foto de la API: `docs/informes/tanda15/base/openapi.json` actualizada solo con el parámetro `categoria` de `GET /audit_log` (como en la tanda 16, se actualiza la foto y no la prueba).
 
-Claves i18n: sin huérfanas nuevas salvo `bitacora.desde_formato` (el campo de fecha con teclado lo reemplazó el calendario; D-19 prohíbe borrar claves sin autorización: **para Cristian**) y `bitacora.ev.equipo_instalado` (la usa el backend, como las demás `bitacora.ev.*`, que la herramienta ya listaba).
+Claves i18n: sin huérfanas nuevas salvo `bitacora.desde_formato` (el campo de fecha con teclado lo reemplazó el calendario; D-19 prohíbe borrar claves sin autorización: **para Cristian Cubides**) y `bitacora.ev.equipo_instalado` (la usa el backend, como las demás `bitacora.ev.*`, que la herramienta ya listaba).
 
 ## 7. Hallazgos de R
 
@@ -98,7 +98,7 @@ Ver `R_hallazgos.md`. Resumen: R1 2 altos (V17-s1-01 ACL con entradas explícita
 
 1. `git checkout dev` y `git merge --no-ff tanda-17` → `584aa7a` (sin conflictos). El árbol de `dev` quedó idéntico al de `tanda-17` ya probado (`git diff tanda-17 dev` vacío): suite 8486 passed + 2 que fallan solo en paralelo y pasan en serie.
 2. `a51a120` (en `dev`): `docs/versiones/anomalias_conocidas_1.0.0-alpha.2.md` con las correcciones de la tanda 17, las protecciones permanentes del modo prueba (ESG-02), las DECISIONES SIN CONFIRMAR de ESG-02, EST-06, EST-07 y ALM-01 (AN-20 a AN-24), la lista de pruebas manuales en el PC de prueba y el aviso de que la alpha.2 exige desinstalar e instalar en limpio. Uso previsto: igual que la alpha.1, sin uso clínico.
-3. Primer intento de `python tools/entrega/compilar_entrega.py --con-generador`: el sistema lo detuvo por memoria baja durante la suite previa, sin dejar commit, etiqueta ni carpeta. Con la orden de Cristian se relanzó desde `dev` limpio (`a9682f5`) con `PYTEST_XDIST_AUTO_NUM_WORKERS=6` para limitar la memoria de la suite:
+3. Primer intento de `python tools/entrega/compilar_entrega.py --con-generador`: el sistema lo detuvo por memoria baja durante la suite previa, sin dejar commit, etiqueta ni carpeta. Con la orden de Cristian Cubides se relanzó desde `dev` limpio (`a9682f5`) con `PYTEST_XDIST_AUTO_NUM_WORKERS=6` para limitar la memoria de la suite:
    - Suite previa del script: **8488 passed**, 10 skipped, 3 xfailed (sin rojas, ni en paralelo).
    - **Versión entregada: `1.0.0-alpha.2`** (AppVerNum `1.0.0.1002`), commit `61f06fa chore(ver): 1.0.0-alpha.2`, etiqueta anotada `v1.0.0-alpha.2`. El `.exe` reporta `1.0.0-alpha.2 (61f06fa)`.
    - Carpeta: `entrega/v1.0.0-alpha.2_2026-10-26/` (Setup, zip, `usb/`, generador, LEEME, manifiesto). SHA-256 (`SHA256SUMS.txt`):
@@ -115,7 +115,7 @@ Ver `R_hallazgos.md`. Resumen: R1 2 altos (V17-s1-01 ACL con entradas explícita
 
 ## 10. Evaluación IEC 62304
 
-- **Solicitud de cambio:** hallazgos de la instalación de la compilación I en el equipo de pruebas (decisiones de Cristian del 26-oct, `decisiones_tanda_17.md`). Clase C. Afecta al instalador, la estación de Windows, el arranque, la lógica del modo prueba y del estado seguro, la presentación de sondas, la bitácora y la UI.
+- **Solicitud de cambio:** hallazgos de la instalación de la compilación I en el equipo de pruebas (decisiones de Cristian Cubides del 26-oct, `decisiones_tanda_17.md`). Clase C. Afecta al instalador, la estación de Windows, el arranque, la lógica del modo prueba y del estado seguro, la presentación de sondas, la bitácora y la UI.
 - **Peligros nuevos o actualizados (ISO 14971):**
   - **ESG-02 (modo prueba con estado seguro):** se liberan salidas que antes estaban bloqueadas con el estado seguro activo. Control del riesgo: solo con lectura vigente de presión; protecciones permanentes 1–3 que fallan cerradas (puerta/desbloqueo con la cámara fuera de atmosférica o sin lectura; vapor de cámara con una puerta no confirmada cerrada, con corte en el mismo tick); se conserva el corte de aire atmosférico. Riesgo residual: sin datos de presión o de puerta el modo prueba queda más restringido. Verificación: `test_t17_s3_esg.py`, `test_s9_*`, revisión R3, banco I-10.
   - **INS-02 (ACL):** un software Clase C modificable por un usuario estándar (raíz de D: con «crear/modificar» para usuarios autenticados). Control: DACL protegida reemplazada entera y verificada por SID y máscara; el Setup se detiene si no se puede verificar; `estacion` solo administradores. Residual: verificación como administrador pendiente en el PC (I-03).

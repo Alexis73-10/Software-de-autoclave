@@ -93,7 +93,7 @@ def test_preparado_run_toma_la_vigencia_del_tick():
 
 @pytest.mark.parametrize("pres", [None, float("nan")])
 def test_preparado_sin_lectura_deja_el_aire_abierto(pres):
-    """12-nov (Cristian): con las puertas cerradas, sin lectura el aire queda
+    """12-nov (Cristian Cubides): con las puertas cerradas, sin lectura el aire queda
     abierto (check en serie); antes se cerraba en el mismo tick."""
     obj, _, set_do = _preparado()
     obj.mantener_presion_camara()
@@ -116,7 +116,7 @@ def test_preparado_sobrepresion_cierra_el_aire_y_ventea():
 
 
 def test_preparado_trama_ai_vencida_deja_el_aire_abierto():
-    """12-nov (Cristian): trama AI vencida con puertas cerradas = aire abierto."""
+    """12-nov (Cristian Cubides): trama AI vencida con puertas cerradas = aire abierto."""
     obj, _, set_do = _preparado()
     obj.mantener_presion_camara()
     obj.estado.lectura_ai = lambda: (False, None)
@@ -142,7 +142,7 @@ def test_preparacion_puerta_abierta_comportamiento_anterior():
 
 
 def test_preparacion_sin_lectura_aire_abierto_y_no_ordena_venteo():
-    """12-nov (Cristian): sin lectura y con puertas cerradas, aire abierto."""
+    """12-nov (Cristian Cubides): sin lectura y con puertas cerradas, aire abierto."""
     obj, _, set_do = _preparacion()
     obj.igualar_presion_camara()
     set_do.aire_admosferico_camara_on.reset_mock()

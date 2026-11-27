@@ -82,7 +82,7 @@ En corridas parciales en paralelo aparecieron dos intermitentes ajenos al cambio
 
 ## Observaciones
 
-- El texto `manejo_ciclos.explicacion` sigue diciendo «Los programas de fábrica no se borran». Es cierto en ENTREGADO; en FÁBRICA el botón propio lo contradice. No se cambió (pendiente de Cristian).
+- El texto `manejo_ciclos.explicacion` sigue diciendo «Los programas de fábrica no se borran». Es cierto en ENTREGADO; en FÁBRICA el botón propio lo contradice. No se cambió (pendiente de Cristian Cubides).
 - El respaldo USB lleva solo `programas/*.json` de `cycles/user`, sin `fabrica_vistos.lst` ni `fabrica_borrados.lst`. Restaurar un respaldo en un equipo con programas borrados en FÁBRICA no los recrea (las listas siguen en el equipo), pero en un equipo nuevo sí lo haría. Revisar en la Etapa 4/5 si el paquete y el cierre deben llevar las listas.
 - La limpieza del 1 al 10 en `numeros_usados.json` (DF-10) es del cierre (Etapa 5); aquí no se toca.
 - No se tocaron `docs/riesgos` ni `CLAUDE.md` (Etapa 6).

@@ -1,12 +1,12 @@
 # Planeación: registro de la carga con lector de código de barras (RCB)
 
-Fecha: 19-nov-2026. Estado: decisiones de Cristian del 19-nov (respuestas 1 a 14). Lo que no se decidió y se tomó por criterio propio va marcado `DECISIÓN SIN CONFIRMAR`.
+Fecha: 19-nov-2026. Estado: decisiones de Cristian Cubides del 19-nov (respuestas 1 a 14). Lo que no se decidió y se tomó por criterio propio va marcado `DECISIÓN SIN CONFIRMAR`.
 
 Origen: pedido de un cliente, comprometido por la empresa. El equipo debe registrar qué carga se esterilizó en cada ciclo (lote y elementos) leyéndola con un lector de código de barras, imprimirla en la tirilla según la configuración del programa y guardarla en la base de datos para el informe y el reporte.
 
 Alcance: trazabilidad de la carga. No toca el control del ciclo, ni las fases, ni las salidas, ni la seguridad de la cámara. El software sigue siendo clase C, así que lleva requisitos, riesgos, pruebas y migración de esquema como cualquier cambio.
 
-## 1. Decisiones de Cristian (19-nov)
+## 1. Decisiones de Cristian Cubides (19-nov)
 
 - RCB-D1: lector USB elegido por Especifika.
 - RCB-D2: se conecta a la pantalla del lado de carga (puerta 1).
@@ -104,7 +104,7 @@ Migración v15 (`db_manager._migracion_v15`), aditiva e idempotente:
 
 - HAZ-RCB-01 (MEDIA): la carga queda registrada en un ciclo distinto del que la esterilizó. Control: va en el mismo `/cycle/start` y en la misma transacción (RCB-04.1/04.3); el borrador se limpia al iniciar.
 - HAZ-RCB-02 (ALTA): la carga de un ciclo fallido, cancelado o interrumpido se toma como estéril. Control: «CARGA NO ESTÉRIL» en la tirilla, el PDF, el correo y el historial (RCB-06.3, RCB-07.1); el resultado del ciclo sigue mandando.
-- HAZ-RCB-03 (MEDIA): el lector escribe en otro campo de texto (por ejemplo una contraseña o un parámetro) si el foco no está en la ventana de carga. Control: la captura solo existe en la ventana; los campos de parámetros piden Confirmar. Residual: aceptación de Cristian pendiente; prueba de banco RCB-B3.
+- HAZ-RCB-03 (MEDIA): el lector escribe en otro campo de texto (por ejemplo una contraseña o un parámetro) si el foco no está en la ventana de carga. Control: la captura solo existe en la ventana; los campos de parámetros piden Confirmar. Residual: aceptación de Cristian Cubides pendiente; prueba de banco RCB-B3.
 - HAZ-RCB-04 (BAJA): editar el catálogo cambia lo que dice la historia. Control: copia del nombre al iniciar (RCB-02.6).
 - HAZ-RCB-05 (BAJA): una lectura mal decodificada por la distribución del teclado registra un código distinto. Control: configuración del lector (RCB-01.5) y la marca «sin catálogo», que lo hace visible.
 
@@ -132,7 +132,7 @@ Banco (bloque RCB en la hoja de pruebas):
 
 `docs/diseno/mockups/registro_carga/`: `rcb_pantallas.png` (Preciclo, ventana de carga y catálogo, tema claro, 1080 × 1920) y `pdf_ciclo_con_carga.pdf` (generado con `pdf_ciclo.py` y `format_ticket` reales sobre un ciclo sintético, con la sección «Carga del ciclo» y el bloque de la tirilla agregados). Son referencia visual; la implementación sigue esta especificación.
 
-## 14. Pendiente de Cristian
+## 14. Pendiente de Cristian Cubides
 
 - Confirmar con el cliente la opción A (catálogo), el formato de sus etiquetas (1D/2D, si traen símbolos) y si su lote ya tiene código de barras.
 - Elegir el lector (USB HID, sufijo Enter, distribución configurable; un lector 2D lee también los 1D).

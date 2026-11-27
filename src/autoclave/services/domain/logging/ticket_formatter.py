@@ -570,7 +570,7 @@ def format_footer(resultado: str, fecha_fin: str, temp_final=None, motivo: str |
     if motivo:
         # MES-04: también un motivo guardado de texto libre (ciclos viejos)
         lines.append(f"{_t(p, 'motivo')}: {texto_con_codigos_visibles(motivo)}")
-    # T2-c (tanda 7, decisión 1.3 de Cristian; antes P-9 solo INTERRUMPIDO):
+    # T2-c (tanda 7, decisión 1.3 de Cristian Cubides; antes P-9 solo INTERRUMPIDO):
     # todo ciclo que no terminó COMPLETADO (FALLO_*, CANCELADO, EMERGENCIA,
     # INTERRUMPIDO, SENSOR_AUSENTE...) lleva la marca, en vivo y al
     # reimprimir. Un resultado vacío o desconocido también (falla segura).

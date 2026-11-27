@@ -113,7 +113,7 @@ def _titulo(codigo, valores, idioma):
 
 
 def test_motivo_completo_y_en_el_idioma_de_la_interfaz(preciclo_alarmas):
-    # Tanda 17 (ALM-01, decisión de Cristian): la fila de la tarjeta de
+    # Tanda 17 (ALM-01, decisión de Cristian Cubides): la fila de la tarjeta de
     # Preciclo y del panel de la campana muestra solo el NOMBRE (título del
     # catálogo) en el idioma de la interfaz; la descripción completa (el
     # motivo de CIC-10) va en la ventana de detalle al tocar la fila

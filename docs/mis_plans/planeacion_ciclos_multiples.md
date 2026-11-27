@@ -1,6 +1,6 @@
 # Ciclos múltiples (`globals.ciclos_multiples`) — plan, 9-nov-2026
 
-Plan previo a la tanda que conecte el parámetro `ciclos_multiples`. No hay código en este documento: faltan las decisiones de la sección 5, que son de Cristian. Hasta entonces el parámetro sigue sin efecto (su descripción en pantalla ya lo dice).
+Plan previo a la tanda que conecte el parámetro `ciclos_multiples`. No hay código en este documento: faltan las decisiones de la sección 5, que son de Cristian Cubides. Hasta entonces el parámetro sigue sin efecto (su descripción en pantalla ya lo dice).
 
 ## 1. Objetivo
 
@@ -13,7 +13,7 @@ Poder iniciar un ciclo a continuación de otro **sin abrir la puerta entre los d
 - Los ciclos de sólidos (modos de descompresión 0 a 3) no arman ese vaciado, así que hoy ya se puede iniciar otro ciclo sin abrir la puerta, siempre que se cumplan las condiciones normales de PREPARADO: puertas confirmadas cerradas, lazos de chaqueta, presión de cámara y drenaje en banda, sin paro, sin alarma que bloquee el inicio y cámara segura (`PreparadoState.esta_preparado`).
 - Además, antes de poder confirmar un ciclo hay que esperar la «entrega de la cámara» (ENT-01..12): cámara segura con 3 tramas seguidas, más `tiempo_espera_apertura` tras COMPLETADO. Eso no cambia.
 
-Consecuencia: el parámetro, en la práctica, sería el interruptor del vaciado de chaqueta para ciclos de líquidos 4/5. Si Cristian quiere que haga algo más, hay que decirlo en la sección 5.
+Consecuencia: el parámetro, en la práctica, sería el interruptor del vaciado de chaqueta para ciclos de líquidos 4/5. Si Cristian Cubides quiere que haga algo más, hay que decirlo en la sección 5.
 
 ## 3. Diseño propuesto (a confirmar con las decisiones de la sección 5)
 
@@ -41,9 +41,9 @@ Es un cambio de comportamiento de seguridad (puerta, chaqueta, carga), por lo qu
 - **CMU-04, valor por defecto.** Hoy vale `true` en todos los programas. Activarlo cambiaría el comportamiento de todos los programas de golpe, incluidos los ya instalados.
 - **CMU-05, encadenar tras un ciclo no exitoso.** Un FALLO o una CANCELACIÓN dejan la carga como NO ESTÉRIL: encadenar otro ciclo sin abrir la puerta no debería permitirse sin una decisión explícita.
 
-Verificación prevista: pruebas unitarias del armado del vaciado con y sin el parámetro (incluida la falla cerrada), pruebas de migración del valor por defecto, pruebas del ticket y del registro, y un bloque de banco (ciclo de líquidos 4/5 con `ciclos_multiples` en 1 y en 0, y un segundo ciclo inmediato). Definición de terminado: suite completa en verde, riesgos registrados y aceptados por Cristian, trazabilidad REQ actualizada y banco ejecutado.
+Verificación prevista: pruebas unitarias del armado del vaciado con y sin el parámetro (incluida la falla cerrada), pruebas de migración del valor por defecto, pruebas del ticket y del registro, y un bloque de banco (ciclo de líquidos 4/5 con `ciclos_multiples` en 1 y en 0, y un segundo ciclo inmediato). Definición de terminado: suite completa en verde, riesgos registrados y aceptados por Cristian Cubides, trazabilidad REQ actualizada y banco ejecutado.
 
-## 5. Decisiones pendientes de Cristian (no se asume nada; el código espera estas respuestas)
+## 5. Decisiones pendientes de Cristian Cubides (no se asume nada; el código espera estas respuestas)
 
 1. **¿Qué cuenta como «sin abrir puerta»?** ¿Solo se quiere omitir el vaciado de chaqueta de los líquidos 4/5 (lo único que hoy lo impide), o hay otra condición entre ciclos que también debe relajarse, como la espera de apertura o la entrega de la cámara?
 2. **¿El parámetro se lee del programa que termina o del que va a iniciar?** Propuesta: del que termina (decide si se arma el vaciado). Si debe decidir el siguiente, el diseño cambia.
@@ -61,5 +61,5 @@ Verificación prevista: pruebas unitarias del armado del vaciado con y sin el pa
 2. Pruebas primero (armado del vaciado con y sin parámetro, falla cerrada, migración, ticket).
 3. Código: `_armar_vaciado_chaqueta`, migración del valor por defecto, textos es/en, ticket y registro.
 4. Revisión de seguridad independiente y suite completa.
-5. Bloque de banco y aceptación de riesgos por Cristian.
+5. Bloque de banco y aceptación de riesgos por Cristian Cubides.
 6. Entrega (`tools/entrega/compilar_entrega.py` desde `dev` limpio) solo con todo lo anterior cerrado.

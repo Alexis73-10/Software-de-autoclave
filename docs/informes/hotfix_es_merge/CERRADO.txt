@@ -3,7 +3,7 @@ Commit del merge a dev: f9eaa9d8 (hotfix-es-merge d589a5eb + hotfix-estado-segur
 Suite (pytest tests -n auto): 11209 pasan, 11 omitidas, 3 xfail, 1 roja de codificación de consola preexistente
   (test_t20_s3_setup_modbus::test_ejecuta_consulta_de_adaptadores_solo_lectura con PYTHONUTF8=1; sin esa variable falla test_t26_ald_detalle_alarmas::test_qml_tocar_no_abrir_abre_detalle_con_valor_y_limite, AJ28B-05).
 Revisión de seguridad: sin ALTA ni MEDIA; 4 BAJA (B1..B4) sin corregir.
-Versión compilada: 1.0.0-alpha.18 (commit 2579ab3b, etiqueta v1.0.0-alpha.18), con --sin-suite por decisión de Cristian (la suite se había corrido completa antes).
+Versión compilada: 1.0.0-alpha.18 (commit 2579ab3b, etiqueta v1.0.0-alpha.18), con --sin-suite por decisión de Cristian Cubides (la suite se había corrido completa antes).
 Instalador: C:\Users\tecni\Documents\codigo_autoclave_merge\entrega\v1.0.0-alpha.18_2026-11-06
 Compilar con PYTHONPATH=<worktree>\src (el python global importa autoclave del árbol principal).
-Dudas para Cristian: (1) CONFIRMAR corta el secado tras fallo en curso en vez de esperarlo; (2) estado final «cortado» no figura en la lista literal de D6.
+Dudas para Cristian Cubides: (1) CONFIRMAR corta el secado tras fallo en curso en vez de esperarlo; (2) estado final «cortado» no figura en la lista literal de D6.

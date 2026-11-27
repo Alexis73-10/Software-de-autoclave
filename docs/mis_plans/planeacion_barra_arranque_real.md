@@ -111,7 +111,7 @@ Ver §13 (plan de ejecución completo).
 - D-B: RESUELTA el 12-oct-2026, sin subprogreso en la primera versión.
 - D-C: RESUELTA el 12-oct-2026, `/arranque` sin token.
 - D-E: RESUELTA el 12-oct-2026, sin E/S el splash pasa a la pantalla de espera con alarma a los 15 s (§8.4).
-- D-D: pesos iniciales (§7) provisionales hasta medir en el PC industrial (pendiente de confirmación de Cristian).
+- D-D: pesos iniciales (§7) provisionales hasta medir en el PC industrial (pendiente de confirmación de Cristian Cubides).
 
 ## 13. Plan de ejecución completo (barra 100 % funcional)
 

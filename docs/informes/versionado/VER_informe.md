@@ -2,7 +2,7 @@
 
 Fecha: 25-oct-2026. Instrucción: `docs/mis_plans/instruccion_claude_code_versionado.md`. Rama `versionado` desde `dev`, sin push y sin crear `v1.0.0-alpha.1`.
 
-## Resumen para Cristian
+## Resumen para Cristian Cubides
 - **Base:** `tanda-15` se unió a `dev` (b7560e6, «Merge tanda-15 en dev») como pedía el paso 0. Sin conflictos; la suite quedó como al cierre de la tanda 15 (7834 passed).
 - **Hallazgo de trazabilidad (§1, 62304 §5.8.4): el `.exe` de las compilaciones actuales no sabe su versión.** Ver §1.
 - **Fuente única:** `src/autoclave/_version.py`. Hoy dice `1.0.0-alpha.0` (= todavía sin entregas). La primera entrega que corra el script será la `1.0.0-alpha.1`.
@@ -158,7 +158,7 @@ El firmware sigue aparte, con su `FW_VERSION`, sin cambios.
 - **D11 Fecha de la carpeta:** fecha local del PC; `FECHA_UTC` en `_build_info`.
 - **D12 Versión final sin prerelease:** la verificación posterior se vería `X.Y.(Z+1)-dev`. Está fuera de alcance (solo alpha por ahora).
 - **D13 Primera línea del log:** se escribe al configurar cada log del ejecutable único (`_log_a_archivo`) y en `backend/main.py`. El `autoclave.log` de `utils/logging.py` no se tocó.
-- **D14 `tools/tandas/lanzar_prompt.ps1`** sigue sin versionar. `CLAUDE.md` ya lo documenta, pero el archivo no se agregó al repositorio: es de Cristian.
+- **D14 `tools/tandas/lanzar_prompt.ps1`** sigue sin versionar. `CLAUDE.md` ya lo documenta, pero el archivo no se agregó al repositorio: es de Cristian Cubides.
 
 ## 5. Ensayo de punta a punta
 Se hizo en un **clon desechable** fuera del repositorio (`Documents\_ver_ensayo`, ya borrado), en una rama `dev` del clon. Antes se creó en el clon una etiqueta ficticia `v1.0.0-alpha.900`, para que el ensayo produjera `alpha.901` y nunca se confundiera con la alpha.1 real. En el repositorio no se creó ninguna etiqueta. La salida completa está en `suites/ensayo_entrega.txt`.

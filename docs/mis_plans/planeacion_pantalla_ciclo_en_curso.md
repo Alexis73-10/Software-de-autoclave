@@ -33,11 +33,11 @@ Esta pantalla NO incluye el botón de abrir/cerrar puerta ni "Iniciar ciclo" (pe
 
 ## 2. Reglas de trabajo para Claude Code
 
-1. No asumir. Si algo no está en este documento o no es evidente en el código, detenerse y preguntar a Cristian antes de implementarlo.
-2. Fase 0 es solo lectura. No modificar nada hasta que Cristian apruebe el informe de verificación.
+1. No asumir. Si algo no está en este documento o no es evidente en el código, detenerse y preguntar a Cristian Cubides antes de implementarlo.
+2. Fase 0 es solo lectura. No modificar nada hasta que Cristian Cubides apruebe el informe de verificación.
 3. tkinter está retirado: no importar ni reutilizar código tkinter. `cycle_window.py`, `cycle_buffer.py` y `ui_service_backend.py` se consultan solo como referencia de lógica.
 4. Nada de reloj de pared para tiempos de proceso. Los tiempos del ciclo los calcula el backend con `time.monotonic()`; la UI solo los muestra (hallazgo C-01 del proyecto).
-5. Los commits se hacen solo después de que Cristian confirme visualmente el resultado de cada fase.
+5. Los commits se hacen solo después de que Cristian Cubides confirme visualmente el resultado de cada fase.
 6. Los textos visibles van en `ui_qml/assets/textos/es.json`, no en el QML. Los íconos son SVG Tiny 1.2 (presentation attributes en línea, texto convertido a trazos; sin CSS embebido, filtros ni degradados complejos).
 7. Todo valor que no tenga lectura válida se muestra con el texto `sistema.sin_lectura` ("—") de `es.json`.
 
@@ -45,7 +45,7 @@ Esta pantalla NO incluye el botón de abrir/cerrar puerta ni "Iniciar ciclo" (pe
 
 ## 3. Fase 0: verificación (solo lectura)
 
-Claude Code debe leer, resumir y reportar a Cristian, sin modificar nada:
+Claude Code debe leer, resumir y reportar a Cristian Cubides, sin modificar nada:
 
 1. `backend/server.py`: confirmar que existen y cómo funcionan `/status`, `/cycle`, `/cycle/current/readings`, `/cycle/abort`, `/cycle/acknowledge` y los endpoints de historial. Confirmar qué hace exactamente `/cycle/abort` (¿activa `CICLO_CANCELADO` y el protocolo de fallo de `CicloState`?).
 2. Esquema de la tabla de lecturas: ¿guarda `temp_ref`? Hoy el endpoint solo devuelve `temp_camara` y `pres_camara`. ¿Cuál es la frecuencia real de muestreo en BD (el logger tiene intervalos de impresión de 60 a 180 s, pero eso puede ser solo para tickets)? ¿`timestamp_rel` proviene de reloj monotónico o de `time.time()`?
@@ -59,7 +59,7 @@ Claude Code debe leer, resumir y reportar a Cristian, sin modificar nada:
 10. Versión de Qt/PySide en uso (condiciona la técnica de la gráfica, sección 8).
 11. Cómo se lanzan las dos UI independientes (una por pantalla) y cómo se comporta esta pantalla en cada una.
 
-Entregable de Fase 0: informe breve con hallazgos numerados `PCE-xx` y la lista de qué existe, qué falta y qué se propone crear. PARADA: esperar aprobación de Cristian.
+Entregable de Fase 0: informe breve con hallazgos numerados `PCE-xx` y la lista de qué existe, qué falta y qué se propone crear. PARADA: esperar aprobación de Cristian Cubides.
 
 ---
 
@@ -128,8 +128,8 @@ B1. Nuevo endpoint `GET /cycle/current/progress` (separado de `/status` para no 
 
 B2. Lecturas de la gráfica:
 - Verificar si `/cycle/current/readings` alcanza. Hoy faltan `temp_ref` y existe el riesgo de devolver la lista completa en cada consulta.
-- Agregar `temp_ref` (si la BD no lo guarda, requiere cambio de esquema: ver 14.5, necesita autorización de Cristian) y soporte incremental (parámetro tipo `desde` con `timestamp_rel`), de modo que la UI pida el histórico completo una vez al entrar y luego solo los puntos nuevos.
-- Por instrucción de Cristian: si no hay forma de recrear la gráfica tras reiniciar la UI con los endpoints existentes, crear el endpoint necesario.
+- Agregar `temp_ref` (si la BD no lo guarda, requiere cambio de esquema: ver 14.5, necesita autorización de Cristian Cubides) y soporte incremental (parámetro tipo `desde` con `timestamp_rel`), de modo que la UI pida el histórico completo una vez al entrar y luego solo los puntos nuevos.
+- Por instrucción de Cristian Cubides: si no hay forma de recrear la gráfica tras reiniciar la UI con los endpoints existentes, crear el endpoint necesario.
 - Confirmar que la resolución de muestreo en BD sea suficiente para una gráfica en vivo (objetivo orientativo: 1 punto por segundo o mejor). Si no lo es, reportarlo; no cambiar la frecuencia de logging sin aprobación.
 
 B3. Registro de duración por fase:
@@ -144,13 +144,13 @@ B4. Fase de UI y fases aplicables: función del backend que traduzca `fase_ciclo
 
 Módulo puro (sin acceso a hardware), con pruebas unitarias.
 
-Referencia: duraciones por fase del último ciclo COMPLETADO del mismo tipo (mismo programa; ver 14.3 para casos especiales). Ejemplo de Cristian: instrumental 134 duro, 45 min.
+Referencia: duraciones por fase del último ciclo COMPLETADO del mismo tipo (mismo programa; ver 14.3 para casos especiales). Ejemplo de Cristian Cubides: instrumental 134 duro, 45 min.
 
 Reglas:
 1. Al iniciar el ciclo, tiempo restante inicial = suma de las duraciones de referencia de las fases que aplican.
 2. Durante la fase k, con `e` = tiempo transcurrido en la fase y `d_k` = duración de referencia:
    - Mientras `e < d_k`: restante de la fase = `d_k - e`.
-   - Cuando `e >= d_k` (la fase se alarga respecto al ciclo de referencia): el restante de la fase pasa a ser 5 min y se renueva con 5 min más cada vez que se agota, hasta que cambie de fase. Formalmente, restante de la fase = `5 min - ((e - d_k) mod 5 min)`. Ejemplo de Cristian: si la fase de calentamiento duró 15 min antes y ya pasaron 15 min, se suman 5 min al restante. (Interpretación a confirmar: 14.3.)
+   - Cuando `e >= d_k` (la fase se alarga respecto al ciclo de referencia): el restante de la fase pasa a ser 5 min y se renueva con 5 min más cada vez que se agota, hasta que cambie de fase. Formalmente, restante de la fase = `5 min - ((e - d_k) mod 5 min)`. Ejemplo de Cristian Cubides: si la fase de calentamiento duró 15 min antes y ya pasaron 15 min, se suman 5 min al restante. (Interpretación a confirmar: 14.3.)
 3. Tiempo restante total = restante de la fase activa + suma de las duraciones de referencia de las fases siguientes que aplican.
 4. Al cambiar de fase se vuelve a calcular el restante con la nueva fase activa (por construcción de la regla 3).
 5. Constante `EXTENSION_MIN = 5` en un solo lugar, documentada.
@@ -204,7 +204,7 @@ Elementos:
 ## 11. Responsividad
 
 - Base de diseño: 1200 x 1920. Debe adaptarse a otras pantallas, incluyendo 9:16 o similares. Aplica a todas las pantallas del software.
-- Reutilizar el mecanismo de escalado que ya usen las pantallas QML existentes (Fase 0, punto 6). Si no existe uno común, proponerlo a Cristian antes de implementarlo; no inventar uno por pantalla.
+- Reutilizar el mecanismo de escalado que ya usen las pantallas QML existentes (Fase 0, punto 6). Si no existe uno común, proponerlo a Cristian Cubides antes de implementarlo; no inventar uno por pantalla.
 - Criterios mínimos: ningún elemento recortado ni superpuesto en 1200x1920 ni en 1080x1920 (9:16); textos legibles; la gráfica absorbe el espacio vertical sobrante o faltante.
 
 ---
@@ -228,7 +228,7 @@ Numeración propia de este plan (a completar en Fase 0).
 - PCE-06 (MEDIA, verificar): confirmar que `/cycle/abort` activa realmente el protocolo de cancelación de `CicloState`.
 - PCE-07 (MEDIA): `PURGA` y `PRE_VACIO` frente a una sola fase "Vacío" en la UI; el mapeo no está definido (14.1).
 - PCE-08 (MEDIA, relacionado con H-03 / UI-07): `/cycle/abort` y los endpoints de acción no tienen autenticación y el backend escucha en todas las interfaces. La cancelación desde esta pantalla queda expuesta si se habilita red. No se resuelve aquí; permanece abierto.
-- PCE-09 (BAJA): el mockup muestra "°Kpa" y valores con cero a la izquierda ("085.0"); se corrigen a "kPa" y sin cero (decisión de Cristian).
+- PCE-09 (BAJA): el mockup muestra "°Kpa" y valores con cero a la izquierda ("085.0"); se corrigen a "kPa" y sin cero (decisión de Cristian Cubides).
 - PCE-10 (BAJA): el mockup es inconsistente en formato (Tiempo Est. "10.0", Tiempo Sec. "15"). Ver 14.6.
 
 ---
@@ -237,7 +237,7 @@ Numeración propia de este plan (a completar en Fase 0).
 
 BLOQUEANTES (deben resolverse antes de la Fase 1):
 
-14.1 Mapeo de fases backend → UI. Propuesta: PRECALENTAMIENTO → Precalentamiento; PURGA y PRE_VACIO → Vacío; CALENTAMIENTO → Calentamiento; ESTERILIZACION → Esterilización; DESCOMPRESION → Descompresión; SECADO → Secado. Cristian debe confirmar, en especial dónde cae PURGA.
+14.1 Mapeo de fases backend → UI. Propuesta: PRECALENTAMIENTO → Precalentamiento; PURGA y PRE_VACIO → Vacío; CALENTAMIENTO → Calentamiento; ESTERILIZACION → Esterilización; DESCOMPRESION → Descompresión; SECADO → Secado. Cristian Cubides debe confirmar, en especial dónde cae PURGA.
 
 14.2 Confirmación al terminar o cancelar: la salida va a la pantalla previa al inicio, pero el backend espera `/cycle/acknowledge`. ¿La UI llama `/cycle/acknowledge` automáticamente al navegar, o se deja para cuando se definan los estados terminales (y mientras tanto cómo se sale)?
 
@@ -249,7 +249,7 @@ BLOQUEANTES (deben resolverse antes de la Fase 1):
 
 14.4 "Los 3 sensores": se interpreta como las 3 series de la gráfica (Temp Cámara, Temp Ref, Presión), con Temp 1 de la tarjeta = temperatura de referencia. Confirmar.
 
-14.5 Cambios de esquema de BD (agregar `temp_ref` a lecturas y/o tabla de duración por fase): requieren autorización explícita de Cristian tras ver el informe de Fase 0.
+14.5 Cambios de esquema de BD (agregar `temp_ref` a lecturas y/o tabla de duración por fase): requieren autorización explícita de Cristian Cubides tras ver el informe de Fase 0.
 
 14.6 Formato de Tiempo Est. y Tiempo Sec. (el mockup muestra "10.0" y "15"): ¿entero, 1 decimal o tal como esté definido el parámetro?
 
@@ -257,7 +257,7 @@ BLOQUEANTES (deben resolverse antes de la Fase 1):
 
 14.8 Apariencia de la fase completada: resuelta en la tanda de llenado de fases (31-oct): círculo lleno con degradado; ver `planeacion_llenado_fases_decisiones.md`.
 
-Decisiones delegadas a Claude (a validar visualmente por Cristian): polling de `/status` a 200 ms (igual al cliente existente), `/cycle/current/progress` y lecturas incrementales a 1 s; técnica de la gráfica (sección 8); auto-ocultar del cursor a 5 s; ejes con mínimo 0 y 5 divisiones; paso de marcas del eje X; fases pendientes como "—" en el desplegable "Tiempos".
+Decisiones delegadas a Claude (a validar visualmente por Cristian Cubides): polling de `/status` a 200 ms (igual al cliente existente), `/cycle/current/progress` y lecturas incrementales a 1 s; técnica de la gráfica (sección 8); auto-ocultar del cursor a 5 s; ejes con mínimo 0 y 5 divisiones; paso de marcas del eje X; fases pendientes como "—" en el desplegable "Tiempos".
 
 ---
 
@@ -280,14 +280,14 @@ Verificación manual (backend real en PC de desarrollo; Claude Code reporta exac
 8. Backend caído: banner de sin conexión y valores en "—".
 9. Dos UI simultáneas muestran los mismos datos.
 
-Criterio de aceptación: la pantalla replica el mockup, todos los elementos responden con datos reales, no queda ningún valor inventado ni cableado, y Cristian lo confirma visualmente.
+Criterio de aceptación: la pantalla replica el mockup, todos los elementos responden con datos reales, no queda ningún valor inventado ni cableado, y Cristian Cubides lo confirma visualmente.
 
 ---
 
 ## 16. Orden de ejecución y puntos de parada
 
 - Fase 0: verificación y informe. PARADA para aprobación.
-- Fase 1: backend (B1 a B4), pruebas unitarias, y migraciones solo si 14.5 fue autorizado. PARADA, confirmación de Cristian y commit.
+- Fase 1: backend (B1 a B4), pruebas unitarias, y migraciones solo si 14.5 fue autorizado. PARADA, confirmación de Cristian Cubides y commit.
 - Fase 2: componentes QML estáticos con el aspecto exacto del mockup y datos de ejemplo claramente marcados. PARADA, confirmación visual y commit.
 - Fase 3: conexión a datos reales (parámetros, sensores, fases, tiempos), gráfica en vivo, cursor, desplegable y pantalla completa. PARADA, confirmación y commit.
 - Fase 4: navegación de entrada y salida, cancelación, campana, engranaje y avatar. PARADA, confirmación y commit.

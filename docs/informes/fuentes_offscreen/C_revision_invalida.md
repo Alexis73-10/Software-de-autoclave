@@ -20,6 +20,6 @@ Corridas en el worktree con `PYTHONPATH=<worktree>\src`: `test_tema_oscuro.py`, 
 
 Resultado: 644 pasan y 6 dan error, en 15 min.
 
-Los 6 errores son de `test_hor_b_textos_contraste_qml.py` (los tres casos en es y en) y vienen de antes, no de esta tanda: el QML de la prueba asigna `forzable: true` a `PantallaCicloEnCurso`, propiedad que se retiró en el commit ef04d191 («barra "Terminando" sin confirmación forzada…»), así que el componente no carga («Cannot assign to non-existent property "forzable"») y `rootObjects()` sale vacío. No es un texto que no cabe ni un solape medido con la fuente real. No se cambió la prueba (fuera del alcance de esta tanda); queda anotado para Cristian.
+Los 6 errores son de `test_hor_b_textos_contraste_qml.py` (los tres casos en es y en) y vienen de antes, no de esta tanda: el QML de la prueba asigna `forzable: true` a `PantallaCicloEnCurso`, propiedad que se retiró en el commit ef04d191 («barra "Terminando" sin confirmación forzada…»), así que el componente no carga («Cannot assign to non-existent property "forzable"») y `rootObjects()` sale vacío. No es un texto que no cabe ni un solape medido con la fuente real. No se cambió la prueba (fuera del alcance de esta tanda); queda anotado para Cristian Cubides.
 
 Ninguna prueba falló por medir con la fuente real: con Tahoma y Consolas resueltas, los detectores de textos y solapes siguen sin hallazgos en las pruebas automáticas.

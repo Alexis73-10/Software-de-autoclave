@@ -70,7 +70,7 @@ def test_registrar_y_leer_auditoria(tmp_path):
                            entidad="instrumental_134/secado/tiempo_secado",
                            valor_anterior=10.0, valor_nuevo=20.0,
                            detalle={"ciclo": 12, "fase": "SECADO", "aplica": "siguiente"})
-    # Tanda 17 (BIT-03, decisión de Cristian): login_fallido ya no va a audit_log;
+    # Tanda 17 (BIT-03, decisión de Cristian Cubides): login_fallido ya no va a audit_log;
     # se usa login_bloqueado, que sigue registrándose
     db.registrar_auditoria("login_bloqueado", usuario="ana")
     filas = db.get_auditoria()

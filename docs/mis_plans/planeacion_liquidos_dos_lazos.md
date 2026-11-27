@@ -1,7 +1,7 @@
 # Planeación: Líquidos — control en dos lazos y eliminación de aire (C-11, C-12)
 
 **Proyecto:** Software de Autoclave (Especifika S.A.S.), IEC 62304 Clase C.
-**Origen:** `docs/mis_plans/decisiones_tanda_12.md`, puntos C-11 y C-12 (pedido de Cristian del 24-oct-2026, confirmado a las 17:21). Hallazgo de origen: **LIQ-01**.
+**Origen:** `docs/mis_plans/decisiones_tanda_12.md`, puntos C-11 y C-12 (pedido de Cristian Cubides del 24-oct-2026, confirmado a las 17:21). Hallazgo de origen: **LIQ-01**.
 **Estado:** especificación, **sin código**. Redactada en la tanda 12, etapa L12, sin supervisión. Lo que no está en las decisiones va marcado **DSC** (decisión sin confirmar) o en las preguntas abiertas de la §10.
 **Relación con la tanda 12:** C-02 (coherencia T–P para entrar a esterilizar) y C-03 (falla de saturación durante la exposición) se aplican en la tanda 12 **solo con `globals.tipo_carga = "solido"`**. Con líquidos quedan desactivados hasta que se implemente este documento, que es el que define cómo se aplican con carga líquida.
 
@@ -141,14 +141,14 @@ C-05 aplica igual a líquidos: la consigna de chaqueta (≈ 230.3 kPa para 121/1
 
 **Secuencia (fase nueva PURGA, solo si `tipo_carga = "liquido"` y `purga_activa = true`, entre PRECALENTAMIENTO y PREVACIO):**
 1. Abre la(s) válvula(s) de drenaje de cámara (`valvula_purga`, §5) y `vapor_camara`.
-2. Vigila `T_vapor` (rol `vapor`, §3.1; Cristian lo nombra `temp_ref`) y la presión de cámara.
+2. Vigila `T_vapor` (rol `vapor`, §3.1; Cristian Cubides lo nombra `temp_ref`) y la presión de cámara.
 3. Fin de purga: `T_vapor ≥ temp_fin_purga` **y** `|Tsat(P) − T_vapor| ≤ 1.0 K`, ambos sostenidos `tiempo_purga_extra` segundos → cierra el drenaje y pasa a la fase siguiente.
 4. Si `P > presion_max_purga` (drenaje restringido, la cámara se presuriza con aire dentro) → `vapor_camara` OFF hasta que baje (el drenaje sigue abierto).
 5. Timeout `timeout_purga` sin cumplir el fin → FALLO con motivo propio ("purga incompleta: no se eliminó el aire") y protocolo de fallo normal.
 
 **Problema de altitud (hallazgo L12, importante):** en Bogotá (74.6 kPa) el vapor a presión atmosférica está a `Tsat(74.6) = 91.4 °C`. Con el drenaje totalmente abierto la cámara queda cerca de la atmósfera y **la sonda de vapor no puede pasar de ~91–92 °C**: el umbral fijo de 95 °C exige que la cámara esté a `Psat(95) = 85.3 kPa`, es decir ~10.7 kPa sobre la atmósfera local, lo que depende de la restricción del drenaje. A nivel del mar (101.3 kPa, 100 °C) el mismo 95 °C sí se cumple. Por eso se propone:
 - el criterio principal de fin es la **coherencia** `|Tsat(P) − T_vapor| ≤ 1 K` (independiente del sitio: indica vapor saturado sin aire a la presión que haya);
-- `temp_fin_purga` queda como piso absoluto, con defecto 95 °C (valor de Cristian) y **validación** al guardar: advertencia no bloqueante si `temp_fin_purga > Tsat(presion_admosferica del equipo) + 2 K` ("la purga solo terminará si la cámara se presuriza; revise el umbral para la altitud del sitio"). Para Bogotá eso es > 93.4 °C → el defecto 95 daría la advertencia. Ver pregunta 1.
+- `temp_fin_purga` queda como piso absoluto, con defecto 95 °C (valor de Cristian Cubides) y **validación** al guardar: advertencia no bloqueante si `temp_fin_purga > Tsat(presion_admosferica del equipo) + 2 K` ("la purga solo terminará si la cámara se presuriza; revise el umbral para la altitud del sitio"). Para Bogotá eso es > 93.4 °C → el defecto 95 daría la advertencia. Ver pregunta 1.
 
 **Riesgos:**
 - Umbral inalcanzable por altitud (arriba) → timeout de purga en todos los ciclos.

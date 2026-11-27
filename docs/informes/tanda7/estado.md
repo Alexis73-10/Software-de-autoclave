@@ -17,7 +17,7 @@ Rama `tanda-7`, creada desde `dev` (18eb429) tras A0. Sesión principal arrancad
 | D2 | Hecha, unida a `tanda-7` DESPUÉS de K2 | fbd181c (merge) | Suite tras unir: 5382 passed / 3 skipped / 3 xfailed (= 5405 − 23 pruebas de código retirado). No está en ninguna compilación. |
 | Z | Hecha | b33a409 + cierre | Suite final 5382 passed / 3 skipped / 3 xfailed; `tanda-7` unida a `dev` (`merge-base --is-ancestor` OK); push de dev, tanda-7 y etiquetas OK; índice en `docs/informes/informe_tanda_2026-10-22_t7.md`. **Instalar `entrega/2026-10-22_b/`.** |
 
-## NOTA DE REANUDACIÓN (asistente de Cristian, 22-oct 06:10) — leer antes de seguir
+## NOTA DE REANUDACIÓN (asistente de Cristian Cubides, 22-oct 06:10) — leer antes de seguir
 Qué pasó:
 - A las 01:43 la sesión principal llegó al límite de uso (se restablecía a las 02:50).
 - Los relanzamientos de 01:53 y 02:03 fallaron por el mismo límite.

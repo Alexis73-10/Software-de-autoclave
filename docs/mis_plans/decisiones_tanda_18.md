@@ -2,7 +2,7 @@
 
 Origen: primera instalación de `entrega\v1.0.0-alpha.2_2026-10-26\Autoclave_Setup_1.0.0-alpha.2.exe` en el equipo de pruebas (desinstalada la alpha.1, instalación limpia, casilla «Configurar este PC como estación» marcada). Este archivo es la fuente de verdad de la tanda y prevalece sobre `decisiones_tanda_17.md` donde choque (en particular EST-07).
 
-Observaciones de Cristian en el equipo:
+Observaciones de Cristian Cubides en el equipo:
 1. Sin perfil de instalación (primer arranque) no se mostró la intro de arranque: solo el texto «Iniciando… / Starting…» de la cubierta EST-07 y luego el asistente.
 2. En el arranque normal (con perfil) aparece «Iniciando… / Starting…» antes de la animación de arranque.
 
@@ -10,7 +10,7 @@ Causa (revisión del código, 27-oct):
 - `exe_unico.py` (rol lanzador, ~l. 369): si `requiere_instalacion()` es verdadero, abre directamente el asistente en la puerta 1 y el Reposo de instalación en la puerta 2, sin intro y sin backend. Diseño vigente desde la compilación A, no una regresión.
 - La cubierta EST-07 (`estacion/cubierta_arranque.py`, `TITULO`/`TEXTO`, l. 49–50) pinta «e-specifika» e «Iniciando… / Starting…» desde que se abre el lanzador hasta el primer cuadro de las pantallas QML.
 
-## Decisiones de Cristian (no reabrir)
+## Decisiones de Cristian Cubides (no reabrir)
 
 ### ARR-06 · Intro de arranque también sin perfil de instalación
 - Sin perfil (o con perfil inválido), el arranque muestra la **intro completa** (animación y barra) en las **dos pantallas**, igual que un arranque normal, antes de pasar al asistente.
@@ -36,7 +36,7 @@ Causa (revisión del código, 27-oct):
 - Se elimina por completo la cubierta Win32 negra: `estacion/cubierta_arranque.py`, `estacion/primer_cuadro.py`, `AvisoPrimerCuadro`/`avisar_primer_cuadro` en `ui_qml/app.py`, `_abrir_cubierta`/`_cerrar_cubierta` y su reapertura tras el asistente en `exe_unico.py`, y la variable `AUTOCLAVE_CUBIERTA`.
 - `estacion/_ventanas.py` (`VentanasTexto`) **se conserva**: la usa `estacion/asociar_tactiles.py` (EST-06).
 - Se conserva `Delay PT0S` de la tarea de arranque (EST-07, primera viñeta).
-- `tests/test_t17_s2_cubierta_arranque.py`: se retira junto con el código que prueba, citando EST-08 en el commit y en el informe (excepción autorizada a la regla de no borrar pruebas: la funcionalidad deja de existir por decisión de Cristian). Las demás pruebas que mencionen la cubierta se ajustan citando EST-08.
+- `tests/test_t17_s2_cubierta_arranque.py`: se retira junto con el código que prueba, citando EST-08 en el commit y en el informe (excepción autorizada a la regla de no borrar pruebas: la funcionalidad deja de existir por decisión de Cristian Cubides). Las demás pruebas que mencionen la cubierta se ajustan citando EST-08.
 - Lo que se ve entre el inicio de sesión y la intro pasa a resolverlo EST-09.
 - La prueba manual I-07 de la hoja de banco queda sustituida por I-07b (EST-09).
 

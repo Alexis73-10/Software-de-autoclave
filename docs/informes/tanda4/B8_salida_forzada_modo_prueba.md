@@ -13,4 +13,4 @@ dueño vencido → ingeniero fuerza; auditoría completa; dueño vigente rechaza
 ## PENDIENTES / DECISIONES SIN CONFIRMAR
 1. **Sin botón en pantalla:** la pantalla de OPCIONES › Entradas/Salidas la está desarrollando otra sesión; falta un botón "Forzar salida del modo prueba" (solo ingeniero, con diálogo de confirmación) que llame a esta ruta. Hasta entonces: API.
 2. Otra sesión añadió (sin commitear) caducidad por inactividad del propio modo prueba (90 s sin keepalive, `P-ES-4`), lo que reduce la ventana de huérfano; esta ruta cubre el hueco restante. Coordinar al unir.
-3. Revisión con agentes `safety-reviewer`/`timing-auditor`: NO ejecutada por orden de Cristian (20-oct); es una etapa de seguridad, revisar aparte.
+3. Revisión con agentes `safety-reviewer`/`timing-auditor`: NO ejecutada por orden de Cristian Cubides (20-oct); es una etapa de seguridad, revisar aparte.

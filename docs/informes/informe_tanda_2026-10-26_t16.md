@@ -8,4 +8,4 @@ Tanda 16: pendientes 14 + VCH + PRG-01 + DEU-01 — suite 8234 passed (base 7908
 - Estado por etapa: `docs/informes/tanda16/estado.md`. Línea base: `docs/informes/tanda16/base_suite.txt`.
 - Anomalías de la próxima entrega: `docs/versiones/anomalias_conocidas_1.0.0-alpha.2.md` (VCH-01 ALTA: reajustar en el banco los parámetros de CALENTAMIENTO y ESTERILIZACION con la chaqueta antes de liberar).
 - Hoja de banco: bloque H en `docs/mis_plans/hoja_pruebas_banco_equipo_pruebas.md`.
-- Push: solo la rama `tanda-16`; `dev` y las etiquetas `archivo/*` quedan locales (las sube Cristian: `git push origin dev` y `git push origin --tags` si lo decide).
+- Push: solo la rama `tanda-16`; `dev` y las etiquetas `archivo/*` quedan locales (las sube Cristian Cubides: `git push origin dev` y `git push origin --tags` si lo decide).

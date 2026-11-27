@@ -2558,7 +2558,7 @@
   },
   "/cycle/select": {
    "post": {
-    "description": "Cambia el programa activo. Sin sesión y permitido en FALLA (decisión 2\nde Cristian, 19-oct: ningún fallo exige técnico). Rechazado con un ciclo\nen curso en sentido amplio (ControlLoop._motivo_no_cambiar_ciclo), con un\nprograma dañado (RB-04.4) y con un programa de líquidos en un equipo sin\nesa capacidad (T11). El cambio y todos sus rechazos quedan en audit_log\ncon el origen DECLARADO (no autenticado), el cliente HTTP y el estado (S2).\nLectura del programa anterior, cambio en el lazo y en el CycleManager van\njuntos bajo el lock de la máquina; la bitácora se escribe al soltarlo.",
+    "description": "Cambia el programa activo. Sin sesión y permitido en FALLA (decisión 2\nde Cristian Cubides, 19-oct: ningún fallo exige técnico). Rechazado con un ciclo\nen curso en sentido amplio (ControlLoop._motivo_no_cambiar_ciclo), con un\nprograma dañado (RB-04.4) y con un programa de líquidos en un equipo sin\nesa capacidad (T11). El cambio y todos sus rechazos quedan en audit_log\ncon el origen DECLARADO (no autenticado), el cliente HTTP y el estado (S2).\nLectura del programa anterior, cambio en el lazo y en el CycleManager van\njuntos bajo el lock de la máquina; la bitácora se escribe al soltarlo.",
     "operationId": "select_cycle_cycle_select_post",
     "requestBody": {
      "content": {

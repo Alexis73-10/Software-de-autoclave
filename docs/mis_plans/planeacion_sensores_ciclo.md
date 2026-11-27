@@ -2,7 +2,7 @@
 
 > **Adenda 2026-10-14 (tanda, T3):** implementado con los cambios de `instruccion_claude_code_tanda_noche.md` §1.1, que prevalecen: el Principal decide también puertas, apertura automática, cámara segura y F0 (se elimina S-8 y la vigilancia fija de `temp_camara`); F0 solo con el Principal (C-1) y solo en equipos de laboratorio; las Referencias solo condicionan la entrada a esterilización y generan la alerta CIC-09; un sensor `no_en_uso` no se vigila; fuera de ciclo un sensor del ciclo sin lectura es alerta no bloqueante (SEN-03) y bloquea al iniciar (RS-06); permisos de roles y calibración: técnico e ingeniero (sin biomédico ni admin). Detalle: `docs/informes/tanda/T3_sensores_backend.md`.
 
-Estado: BORRADOR, revisión 2 (corregida con `INFORME_VERIFICACION_SPECS_PARAMETROS_SENSORES.md`). Pendiente de aprobación de Cristian. No hay código escrito ni se debe escribir hasta que este documento sea aprobado.
+Estado: BORRADOR, revisión 2 (corregida con `INFORME_VERIFICACION_SPECS_PARAMETROS_SENSORES.md`). Pendiente de aprobación de Cristian Cubides. No hay código escrito ni se debe escribir hasta que este documento sea aprobado.
 Ubicación prevista: `docs\mis_plans\planeacion_sensores_ciclo.md`
 Depende de: `planeacion_endurecimiento_backend_parametros.md` (en particular RB-01 a RB-04 y el servicio único de RB-08).
 Fuente de los hechos: `INFORME_OPCIONES_PARAMETROS_SENSORES.md` (secciones D, E y G) e `INFORME_VERIFICACION_SPECS_PARAMETROS_SENSORES.md` (secciones D, E, F, G e I) y el diseño aprobado (imágenes `opciones_sensor_comparativo.png`). Las referencias `archivo:línea` provienen del informe y deben verificarse al implementar.
@@ -15,14 +15,14 @@ Norma de referencia: IEC 62304 Clase C, ISO 14971.
 Define el modelo de datos, las reglas y el efecto en el ciclo de la asignación de roles a los sensores de temperatura, por programa. Es la segunda de tres especificaciones; la tercera (`planeacion_opciones_parametros_ciclo.md`) cubre las pantallas QML.
 
 Hallazgos que cubre: OPC-06, OPC-07, OPC-08, OPC-09, OPC-13, OPC-14 (parte de sensores), OPC-20, OPC-21, OPC-29, OPC-31, OPC-32 y OPC-33.
-Hallazgos relacionados que NO cubre y que Cristian debe priorizar aparte: OPC-24 (flujo de FALLA) y OPC-25 (interlock de puertas con sensor `None`).
+Hallazgos relacionados que NO cubre y que Cristian Cubides debe priorizar aparte: OPC-24 (flujo de FALLA) y OPC-25 (interlock de puertas con sensor `None`).
 Fuera de alcance: interfaz gráfica, calibración de sensores, "Entradas exhibidas" de la rama, sensores de chaqueta y drenaje, sensores de presión.
 
 ---
 
 ## 2. Decisiones adoptadas
 
-Tomadas de las respuestas de Cristian y de las recomendaciones aceptadas. Si alguna es incorrecta, corregir antes de aprobar.
+Tomadas de las respuestas de Cristian Cubides y de las recomendaciones aceptadas. Si alguna es incorrecta, corregir antes de aprobar.
 
 - S-1. El sensor Principal es el decisor del ciclo: control de vapor en CALENTAMIENTO y ESTERILIZACION, las cuatro fallas de temperatura de esterilización, la saturación final de calentamiento y la temperatura que imprime el ticket. Por omisión el Principal es el sensor de cámara (`temp_camara`), coherente con el comportamiento actual y con la indicación de que el control de vapor se hace con el sensor de cámara. No existe una sonda de carga separada.
 - S-2. Reglas de asignación: exactamente 1 Principal, de 0 a 2 Referencias, el resto No en uso.
@@ -94,7 +94,7 @@ El Principal siempre está definido. Si el JSON de un programa viola las invaria
 1. Estados por sensor: `disponible` (declarado y con lectura), `sin_senal` (declarado, lectura `None`), `no_instalado` (no declarado por la instalación).
 2. Nueva ruta de solo lectura, nombre propuesto `GET /cycle/sensors?programa=N`, que devuelve por sensor: identificador, nombre visible, tipo, estado, lectura actual y rol asignado en ese programa.
 3. Los sensores `no_instalado` no se listan, salvo que el programa tenga un rol activo (principal o referencia) asignado a uno de ellos: en ese caso se listan marcados como no disponibles y obligan a reasignar antes de poder guardar y antes de iniciar un ciclo.
-4. La declaración sale del perfil de instalación (clase de equipo, `EquipmentCapabilities`), que el backend ya lee, combinada con la lectura en vivo; no de una lista fija ni de los YAML (que ningún código lee, OPC-31). Con la clase `piso` el catálogo declara `temp_camara` y `temp_ref`; con `mesa_b_lab` o `piso_lab`, además `temp_2_camara`. Cristian confirma esta correspondencia (pregunta C-6). Los YAML se corrigen o se retiran en un cambio aparte.
+4. La declaración sale del perfil de instalación (clase de equipo, `EquipmentCapabilities`), que el backend ya lee, combinada con la lectura en vivo; no de una lista fija ni de los YAML (que ningún código lee, OPC-31). Con la clase `piso` el catálogo declara `temp_camara` y `temp_ref`; con `mesa_b_lab` o `piso_lab`, además `temp_2_camara`. Cristian Cubides confirma esta correspondencia (pregunta C-6). Los YAML se corrigen o se retiran en un cambio aparte.
 
 ### RS-02. Escritura de la asignación (servicio único de la especificación 1)
 
@@ -113,7 +113,7 @@ El Principal siempre está definido. Si el JSON de un programa viola las invaria
 
 ### RS-04. Base de F0 (OPC-20, SUJETO A LA DECISIÓN C-1)
 
-Hoy el F0 de equipos con sensor de líquidos acumula contra el mínimo entre `temp_camara` y `temp_2_camara`, es decir, contra el punto más frío. Con un único Principal (modelo de la rama) esa protección se pierde. Hasta que Cristian apruebe C-1, la implementación de esta parte no debe iniciarse.
+Hoy el F0 de equipos con sensor de líquidos acumula contra el mínimo entre `temp_camara` y `temp_2_camara`, es decir, contra el punto más frío. Con un único Principal (modelo de la rama) esa protección se pierde. Hasta que Cristian Cubides apruebe C-1, la implementación de esta parte no debe iniciarse.
 
 ### RS-05. Sensores ausentes durante el ciclo (OPC-07)
 
@@ -135,7 +135,7 @@ Permanecen en `temp_camara` (S-8) y así se documenta en el código, porque la t
 2. El registro de cada ciclo guarda la asignación de sensores vigente al inicio como columna nueva de `ciclos` (JSON canónico), de modo que un reporte posterior sepa qué sensor fue el Principal. Las rutas de reporte devuelven la fila completa de `ciclos`, así que la columna nueva aparecerá en `/cycle/history/{id}/readings` y `/ticket`; Claude Code verifica que no rompa a los consumidores.
 3. Se guarda también el F0 final del ciclo y el número de programa en `ciclos` (recomendación aceptada, pregunta C-7), con migración aditiva según el patrón de `_migrate()`.
 4. Las lecturas del Principal se registran en `lecturas` (columna nueva, nombre propuesto `temp_principal`) y las lecturas gráficas incluyen `temp_2_camara` cuando existe. Claude Code propone el diseño exacto y la compatibilidad con los reportes.
-5. El ticket usa la temperatura del Principal en sus filas. Cualquier cambio visible del formato (por ejemplo, identificar el sensor Principal) requiere aprobación de Cristian.
+5. El ticket usa la temperatura del Principal en sus filas. Cualquier cambio visible del formato (por ejemplo, identificar el sensor Principal) requiere aprobación de Cristian Cubides.
 
 ### RS-09. Alarma de sensor desconectado fuera de ciclo (OPC-09)
 
@@ -211,7 +211,7 @@ Se descarta de la rama: el guardado por clic, el máximo de una referencia, el P
 - C-1 (BLOQUEANTE para F0). Base de F0 con varios sensores en uso. Hechos: hoy F0 usa `temp_camara`, o el mínimo entre `temp_camara` y `temp_2_camara` solo si el equipo tiene sensor de líquidos; la instalación actual (`piso`) no lo tiene. Recomendación: el mínimo entre el Principal y las Referencias en uso, que conserva el comportamiento conservador de los equipos con sensor de líquidos. Alternativas: solo el Principal (modelo de la rama, pierde la protección) o solo sensores de tipo cámara. Debe respaldarla el análisis de riesgos.
 - C-2. Pantalla de ciclo: mostrar el Principal y las Referencias, sin configuración aparte de "sensores visibles". Recomendación: sí.
 - C-3. Ausencia de un sensor de Referencia durante el ciclo. Recomendación: mismo tratamiento que el Principal (`SENSOR_AUSENTE` con el flujo actual de FALLA). Alternativa: alerta sin detener el ciclo.
-- C-4. Nombres y posiciones físicas reales de los sensores. Dato que debe aportar Cristian (hoy provisionales: Cámara 1, Cámara 2, Referencia).
+- C-4. Nombres y posiciones físicas reales de los sensores. Dato que debe aportar Cristian Cubides (hoy provisionales: Cámara 1, Cámara 2, Referencia).
 - C-5. Calibración de sensores: alinear los roles permitidos a biomédico, técnico e ingeniero (sin admin). Recomendación: sí, como cambio aparte.
 - C-6. Fuente de la declaración de sensores (OPC-31): el perfil de instalación (clase de equipo) en lugar de los YAML. Recomendación: sí, con la correspondencia de RS-01.4.
 - C-7. Guardar F0 final y número de programa en `ciclos` junto con la asignación de sensores. Recomendación: sí.

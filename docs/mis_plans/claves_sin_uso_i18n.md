@@ -1,6 +1,6 @@
 # Claves de es.json sin uso (D-19)
 
-Generado por `tools/claves_sin_uso_i18n.py` el 14/10/2026. **Solo lista: no se borra ninguna clave sin autorización de Cristian.**
+Generado por `tools/claves_sin_uso_i18n.py` el 14/10/2026. **Solo lista: no se borra ninguna clave sin autorización de Cristian Cubides.**
 
 - Claves de texto en `src/autoclave/i18n/es.json`: 383
 - Sin uso detectado: 11

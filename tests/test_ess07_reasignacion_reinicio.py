@@ -16,7 +16,7 @@ el protocolo de arranque se retiró; sus pruebas (y las xfail del HALLAZGO
 H1) se quitaron y queda una que comprueba que el proceso nuevo no abre nada
 y mantiene "NO ABRIR".
 
-Tanda 24 (RSB-01..03, decisión de Cristian del 29-oct, riesgo aceptado
+Tanda 24 (RSB-01..03, decisión de Cristian Cubides del 29-oct, riesgo aceptado
 HAZ-IO-05): la API ya NO rechaza la reasignación por sensores sin lectura,
 Principal dañado, cámara no segura, paro activo, confirmación pendiente ni
 estado seguro sobre carga líquida o sellada; solo en CICLO, fuera de

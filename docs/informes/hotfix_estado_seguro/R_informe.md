@@ -1,10 +1,10 @@
 # Hotfix ES — retiro del protocolo automático de estado seguro (6-nov-2026)
 
-Prompt: `docs/mis_plans/prompt_claude_code_hotfix_estado_seguro.md`. Rama `hotfix-estado-seguro` desde `dev`. Clase C (IEC 62304); cambio pedido y aprobado por Cristian el 6-nov (retiro del protocolo y riesgo HAZ-ES-RET-01 aceptado).
+Prompt: `docs/mis_plans/prompt_claude_code_hotfix_estado_seguro.md`. Rama `hotfix-estado-seguro` desde `dev`. Clase C (IEC 62304); cambio pedido y aprobado por Cristian Cubides el 6-nov (retiro del protocolo y riesgo HAZ-ES-RET-01 aceptado).
 
 ## 1. Diagnóstico: por qué el protocolo nunca llegaba a `_TICKS_SEGUROS`
 
-Hecho por lectura de código (20 min). **NO VERIFICADO con los registros del equipo de pruebas** (alpha.16): no tengo sus logs. El log del equipo dice el motivo exacto en las líneas `ControlLoop: arranque con la cámara no segura (<motivo>)` y `StateMachine: cámara no segura al reconocer el ciclo: <motivo>`; conviene que Cristian las busque para confirmar cuál de las causas de abajo fue.
+Hecho por lectura de código (20 min). **NO VERIFICADO con los registros del equipo de pruebas** (alpha.16): no tengo sus logs. El log del equipo dice el motivo exacto en las líneas `ControlLoop: arranque con la cámara no segura (<motivo>)` y `StateMachine: cámara no segura al reconocer el ciclo: <motivo>`; conviene que Cristian Cubides las busque para confirmar cuál de las causas de abajo fue.
 
 `ProtocoloEstadoSeguro.update()` solo terminaba con 3 evaluaciones seguidas de `camara_segura.evaluar()` en verdadero (`state_machine/estado_seguro.py:427-433` en `dev`). Esa evaluación usa la temperatura **máxima de los Principales de todos** los programas de `programas_para_seguridad()` (seleccionado, último ciclo, programa del protocolo y recuperación de arranque; `control_loop.py:345-360`) contra **el menor** `temp_max_apertura` (global y de esos programas; `temp_max_tras_ciclo`, `control_loop.py:487-505`), y devuelve no segura si a alguno de esos Principales le falta lectura, vale 0 o no está declarado en el perfil (`sensores_ciclo.temp_seguridad`, `sensores_ciclo.py:125-147`). Las vías que lo dejaban bloqueado con presión, temperatura, entradas y paro "normales":
 
@@ -31,7 +31,7 @@ Revisado y descartado como causa: `_ai_vigente()`/`lectura_ai` con `ModbusLink.e
 
 Quedan sin efecto (leen `estado_seguro.activo`, siempre False) y se dejaron para no ampliar el cambio: `ServicioPuertas(estado_seguro_activo=...)`, `server._estado_seguro_en_marcha`, `rutas/io.py`, `rutas/apagado.py` (detalle de la bitácora) y `rutas/programas.py`.
 
-Puerta de entrada IEC 62304 (skill `auditor-iec62304`): función de seguridad (clase C); solicitud de cambio = decisión de Cristian del 6-nov en el prompt; introduce HAZ-ES-RET-01 y retira las medidas de control del protocolo (HAZ-ESS-01 y las de S9/T5 pierden objeto); actualizados CLAUDE.md, el registro de riesgos y las pruebas; se invalidan la regresión completa (corrida) y las pruebas de banco del estado seguro (bloques S9/ESS de la hoja de banco); sin cambio de SOUP. **Falta**: la trazabilidad (`docs/riesgos/matriz_trazabilidad.md`) y la hoja de banco no se tocaron (fuera del encargo).
+Puerta de entrada IEC 62304 (skill `auditor-iec62304`): función de seguridad (clase C); solicitud de cambio = decisión de Cristian Cubides del 6-nov en el prompt; introduce HAZ-ES-RET-01 y retira las medidas de control del protocolo (HAZ-ESS-01 y las de S9/T5 pierden objeto); actualizados CLAUDE.md, el registro de riesgos y las pruebas; se invalidan la regresión completa (corrida) y las pruebas de banco del estado seguro (bloques S9/ESS de la hoja de banco); sin cambio de SOUP. **Falta**: la trazabilidad (`docs/riesgos/matriz_trazabilidad.md`) y la hoja de banco no se tocaron (fuera del encargo).
 
 ## 3. Pruebas
 
@@ -61,7 +61,7 @@ Puerta de entrada IEC 62304 (skill `auditor-iec62304`): función de seguridad (c
 
 `pytest tests -n auto` en la rama: **11054 pasan, 11 omitidas, 3 xfail, 1 roja** (`test_t26_ald_detalle_alarmas.py::test_qml_tocar_no_abrir_abre_detalle_con_valor_y_limite`), preexistente. La base (`dev` b3660278, en un worktree aparte, `pytest tests -n auto`) da 2 rojas preexistentes: `test_t26_ald_detalle_alarmas.py::test_qml_tocar_no_abrir_abre_detalle_con_valor_y_limite` y `test_t21_pantalla_fin_ciclo_qml.py::test_la_cuenta_se_detiene_con_un_modal` (en las dos el subproceso QML devuelve `stdout` None).
 
-## 5. Dudas para Cristian / el director
+## 5. Dudas para Cristian Cubides / el director
 
 1. Confirmar la causa en el equipo con el log de la alpha.16 (§1): línea `arranque con la cámara no segura (<motivo>)`.
 2. ~~El botón sigue diciendo «Confirmar y llevar a estado seguro»~~ Resuelto tras la revisión (§7): «Confirmar paro» / «Confirm stop».

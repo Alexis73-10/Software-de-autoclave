@@ -44,7 +44,7 @@ El resto de lo que hacía `main.py` ya lo cubre la ruta QML:
 
 ## 3. Punto de entrada único de producción
 
-**`src/autoclave/exe_unico.py` + `Autoclave.spec` → `dist\Autoclave.exe`**, escritos por la sesión de Cristian el 19-oct. Están **sin commit por decisión de Cristian**; R1 no los modifica ni los commitea. Hace esto:
+**`src/autoclave/exe_unico.py` + `Autoclave.spec` → `dist\Autoclave.exe`**, escritos por la sesión de Cristian Cubides el 19-oct. Están **sin commit por decisión de Cristian Cubides**; R1 no los modifica ni los commitea. Hace esto:
 - un `.exe` onefile que se relanza con `--rol`;
 - sin perfil, primero el asistente QML; al terminar, el arranque normal;
 - **backend como subproceso supervisado:** `backend_guard`, PID, espera de 60 s y, al cerrar, `/outputs/reset` sin matar un ciclo en curso;
@@ -55,7 +55,7 @@ El resto de lo que hacía `main.py` ya lo cubre la ruta QML:
 
 Para desarrollo sigue `python -m autoclave.ui_qml.lanzar simulador|real` (en modo `real` no arranca el backend). `pyproject.toml` `[project.scripts] autoclave` apuntaba a un módulo inexistente (`autoclave.app`); ahora apunta a `autoclave.ui_qml.lanzar:main`.
 
-### Cómo compilar (Cristian, en el PC industrial)
+### Cómo compilar (Cristian Cubides, en el PC industrial)
 
 1. Entorno con las dependencias del proyecto (`pip install -e .` y `pyinstaller`).
 2. `pyinstaller --noconfirm Autoclave.spec` → `dist\Autoclave.exe`.

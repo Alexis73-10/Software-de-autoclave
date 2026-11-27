@@ -1,6 +1,6 @@
 # Tanda horizontal: informe
 
-Rama `horizontal` desde `dev` (839f7a66), sin merge ni push (el merge lo decide Cristian). Entrega no compilada. Prompt: `docs/mis_plans/prompt_claude_code_horizontal.md`, con la corrección de alcance de Cristian (9-nov): **el vertical no se elimina**; el software soporta las dos orientaciones según la pantalla.
+Rama `horizontal` desde `dev` (839f7a66), sin merge ni push (el merge lo decide Cristian Cubides). Entrega no compilada. Prompt: `docs/mis_plans/prompt_claude_code_horizontal.md`, con la corrección de alcance de Cristian Cubides (9-nov): **el vertical no se elimina**; el software soporta las dos orientaciones según la pantalla.
 
 ## Resumen
 
@@ -53,7 +53,7 @@ Las 26 pantallas de `qml/Pantallas` y los componentes con medidas verticales, co
 - **Modales y diálogos:** PanelModal, PanelNotificaciones, PanelEquipo, ModalConfirmacion, ModalOperador, DialogoConfirmacion y VentanaDetalleAlarma.
 - **Teclados en pantalla:** PanelTeclado y los teclados alfanumérico y numérico.
 
-En la ronda 2 se agregaron dos pedidos de Cristian: corregir los textos que se salían de su cuadro y los contrastes del modo oscuro. Lo que se hizo está en las secciones siguientes, por grupo.
+En la ronda 2 se agregaron dos pedidos de Cristian Cubides: corregir los textos que se salían de su cuadro y los contrastes del modo oscuro. Lo que se hizo está en las secciones siguientes, por grupo.
 
 ## Ronda 2a: textos que se salían de su cuadro
 
@@ -80,7 +80,7 @@ Cumplen la §8 de la paleta: 4,5:1 en texto normal y 3:1 en texto grande y eleme
 
 - **Colores:** no se agregó ninguno; se usan tokens que ya existían y que en claro valen lo mismo.
 - **Pruebas:** cada par corregido está en una prueba nueva (`test_hor_*_contraste*`, con las funciones de `test_tema_oscuro.py`), y `test_tema_oscuro.py` pasa sin cambios.
-- **Vertical oscuro:** todos los pares corregidos son preexistentes allí. Por la regla de Cristian (no cambiar el oscuro vertical), la corrección se aplica solo en horizontal y el vertical queda **pendiente de decisión**. El detalle de cada par, con su razón antes y después, está en las tablas por grupo.
+- **Vertical oscuro:** todos los pares corregidos son preexistentes allí. Por la regla de Cristian Cubides (no cambiar el oscuro vertical), la corrección se aplica solo en horizontal y el vertical queda **pendiente de decisión**. El detalle de cada par, con su razón antes y después, está en las tablas por grupo.
 
 ### Grupo A (sesión y asistente)
 

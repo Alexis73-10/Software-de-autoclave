@@ -149,7 +149,7 @@ Sin avisos del motor QML en ninguna. Total 14 PNG.
 7. Al cambiar las filas, «Ninguna» en la fila 2 con algo en la fila 3 se guarda compactado (la de la
    fila 3 pasa a ser la segunda).
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. ¿La omisión [Principal, primera Referencia, presión] queda así (D11-7.4 la marca como propuesta)?
 2. Otros `BotonFormulario` sin ancho en la misma pantalla: «Cerrar» del aviso de cambio automático

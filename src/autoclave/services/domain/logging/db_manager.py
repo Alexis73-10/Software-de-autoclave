@@ -338,10 +338,10 @@ def _marcar_cuentas_sistema(conn: sqlite3.Connection) -> None:
     `usuario_renombrado` por cuenta renombrada. Idempotente: una fila ya
     renombrada y marcada no cambia. Si otro usuario choca sin distinguir
     mayúsculas con el nombre nuevo, la semilla no se renombra (queda en el log
-    para decisión de Cristian) pero sí se marca: la protección va por la marca,
+    para decisión de Cristian Cubides) pero sí se marca: la protección va por la marca,
     no por el texto. SAF-03: la fila debe tener además el rol de la semilla
     (`admin` / `ingeniero`); si no lo tiene, no se renombra ni se marca y queda
-    en el log (pregunta para Cristian).
+    en el log (pregunta para Cristian Cubides).
     Nota: una futura migración que renombre una cuenta ya marcada tendrá que
     soltar y volver a crear el trigger usuarios_cuenta_sistema_protegida."""
     filas = [dict(f) for f in conn.execute(
@@ -357,7 +357,7 @@ def _marcar_cuentas_sistema(conn: sqlite3.Connection) -> None:
         semilla = semillas[0]
         if semilla["rol"] != rol:
             logger.warning("Migración v11: la fila semilla '%s' tiene el rol '%s' (se esperaba "
-                           "'%s'); no se renombra ni se marca (pregunta para Cristian)",
+                           "'%s'); no se renombra ni se marca (pregunta para Cristian Cubides)",
                            semilla["usuario"], semilla["rol"], rol)
             continue
         choques = [f["usuario"] for f in filas
@@ -365,7 +365,7 @@ def _marcar_cuentas_sistema(conn: sqlite3.Connection) -> None:
                    and normalizar_usuario(f["usuario"]) == normalizar_usuario(nuevo)]
         if choques:
             logger.warning("Migración v11: la cuenta semilla '%s' no se renombra a '%s' porque "
-                           "choca sin distinguir mayúsculas con %s (pregunta para Cristian)",
+                           "choca sin distinguir mayúsculas con %s (pregunta para Cristian Cubides)",
                            semilla["usuario"], nuevo, choques)
         elif (semilla["usuario"], semilla["nombre"]) != (nuevo, nombre_nuevo):
             conn.execute("UPDATE usuarios SET usuario=?, nombre=? WHERE id=?",

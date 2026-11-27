@@ -1,8 +1,8 @@
 # Diseño (arquitecto): instalación por automatización
 
-Fuente: informe del arquitecto sobre `plan.md` y las decisiones de Cristian. Rama `automatizacion-instalacion`. Los implementadores deben seguir este documento; si el código real lo contradice, parar y reportar.
+Fuente: informe del arquitecto sobre `plan.md` y las decisiones de Cristian Cubides. Rama `automatizacion-instalacion`. Los implementadores deben seguir este documento; si el código real lo contradice, parar y reportar.
 
-## Decisiones de Cristian (fijas)
+## Decisiones de Cristian Cubides (fijas)
 
 - v1 (12 car.) y v2 (48 car.) conviven; se distinguen por longitud exacta tras `normalizar_codigo`. Fabricación acepta v1 o v2. Automatización solo `INSA`/`REIA` v2.
 - `serial_number` del perfil = `SNAANNNN` (identidad; el respaldo `otra_serie` depende de él). `model_id` sigue siendo el calculado y `validate_profile_data` no se relaja.
@@ -91,10 +91,10 @@ Fijadas las firmas de (4):
 1. `/status.equipo` no existe; es `/system/info.equipo` (`sistema.py:129`); comprobar con `test_t15`.
 2. El perfil no tiene firma/hash hoy; se crea una nueva solo para automatización.
 3. «Reinstalación sigue la modalidad del perfil» no se puede imponer (el asistente aparta el perfil previo); la modalidad la decide la casilla y la garantiza REIA.
-4. Spec §3.1 (`formato_codigos_v2.md:111`) retira v1 y mueve transporte a `activacion.json`; Cristian decidió convivencia con archivo aparte → pedir nota en la spec.
+4. Spec §3.1 (`formato_codigos_v2.md:111`) retira v1 y mueve transporte a `activacion.json`; Cristian Cubides decidió convivencia con archivo aparte → pedir nota en la spec.
 5. Spec §4.2 guarda K_e con DPAPI; aquí no se guarda → todo equipo instalado con v2 ahora necesitará REI/REIA cuando llegue L1.
 6. Spec §5 prevé bloqueo de 5 intentos/15 min; el asistente no tiene contador (fuera de alcance; anotar).
 7. «v1 como hoy» choca con detección por longitud exacta (ver riesgo del prefijo).
 8. `AutoclaveSettings.spec` necesita la K_t (carga el perfil y verifica el sello).
 9. REI trae `orig`, pero `created_at` sigue siendo hoy (`clock_guard`); coherente con no guardar datos de licencia.
-10. La spec 2.1.0 sigue «pendiente de revisión de Cristian»; si cambia, mandan el generador y sus vectores.
+10. La spec 2.1.0 sigue «pendiente de revisión de Cristian Cubides»; si cambia, mandan el generador y sus vectores.

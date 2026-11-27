@@ -1,4 +1,4 @@
-"""22-nov (pedido de Cristian): cada causa de fallo de fase lleva su motivo y
+"""22-nov (pedido de Cristian Cubides): cada causa de fallo de fase lleva su motivo y
 su «qué hacer»; textos sin nombres técnicos; CIC-09 y SEN-11 se quitan al
 salir de CICLO."""
 import json

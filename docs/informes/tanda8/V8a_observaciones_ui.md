@@ -93,7 +93,7 @@ El safety-reviewer confirmó que todas las rutas por las que un programa líquid
    - El periodo cuenta por fecha de inicio, igual que el resumen.
 5. **D8-5.6:** la reimpresión desde el detalle usa la misma impresión y el mismo correo de ciclo que el Historial (`/cycle/history/print`, `enviarCorreo`).
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. ¿Confirmas el modo 1 al volver a Sólido sin defecto sólido? (D8-5.7)
 2. ¿Las causas del resumen y del listado deben mostrarse traducidas (texto del catálogo de alarmas) en vez del código `FALLO_*`? Hoy el resumen ya mostraba el código. No se cambió.

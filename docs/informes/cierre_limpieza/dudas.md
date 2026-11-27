@@ -10,7 +10,7 @@ La verificación de c27b1ebb y 4bbea3c5 (A7: mensaje de incoherencia propio por 
 - `backend/rutas/sistema.py` 5/13, `parametros_equipo_controller.py` 8/47, `OpcionesParametrosEquipo.qml` 14/55, `sesion_backend.py` 1/3, `tests/test_f6_codigos_rutas.py` 0/1.
 - `docs/informes/tanda28/A_informe_a.md` y `estado.md` no existen en `dev`; la sección «Parámetros del equipo: mensajes de incoherencia (tanda 28, A7)» no está en `CLAUDE.md`.
 
-Base común con `dev`: 3f5e8c41 (5-nov, tanda 27). La rama `tanda28` queda **sin borrar** (no se le puso la etiqueta `respaldo-tanda28`, que el prompt pedía solo para el caso de borrarla). Decisión de Cristian: unir A7 a `dev` (habrá conflictos con lo posterior al 5-nov en `config_manager.py`, i18n y la pantalla de Parámetros del equipo) o descartarlo. Resultado de correr la prueba de la rama sobre el código de `dev`: ver D-02.
+Base común con `dev`: 3f5e8c41 (5-nov, tanda 27). La rama `tanda28` queda **sin borrar** (no se le puso la etiqueta `respaldo-tanda28`, que el prompt pedía solo para el caso de borrarla). Decisión de Cristian Cubides: unir A7 a `dev` (habrá conflictos con lo posterior al 5-nov en `config_manager.py`, i18n y la pantalla de Parámetros del equipo) o descartarlo. Resultado de correr la prueba de la rama sobre el código de `dev`: ver D-02.
 
 ## D-03. Carpetas de worktree registradas que sí existen (paso 4)
 
@@ -38,7 +38,7 @@ Solo contiene `.pytest_cache`, con permisos que niegan el acceso a la cuenta (le
 
 ## D-08. Otro estado de rama viejo en `CLAUDE.md`, sin tocar
 
-La sección PAM dice «Rama `pam-presion-add-margen`, sin unir a `dev`», pero esa rama ya no existe (limpieza del 22-nov: todo en `dev`). El prompt pedía corregir solo modo fábrica, fuentes offscreen y composición de módulos; se deja para Cristian.
+La sección PAM dice «Rama `pam-presion-add-margen`, sin unir a `dev`», pero esa rama ya no existe (limpieza del 22-nov: todo en `dev`). El prompt pedía corregir solo modo fábrica, fuentes offscreen y composición de módulos; se deja para Cristian Cubides.
 
 ## D-09. `main` borrada con `-D`
 

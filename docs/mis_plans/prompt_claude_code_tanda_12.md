@@ -4,7 +4,7 @@ Lo envía `tools/tandas/lanzar_tanda.ps1 -Tanda 12` (`claude -p`) y lo reenvía 
 
 ---
 
-Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español. Prioridad: velocidad.
+Eres Claude Code en el repositorio del Software de Autoclave (Especifika). Cristian Cubides NO está presente: trabaja de forma autónoma, sin detenerte a preguntar. Todo en español. Prioridad: velocidad.
 
 1. Lee COMPLETOS `docs/mis_plans/instruccion_claude_code_tanda_12.md` y `docs/mis_plans/decisiones_tanda_12.md`. De la tanda 11 lee solo `docs/informes/tanda11/brief_subagentes.md` y el informe K11 (plantilla de K12).
 2. Si existe `docs/informes/tanda12/estado.md`, REANUDA desde la primera etapa sin terminar, sin rehacer lo commiteado en `tanda-12-*`. Los subagentes interrumpidos se continúan desde su rama e informe, no desde cero.

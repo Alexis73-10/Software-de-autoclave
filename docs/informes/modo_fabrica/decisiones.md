@@ -1,6 +1,6 @@
 # Modo fábrica: decisiones tomadas para ejecutar sin supervisión
 
-Fecha: 22-nov-2026. Cristian ordenó ejecutar la planeación «de forma autónoma» sin responder antes las preguntas abiertas.
+Fecha: 22-nov-2026. Cristian Cubides ordenó ejecutar la planeación «de forma autónoma» sin responder antes las preguntas abiertas.
 
 Cada decisión de este archivo es una `DECISIÓN SIN CONFIRMAR`. Se tomó la recomendación del plan o de la revisión (`R_revision_plan.md`). Donde ya había una decisión aprobada (D-xx), manda esa.
 
@@ -12,7 +12,7 @@ Cada decisión de este archivo es una `DECISIÓN SIN CONFIRMAR`. Se tomó la rec
 | PA-02 | Sin marca externa en el registro de Windows. Se acepta FAB-03, reforzado con DF-02. |
 | PA-03 | El informe de liberación lleva espacio de firma para el ingeniero que libera y para quien aprueba. |
 | PA-04 | El ciclo con carga real en FÁBRICA no se bloquea. |
-| PA-06 | **Rige D-11** (decisión aprobada): al cerrar, las cuentas semilla quedan con la contraseña inicial y cambio obligatorio, con SIS-07 activo. La opción b) (fijar las contraseñas en el cierre) queda pendiente de Cristian; cambiar a ella cuesta poco (`fijar_claves_instalacion` sobre la base nueva). |
+| PA-06 | **Rige D-11** (decisión aprobada): al cerrar, las cuentas semilla quedan con la contraseña inicial y cambio obligatorio, con SIS-07 activo. La opción b) (fijar las contraseñas en el cierre) queda pendiente de Cristian Cubides; cambiar a ella cuesta poco (`fijar_claves_instalacion` sobre la base nueva). |
 | PA-07 | Sí. En ENTREGADO, un programa de usuario nuevo toma el número `max(11, mayor de usuario + 1)`. Los programas existentes no se renumeran. |
 | PA-08 | Sí. La fila `equipo_instalado` se copia a la base nueva junto con «Equipo liberado de fábrica». |
 | PA-09 | Sí. El catálogo de carga se borra en el cierre. |
@@ -56,4 +56,4 @@ Cada decisión de este archivo es una `DECISIÓN SIN CONFIRMAR`. Se tomó la rec
 
 ## Cierre por delegación (23-nov-2026)
 
-Cristian delegó las decisiones urgentes. PA-06 (rige D-11), sin HMAC, SAF-04 (v1 no entra en FÁBRICA), E4-D1 (PDF propio), E1-D1 (franja abajo) y PA-04 (carga real no bloqueada) quedan **decididas tal como están**. El razonamiento está en `R_informe.md`, «Decisiones cerradas por delegación».
+Cristian Cubides delegó las decisiones urgentes. PA-06 (rige D-11), sin HMAC, SAF-04 (v1 no entra en FÁBRICA), E4-D1 (PDF propio), E1-D1 (franja abajo) y PA-04 (carga real no bloqueada) quedan **decididas tal como están**. El razonamiento está en `R_informe.md`, «Decisiones cerradas por delegación».

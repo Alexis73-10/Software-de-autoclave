@@ -1,6 +1,6 @@
 # Q1 ★ — Respuestas a las preguntas abiertas (decisión 1.3), tanda 7
 
-Rama `tanda-7-q1`, desde `e8e42d7`. Fuente: `docs/mis_plans/instruccion_claude_code_tanda_7.md` §1.3 (recomendaciones aceptadas por Cristian). Contexto: `docs/informes/tanda6/R1_hallazgos_pendientes.md`, `T2_respuestas_T1.md`, `T2_matriz_actualizada.md`, `T2_ensayo_tabla.md`.
+Rama `tanda-7-q1`, desde `e8e42d7`. Fuente: `docs/mis_plans/instruccion_claude_code_tanda_7.md` §1.3 (recomendaciones aceptadas por Cristian Cubides). Contexto: `docs/informes/tanda6/R1_hallazgos_pendientes.md`, `T2_respuestas_T1.md`, `T2_matriz_actualizada.md`, `T2_ensayo_tabla.md`.
 
 Etapa de seguridad (IEC 62304 Clase C). La sesión principal corre `safety-reviewer`, `timing-auditor` y `sensor-role-auditor` sobre la rama. Este subagente no los corrió.
 
@@ -74,7 +74,7 @@ Para revertir cualquiera: `git revert <commit>` del punto.
   - Sin verificador conectado (dobles de prueba) no se exige nada. `BackendContext` siempre lo conecta, y sin lazo de control responde False (falla cerrada).
 - **Q1-D8 (T2-c, `113035e`).** Un resultado vacío o desconocido también lleva la marca (falla segura).
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 Transiciones de ciclo y puertas no definidas en §1.3: no se tocaron.
 - **Q1-P1:** si al salir del modo prueba la tarjeta no confirma el ALL_OFF, ¿se reintenta o se impide reanudar la máquina? Hoy solo se anota.
 - **Q1-P2:** durante la tolerancia por DI vencida siguen corriendo los demás temporizadores de fase: timeout y ventana de estabilidad de CALENTAMIENTO, PREVACIO, DESCOMPRESION y SECADO. La decisión solo pausó la exposición. ¿Se pausan también?
@@ -84,7 +84,7 @@ Transiciones de ciclo y puertas no definidas en §1.3: no se tocaron.
 - **Q1-P6:** ¿se muestra en la pantalla QML el texto de "cancelación en espera" (R1-P5) y el motivo del rechazo de DESPEJAR (T2-b)? Hoy el panel muestra el texto de la excepción HTTP y la cancelación no muestra nada nuevo.
 - **Q1-P7:** ¿la pantalla de resultado del ciclo (no solo el ticket) debe decir también "carga no estéril"?
 
-## Comprobaciones manuales para Cristian (banco)
+## Comprobaciones manuales para Cristian Cubides (banco)
 B-11, C-07, D-37, E-08, F-08, F-09, F-10 y F-11 de la hoja de pruebas de banco. En resumen:
 - **B-11:** el aire de cámara cierra al tercer tick en banda.
 - **C-07:** DESPEJAR rechazado sin enlace y aceptado sin sesión al volver.
@@ -136,12 +136,12 @@ Revisores: `safety-reviewer` (SAF, Altos/Críticos: 0), `timing-auditor` (TMG) y
 | SEN-08 | Bajo | Pendiente | Fuera del alcance de esta corrección. |
 | RR-01 (re-revisión, timing y safety) | Medio/Bajo | Corregido, `88858a0` | `_acumular_f0` seguía sumando F0 durante la tolerancia por DI vencida: la fase estaba pausada, pero `fase_ciclo` seguía en ESTERILIZACION y los ticks de 0,5 s no activaban el tope. Ahora recibe los mismos datos vigentes del paso 5. Sin ellos, o con `tolerancia_di_activa`, reinicia `_f0_ultimo_tick` y no acredita nada. Responde también Q1-P3. |
 | TMG-02 (re-revisión) | Bajo | Pendiente | El tope de dt de TMG-01 está ligado al intervalo nominal y, si se supera, descarta todo el dt en vez de acreditar hasta el tope. |
-| `permite_salir_de_falla` | — | PREGUNTA PARA CRISTIAN | `estado_seguro.py` deja salir de FALLA sin técnico en cuanto el protocolo está en `solo_lenta` (criterio de P-2). No se cambió. ¿Se mantiene esa regla, ahora que `solo_lenta` puede llegar tras el protocolo en marcha (R1-P4)? |
+| `permite_salir_de_falla` | — | PREGUNTA PARA CRISTIAN CUBIDES | `estado_seguro.py` deja salir de FALLA sin técnico en cuanto el protocolo está en `solo_lenta` (criterio de P-2). No se cambió. ¿Se mantiene esa regla, ahora que `solo_lenta` puede llegar tras el protocolo en marcha (R1-P4)? |
 
 ### Notas de las correcciones
 - **TMG-01.** El umbral es 2 × `interval`, 1 s con el lazo de 0,5 s. Si un tick tarda más de 0,5 s (más el `sleep`), ese tramo no suma F0. Ese error va del lado seguro: el F0 queda contado de menos y el ciclo se alarga. `tests/test_control_loop_f0.py` construye el lazo con `interval=60.0` porque sus pasos son de 60 s.
 - **SAF-01.** Se ajustaron `test_q1_r1p4_principal_perdido_tras_protocolo.py` (3 updates por pérdida) y el evento R1-P4 de `test_q1_ensayo_simulador.py` (3 ticks). No se regeneró `Q1_ensayo_tabla.md`: la celda de R1-P4 da el mismo resultado, solo cambian los ticks que tarda en entrar.
-- **RR-01.** Con esto, Q1-P3 (F0 durante la tolerancia) queda resuelto: no se acumula. Si Cristian prefiere otro criterio, se revierte `88858a0`.
+- **RR-01.** Con esto, Q1-P3 (F0 durante la tolerancia) queda resuelto: no se acumula. Si Cristian Cubides prefiere otro criterio, se revierte `88858a0`.
 - **SAF-04.** Si el valor viejo es un número suelto, no se copia: se usa el defecto 2,0, como se pidió. La advertencia del log anota el valor descartado.
 
 ### Pruebas nuevas (revisión)

@@ -34,7 +34,7 @@
    - Prefijos: `feat(t17)`, `fix(t17)`, `test(t17)`, `docs(t17)`.
 3. Pruebas:
    - Prohibido borrar, saltar (`skip`/`xfail`) o relajar una prueba existente.
-   - Única excepción: actualizar la aserción de una prueba que fija un comportamiento que esta tanda cambia por decisión de Cristian (O11 → SON-01; SAF-01 → ESG-02; eventos retirados de BIT; filtros de la bitácora; `app.version`; `Delay PT10S`). La decisión se cita en un comentario.
+   - Única excepción: actualizar la aserción de una prueba que fija un comportamiento que esta tanda cambia por decisión de Cristian Cubides (O11 → SON-01; SAF-01 → ESG-02; eventos retirados de BIT; filtros de la bitácora; `app.version`; `Delay PT10S`). La decisión se cita en un comentario.
    - Cada prueba tocada va al informe.
 4. Prohibido:
    - hardware o puertos COM;

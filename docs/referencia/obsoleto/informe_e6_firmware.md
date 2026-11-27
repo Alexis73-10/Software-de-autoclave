@@ -4,7 +4,7 @@
 
 Fecha: 2026-10-14. Instrucción: `docs/mis_plans/instruccion_claude_code_e6_firmware.md`.
 Spec: `planeacion_firmware_1_5.md` (v2) y `planeacion_protocolo_serial_esp32.md` (normativo).
-**Sin commit** (lo confirma Cristian). No se tocó hardware, no se compiló ni se instaló nada.
+**Sin commit** (lo confirma Cristian Cubides). No se tocó hardware, no se compiló ni se instaló nada.
 
 ## 1. Resumen
 
@@ -63,7 +63,7 @@ Pruebas existentes ajustadas porque la spec cambia su comportamiento:
 
 Nota: `tests/test_flujo_unidades.py` y `tests/test_serial_directo.py` son scripts manuales con un bucle infinito. La suite normal no los ejecuta. Si se pasan a pytest a mano, se cuelgan. Ya pasaba antes de E6.
 
-## 4. Comprobaciones manuales de Cristian (§6 de la spec, en banco, sin autoclave y sin carga)
+## 4. Comprobaciones manuales de Cristian Cubides (§6 de la spec, en banco, sin autoclave y sin carga)
 
 1. Vector CRC en C++: el firmware se autoprueba al arrancar. Si `crc16("123456789") != 0x29B1`, no emite `BOOT` y se queda con todo apagado. Que aparezca `BOOT` ya prueba el vector. En Python lo cubre `tests/test_crc16.py`.
 2. Arranque: salidas en 0 desde el encendido hasta `BOOT`. Medir con osciloscopio o multímetro una salida durante 10 ciclos de energía.

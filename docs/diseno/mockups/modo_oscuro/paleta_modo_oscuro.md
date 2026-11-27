@@ -1,6 +1,6 @@
 # Paleta del modo oscuro — fuente única para `Tema/Colores.qml`
 
-Aprobada por Cristian el 02-nov-2026 a partir del mockup de esta carpeta (`01_…05_*.png` / `*.html`).
+Aprobada por Cristian Cubides el 02-nov-2026 a partir del mockup de esta carpeta (`01_…05_*.png` / `*.html`).
 Cada propiedad existente de `src/autoclave/ui_qml/qml/Tema/Colores.qml` conserva su nombre y su valor claro; este archivo fija su valor oscuro. Las propiedades nuevas (sección 6) solo existen porque el modo oscuro las necesita.
 
 Regla: en modo claro todo queda idéntico a hoy. Ningún valor de este archivo se escribe a mano fuera de `Tema/`.

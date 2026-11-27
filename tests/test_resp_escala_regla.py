@@ -4,7 +4,7 @@
   ancho y alto del lienzo, orientación y escala física según la regla del
   informe (factor único = el lado que primero se llena; el lienzo crece en el
   otro eje hasta medir lo mismo que la ventana: sin franjas, decisión de
-  Cristian). La escala física (factor x dpr) no depende de la escala de
+  Cristian Cubides). La escala física (factor x dpr) no depende de la escala de
   Windows para una misma resolución física.
 - 1200x1920 y 1920x1200 al 100 %: exactamente factor 1, alto de diseño y sin
   márgenes táctiles (nada cambia respecto a dev).
@@ -133,7 +133,7 @@ def test_tabla_de_tamanos_y_escalas(tabla, w, h):
         assert r["factor"] * r["altoDiseno"] <= lh + 1e-6
         assert (abs(r["factor"] * r["anchoDiseno"] - lw) < 1e-6
                 or abs(r["factor"] * r["altoDiseno"] - lh) < 1e-6)
-        # sin franjas (decisión de Cristian): el lienzo mide lo mismo que la ventana
+        # sin franjas (decisión de Cristian Cubides): el lienzo mide lo mismo que la ventana
         assert r["factor"] * r["altoLienzo"] == pytest.approx(lh)
         assert r["factor"] * r["anchoLienzo"] == pytest.approx(lw)
         assert r["anchoLienzo"] >= r["anchoDiseno"] - 1e-9 and r["altoLienzo"] >= r["altoDiseno"] - 1e-9

@@ -372,7 +372,7 @@ def test_con_resultado_sin_entrega_indicador_en_lugar_de_confirmar(r):
 
 
 def test_sin_confirmacion_forzada_en_la_pantalla(r):
-    # beta.2 (10-nov, Cristian): se retiró el botón y su modal (el backend lo conserva)
+    # beta.2 (10-nov, Cristian Cubides): se retiró el botón y su modal (el backend lo conserva)
     assert r["forzado_existe"] is False
     assert r["ingeniero_forzable"]["indicador"] is True
 

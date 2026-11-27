@@ -1,6 +1,6 @@
 # tests/test_ciclo_sin_purga.py
 #
-# PURGA se eliminó del backend (decisión de Cristian, 2026-10-01): todos los
+# PURGA se eliminó del backend (decisión de Cristian Cubides, 2026-10-01): todos los
 # perfiles la tenían en tiempo_purga=0, así que nunca corría.
 
 import json

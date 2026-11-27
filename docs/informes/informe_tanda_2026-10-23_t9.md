@@ -19,7 +19,7 @@
 |---|---|---|
 | A0 | Hecha | `tanda9/estado.md` (línea base 6201 p) |
 | S9 ★ | Unida (4 pasadas de revisión; sin Altos/Críticos propios abiertos) | `tanda9/S9_estado_seguro_arranque.md`, `tanda9/S9_ensayo_tabla.md` |
-| B9 ★ | Unida (2 Altos aceptados por el revisor como decisión de Cristian o anteriores) | `tanda9/B9_buzzer_paro.md`, `B9_registro_ordenes*.md`, `B9_ensayo_tabla.md` |
+| B9 ★ | Unida (2 Altos aceptados por el revisor como decisión de Cristian Cubides o anteriores) | `tanda9/B9_buzzer_paro.md`, `B9_registro_ordenes*.md`, `B9_ensayo_tabla.md` |
 | E9 | Unida | `tanda9/E9_entrega_setup.md` |
 | A9 | Unida | `tanda9/A9_niveles_bitacora.md` |
 | P9 | Unida | `tanda9/P9_opciones_puertas_nc.md` |
@@ -41,7 +41,7 @@ Todas en `tanda9/DECISIONES_PARA_REVISAR.md` (con un bloque «Lo más importante
 - K9-1: en el equipo de pruebas, desmarcar la casilla de estación del Setup hasta validarla en un PC de prueba.
 - X9: abreviaturas permitidas solo en el ticket.
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 **Para la instalación de la D y el lunes:**
 - **S9-18 (Alto anterior a la tanda):** en CICLO, con la tarjeta mandando entradas digitales pero no analógicas, ESTERILIZACION puede terminar COMPLETADO y el F0 acumular con valores congelados. ¿Se trata la trama analógica vencida como la digital vencida (tolerancia y aborto)? No se cambió: transición de ciclo no definida.
 - **S9-10:** ¿se acepta no poder accionar las puertas desde Entradas/Salidas en el banco sin sensores, o se quiere una excepción (perfil de banco o confirmación de ingeniero)?

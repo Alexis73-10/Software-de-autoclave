@@ -38,6 +38,6 @@ Ese envío viejo no llegó a mostrar `RCPT TO` en el SMTP falso en 8 s. No se in
 2. **Mayúscula inicial del teclado.** Al escribir «juan@gmail.com», el teclado en pantalla empieza con mayúscula y entrega «Juan@gmail.com» (se ve en la prueba). Gmail y los servidores habituales no distinguen mayúsculas en la parte local, así que no explica el fallo. No se cambia porque no está demostrado que cause un fallo.
 3. **Filtro de spam del destinatario.** Un PDF de un remitente nuevo puede quedar en spam. Está fuera del software.
 
-## Para Cristian (banco)
+## Para Cristian Cubides (banco)
 
 - Repetir el envío a una dirección escrita a mano con la compilación actual. Si no llega, mirar el buzón del remitente (rebote) y la carpeta de spam del destinatario, y anotar el texto exacto del aviso en pantalla.

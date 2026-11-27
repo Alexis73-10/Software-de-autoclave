@@ -1,7 +1,7 @@
 """Lista las claves de src/autoclave/i18n/es.json que el código no usa (D-19).
 
 Solo lista: no borra ni modifica nada. Ninguna clave se elimina sin
-autorización de Cristian (planeacion_i18n.md D-19).
+autorización de Cristian Cubides (planeacion_i18n.md D-19).
 
 Una clave cuenta como usada si:
   1. aparece completa como literal ("seccion.clave") en un .qml o en el Python
@@ -102,7 +102,7 @@ def informe_md(claves, sin_uso, prefijos) -> str:
         "# Claves de es.json sin uso (D-19)",
         "",
         f"Generado por `tools/claves_sin_uso_i18n.py` el {date.today():%d/%m/%Y}. "
-        "**Solo lista: no se borra ninguna clave sin autorización de Cristian.**",
+        "**Solo lista: no se borra ninguna clave sin autorización de Cristian Cubides.**",
         "",
         f"- Claves de texto en `src/autoclave/i18n/es.json`: {len(claves)}",
         f"- Sin uso detectado: {len(sin_uso)}",

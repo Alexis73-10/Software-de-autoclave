@@ -1,6 +1,6 @@
 # M2-REC: exención del corte A14-M2 en esterilización — informe (7-nov-2026)
 
-Prompt: `docs/mis_plans/prompt_claude_code_m2_recuperacion.md`. Rama `m2_recuperacion` (sin unir a `dev`). La primera versión, con las condiciones (a) RECUPERACION y (b) bajo la banda, quedó bloqueada por el resultado de la planta (§3). **Cristian eligió la opción 1 (§5): la exención aplica solo con la condición (b).** Pendiente: revisión de seguridad (la lanza el director), merge a `dev`, compilación y `CERRADO.txt`. No se compiló: `python tools/entrega/compilar_entrega.py`.
+Prompt: `docs/mis_plans/prompt_claude_code_m2_recuperacion.md`. Rama `m2_recuperacion` (sin unir a `dev`). La primera versión, con las condiciones (a) RECUPERACION y (b) bajo la banda, quedó bloqueada por el resultado de la planta (§3). **Cristian Cubides eligió la opción 1 (§5): la exención aplica solo con la condición (b).** Pendiente: revisión de seguridad (la lanza el director), merge a `dev`, compilación y `CERRADO.txt`. No se compiló: `python tools/entrega/compilar_entrega.py`.
 
 ## 1. Diagnóstico (confirmado)
 
@@ -70,7 +70,7 @@ La causa es la exención en RECUPERACION al entrar a la fase (22 s de exención)
 | 134 °C de A14, modo chaqueta | COMPLETADO | 0 | 311,6 / — | 326,0 (antes 320,1) | sobreimpulso 0,59 K (igual) | 3 s |
 | 134 °C de A14, modo cámara | COMPLETADO | 0 | 319,4 / — | — | sobreimpulso 0,87 K (igual) | 0 s |
 
-`test_simulado_134_chaqueta_m1_m2_m3_sin_aislamientos` vuelve a verde sin tocarlo. Riesgo de la exención (pedido por el prompt): con la opción 1 la chaqueta no pasa de 255 kPa y la cámara no vuelve al techo (máx. 213,5 kPa frente a 216,0): no hay aislamientos nuevos ni riesgo de CIC-16 en la planta. El tope de chaqueta propio no hace falta con estos valores, pero queda como `DECISIÓN PENDIENTE` de Cristian si el banco muestra otra cosa.
+`test_simulado_134_chaqueta_m1_m2_m3_sin_aislamientos` vuelve a verde sin tocarlo. Riesgo de la exención (pedido por el prompt): con la opción 1 la chaqueta no pasa de 255 kPa y la cámara no vuelve al techo (máx. 213,5 kPa frente a 216,0): no hay aislamientos nuevos ni riesgo de CIC-16 en la planta. El tope de chaqueta propio no hace falta con estos valores, pero queda como `DECISIÓN PENDIENTE` de Cristian Cubides si el banco muestra otra cosa.
 
 **Exploración previa a la decisión (no implementada):**
 
@@ -82,14 +82,14 @@ La causa es la exención en RECUPERACION al entrar a la fase (22 s de exención)
 | (a)+(b) con tope de chaqueta 275 kPa | CIC-16 | no medido |
 | (a)+(b) con tope de chaqueta 225 kPa | CIC-04 | no medido |
 
-## 4. Hallazgo en CALENTAMIENTO (DECISIÓN PENDIENTE de Cristian)
+## 4. Hallazgo en CALENTAMIENTO (DECISIÓN PENDIENTE de Cristian Cubides)
 
 No cambié nada en CALENTAMIENTO.
 - En `bajando_a_psat` el duty es 0 por diseño, así que M2 no bloquea nada que la fase pida.
 - En ESTABLE_PREESTERILIZACION el PWM puede pedir vapor (duty > 0 con P < Psat(T_obj) + 1). Ahí rige M2 con umbral Psat(T_obj) + `presion_add_calentamiento` + 8 ≈ 224 kPa a 121 °C, con el techo normal tras el empuje. El mismo bloqueo puede darse si la chaqueta queda sobre ~224 kPa tras el empuje (umbral ampliado ≈ 239 kPa), con un margen 7 kPa mayor que en esterilización. Ahí terminaría en el timeout de recuperación de la estabilización (`timeout_recuperacion_estabilizacion`, 5 min) y no en CIC-04.
 - Hallazgo relacionado: el escalón del umbral M2 entre CALENTAMIENTO con empuje (≈239 kPa) y ESTERILIZACION (216,9 kPa) es lo que hace que esterilización empiece con la chaqueta «cargada».
 
-## 5. Bloqueo de la primera versión y decisión de Cristian
+## 5. Bloqueo de la primera versión y decisión de Cristian Cubides
 
 **Decisión tomada (7-nov): opción 1, exención solo con la condición (b).** Implementada en abad2554. Se conservan las salvaguardas: lectura válida de `pres_chaqueta`, VCH-AIS, D-CHQ y el corte duro de CICLO prevalecen. El texto que sigue es el análisis que llevó a la decisión.
 
@@ -101,7 +101,7 @@ En líquidos, la fase sigue en RECUPERACION por la temperatura lenta de la sonda
 
 Ante esto, y siguiendo «ante ambigüedad, lo seguro», no uní la rama a `dev`. El código de la rama implementa M2-REC-01 tal como se decidió, con sus pruebas.
 
-**DECISIÓN PENDIENTE de Cristian** (una de):
+**DECISIÓN PENDIENTE de Cristian Cubides** (una de):
 1. **Solo la condición (b)** (`pres_camara < P_sp - 2`), sin (a). Recomendada por la planta: COMPLETADO en las 3 variantes de líquidos y sin cambio en 134 °C. Es un cambio de una línea en `motivo_exencion` más los ajustes de prueba.
 2. (a)+(b) con un tope de chaqueta propio para la exención. La planta indica que es sensible al valor: 225 → CIC-04, 235 → COMPLETADO, 250 → 2 aislamientos, 275 → CIC-16. Habría que fijarlo en banco.
 3. Mantener (a)+(b) tal como se decidió y aceptar el riesgo de CIC-16 y el aislamiento a 134 °C. Habría que ajustar `test_simulado_134_chaqueta_m1_m2_m3_sin_aislamientos` y actualizar HAZ-EST-07.
@@ -110,7 +110,7 @@ Ante esto, y siguiendo «ante ambigüedad, lo seguro», no uní la rama a `dev`.
 
 - **Sin confirmar:** el tramo de exención que va al log es «cámara bajo la banda» en un tick de control sin aislamiento, aunque `pres_chaqueta` esté bajo el umbral y la exención no cambie nada en ese tick. Motivo único: `bajo_banda`.
 - **Sin confirmar:** sin histéresis (lo pidió el prompt). Con la presión de cámara ruidosa en el borde `P_sp - 2`, `vapor_chaqueta` puede conmutar tick a tick con la chaqueta sobre el umbral (una orden fc05 por cambio). Se mide en el banco (M2-REC-01).
-- **Pendiente de Cristian:** el hallazgo de CALENTAMIENTO (§4) y el tope de chaqueta para la exención, si el banco lo pide.
+- **Pendiente de Cristian Cubides:** el hallazgo de CALENTAMIENTO (§4) y el tope de chaqueta para la exención, si el banco lo pide.
 - Con lectura del Principal pero sin lectura de la cámara (o al revés), la exención vale None: el paso 1c ya deja `vapor_chaqueta` en OFF.
 - Valores de la planta (todos provisionales): pérdida de 0,35 kPa/s, paso 0,015/s, llenado de 12 kPa/s, sonda en la carga, sin pérdida térmica de la carga.
 
@@ -127,13 +127,13 @@ Ante esto, y siguiendo «ante ambigüedad, lo seguro», no uní la rama a `dev`.
   - `test_m2_ester_corta_sobre_p_sp_mas_margen_y_reabre_debajo` y `test_m2_ester_usa_el_margen_del_programa` pasan a PWM dentro de la banda, en el tramo ON (`_ester_chaqueta_pwm_on`).
   - `test_h1_bajo_p_low_con_el_corte_activo` ahora espera ON bajo la banda y el corte al volver a la banda.
 - `test_t28_a14_m3_brecha::test_simulado_134_chaqueta_m1_m2_m3_sin_aislamientos`: en verde, sin tocarlo.
-- Pruebas desactualizadas por las decisiones de Cristian del 7-nov, corregidas en commits aparte:
+- Pruebas desactualizadas por las decisiones de Cristian Cubides del 7-nov, corregidas en commits aparte:
   - c243153e: `test_t10_endurecimiento::test_liquidos_reglas_de_coherencia` ya no espera el rechazo del prevacío con líquidos (permitido desde 1f23a230); el doble de `get_param` de `test_s2b_revision_correcciones` acepta el kwarg `default`.
   - a761ff1b: `test_q1_r1p3_rango_calentamiento::test_migracion_copia_el_valor_a_los_dos_y_conserva_el_orden` espera `presion_add_liquido_calentamiento` al final de la sección (migración del ajuste de líquidos).
 
 ## 8. Suite
 
-Por orden de Cristian no se corrió la suite completa: se detuvo al 41 %. Hasta ahí, los únicos fallos eran los 3 desactualizados ya corregidos en c243153e. Pruebas focalizadas sobre abad2554:
+Por orden de Cristian Cubides no se corrió la suite completa: se detuvo al 41 %. Hasta ahí, los únicos fallos eran los 3 desactualizados ya corregidos en c243153e. Pruebas focalizadas sobre abad2554:
 
 - 518 en verde (antes de a761ff1b, 1 fallo: la lista de migración ya corregida). Archivos: `test_m2_rec_esterilizacion`, `test_t28_a14_esterilizacion`, `test_t28_a14_m3_brecha`, `test_ajuste_7nov_liquidos`, `test_esterilizacion_fase`, `test_calentamiento_fase`, `test_t12_c01/c03/c05/c07/v12`, `test_t16_s1/s2/s2_plausibilidad/s3/s3_protocolo_vapor`, `test_q1_r1p3_rango_calentamiento`, `test_ciclo_chaqueta`, `test_c1d_chaqueta_absoluta`, `test_sin_temp_chaqueta`, `test_precalentamiento_fase`, `test_t10_endurecimiento`, `test_s2b_revision_correcciones`.
 - 266 en verde: `test_q1_r1p3_rango_calentamiento`, `test_protocolo_fallo_modo_descompresion`, `test_protocolo_fallo_reintento`, `test_t28_a12_prevacio`, `test_t32_*` (4) y `test_vaciado_chaqueta`.

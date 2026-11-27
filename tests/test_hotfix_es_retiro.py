@@ -1,4 +1,4 @@
-"""Hotfix ES (6-nov-2026, decisión de Cristian): retiro del protocolo
+"""Hotfix ES (6-nov-2026, decisión de Cristian Cubides): retiro del protocolo
 automático de estado seguro. Arranque con la cámara no segura (normal e
 interrumpido) sin protocolo; COMPLETADO, FALLO y CANCELADO sin protocolo;
 FALLA nivela la presión de cámara como PREPARACION; paro real → confirmar →

@@ -1,6 +1,6 @@
 # Tanda 34: vapor en la barra de fases (VAP), zoom de la gráfica (ZOM), deslizador de cancelar (CAN) y mensaje de espera (ESP) — informe
 
-Estado: implementada, sin merge a `dev` y **no compilada** (para compilar: `python tools/entrega/compilar_entrega.py` desde `dev` limpio). Rama `tanda34`. Solo interfaz: no se tocó backend, lazo de control, `progreso_ciclo` ni la lógica del nivel. Riesgos HAZ-T34-VAP-01, HAZ-ZOM-01 y HAZ-CAN-01 (BAJA) en `docs/riesgos/registro_riesgos.md`; trazabilidad REQ-92..REQ-95; banco: bloque T34. Capturas en `docs/informes/tanda34/capturas/` (prefijos `vap_`, `zom_`, `can_`, `esp_`), pendientes de aprobación de Cristian.
+Estado: implementada, sin merge a `dev` y **no compilada** (para compilar: `python tools/entrega/compilar_entrega.py` desde `dev` limpio). Rama `tanda34`. Solo interfaz: no se tocó backend, lazo de control, `progreso_ciclo` ni la lógica del nivel. Riesgos HAZ-T34-VAP-01, HAZ-ZOM-01 y HAZ-CAN-01 (BAJA) en `docs/riesgos/registro_riesgos.md`; trazabilidad REQ-92..REQ-95; banco: bloque T34. Capturas en `docs/informes/tanda34/capturas/` (prefijos `vap_`, `zom_`, `can_`, `esp_`), pendientes de aprobación de Cristian Cubides.
 
 ## Commits
 
@@ -30,8 +30,8 @@ Estado: implementada, sin merge a `dev` y **no compilada** (para compilar: `pyth
 ## CAN-01..04 y ESP-01..02
 
 - `DeslizadorInicio.qml` con `variante` "inicio" (defecto, colores de hoy) | "cancelar" (solo colores, `deslizadorCancelar*`). `deslizadorCancelarCiclo` (conserva también `botonCancelarCiclo`) ocupa el lugar del botón (235 × 88 px) mientras el ciclo no termina; `enabled` = `datosVigentes && !comandoOcupado && !modalAbierto`; al completar el arrastre llama `cancelarPulsado()` y `comandos.cancelar()` (mismo token y `cancelado_por`, FC-12); un rechazo abre `ciclo.cancelar_error` y el deslizador vuelve al inicio; al terminar vuelve CONFIRMAR con sus modales. `modalCancelar` y las claves `ciclo.modal_cancelar_*` se retiraron; clave nueva `ciclo.cancelando`.
-- **Hallazgo CAN-03:** el `{n}` del modal era el número del ciclo activo, no un conteo de sensores sin lectura; sigue visible en la cabecera (`PantallaCicloEnCurso.qml:434`). Lo que se pierde es la advertencia «la carga quedará NO ESTÉRIL» (`DECISIÓN SIN CONFIRMAR` de Cristian).
-- **Revisión de seguridad (opus, solo CAN):** sin hallazgos ALTA/MEDIA. Residual BAJO pendiente de aceptación de Cristian: tras una cancelación aceptada el deslizador se reactiva a los 250 ms mientras `resultado` sigue vacío hasta el siguiente sondeo; un segundo arrastre podría ignorarse o dar 409 `resultado_pendiente` con el mensaje `ciclo.cancelar_error` aunque el ciclo sí quedó cancelado. Arreglo posible: no reactivar hasta que llegue `resultado`.
+- **Hallazgo CAN-03:** el `{n}` del modal era el número del ciclo activo, no un conteo de sensores sin lectura; sigue visible en la cabecera (`PantallaCicloEnCurso.qml:434`). Lo que se pierde es la advertencia «la carga quedará NO ESTÉRIL» (`DECISIÓN SIN CONFIRMAR` de Cristian Cubides).
+- **Revisión de seguridad (opus, solo CAN):** sin hallazgos ALTA/MEDIA. Residual BAJO pendiente de aceptación de Cristian Cubides: tras una cancelación aceptada el deslizador se reactiva a los 250 ms mientras `resultado` sigue vacío hasta el siguiente sondeo; un segundo arrastre podría ignorarse o dar 409 `resultado_pendiente` con el mensaje `ciclo.cancelar_error` aunque el ciclo sí quedó cancelado. Arreglo posible: no reactivar hasta que llegue `resultado`.
 - **ESP-01:** la barra inferior muestra solo «Esperando cámara segura» (`ciclo.entrega_sin_motivo`) o «Esperando condiciones de apertura: m:ss». `ciclo.entrega_motivo` sigue en uso (arma la nota del modal forzado) y no se retiró. El texto se decide en QML (si `textoEntrega` empieza por el prefijo de `entrega_espera` se muestra; si no, sin motivo).
 - **ESP-02:** Ciclo en curso no tiene tarjeta propia; la fila NO ABRIR está en el panel de la campana, grupo «Alarmas», con motivo, valor y límite, y su detalle abre al tocarla (prueba QML). Diferencias que dependen del backend, no tocadas: `/status` publica solo el primer motivo y la entrega todos; el motivo «sellado» del protocolo de fallo existe solo en la entrega (sin fila NO ABRIR si lo demás está bien); `/status` usa `programas_para_seguridad()` y la entrega solo `[self.cycle]`. Por diseño (ESS-04), un motivo que es solo sensor sin lectura oculta la fila.
 
@@ -43,7 +43,7 @@ Estado: implementada, sin merge a `dev` y **no compilada** (para compilar: `pyth
 - CAN: pérdida de la advertencia NO ESTÉRIL; `textoEnDosLineas` del deslizador de cancelar (`Text.Fit`, 2 líneas) e ícono `detener.svg` al 82 % de la manija.
 - ESP: decidir el texto de la barra en QML (un slot propio en `bridge/progreso_ciclo.py` sería más limpio).
 
-## Pendiente de Cristian
+## Pendiente de Cristian Cubides
 
 - Aprobar las capturas `vap_`, `zom_`, `can_` y `esp_`.
 - Decidir las diferencias `/status` frente a la entrega (ESP-02) y si se limita el vapor a las fases con vapor.
@@ -52,4 +52,4 @@ Estado: implementada, sin merge a `dev` y **no compilada** (para compilar: `pyth
 
 ## Cierre
 
-Suite completa hecha (7 fallos ajenos a la tanda, ver estado.md), merge a `dev` y `CERRADO.txt` hechos. Compilación pedida por Cristian el 9-nov, a continuación del cierre.
+Suite completa hecha (7 fallos ajenos a la tanda, ver estado.md), merge a `dev` y `CERRADO.txt` hechos. Compilación pedida por Cristian Cubides el 9-nov, a continuación del cierre.

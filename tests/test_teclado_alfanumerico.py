@@ -167,7 +167,7 @@ def test_filas_de_capa():
     assert filas_de_capa("numeros") == FILAS_NUMEROS
 
 
-# ── Aa se arma con el campo vacío (instrucción de Cristian, 2026-09-30) ──
+# ── Aa se arma con el campo vacío (instrucción de Cristian Cubides, 2026-09-30) ──
 
 def test_aa_se_arma_al_abrir_vacio():
     assert aa_al_abrir("") is True

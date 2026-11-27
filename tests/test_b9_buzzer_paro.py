@@ -1,6 +1,6 @@
 """B9 (tanda 9, D9-9): buzzer y paro de emergencia.
 
-Evidencia de banco (Cristian): con el paro activo, cada vez que el buzzer
+Evidencia de banco (Cristian Cubides): con el paro activo, cada vez que el buzzer
 reinicia su patrón se encienden un instante las salidas que estaban activas al
 pulsar el paro.
 

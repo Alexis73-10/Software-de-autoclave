@@ -1,7 +1,7 @@
 # tests/test_main_menu_principal_qml.py
 #
 # Navegación real de Main.qml hacia el Menú Principal (planeacion_menu_principal_ui_qml.md,
-# conexión aprobada por Cristian el 2026-10-02): el engranaje de la pantalla de
+# conexión aprobada por Cristian Cubides el 2026-10-02): el engranaje de la pantalla de
 # preciclo y el de la de ciclo en curso abren el menú; su casa regresa a la
 # pantalla de la que se vino; Iniciar sesión abre el login QML y la casa del
 # login regresa al menú; el menú no tiene engranaje. Carga real en

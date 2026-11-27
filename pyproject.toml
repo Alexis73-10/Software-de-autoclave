@@ -9,8 +9,8 @@ description = "Sistema de control para autoclave" #Descripción corta del paquet
 readme = "README.md" #Archivo README que contiene la descripción larga del paquete
 requires-python = ">=3.11" #Versión mínima de Python requerida
 authors = [ #Lista de autores del paquete
-  { name = "Especifika S.A.S."},
-  { name = "Cristian Cubides"}
+  { name = "Cristian Cubides"}, #Autor y desarrollador del software (ver AUTORES.md)
+  { name = "Especifika S.A.S."}
 ]
 
 dependencies = [ #Lista de dependencias del paquete (solo las que importa src/autoclave; versiones exactas en requirements.lock.txt)

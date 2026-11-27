@@ -7,7 +7,7 @@
 #
 # Dos capas que comparten retícula: letras (distribución del diseñador,
 # pág. 25 de la especificación) y "?123", dígitos y símbolos juntos como en
-# el teclado de Google para Android. Decisión de Cristian (2026-10-01): une
+# el teclado de Google para Android. Decisión de Cristian Cubides (2026-10-01): une
 # las capas 123 y @._ de TEC-D03 en una sola para darle más ancho a la
 # barra espaciadora; el juego de caracteres de TEC-D03 no cambia.
 
@@ -20,7 +20,7 @@ FILAS_QWERTY_ES = (
 
 DIGITOS = "0123456789"
 
-# Los 11 símbolos de TEC-D03, sin repetir el guion, más 6 que agregó Cristian
+# Los 11 símbolos de TEC-D03, sin repetir el guion, más 6 que agregó Cristian Cubides
 # (2026-10-01) para completar la fila 3 de la capa ?123: ¿ ¡ ! : " '.
 # Siguen excluidos # $ % & , ; (la coma, por el punto decimal de TEC-D14).
 SIMBOLOS = "@._-()?+*/=" + "¿¡!:\"'"
@@ -71,7 +71,7 @@ def alternar_mayusculas(mayusculas: bool) -> bool:
     return not mayusculas
 
 
-# Aa se arma siempre que el texto está vacío (precisión de Cristian a TEC-D05,
+# Aa se arma siempre que el texto está vacío (precisión de Cristian Cubides a TEC-D05,
 # 2026-09-30): al abrir un campo vacío y cuando Borrar o el borrado total lo
 # dejan vacío. Abrir con texto existente no la arma. Tocar Aa armada la
 # desarma (alternar_mayusculas), también con el campo vacío.

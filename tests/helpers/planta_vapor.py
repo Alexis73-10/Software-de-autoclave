@@ -28,7 +28,7 @@ comportamiento es el de antes):
   - VARIANTES_CAUDAL: paso chaqueta → cámara (PASO_CAMARA, 1/s). «restrictivo»
     0,015/s (el del escenario M2-REC); «abierto» 0,1/s: válvula de asiento sin
     otra restricción, cámara y chaqueta casi un solo volumen (dato de
-    Cristian, 7-nov: es la configuración REAL). El defecto de la clase (0,06/s)
+    Cristian Cubides, 7-nov: es la configuración REAL). El defecto de la clase (0,06/s)
     es el de A14 y no cambia.
   - escenario_t33(): Líquidos 121 °C y 134 °C sólidos de ciclo completo
     (CALENTAMIENTO → ESTERILIZACION) para CAS-04."""

@@ -23,7 +23,7 @@ Suite completa: 11519 pasan, 11 omitidas, 3 xfail, 2 fallos (12 min 30 s, `-n 8`
 Revisor: hallazgos M1, B1 y B2 corregidos en f040022a.
 
 ## Riesgos
-HAZ-ENT-01..04 en `docs/riesgos/registro_riesgos.md`; HAZ-ENT-04 (ENT-05) queda con residual pendiente de Cristian. Trazabilidad REQ-76..REQ-81. Banco: bloque T31 (T31-01..06).
+HAZ-ENT-01..04 en `docs/riesgos/registro_riesgos.md`; HAZ-ENT-04 (ENT-05) queda con residual pendiente de Cristian Cubides. Trazabilidad REQ-76..REQ-81. Banco: bloque T31 (T31-01..06).
 
 ## DECISIÓN SIN CONFIRMAR (lista completa)
 - (a) `confirmado_tras_paro` solo se marca si la cámara no estaba entregada.
@@ -38,7 +38,7 @@ HAZ-ENT-01..04 en `docs/riesgos/registro_riesgos.md`; HAZ-ENT-04 (ENT-05) queda 
 - (j) `hora_fin_pantalla` sigue siendo la hora del resultado.
 - (k) Muestras de gráfica durante la espera con fase terminal y `fase_ui` None.
 - (l) `ui_pyside/views/ciclos.py` no inserta «Error de ciclo».
-- (m) Posición y tamaño del indicador y del botón forzado en la barra inferior: pendiente de captura y visto bueno de Cristian.
+- (m) Posición y tamaño del indicador y del botón forzado en la barra inferior: pendiente de captura y visto bueno de Cristian Cubides.
 - (n) El texto del motivo sale en las unidades del backend.
 - (o) El simulador publica `entrega.entregada=True`.
 

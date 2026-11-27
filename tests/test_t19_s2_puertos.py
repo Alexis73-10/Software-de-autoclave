@@ -3,7 +3,7 @@
 # Tanda 19 (MOD-05): puertos ofrecidos por los módulos M31-U, asignación
 # guardada fuera de su rango (tanda 20, T20-03: los casos del enlace serial se
 # borraron; el enlace es único), buzzer en DO 25 (decisión 4 de
-# Cristian) y apagado individual de DO 1-32.
+# Cristian Cubides) y apagado individual de DO 1-32.
 
 from pathlib import Path
 from unittest.mock import MagicMock

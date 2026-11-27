@@ -34,7 +34,7 @@ La rama `tanda-12` salió de `dev` en 8bda767 y se unió a `dev` con `--no-ff` y
 - **C-11 y C-12:** solo especificación de líquidos, con 11 preguntas abiertas.
 - **C-13:** si una Referencia queda fuera de banda más de 5 s, el conteo se detiene; al volver, se reinicia desde cero. Sin retorno en 5 min → CIC-14. Las excursiones van al ticket y el tiempo restante de la UI refleja el reinicio. Una Referencia sin lectura no detiene el ciclo: activa SEN-11, marca el ciclo NO CONFORME y deja sin apertura automática.
 
-## DECISIONES SIN CONFIRMAR y PREGUNTAS PARA CRISTIAN
+## DECISIONES SIN CONFIRMAR y PREGUNTAS PARA CRISTIAN CUBIDES
 El detalle está en `docs/informes/tanda12/DECISIONES_PARA_REVISAR.md`. Las urgentes para el lunes:
 1. **Techo frente a la histéresis de C-08 a 134 °C.** Con brecha 1,0, la fase no sale de RECUPERACION porque Tsat del techo es 135,0 °C y la salida exige 135,3 °C. La histéresis de 2 kPa en el techo es una DSC. ¿Se acepta, o se sube `presion_add_esterilizacion` o se ajusta la salida?
 2. **Brecha 0,3 en los programas de usuario del equipo.** No se migró. ¿Se migra a 1,0?

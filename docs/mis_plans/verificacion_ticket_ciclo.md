@@ -223,7 +223,7 @@ Códigos realmente guardados en `lecturas.fase_codigo` (BD temporal, ciclo compl
 - Opción A: mapear los intervalos por **nombre de fase** (`fase_ciclo`) en lugar de por letra, con una tabla única fase → parámetro; la letra queda solo para imprimir. Riesgo bajo; requiere decidir el intervalo de DESCOMPRESION y SECADO.
 - Opción B: unificar letras e intervalos (agregar `PH`, `PV` y un código propio para DESCOMPRESION y SECADO a la tabla de intervalos). Riesgo bajo, pero mantiene dos tablas que pueden volver a divergir.
 - En ambas: dar código distinto a DESCOMPRESION y a SECADO para que el cambio entre ellas genere fila. Agregar pruebas que recorran todas las fases y cuenten filas por fase (no existen hoy: `tests/test_cycle_logger_printer.py` solo cubre CALENTAMIENTO).
-- Riesgo común: más filas en papel (con 60 s en todas las fases no estériles, el ciclo simulado de ~55 min pasaría de 38 filas a unas 70; estimación, no ejecutada). Revisar consumo de papel con Cristian.
+- Riesgo común: más filas en papel (con 60 s en todas las fases no estériles, el ciclo simulado de ~55 min pasaría de 38 filas a unas 70; estimación, no ejecutada). Revisar consumo de papel con Cristian Cubides.
 
 **I18N-26c — reloj**
 - Ya planificado en `planeacion_backend_parametros.md` §12: intervalo y `timestamp_rel` con `time.monotonic()` (el módulo ya tiene `reloj_mono` inyectable, usado por la gráfica). Riesgo: cambio en el registro de evidencia; requiere prueba con reloj controlado como la de este informe. `timestamp_abs`, encabezado y pie siguen con reloj de pared.
@@ -239,7 +239,7 @@ Códigos realmente guardados en `lecturas.fase_codigo` (BD temporal, ciclo compl
 
 ---
 
-## 10. Preguntas abiertas para Cristian
+## 10. Preguntas abiertas para Cristian Cubides
 
 1. ¿Qué intervalo deben tener DESCOMPRESION y SECADO? ¿La "tasa general" (`intervalo_impresion`) o uno propio?
 2. ¿PRECALENTAMIENTO y PRE_VACIO deben imprimir cada `intervalo_impresion` además de las filas por cambio de subestado del prevacío?

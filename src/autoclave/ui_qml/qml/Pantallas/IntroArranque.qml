@@ -137,7 +137,7 @@ Item {
     // La animación arranca con el primer cuadro ya dibujado en pantalla, no al
     // crearse: en el arranque (backend y dos pantallas a la vez) la ventana
     // tarda en mostrarse y los 3,5 s se consumían sin verse (observación de
-    // Cristian, 19-oct). Respaldo: si no llega ningún cuadro (sin ventana,
+    // Cristian Cubides, 19-oct). Respaldo: si no llega ningún cuadro (sin ventana,
     // pruebas sin pantalla), arranca a los 1,5 s.
     property bool _iniciada: false
     function _iniciar() {

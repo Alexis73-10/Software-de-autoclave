@@ -121,7 +121,7 @@ def _referencia_positiva(valor) -> bool:
 
 
 def aire_reposo(pres, ai_vigente, config, puertas_cerradas):
-    """12-nov (Cristian): fin de ciclo (espera de confirmación tras COMPLETADO,
+    """12-nov (Cristian Cubides): fin de ciclo (espera de confirmación tras COMPLETADO,
     FALLO o CANCELADO) con todas las puertas instaladas confirmadas cerradas:
     el aire atmosférico queda abierto también en la banda atmosférica y solo
     se cierra con sobrepresión (lectura vigente sobre atm + rango_presion_atm),

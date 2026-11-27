@@ -4,7 +4,7 @@ a `SesionBackend.enviar(...)` (bloquea el hilo de la GUI). Se usa
 
 Excepciones explícitas (archivo, función):
 - entradas_salidas_controller.py::accionar: salidas momentáneas del modo
-  prueba; decisión de Cristian, siguen síncronas.
+  prueba; decisión de Cristian Cubides, siguen síncronas.
 `enviar_al_cerrar` (cierre de sesión) es otro atributo y no cuenta.
 """
 

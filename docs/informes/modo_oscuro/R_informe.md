@@ -45,7 +45,7 @@ Rama `modo-oscuro` (desde `dev` c43b9d0b, 2-nov-2026). Plan: `plan.md`; estado: 
 - Íconos multicolor reducidos a un color (OSC-17/18/20).
 - Otras diferencias visibles: por completar con las capturas.
 
-## 4. Preguntas abiertas para Cristian
+## 4. Preguntas abiertas para Cristian Cubides
 
 1. **OSC-16:** ¿aprueba los colores oscuros que la paleta no define (`faseEtiqueta` #C9D2DC, `faseActivaFin` #1E5FD9, `faseChorro` #33B4F5, `graficaCursor`/`graficaIconoFase` #8C98A7, `avatarFondo`, `textoSobreAlarmaMedia` #031225)?
 2. **OSC-01:** los claros del deslizador son los de `dev`, no los de la §7 (que existen solo en `dashboard-reportes`). ¿Se acepta, o prefiere unir primero `dashboard-reportes`?

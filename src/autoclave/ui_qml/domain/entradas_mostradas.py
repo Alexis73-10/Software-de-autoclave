@@ -7,7 +7,7 @@
 # Frontera de confianza: una entrada desconocida o sin lectura se muestra como
 # "—" y nunca rompe la pantalla. O11 (tanda 11, D11-7.1) ocultaba una entrada
 # cuyo sensor estaba "No en uso" en el programa. Tanda 17 (SON-01, decisión de
-# Cristian): se vuelve a mostrar, marcada `monitoreo` (rótulo «(monitoreo)»).
+# Cristian Cubides): se vuelve a mostrar, marcada `monitoreo` (rótulo «(monitoreo)»).
 
 import math
 
@@ -60,7 +60,7 @@ def normalizar(lista) -> list[str]:
 
 
 def visibles(lista, no_en_uso=()) -> list[str]:
-    """Las entradas a mostrar. Tanda 17 (SON-01, decisión de Cristian): ya no
+    """Las entradas a mostrar. Tanda 17 (SON-01, decisión de Cristian Cubides): ya no
     se omiten las de un sensor No en uso en el programa (O11, D11-7.1); el
     parámetro `no_en_uso` se conserva por compatibilidad y no filtra."""
     return normalizar(lista)
@@ -103,7 +103,7 @@ def construir(lista, sensors, no_en_uso=(), t_unidad: str = "C", p_unidad: str =
               p_atm=None) -> list[dict]:
     """Filas para QML: {clave, tipo, valor, unidad, enUso, monitoreo}.
     `no_en_uso`: entradas cuyo sensor está "No en uso" en el programa. Tanda 17
-    (SON-01, decisión de Cristian): se muestran con `monitoreo` True (la UI
+    (SON-01, decisión de Cristian Cubides): se muestran con `monitoreo` True (la UI
     agrega «(monitoreo)»); sin lectura, "—" como cualquier otra. enUso queda
     siempre True (compatibilidad con QML)."""
     no = set(no_en_uso or ())

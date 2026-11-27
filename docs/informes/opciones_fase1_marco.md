@@ -1,6 +1,6 @@
 # Informe: OPCIONES QML, Fase 1 (marco)
 
-Fecha: 2026-10-07. Rama `dev`. Aprobada por Cristian el 2026-10-07 (ver §8).
+Fecha: 2026-10-07. Rama `dev`. Aprobada por Cristian Cubides el 2026-10-07 (ver §8).
 Plan: `docs/mis_plans/planeacion_opciones_parametros_ciclo.md`, rev. 3 (cajón lateral con botón hamburguesa). La primera versión de esta fase se hizo sobre la rev. 2, con navegación lateral fija; esta entrega la reemplaza.
 Referencia visual: `src/autoclave/images/opciones_cajon_comparativo.png` (1a, 1b, 1c).
 
@@ -16,7 +16,7 @@ No hubo bloqueos.
 
 ## 2. Qué se hizo
 
-- **Acceso.** El login QML, al validar, se reemplaza por OPCIONES. El engranaje de la pantalla de ciclo en curso abre el login, o va directo a OPCIONES si ya hay sesión (`Main.qml`, `abrirConfiguracion()`). El engranaje de preciclo sigue abriendo el Menú Principal (Q-6 ajustada por Cristian). El avatar y "Iniciar sesión" del menú también abren el login.
+- **Acceso.** El login QML, al validar, se reemplaza por OPCIONES. El engranaje de la pantalla de ciclo en curso abre el login, o va directo a OPCIONES si ya hay sesión (`Main.qml`, `abrirConfiguracion()`). El engranaje de preciclo sigue abriendo el Menú Principal (Q-6 ajustada por Cristian Cubides). El avatar y "Iniciar sesión" del menú también abren el login.
 - **Marco (`qml/Pantallas/Opciones.qml`).** Tiene:
   - encabezado con campana (abre las notificaciones) y engranaje sin acción (U-6);
   - fila de título con la hamburguesa (tres trazos dibujados) y el nombre de la sección activa (Q-8);
@@ -39,7 +39,7 @@ No hubo bloqueos.
 - **`lanzador_ajustes`:** no se tocó. Ya no se usa desde QML.
 - **Textos** en `es.json`, bajo `opciones.*`. Los nombres de sección quedan en una sola línea.
 
-## 3. Dudas de diseño (para Cristian; no se decidieron)
+## 3. Dudas de diseño (para Cristian Cubides; no se decidieron)
 
 1. **Volver a tocar la hamburguesa (U-19).** En las referencias 1b y 1c el cajón tapa la hamburguesa, así que con el cajón abierto no se puede tocar de nuevo. Hoy se cierra tocando fuera o eligiendo una entrada. ¿Se mueve la hamburguesa por encima del cajón, se pone un botón de cerrar en el cajón, o se deja así?
 2. **Nombres en una o dos líneas.** U-2 dice que los nombres largos van en dos líneas; §5.0 y las referencias del cajón los muestran en una. Se siguió §5.0. ¿Se corrige U-2?
@@ -80,11 +80,11 @@ No hubo bloqueos.
 
 - Fase 2 según las puertas de entrada del plan.
 
-## 8. Revisión de Cristian (2026-10-07)
+## 8. Revisión de Cristian Cubides (2026-10-07)
 
 Decisiones:
 - Se adoptan las recomendaciones de la §10 del plan para Q-1, Q-2, Q-3, Q-4, Q-6, Q-7 y Q-8. Q-5 (Anexo B) queda pendiente y no afecta a la Fase 1. La Fase 1 ya cumplía Q-1, Q-6, Q-7 y Q-8. Q-2, Q-3 y Q-4 aplican desde la Fase 2.
-- Con Q-7 ("basta el botón hamburguesa más tocar fuera para cerrar"), la duda 1 queda resuelta: se deja como está. La duda 7 no se tocó, porque el plan es de Cristian.
+- Con Q-7 ("basta el botón hamburguesa más tocar fuera para cerrar"), la duda 1 queda resuelta: se deja como está. La duda 7 no se tocó, porque el plan es de Cristian Cubides.
 - Commit autorizado.
 
 Ajustes hechos:
@@ -104,7 +104,7 @@ Dudas nuevas (no decididas; se implementó lo más restrictivo):
 
 ### Respuestas a las dudas 2 a 6 (2026-10-07)
 
-2. Una sola línea por nombre (§5.0 manda). Cristian corrigió U-2 en la rev. 3.1: si un nombre no cupiera, la fila pasa a dos líneas y crece lo necesario. Implementado: antes se recortaba con "…"; ahora el texto se ajusta a un máximo de dos líneas y la fila crece si hace falta. La prueba QML lo comprueba con un nombre largo.
+2. Una sola línea por nombre (§5.0 manda). Cristian Cubides corrigió U-2 en la rev. 3.1: si un nombre no cupiera, la fila pasa a dos líneas y crece lo necesario. Implementado: antes se recortaba con "…"; ahora el texto se ajusta a un máximo de dos líneas y la fila crece si hace falta. La prueba QML lo comprueba con un nombre largo.
 3. Se quedan los iconos provisionales hasta que llegue el oficial.
 4. "Próximamente" se queda así; es temporal.
 5. El standby cierra la sesión: confirmado. Se quitó la marca PROVISIONAL de `Main.qml`.

@@ -10,4 +10,4 @@
 - `utils/resources._sembrar`: `autoclave/cycles/factory` es `_SOLO_FABRICA`: se copia SIEMPRE desde el paquete → `prion.json` aparece en `cycles/factory` del equipo.
 - `cycles/user` NO se toca: `_sembrar_usuario_desde_fabrica` solo corre si `cycles/user` no existe (primera instalación). En un equipo ya instalado nadie crea `user/prion.json`.
 - Efecto: `CycleManager` carga `prion` con `source="factory"`. `GET /programas` lo lista (origen fábrica, `editable` false), pero `GET /programas/seleccionables` (`programas.py:110`) y `POST /cycle/select` (`ciclo.py:119`, 422 `programa_de_fabrica`) solo admiten `source == "user"`. Es decir: aparece en Opciones › Programas pero NO en el selector de Preciclo ni se puede ejecutar ni editar. Solo equipos nuevos (con siembra) lo tendrían operativo.
-- Resuelve la decisión de Cristian: ver R_informe / CERRADO (DECISIÓN PENDIENTE).
+- Resuelve la decisión de Cristian Cubides: ver R_informe / CERRADO (DECISIÓN PENDIENTE).

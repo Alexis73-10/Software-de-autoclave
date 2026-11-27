@@ -100,7 +100,7 @@ Por la regla, no se forzó. Como las ramas siguen en uso por esos worktrees, tam
 - `.worktrees/roles-sensor-temperatura` (`feature/roles-sensor-temperatura`): solo artefactos generados que la rama versionó por error: 5 `build/AutoclaveUI/localpycs/*.pyc` borrados, `src/autoclave.egg-info/*` modificados y `__pycache__` en `src/` y `tests/`. Ningún `.py`, `.md` ni dato propio. Se puede quitar con `--force` sin perder nada.
 - `.claude/worktrees/anuncios-voz` (`worktree-anuncios-voz`): además de artefactos (`egg-info`, `__pycache__`), tiene `data/autoclave.db` (+ `-shm`, `-wal`) modificados, `.claude/settings.local.json` modificado, `data/preferences.json` sin seguimiento (solo `{"audio": {"enabled": false, "volume": 80}}`) y **`docs/superpowers/plans/2026-08-12-anuncios-voz.md` sin seguimiento, distinto de la versión que ya está en `tanda-8`** (la del worktree es posterior: en la línea 13 amplía las excepciones Clase C autorizadas con el `append` de `AlarmManager.report()` desde el hilo de `Announcer`). Antes de forzar hay que guardar esa versión del plan.
 
-Comandos para cuando Cristian lo apruebe (desde la carpeta principal):
+Comandos para cuando Cristian Cubides lo apruebe (desde la carpeta principal):
 
 ```
 git worktree remove --force .worktrees/roles-sensor-temperatura
@@ -125,7 +125,7 @@ git branch -D worktree-anuncios-voz                     # queda en origin y en a
 3. **P8, P9 y P12 encontrados ya hechos** al retomar. Se verificó que lo borrado sigue en `origin` y que `lotes_auditoria/` está en `tanda-8`, pero no hay constancia de la revisión del `data/` de `wt_rc` antes de quitarlo. Si alguien lo quitó con `--force`, ese `data/` se perdió (D2 decía que solo tenía `data/` sin seguimiento de la tanda 4, de pruebas).
 4. **Nombre de etiqueta** `archivo/feature-roles-sensor-temperatura` (con `-` en lugar de `/`).
 
-## PREGUNTAS PARA CRISTIAN
+## PREGUNTAS PARA CRISTIAN CUBIDES
 
 1. ¿Se autoriza `git worktree remove --force` para `.worktrees/roles-sensor-temperatura` (solo artefactos) y, tras guardar el plan nuevo, para `.claude/worktrees/anuncios-voz`, y luego `git branch -D` de ambas ramas? Comandos en c).
 2. La versión del plan `2026-08-12-anuncios-voz.md` que está sin seguimiento en el worktree de anuncios-voz es más nueva que la de `tanda-8`. ¿Se reemplaza la de `tanda-8` con ella o se guarda aparte?

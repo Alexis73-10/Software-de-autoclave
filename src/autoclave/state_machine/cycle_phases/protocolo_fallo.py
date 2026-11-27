@@ -33,7 +33,7 @@
 # finalizar() cierra toda válvula que el protocolo pudo abrir (PF-10: antes
 # descompresion_chaqueta quedaba enclavada en los modos 4/5).
 #
-# D8-2.10 (tanda 8, Cristian): carga líquida en modos 4/5 y se pierde el
+# D8-2.10 (tanda 8, Cristian Cubides): carga líquida en modos 4/5 y se pierde el
 # Principal durante el enfriamiento con contrapresión: NO se ventea de
 # inmediato. La cámara queda SELLADA (vapor cortado, sin venteo) mientras
 # alguna otra sonda válida (Referencia del programa o drenaje) esté por encima
@@ -45,7 +45,7 @@
 # DECISIÓN SIN CONFIRMAR (la decisión lo autoriza si el código no deja claro
 # cómo mantener la contrapresión): durante la espera sellada TODAS las salidas
 # del protocolo quedan cerradas, sin reponer aire comprimido ni enfriar la
-# chaqueta. PREGUNTA PARA CRISTIAN en el informe S2a.
+# chaqueta. PREGUNTA PARA CRISTIAN CUBIDES en el informe S2a.
 
 import math
 
@@ -78,7 +78,7 @@ _SONDA_DRENAJE = "temp_drenaje"
 # SAF-11 (re-revisión S2a): el alivio por sobrepresión cierra bajo tope - 5 kPa
 _HISTERESIS_ALIVIO_KPA = 5.0
 
-# A13 (tanda 28, Cristian 5-nov): secado corto tras un fallo con carga sólida.
+# A13 (tanda 28, Cristian Cubides 5-nov): secado corto tras un fallo con carga sólida.
 # Al llegar a la banda atmosférica: SECADO (bomba + vacío, todo vapor y escapes cerrados) durante
 # secado_tras_fallo_s (parámetro del equipo, 0 lo desactiva) y RUPTURA (aire
 # atmosférico hasta la banda, con tiempo límite). Ver _tick_secado.
@@ -88,7 +88,7 @@ _HISTERESIS_ALIVIO_KPA = 5.0
 CLAVE_SECADO_S = "secado_tras_fallo_s"
 SECADO_DEFECTO_S = 60
 SECADO_RANGO_S = (0, 300)
-# A13-M3 (tanda 28b, decisión de Cristian del 6-nov): el secado solo cuenta
+# A13-M3 (tanda 28b, decisión de Cristian Cubides del 6-nov): el secado solo cuenta
 # como hecho si la presión de cámara bajó de atm − rango_presion_atm y se
 # sostuvo así este tiempo continuo (monotonic) dentro del vacío. Si no:
 # "sin_vacio" (nunca "hecho"). DECISIÓN SIN CONFIRMAR: defecto 10 s, 1–60 s.
@@ -309,7 +309,7 @@ class ProtocoloFallo:
         return not lectura_valida(self.estado.sensores_pres.get("pres_camara"))
 
     def pasar_a_solo_lenta(self) -> bool:
-        """R1-P4 (tanda 7, decisión 1.3 de Cristian): el protocolo ya corría
+        """R1-P4 (tanda 7, decisión 1.3 de Cristian Cubides): el protocolo ya corría
         por otra causa (fallo de fase, cancelación, puerta, paro...) y después
         se perdió el Principal. Se aplica el criterio de P-2 sin importar el
         orden: solo la lenta, sin escalar ni enfriar con contrapresión. Cierra
@@ -546,7 +546,7 @@ class ProtocoloFallo:
         # temp_max_apertura, 80 °C) aunque la carga siga caliente, y con la
         # cámara sellada no circula vapor por él. Caliente, sí mantiene el
         # sellado (arriba); frío y sin Referencias válidas, rige la espera
-        # sin sonda. PREGUNTA PARA CRISTIAN en el informe S2a.
+        # sin sonda. PREGUNTA PARA CRISTIAN CUBIDES en el informe S2a.
         self._lecturas_sondas_frias = 0
         if self._sin_sonda_desde is None:
             self._sin_sonda_desde = time.monotonic()
@@ -810,7 +810,7 @@ class ProtocoloFallo:
     # ------------------------------------------------------------------
 
     def _regla_aire_reposo(self, pres):
-        """12-nov (Cristian), control_banda.aire_reposo: con las puertas
+        """12-nov (Cristian Cubides), control_banda.aire_reposo: con las puertas
         confirmadas cerradas el aire atmosférico queda abierto en banda, en
         vacío y sin lectura; solo la sobrepresión lo cierra. None = no aplica.
         Import diferido: control_banda está en states (evita un ciclo de
@@ -1526,7 +1526,7 @@ class ProtocoloFallo:
                 # SAF-02 de T5: sin presión no se inyecta aire comprimido
                 self.set_do.aire_comprimido_camara_off()
                 self._t_aire_comprimido = None
-            # 12-nov (Cristian): sin lectura y con puertas cerradas el aire
+            # 12-nov (Cristian Cubides): sin lectura y con puertas cerradas el aire
             # atmosférico queda abierto (check en serie: no sale vapor); no en
             # el enfriamiento con contrapresión de líquidos, que manda solo
             if not enfriando and self._regla_aire_reposo(pres) is True:
@@ -1573,7 +1573,7 @@ class ProtocoloFallo:
                 self.set_do.aire_admosferico_camara_on()
         else:
             # Rango normal → mantener la válvula de descompresión del modo.
-            # 12-nov (Cristian): con las puertas confirmadas cerradas el aire
+            # 12-nov (Cristian Cubides): con las puertas confirmadas cerradas el aire
             # atmosférico queda abierto (antes se cerraba en la banda); con
             # alguna puerta abierta o sin dato de puerta, cerrado como antes
             if self._regla_aire_reposo(pres) is True:

@@ -6,7 +6,7 @@
 - **Backend** `GET /programas/seleccionables` (solo lectura, sin sesión): lista ya ordenada con `mas_usado`, `seleccionado`, `seleccionable` y `motivo` (la misma regla `_motivo_no_cambiar_ciclo` que usa `/cycle/select`). Conteo desde el historial: `DbManager.conteo_ciclos_por_programa()` (columna `numero_programa`).
 - **Orden:** los 3 programas con más ciclos terminados (mayor→menor; empate por número predefinido) marcados, luego el resto por número. Sin historial, con menos de 3 programas con historial (se marcan solo esos) o sin base de datos / base que falla → orden predefinido sin marcas. Solo se listan programas de usuario ejecutables (los 4 predefinidos están sembrados como copias de usuario; los programas de usuario adicionales de C2 entran solos); no se listan dañados ni, sin capacidad de líquidos, el de Líquidos.
 - **Elegir:** `POST /cycle/select` con `origen` = `puerta_1`/`puerta_2` (mismo endpoint y mismo origen declarado que ya existía; no se inventó otro camino). Éxito → cierra la ventana, refresca el caché de `/cycle` al instante (`UIServiceBackend.refrescar_cache()`) y el programa queda como predeterminado (persistente, `set_default_cycle`). Rechazo del backend → se muestra su `detail`; sin respuesta → "Sin respuesta del equipo".
-- **Sesión:** `/cycle/select` hoy NO exige sesión (decisión 2 de Cristian, 19-oct); el selector tampoco. Anotado.
+- **Sesión:** `/cycle/select` hoy NO exige sesión (decisión 2 de Cristian Cubides, 19-oct); el selector tampoco. Anotado.
 - Puente `ui_qml/bridge/selector_ciclo.py` (`SelectorCiclo`), cableado en `app.py` y `Main.qml`.
 
 ## Pruebas

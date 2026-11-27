@@ -23,7 +23,7 @@ La pantalla de ciclo debe reaccionar al estado del backend en tiempo real.
 
 Entorno de ejecución de esta fase: solo PC de desarrollo, para validar el flujo backend ↔ QML. No se instala en equipos de campo.
 
-## 2. Decisiones vigentes (confirmadas por Cristian)
+## 2. Decisiones vigentes (confirmadas por Cristian Cubides)
 
 1. Pantallas QML existentes: espera, ciclo (previa al inicio) y login. En esta fase se conectan espera y ciclo.
 2. La pantalla de espera es la misma de arranque: solo muestra el reloj. Al tocarla cambia a la pantalla de ciclo.
@@ -150,7 +150,7 @@ MIG-02 — ALTO — APROBADO, F6 paso 1 — `ui_pyside` importa `autoclave.ui.se
 MIG-03 — BAJO (antes ALTO) — Con el login de PySide, la sesión (`SessionManager`, en memoria) nace y muere dentro del subproceso PySide. Consecuencias: el operador debe iniciar sesión cada vez que entra a configuración y el avatar QML no puede mostrar usuario. Se reabre como ALTO cuando se migre el login a QML (habrá que definir el traspaso de sesión entre procesos).
 
 MIG-04 — ALTO — PARCIALMENTE RESUELTO — Al desaparecer el apagado por UI se pierden acciones que hoy se ejecutan en `apagar_equipo()` y `on_close`: `reset_outputs()`, detención ordenada del backend (proceso de puerta 1) y `ui_service.stop()`.
-  (a) Estado seguro de salidas al perder alimentación: confirmado por Cristian.
+  (a) Estado seguro de salidas al perder alimentación: confirmado por Cristian Cubides.
   (b) Que `last_shutdown` y `clock_guard` no dependan de un apagado ordenado: pendiente (F0-A).
   (c) Integridad de SQLite ante corte durante escritura: pendiente (F0-A).
   Futuro, fuera de alcance: protocolo de apagado seguro en el que el equipo ejecuta la secuencia y avisa cuando es seguro apagar.
@@ -185,7 +185,7 @@ Delegadas a Claude Code (F0-A, solo lectura):
 - V-MIG-12 — Diferencias entre `ui_pyside/services/backend_client.py` y `ui/service_ui/backend_client.py` (solo reportar).
 - MIG-04 (b) y (c), MIG-07 — lógica de `last_shutdown`/`clock_guard`/`backend_guard`, modo de journal de SQLite y toolkit del asistente de instalación.
 
-Pendientes de Cristian:
+Pendientes de Cristian Cubides:
 - V-MIG-03 — Confirmar el flujo del avatar: lanza el subproceso PySide, que abre en `home` (login por pie de página o tarjeta). ¿Es aceptable en esta fase que el avatar no muestre usuario?
 - V-MIG-04 — ¿La pantalla de ciclo vuelve sola a espera tras un periodo de inactividad? Si sí, tiempo.
 - V-MIG-05 — Comportamiento de la pantalla de espera al arrancar sin conexión con la tarjeta (reemplazo de `wait_for_hardware_connection`).

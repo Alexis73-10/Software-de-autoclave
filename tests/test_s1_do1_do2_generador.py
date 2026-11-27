@@ -1,4 +1,4 @@
-"""S1 (tanda 2, decisión 1 de Cristian, 19-oct): el equipo de pruebas, con
+"""S1 (tanda 2, decisión 1 de Cristian Cubides, 19-oct): el equipo de pruebas, con
 generador interno, NO lleva DO1 (vapor_generador) ni DO2 (vapor_caldera): el
 generador tiene sus propios controles y el software no los enciende ni los lee.
 Con `vapor_source = generator` ninguna de las dos salidas se enciende nunca
