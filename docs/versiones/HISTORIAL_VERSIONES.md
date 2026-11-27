@@ -9,6 +9,15 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.7 — 2026-11-27
+
+- Etiqueta: `v1.0.0-beta.7` (commit `chore(ver): 1.0.0-beta.7`, sobre `1bca9e0`)
+- AppVerNum: `1.0.0.2007`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.7_2026-11-27/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.6`:
+  - 1bca9e0e feat(neg01): el Setup negocia solo el módulo E/S recién armado (SN260002)
+
+
 ## 1.0.0-beta.6 — 2026-11-26
 
 - Etiqueta: `v1.0.0-beta.6` (commit `chore(ver): 1.0.0-beta.6`, sobre `648369d`)
