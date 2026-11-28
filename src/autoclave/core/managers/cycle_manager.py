@@ -1183,7 +1183,10 @@ class CycleManager:
                             self.fabrica[cycle.number] = cycle.copia()
 
                 except Exception as e:
-                    print(f"⚠️ Error cargando {file}: {e}")
+                    # Ajuste 27-nov: al log (el print se perdía en el compilado y
+                    # no se sabía por qué faltaba un programa, p. ej. ARR_CICLO_DEFECTO)
+                    logger.error("No se pudo cargar el programa %s (%s): %s: %s",
+                                 full_path, source, type(e).__name__, e)
                     self.errores_carga.append(full_path)
 
     def _marca_sin_bitacora(self, cycle, full_path: str) -> None:
@@ -1318,6 +1321,17 @@ class CycleManager:
                 if ruta and ruta not in self.errores_carga:
                     self.errores_carga.append(ruta)
         return danados
+
+    def primer_programa_disponible(self):
+        """Ajuste 27-nov: programa para preseleccionar si falta el de defecto:
+        el habilitado y no dañado de menor número (los sin número al final).
+        None si no hay ninguno."""
+        candidatos = [c for c in self.cycles.values()
+                      if getattr(c, "habilitado", True) is not False
+                      and not getattr(c, "danado", False)]
+        if not candidatos:
+            return None
+        return min(candidatos, key=lambda c: (c.number is None, c.number or 0, str(c.id)))
 
     def set_default_cycle(self, cycle_id: str):
         if cycle_id in self.cycles:

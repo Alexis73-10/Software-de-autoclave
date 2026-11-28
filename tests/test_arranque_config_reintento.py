@@ -101,3 +101,56 @@ def test_detalle_sin_codigo_como_antes():
     from autoclave.ui_qml.domain import detalle_aviso
     desc, _ = detalle_aviso._textos_arranque({"codigo": "", "sinProgreso": False}, "es")
     assert "[" not in desc
+
+
+# ── 27-nov (equipo SN260002): ARR_CICLO_DEFECTO en cada arranque ──────────
+
+def test_sin_bowie_dick_arranca_con_otro_programa_degradado(monkeypatch):
+    from types import SimpleNamespace
+    from autoclave.backend import context as ctx_mod
+    from tests.test_secuencia_arranque import _Ciclos, _configuracion
+
+    class _SinDefecto(_Ciclos):
+        def __init__(self):
+            super().__init__(con_defecto=False)
+            self.alterno = SimpleNamespace(id="instrumental_134")
+            self.selected_cycle = None
+
+        def primer_programa_disponible(self):
+            return self.alterno
+
+    ciclos = _SinDefecto()
+    ctx = _configuracion(monkeypatch, ciclos=ciclos)
+    monkeypatch.setattr(ctx, "cargar_asignacion_io", lambda: None, raising=False)
+    assert ctx.cargar_configuracion() == secuencia.ARR_CICLO_DEFECTO
+    assert ciclos.selected_cycle.id == "instrumental_134"
+
+
+def test_primer_programa_disponible_salta_deshabilitados_y_danados():
+    from types import SimpleNamespace as N
+    from autoclave.core.managers.cycle_manager import CycleManager
+    m = CycleManager.__new__(CycleManager)
+    m.cycles = {
+        "a": N(id="a", number=1, habilitado=False, danado=[]),
+        "b": N(id="b", number=2, habilitado=True, danado=["x"]),
+        "c": N(id="c", number=5, habilitado=True, danado=[]),
+        "d": N(id="d", number=3, habilitado=True, danado=[]),
+        "e": N(id="e", number=None, habilitado=True, danado=[]),
+    }
+    assert m.primer_programa_disponible().id == "d"
+    m.cycles = {}
+    assert m.primer_programa_disponible() is None
+
+
+def test_programa_ilegible_queda_en_el_log(tmp_path, caplog):
+    import logging
+    from autoclave.core.managers import cycle_manager as cm
+    carpeta = tmp_path / "user"
+    carpeta.mkdir()
+    (carpeta / "bowe_dick.json").write_text("{ roto", encoding="utf-8")
+    m = cm.CycleManager.__new__(cm.CycleManager)
+    m.cycles, m.fabrica, m.errores_carga = {}, {}, []
+    m.raiz = str(tmp_path)
+    with caplog.at_level(logging.ERROR, logger="autoclave.core.managers.cycle_manager"):
+        m._load_from_folder(str(carpeta), "user")
+    assert "bowe_dick.json" in caplog.text and "JSONDecodeError" in caplog.text

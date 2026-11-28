@@ -189,10 +189,22 @@ class BackendContext:
         self.cycle_manager = CycleManager()
         self.cycle_manager.load_all_cycles()
         logger.info(f"Ciclos cargados: {list(self.cycle_manager.cycles.keys())}")
+        degradado = None
         try:
             self.cycle_manager.set_default_cycle("bowe_dick")
         except Exception as e:
-            raise ErrorArranque(secuencia.ARR_CICLO_DEFECTO, str(e)) from e
+            # Ajuste 27-nov: sin Bowie & Dick (p. ej. borrado en modo fábrica o
+            # su JSON ilegible) el equipo arranca con el primer programa
+            # habilitado preseleccionado y la etapa degradada; solo sin ningún
+            # programa el fallo es bloqueante
+            buscar = getattr(self.cycle_manager, "primer_programa_disponible", None)
+            alterno = buscar() if callable(buscar) else None
+            if alterno is None:
+                raise ErrorArranque(secuencia.ARR_CICLO_DEFECTO, str(e)) from e
+            self.cycle_manager.selected_cycle = alterno
+            logger.error("Programa por defecto 'bowe_dick' no disponible (%s): se preselecciona "
+                         "'%s'", e, alterno.id)
+            degradado = secuencia.ARR_CICLO_DEFECTO
 
         self._avisar_migraciones_correctivas()
         motivo = self._validar_configuracion()
@@ -202,8 +214,8 @@ class BackendContext:
         if self.cycle_manager.errores_carga:
             logger.warning("Ciclos omitidos por JSON corrupto: %s",
                            ", ".join(self.cycle_manager.errores_carga))
-            return secuencia.ARR_CICLO_CORRUPTO
-        return None
+            return degradado or secuencia.ARR_CICLO_CORRUPTO
+        return degradado
 
     # ── J12 (tanda 12, C-04.4): migración correctiva de programas ────────────
 
