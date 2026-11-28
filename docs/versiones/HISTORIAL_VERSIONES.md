@@ -9,6 +9,16 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.8 — 2026-11-27
+
+- Etiqueta: `v1.0.0-beta.8` (commit `chore(ver): 1.0.0-beta.8`, sobre `209bee3`)
+- AppVerNum: `1.0.0.2008`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.8_2026-11-27/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.7`:
+  - 209bee35 fix: versión larga del ticket de arranque sin cortar a 32 columnas; pruebas al nuevo formato
+  - 634faf17 fix: buzzer y paro, arranque, botón Carga e impresora (27-nov)
+
+
 ## 1.0.0-beta.7 — 2026-11-27
 
 - Etiqueta: `v1.0.0-beta.7` (commit `chore(ver): 1.0.0-beta.7`, sobre `1bca9e0`)
