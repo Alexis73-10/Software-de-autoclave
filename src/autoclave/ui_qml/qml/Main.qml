@@ -408,10 +408,15 @@ Window {
                 onPulsada: detalleArranque.abrirDesde(DetalleAviso.armar(
                     "arranque", { "arranque": { "sinProgreso": intro.item?.sinProgreso ?? false,
                                                 "codigo": ventana.progresoArranque?.codigoFallo ?? "" } }))
+                // Ajuste 27-nov: con el código del fallo (ARR_*) a la vista, para
+                // buscar el motivo en datos/data/backend.log
+                readonly property string codigoVisible: (intro.item?.sinProgreso ?? false) ? ""
+                    : (ventana.progresoArranque?.codigoFallo ?? "")
                 descripcion: I18n.t("arranque.fallo_titulo", I18n.lang) + ": " +
                              I18n.t(cierreFabrica ? "arranque.cierre_fabrica_incompleto"
                                     : (intro.item?.sinProgreso ?? false)
                                             ? "arranque.sin_progreso" : "arranque.fallo_bloqueante", I18n.lang)
+                             + (codigoVisible !== "" && !cierreFabrica ? " [" + codigoVisible + "]" : "")
             }
             VentanaDetalleAlarma {
                 id: detalleArranque

@@ -4,6 +4,55 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 PRINTER_NAME = "Impresora_Termica"
+# Modo de imagen de python-escpos para el logo (ver print_startup).
+IMPL_IMAGEN = "bitImageColumn"
+
+# Ajuste 27-nov (cambio de modelo de impresora): autocorrección de la cola.
+# La activa el backend (activar_autocorreccion); apagada, todo es como antes
+# (pruebas herméticas). Ver devices/printer/cola_impresora.py.
+_AUTOCORRECCION = {"activa": False, "ultimo": None}
+INTERVALO_AUTOCORRECCION_S = 10.0
+
+
+def activar_autocorreccion(activa: bool = True) -> None:
+    _AUTOCORRECCION["activa"] = bool(activa)
+    _AUTOCORRECCION["ultimo"] = None
+
+
+def _intentar_reasociar(printer_name: str) -> bool:
+    """Con la cola desconectada: reasocia la cola a la impresora USB conectada
+    (a lo sumo cada INTERVALO_AUTOCORRECCION_S). True si cambió algo."""
+    if not _AUTOCORRECCION["activa"]:
+        return False
+    import time as _time
+    ahora = _time.monotonic()
+    ultimo = _AUTOCORRECCION["ultimo"]
+    if ultimo is not None and ahora - ultimo < INTERVALO_AUTOCORRECCION_S:
+        return False
+    _AUTOCORRECCION["ultimo"] = ahora
+    try:
+        from autoclave.devices.printer import cola_impresora
+        resultado = cola_impresora.reasociar(printer_name)
+    except Exception:
+        logger.exception("Autocorrección de la cola de impresión")
+        return False
+    _AUTOCORRECCION["resultado"] = resultado
+    return resultado == "reasociada"
+
+
+def resultado_autocorreccion() -> str | None:
+    """Último resultado de cola_impresora.reasociar (para el aviso)."""
+    return _AUTOCORRECCION.get("resultado")
+
+
+def _cola_desconectada(printer_name: str) -> bool:
+    """Ajuste 27-nov: no se envía a una cola sin conexión (Windows acepta el
+    trabajo y lo guarda: al reconectar salían de golpe cientos de tickets
+    viejos). Solo con la autocorrección activa (el backend)."""
+    if not _AUTOCORRECCION["activa"]:
+        return False
+    return estado_impresora(printer_name) in ("desconectada", "no_instalada")
+
 
 # B5 (tanda 4): quien quiera saber que una impresión tuvo éxito (para limpiar el
 # aviso "Impresora no conectada") se registra aquí. Un observador que falle no
@@ -32,6 +81,9 @@ def print_startup(text: str, printer_name: str = PRINTER_NAME) -> bool:
     except ImportError:
         logger.warning("python-escpos no disponible — usando impresión solo texto")
         return print_raw(text, printer_name)
+    if _cola_desconectada(printer_name):
+        logger.warning("print_startup: '%s' sin conexión; no se envía", printer_name)
+        return False
 
     try:
         p = Win32Raw(printer_name, profile="TM-T88III")
@@ -46,7 +98,11 @@ def print_startup(text: str, printer_name: str = PRINTER_NAME) -> bool:
             w, h = img.size
             img = img.resize((int(w * 1.12), int(h * 1.12)), Image.LANCZOS)
             p.set(align="center")
-            p.image(img, high_density_horizontal=True, high_density_vertical=True)
+            # Ajuste 27-nov (impresora SUPERRISC S31, USB 0FE6:811E): con el
+            # modo raster (GS v 0, el de defecto) la impresora pierde bytes y
+            # la imagen se come el texto siguiente (bloque de basura en el
+            # ticket). Por columnas (ESC *) sale completo; verificado en papel.
+            p.image(img, impl=IMPL_IMAGEN)
             p.set(align="left")
         p.text(text)
     except Exception as exc:
@@ -73,6 +129,9 @@ def print_raw(text: str, printer_name: str = PRINTER_NAME) -> bool:
         logger.warning("win32print no disponible — impresión omitida")
         return False
 
+    if _cola_desconectada(printer_name):
+        logger.warning("print_raw: '%s' sin conexión; no se envía", printer_name)
+        return False
     try:
         handle = win32print.OpenPrinter(printer_name)
     except Exception as exc:
@@ -126,6 +185,8 @@ def estado_impresora(printer_name: str = PRINTER_NAME) -> str:
 
     status, atributos = info.get("Status", 0), info.get("Attributes", 0)
     if atributos & _ATRIBUTO_SIN_CONEXION or status & _ESTADO_DESCONECTADA:
+        if _intentar_reasociar(printer_name):
+            return estado_impresora(printer_name)
         return "desconectada"
     if status & _ESTADO_SIN_PAPEL:
         return "sin_papel"
@@ -171,5 +232,7 @@ def conexion_impresora(printer_name: str = PRINTER_NAME) -> str:
     finally:
         win32print.ClosePrinter(handle)
     if info.get("Attributes", 0) & _ATRIBUTO_SIN_CONEXION or info.get("Status", 0) & _ESTADO_DESCONECTADA:
+        if _intentar_reasociar(printer_name):
+            return conexion_impresora(printer_name)
         return DESCONECTADA
     return CONECTADA

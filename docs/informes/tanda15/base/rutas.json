@@ -538,6 +538,18 @@
   "response_model": null
  },
  {
+  "path": "/printer/test",
+  "methods": [
+   "POST"
+  ],
+  "name": "post_printer_test",
+  "dependencias": [
+   "requiere_rol.<locals>.dependencia(permitir_cambio_pendiente=False, roles=['tecnico', 'ingeniero'])"
+  ],
+  "status_code": null,
+  "response_model": null
+ },
+ {
   "path": "/printer/config",
   "methods": [
    "PUT"

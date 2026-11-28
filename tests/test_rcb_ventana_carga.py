@@ -148,9 +148,16 @@ def _comando(ui, registro):
     return ComandoIniciarCiclo(_Puente(), ui, ejecutar=lambda t: t(), registro_carga=registro)
 
 
+def _ui_registro(obligatorio):
+    ui = MagicMock()
+    ui.get_cycle.return_value = {"parameters": {"globals": {
+        "registro_carga_obligatorio": {"value": obligatorio, "type": "bool"}}}}
+    return ui
+
+
 def test_inicio_envia_la_carga_y_limpia_al_aceptar(qt):
     from autoclave.ui_qml.bridge.registro_carga_qml import RegistroCarga
-    r = RegistroCarga(None, None)
+    r = RegistroCarga(None, _ui_registro(True))
     r.leer("LT"); r.leer("A1")
     ui = MagicMock()
     ui.start_cycle.return_value = True
@@ -211,7 +218,14 @@ app = QGuiApplication([])
 e = QQmlEngine(); e.addImportPath(qml_dir)
 avisos = []
 e.warnings.connect(lambda ws: avisos.extend(w.toString() for w in ws))
-registro = RegistroCarga(None, None)
+class _Ui:
+    # ajuste 27-nov: el botón solo con el registro de la carga en Sí
+    obligatorio = True
+    def get_cycle(self):
+        return {"parameters": {"globals": {"registro_carga_obligatorio": {
+            "value": self.obligatorio, "type": "bool"}}}}
+ui_doble = _Ui()
+registro = RegistroCarga(None, ui_doble)
 registro.setObjectName("registro")
 e.rootContext().setContextProperty("registroPy", registro)
 c = QQmlComponent(e)
@@ -285,6 +299,10 @@ QTest.qWait(400)
 teclear("B2")
 r["filas_tras_cerrar"] = [(f["codigo"], f["cantidad"]) for f in registro.property("filas")]
 r["resumen_boton"] = con.findChild(QObject, "resumenCargaPreciclo").property("text")
+ui_doble.obligatorio = False
+registro.revisarRequerida()
+QTest.qWait(20)
+r["boton_no"] = bool(con.findChild(QObject, "botonCargaPreciclo").property("visible"))
 print(json.dumps({"avisos": avisos, **r}, ensure_ascii=True))
 """
 
@@ -300,6 +318,8 @@ def qml():
 
 def test_qml_boton_solo_en_la_pantalla_de_carga(qml):
     assert qml["boton_con"] is True and qml["boton_sin"] is False
+    # ajuste 27-nov: con el registro de la carga en No el botón desaparece
+    assert qml["boton_no"] is False
 
 
 def test_qml_captura_solo_con_la_ventana_abierta(qml):
@@ -355,3 +375,23 @@ def test_app_conecta_el_estado_de_la_maquina_al_borrador():
     fuente = Path(__file__).resolve().parents[1].joinpath(
         "src", "autoclave", "ui_qml", "app.py").read_text(encoding="utf-8")
     assert "registro_carga.seguir_estado(puente.machineState)" in fuente
+
+
+def test_con_registro_en_no_el_inicio_no_envia_la_carga(qt):
+    """Ajuste 27-nov: sin registro de la carga el botón no aparece y un
+    borrador que quedara de otro programa no se envía (ni se pierde)."""
+    from autoclave.ui_qml.bridge.registro_carga_qml import RegistroCarga
+    r = RegistroCarga(None, _ui_registro(True))
+    r.leer("LT"); r.leer("A1")
+    assert r.habilitada is True
+    r._ui = _ui_registro(False)
+    r.revisarRequerida()
+    assert r.habilitada is False and r.para_inicio() is None
+    assert not r.vacio
+
+
+def test_sin_programa_el_boton_no_aparece(qt):
+    from autoclave.ui_qml.bridge.registro_carga_qml import RegistroCarga
+    r = RegistroCarga(None, None)
+    r.revisarRequerida()
+    assert r.habilitada is False

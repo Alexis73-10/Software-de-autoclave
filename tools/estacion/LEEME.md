@@ -24,6 +24,7 @@ Primero simular cada uno con `-WhatIf`; luego sin él. Reiniciar al final.
 | 6 | `06_asociar_tactiles.ps1 [-MinutosEspera 10]` | Asocia cada pantalla táctil con su monitor: abre `%windir%\System32\MultiDigitizer.exe` y pide tocar cada pantalla una vez. Solo con 2 o más monitores | D11-5 (tanda 11) |
 | 7 | `07_escritorio_estacion.ps1 [-Usuario cuenta -Dominio equipo] [-Imagen ruta]` | Escritorio de la estación en el perfil de la cuenta del inicio automático: fondo de Especifika (Rellenar, todos los monitores, tipo «Imagen»), barra de tareas con «Ocultar automáticamente», íconos del escritorio ocultos y sin gestos táctiles de 3 y 4 dedos (`TouchGestureSetting=0`, 20-nov). Ver «Paso 7» abajo | EST-09 (tanda 18) |
 | 8 | `08_red_modulos.ps1 -Adaptador <MAC>` | Red del módulo E/S: el adaptador Ethernet dedicado (elegido por su MAC) queda en `192.168.3.10/24`, sin puerta de enlace ni DNS y sin DHCP. Ver «Paso 8» abajo | T20-05 (tanda 20) |
+| 9 | `09_impresora.ps1` | Impresora térmica: tarea programada de SYSTEM (inicio de Windows e inicio de sesión) que ejecuta `Autoclave.exe --rol reparar-impresora`, y una ejecución inmediata. Ver «Paso 9» abajo | Ajuste 27-nov |
 
 Ejemplo:
 
@@ -68,9 +69,18 @@ El módulo M31-U está fijo en `192.168.3.7:502` (decisión 3 de `docs/mis_plans
 - Inverso: `08_revertir_red_modulos.ps1` restaura desde el respaldo (DHCP con DNS automático si estaba en DHCP; si no, las IPv4, puertas de enlace con su métrica y DNS fijos guardados; y la métrica de la interfaz si el respaldo la trae). Sin respaldo no toca nada; con un respaldo de forma inválida, si el adaptador ya no está o si algo falla, termina con error y **conserva** el respaldo. Si falla después de empezar a quitar las IPv4, como último recurso deja DHCP y DNS automático (`Set-NetIPInterface -Dhcp Enabled` y `Set-DnsClientServerAddress -ResetServerAddresses`) y relanza el error.
 - **Limitación de los DNS (V20-s3-09):** `Get-DnsClientServerAddress` no distingue los DNS escritos a mano de los que dio el DHCP, y el script no lee el registro para saberlo. Por eso, un adaptador que estaba en **DHCP con DNS manuales** vuelve con DNS **automático** (hay que reescribirlos a mano); con IP fija, los DNS guardados sí se restauran.
 
+## Paso 9: impresora térmica (ajuste 27-nov)
+
+`09_impresora.ps1` (sin parámetros obligatorios; `-Ejecutable` como el paso 3):
+
+- Registra la tarea `Especifika Autoclave - Impresora` (reemplaza la existente): cuenta SYSTEM, nivel más alto, disparos «al iniciar Windows» y «al iniciar sesión», acción `"{app}\Autoclave.exe" --rol reparar-impresora`, oculta, tope de ejecución de 2 minutos.
+- El rol (`src/autoclave/estacion/reparar_impresora.py`) crea la cola `Impresora_Termica` si falta (controlador «Generic / Text Only»), la reasocia al puerto USB de la impresora conectada, quita «sin conexión», da a Usuarios (`BU`) permiso de administrar solo esa cola (ACE `(A;;LCSWRC;;;BU)`) y descarta los trabajos de más de 1 h.
+- Ejecuta el rol una vez al aplicar (tope de 120 s) y anota su código en `estacion.log`: 0 OK, 2 sin administrador, 3 sin impresora USB conectada, 4 error, 5 varias impresoras. **Nunca falla por ese código** (sin impresora al instalar es normal: la tarea la prepara en el siguiente arranque). El código queda también en `resultado_09_impresora.txt` (carpeta de la estación) para la página final del Setup.
+- Inverso: `09_revertir_impresora.ps1` borra la tarea y quita el ACE `(A;;LCSWRC;;;BU)` del permiso de la cola; **no** borra la cola ni el controlador (la impresora sigue funcionando si se reinstala). No usa respaldo.
+
 ## Desde el Setup (tanda 9, D9-11)
 
-El Setup de Inno (`tools/instalador/`) aplica los pasos 01, 04, 05 y 07 (EST-09, tanda 18: después del 05 y antes del 06, sin casilla propia; un fallo del 07 no interrumpe los demás) con la casilla "Configurar este PC como estación del autoclave", el 06 con su subcasilla "Asociar cada pantalla táctil con su monitor" (tanda 11, D11-5; solo aparece con 2 o más monitores, no se reaplica al Reparar y no corre en un Setup silencioso) y el 02 con la casilla "Arranque sin logo", sin interacción, a través de `tools/instalador/estacion_setup.ps1`; el desinstalador ejecuta los inversos de los pasos aplicados. El 08 (T20-05, tanda 20) no depende de la casilla de la estación: lo aplica la página «Red del módulo E/S» con el adaptador elegido (`estacion_setup.ps1 -Paso 08 -Accion Aplicar -Adaptador <MAC>`), Reparar lo reaplica con el adaptador guardado (`Adaptador08`; si se elige otro, primero revierte el 08 en el anterior y, si esa reversión falla, no cambia de adaptador: V20-s3-01) y el desinstalador lo revierte primero. Sin asistente, `/ADAPTADOR=<MAC>`; si ese adaptador es el único con puerta de enlace, el Setup se detiene salvo con `/ADAPTADORCONFIRMADO=1` (V20-s3-05; ver `tools/instalador/LEEME.md`). Para eso:
+El Setup de Inno (`tools/instalador/`) aplica los pasos 01, 04, 05 y 07 (EST-09, tanda 18: después del 05 y antes del 06, sin casilla propia; un fallo del 07 no interrumpe los demás) con la casilla "Configurar este PC como estación del autoclave", el 06 con su subcasilla "Asociar cada pantalla táctil con su monitor" (tanda 11, D11-5; solo aparece con 2 o más monitores, no se reaplica al Reparar y no corre en un Setup silencioso) y el 02 con la casilla "Arranque sin logo", sin interacción, a través de `tools/instalador/estacion_setup.ps1`; el desinstalador ejecuta los inversos de los pasos aplicados. El 09 (impresora térmica, 27-nov) no tiene casilla: el Setup lo aplica siempre, también en Reparar y en silencioso, anotado como `Paso09`; el código del rol va en una línea de la página final (si ya se muestra o si no es 0) y el desinstalador lo revierte antes que el 08. El 08 (T20-05, tanda 20) no depende de la casilla de la estación: lo aplica la página «Red del módulo E/S» con el adaptador elegido (`estacion_setup.ps1 -Paso 08 -Accion Aplicar -Adaptador <MAC>`), Reparar lo reaplica con el adaptador guardado (`Adaptador08`; si se elige otro, primero revierte el 08 en el anterior y, si esa reversión falla, no cambia de adaptador: V20-s3-01) y el desinstalador lo revierte primero. Sin asistente, `/ADAPTADOR=<MAC>`; si ese adaptador es el único con puerta de enlace, el Setup se detiene salvo con `/ADAPTADORCONFIRMADO=1` (V20-s3-05; ver `tools/instalador/LEEME.md`). Para eso:
 - `01_cuenta_autologon.ps1` acepta `-Dominio` (por defecto el nombre del equipo), `-NoCrearCuenta` (falla sin cambiar nada si la cuenta local no existe) y `-ContrasenaDesdeEntorno` (toma la contraseña de la variable `AUTOCLAVE_CLAVE_AUTOLOGON` del proceso y la borra). Sin esos parámetros se comporta como antes (pide la contraseña). `AutoAdminLogon` se activa al final, después de usuario, dominio y contraseña.
 - La carpeta de la estación (`<RutaDatos>\estacion\`, ver «Log y respaldos») queda solo para Administradores y SYSTEM (dueño Administradores, sin herencia), porque la carpeta de datos tiene Modificar para Usuarios y los inversos corren como administrador con lo que diga `respaldo_<paso>.json`. Se aplica también al simular con `-WhatIf`.
 - Los inversos solo restauran los valores de registro de la lista `ValoresGestionados` de `_comun.ps1` (un respaldo alterado no puede escribir otra clave), y `05_revertir…` solo importa el `.pow` de esa carpeta. Un paso nuevo que escriba otro valor debe agregarlo a esa lista (`tests/test_t9_e9_setup_estacion.py` lo comprueba).
@@ -87,9 +97,10 @@ Todos los scripts son idempotentes: si el valor ya está, lo anotan como "Sin ca
 
 ## Cómo revertir
 
-En orden inverso (8 → 1), como administrador, también con `-WhatIf` primero:
+En orden inverso (9 → 1), como administrador, también con `-WhatIf` primero:
 
 ```powershell
+. 9_revertir_impresora.ps1
 .\08_revertir_red_modulos.ps1
 .\07_revertir_escritorio_estacion.ps1
 .\06_revertir_asociar_tactiles.ps1

@@ -63,6 +63,15 @@
 ; y antes del 06. Anotado como Paso07; Reparar lo reaplica; el desinstalador
 ; lo revierte primero (07, 06, 05, 04, 02, 01); un fallo no interrumpe nada.
 ;
+; Ajuste 27-nov: paso 09 de tools\estacion (impresora térmica): tarea programada
+; de SYSTEM (inicio de Windows e inicio de sesión) con "Autoclave.exe --rol
+; reparar-impresora" y una ejecución inmediata. SIN casilla propia: la impresora
+; es parte de todo equipo y el paso no toca la configuración de Windows de la
+; estación; corre en todos los modos (también Reparar, que lo reaplica) como el
+; 08. Anotado como Paso09; el desinstalador lo revierte ANTES del 08 (quita la
+; tarea y el permiso de Usuarios de la cola; no borra la cola). Un código del
+; rol distinto de 0 no interrumpe nada: va en una línea de la página final.
+;
 ; T20-05 (tanda 20, docs/mis_plans/decisiones_tanda_20.md, decisiones 2 a 6):
 ;   - Página "Red del módulo E/S" (después de la de la cuenta), con la
 ;     casilla "Configurar la red del módulo E/S" (marcada; NO es una tarea de
@@ -382,6 +391,18 @@ es.RedAdaptadorInvalido=El adaptador indicado con /ADAPTADOR= no es un adaptador
 en.RedAdaptadorInvalido=The adapter given with /ADAPTADOR= is not a wired Ethernet adapter of this PC:%n%1%n%nNothing was installed. Use the MAC shown by "Get-NetAdapter -Physical" (for example, 00-54-04-84-9D-B1).
 es.AplicandoRed=Configurando la red del módulo E/S...
 en.AplicandoRed=Setting up the I/O module network...
+es.Paso09=impresora térmica (paso 09)
+en.Paso09=thermal printer (step 09)
+es.ImpresoraRes_0=Impresora térmica: lista.
+en.ImpresoraRes_0=Thermal printer: ready.
+es.ImpresoraRes_2=Impresora térmica: no se pudo preparar (faltan permisos de administrador). Se reintenta al iniciar Windows.
+en.ImpresoraRes_2=Thermal printer: could not be set up (administrator rights missing). It is retried when Windows starts.
+es.ImpresoraRes_3=Impresora térmica: no hay una impresora USB conectada. Conéctela y reinicie el equipo: se prepara sola al iniciar Windows.
+en.ImpresoraRes_3=Thermal printer: no USB printer is connected. Connect it and restart the equipment: it is set up by itself when Windows starts.
+es.ImpresoraRes_4=Impresora térmica: no se pudo preparar. Se reintenta al iniciar Windows; detalle en el registro de la estación.
+en.ImpresoraRes_4=Thermal printer: could not be set up. It is retried when Windows starts; details in the station log.
+es.ImpresoraRes_5=Impresora térmica: hay dos o más impresoras USB conectadas. Deje conectada solo la del autoclave y reinicie el equipo.
+en.ImpresoraRes_5=Thermal printer: two or more USB printers are connected. Leave only the autoclave one connected and restart the equipment.
 es.Paso08=red del módulo E/S (paso 08)
 en.Paso08=I/O module network (step 08)
 es.RedFallo=No se pudo configurar la red del módulo E/S (paso 08). Detalle en:%n%1%n%nCómo recuperar: para volver a intentarlo, ejecute este instalador de nuevo (Reparar). Para devolver el adaptador a su configuración anterior, como administrador:%npowershell -ExecutionPolicy Bypass -File "%2\estacion\08_revertir_red_modulos.ps1"
@@ -514,6 +535,9 @@ Source: "..\..\src\autoclave\ui_qml\assets\fondos\fondo-arranque.png"; DestDir: 
 Source: "..\estacion\_red_modulos_puras.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
 Source: "..\estacion\08_red_modulos.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
 Source: "..\estacion\08_revertir_red_modulos.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
+; Ajuste 27-nov: paso 09, impresora térmica
+Source: "..\estacion\09_impresora.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
+Source: "..\estacion\09_revertir_impresora.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Autoclave"; Filename: "{app}\Autoclave.exe"; WorkingDir: "{app}"
@@ -2780,6 +2804,44 @@ begin
   end;
 end;
 
+// Ajuste 27-nov: paso 09 (impresora térmica) en todos los modos, también
+// Reparar, sin casilla. Se anota Paso09 ANTES de aplicar. El script nunca
+// falla por el código del rol; lo deja en resultado_09_impresora.txt y aquí se
+// añade una línea a la página final (solo si ya se muestra o si el código no
+// es 0). Un fallo del propio paso solo va al log del Setup.
+procedure AplicarImpresora;
+var
+  Archivo, Codigo, Linea: String;
+  Contenido: AnsiString;
+begin
+  WizardForm.StatusLabel.Caption := CustomMessage('AplicandoEstacion');
+  Archivo := CarpetaDatos + '\estacion\resultado_09_impresora.txt';
+  DeleteFile(Archivo);
+  MarcarPaso('09');
+  if not EjecutarPaso('09', 'Aplicar', '') then
+  begin
+    Log('Paso 09 (impresora) falló; detalle en ' + ArchivoLogEstacion);
+    exit;
+  end;
+  Codigo := '4';
+  if LoadStringFromFile(Archivo, Contenido) then
+    Codigo := Trim(String(Contenido));
+  DeleteFile(Archivo);
+  if (Codigo <> '0') and (Codigo <> '2') and (Codigo <> '3') and (Codigo <> '4') and (Codigo <> '5') then
+    Codigo := '4';
+  Log('Paso 09 (impresora): código del rol reparar-impresora = ' + Codigo);
+  if WizardSilent then
+    exit;
+  Linea := CustomMessage('ImpresoraRes_' + Codigo);
+  if TextoResultadoModulo <> '' then
+    TextoResultadoModulo := TextoResultadoModulo + #13#10#13#10 + Linea
+  else if Codigo <> '0' then
+    TextoResultadoModulo := Linea
+  else
+    exit;
+  PaginaResultado.MsgLabel.Caption := TextoResultadoModulo;
+end;
+
 // T20-05: la contraseña web va SOLO a este archivo de {tmp} (el rol lo lee y
 // lo borra; el Setup lo borra también después). Nunca al log ni a la línea de comandos.
 function EscribirArchivoClave(Ruta: String): Boolean;
@@ -3081,6 +3143,8 @@ begin
     // interrumpe la instalación (se muestra en la página del resultado)
     AplicarRedModulos;
     ProbarModulo;
+    // Ajuste 27-nov: impresora térmica (paso 09), también en Reparar y sin casilla
+    AplicarImpresora;
     // ModoMantenimiento sin elegir = instalación silenciosa de la misma versión
     if (Modo = ModoReparar) or (Modo = ModoMantenimiento) then
     begin
@@ -3128,6 +3192,8 @@ begin
   UninstallProgressForm.StatusLabel.Caption := CustomMessage('RevirtiendoEstacion');
   // T20-05: el paso 08 (red del módulo E/S) primero; después, EST-09: orden
   // inverso 07, 06, 05, 04, 02, 01
+  // Ajuste 27-nov: el paso 09 (impresora) antes que el 08
+  EjecutarReversion('09', 'Paso09', Fallas);
   EjecutarReversion('08', 'Paso08', Fallas);
   EjecutarReversion('07', 'Paso07', Fallas);
   EjecutarReversion('06', 'Paso06', Fallas);

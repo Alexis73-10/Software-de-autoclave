@@ -321,6 +321,9 @@ FAMILIAS = {
     "opciones.equipo_grupos_desc.": lambda: ["puerta", "camara_segura", "impresion", "drenaje", "empaque",
                                              "chaqueta", "sistema", "maquina"],
     "opciones.equipo_magnitud_": lambda: ["temperatura", "presion"],
+    # Ajuste 27-nov: resultado de «Imprimir prueba» (control.pruebaImpresora)
+    "opciones.equipo_prueba_": lambda: ["enviando", "impresa", "no_impresa", "desconectada",
+                                        "no_instalada", "sin_papel", "error"],
     "parametros_equipo.": lambda: _claves_equipo(),
     "parametros_equipo_desc.": lambda: _claves_equipo(),
     # O2c (tanda 6)

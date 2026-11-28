@@ -511,6 +511,60 @@ Item {
                 }
             }
 
+            // Ajuste 27-nov: tira de prueba para verificar una impresora nueva
+            // o de otro modelo (logo, regla de 32 columnas y acentos)
+            Rectangle {
+                id: filaPruebaImpresora
+                objectName: "filaPruebaImpresora"
+                visible: control.grupo === "impresion"
+                readonly property bool habilitado: raiz.edicionPermitida
+                                                   && control.motivoParametro !== "rol"
+                                                   && control.pruebaImpresora !== "enviando"
+                width: listaGrupo.anchoFila
+                height: visible ? Escala.px(110) : 0
+                color: "transparent"
+                Column {
+                    anchors.left: parent.left; anchors.leftMargin: Escala.px(12)
+                    anchors.right: botonPruebaImpresora.left; anchors.rightMargin: Escala.px(16)
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                        width: parent.width
+                        fontSizeMode: Text.HorizontalFit; minimumPixelSize: Escala.fuenteMinima
+                        text: I18n.t("opciones.equipo_prueba_impresora", I18n.lang)
+                        color: Colores.textoPrimario
+                        font.family: Tipografia.familia
+                        font.pixelSize: Escala.fuente(26)
+                    }
+                    Text {
+                        objectName: "resultadoPruebaImpresora"
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: I18n.t(control.pruebaImpresora === ""
+                                     ? "opciones.equipo_prueba_ayuda"
+                                     : "opciones.equipo_prueba_" + control.pruebaImpresora, I18n.lang)
+                        color: control.pruebaImpresora === "" || control.pruebaImpresora === "enviando"
+                               || control.pruebaImpresora === "impresa"
+                               ? Colores.textoGuia : Colores.advertenciaTexto
+                        font.family: Tipografia.familia
+                        font.pixelSize: Escala.fuente(19)
+                    }
+                }
+                BotonPildora {
+                    id: botonPruebaImpresora
+                    objectName: "botonPruebaImpresora"
+                    anchors.right: parent.right; anchors.rightMargin: Escala.px(16)
+                    anchors.verticalCenter: parent.verticalCenter
+                    texto: I18n.t("opciones.equipo_prueba_boton", I18n.lang)
+                    habilitado: filaPruebaImpresora.habilitado
+                    onPulsado: control.imprimirPrueba()
+                }
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width; height: 1
+                    color: Colores.bordeDivisor
+                }
+            }
+
             Repeater {
                 // D9-4 (tanda 9): propiedad notificable; se reevalúa al guardar
                 model: control.parametrosGrupo

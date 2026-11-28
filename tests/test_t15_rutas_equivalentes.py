@@ -51,6 +51,10 @@ Cambios deliberados de la línea base (nada más cambia sin tocar este archivo):
   insertadas en ``rutas.json`` tras las del catálogo de carga sin reordenar las
   demás; ``openapi.json`` se regeneró con ``openapi_ordenado`` (solo ese path y
   el esquema ``_CierreBody``).
+- Impresora (27-nov): ruta nueva ``POST /printer/test`` (tira de prueba,
+  router ``rutas/reportes.py``), insertada en ``rutas.json`` tras
+  ``GET /printer/config`` sin reordenar las demás; ``openapi.json`` se regeneró
+  con ``openapi_ordenado`` (solo ese path).
 """
 import json
 from pathlib import Path

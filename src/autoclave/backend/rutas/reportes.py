@@ -47,6 +47,29 @@ def get_printer_config():
     return {"habilitada": context.config_impresora.habilitada()}
 
 
+@router.post("/printer/test")
+def post_printer_test(sesion: Sesion = Depends(requiere_rol(ROL_TECNICO, ROL_INGENIERO))):
+    """Ajuste 27-nov: tira de prueba (logo, regla de 32 columnas, acentos) para
+    verificar una impresora nueva. Antes de imprimir se consulta el estado (lo
+    que además reasocia la cola si se cambió la impresora). 200 siempre:
+    {"impreso": bool, "estado": "lista" | "desconectada" | ...}."""
+    from autoclave.devices.printer import win32_printer
+    from autoclave.devices.printer.ticket_prueba import texto_prueba
+    estado = context.realtime_printer.estado()
+    if estado != "lista":
+        logger.warning("Prueba de impresora: no se imprime (%s)", estado)
+        return {"impreso": False, "estado": estado}
+    try:
+        from autoclave import i18n
+        idioma = i18n.idioma()
+    except Exception:
+        idioma = "es"
+    impreso = win32_printer.print_startup(texto_prueba(idioma=idioma)) is True
+    logger.info("Prueba de impresora por %s: %s", getattr(sesion, "usuario", "?"),
+                "impresa" if impreso else "falló")
+    return {"impreso": impreso, "estado": estado}
+
+
 @router.put("/printer/config")
 def put_printer_config(body: _ImpresoraConfigBody,
                        sesion: Sesion = Depends(requiere_rol(ROL_TECNICO, ROL_INGENIERO))):

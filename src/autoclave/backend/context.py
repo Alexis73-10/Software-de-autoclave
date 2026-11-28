@@ -797,6 +797,13 @@ class BackendContext:
         )
 
         # Data logger (SQLite) + impresión en tiempo real
+        # Ajuste 27-nov: la cola de la impresora se reasocia sola a la
+        # impresora USB conectada y no se envía a una cola sin conexión
+        try:
+            from autoclave.devices.printer import win32_printer
+            win32_printer.activar_autocorreccion()
+        except Exception:
+            logger.exception("No se pudo activar la autocorrección de la impresora")
         self.realtime_printer = RealtimePrinter()
         self.cycle_logger = CycleLogger(
             db            = self.db,

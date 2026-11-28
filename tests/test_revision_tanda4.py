@@ -286,3 +286,18 @@ def test_tmg03_print_startup_avisa_el_exito_solo_tras_cerrar_el_trabajo(monkeypa
     assert wp.print_startup("x") is False and exitos == []
     Impresora.close = lambda self: None
     assert wp.print_startup("x") is True and exitos == [1]
+
+
+def test_logo_del_ticket_se_imprime_por_columnas(monkeypatch):
+    """Ajuste 27-nov: el raster (GS v 0) corrompía el ticket en la SUPERRISC
+    S31; el logo va por columnas (ESC *)."""
+    import sys
+    import types
+    from unittest.mock import MagicMock
+    from autoclave.devices.printer import win32_printer as wp
+    impresora = MagicMock()
+    modulo = types.SimpleNamespace(Win32Raw=lambda *a, **k: impresora)
+    monkeypatch.setitem(sys.modules, "escpos.printer", modulo)
+    assert wp.print_startup("x") is True
+    impresora.image.assert_called_once()
+    assert impresora.image.call_args.kwargs.get("impl") == "bitImageColumn"

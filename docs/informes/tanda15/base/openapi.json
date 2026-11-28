@@ -4704,6 +4704,51 @@
     "summary": "Put Printer Config"
    }
   },
+  "/printer/test": {
+   "post": {
+    "description": "Ajuste 27-nov: tira de prueba (logo, regla de 32 columnas, acentos) para\nverificar una impresora nueva. Antes de imprimir se consulta el estado (lo\nque además reasocia la cola si se cambió la impresora). 200 siempre:\n{\"impreso\": bool, \"estado\": \"lista\" | \"desconectada\" | ...}.",
+    "operationId": "post_printer_test_printer_test_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Printer Test"
+   }
+  },
   "/printer/test-page": {
    "post": {
     "description": "Página de prueba de la impresora térmica (409 en ciclo; 503 sin impresora).",

@@ -127,3 +127,21 @@ def test_ticket_termina_con_avance_de_papel_para_corte():
     )
     lineas = text.split("\n")
     assert lineas[-5:] == [""] * 5
+
+
+import pytest
+
+
+@pytest.mark.parametrize("idioma", ["es", "en"])
+@pytest.mark.parametrize("version", ["1.0.0-beta.7", "1.0.0-alpha.2.dev+g1a2b3c4.sucio"])
+def test_ninguna_linea_pasa_de_32_columnas(idioma, version):
+    """Ajuste 27-nov: papel de 56/58 mm (32 columnas) en todos los equipos."""
+    from autoclave.devices.printer.startup_ticket import format_startup_ticket
+    p = _profile()
+    p.model_id = "SPK-SAT 430H2-LAB-MODELO-MUY-LARGO"
+    texto = format_startup_ticket(
+        p, version, datetime(2026, 7, 2, 10, 15, 8), datetime(2026, 7, 2, 10, 47, 23),
+        status=[("backend", "ok"), ("modulo_es", "fallo")], idioma=idioma)
+    largas = [l for l in texto.splitlines() if len(l) > 32]
+    assert largas == []
+    assert "SPK-SAT 430H2-LAB-MODELO-MUY-LARGO" in texto.replace("\n" + " " * 12, "")

@@ -294,6 +294,31 @@ class ControlLoop:
     # =========================================================================
 
     def run(self):
+        # Ajuste 27-nov: el buzzer avanza su patrón en su propio hilo (10 ms);
+        # el paso 7 de cada tick le da el latido (sin latido no suena).
+        self._iniciar_hilo_buzzer()
+        try:
+            self._run_lazo()
+        finally:
+            self._detener_hilo_buzzer()
+
+    def _iniciar_hilo_buzzer(self) -> None:
+        try:
+            iniciar = getattr(self.set_do.buzer, "iniciar_hilo", None)
+            if callable(iniciar):
+                iniciar()
+        except Exception:
+            logger.exception("ControlLoop: no se pudo iniciar el hilo del buzzer")
+
+    def _detener_hilo_buzzer(self) -> None:
+        try:
+            detener = getattr(self.set_do.buzer, "detener_hilo", None)
+            if callable(detener):
+                detener()
+        except Exception:
+            logger.exception("ControlLoop: no se pudo detener el hilo del buzzer")
+
+    def _run_lazo(self):
         while self._running.is_set():
             try:
                 self._tick()
@@ -1331,7 +1356,27 @@ class ControlLoop:
         # entrada a modo prueba — seguiría escribiendo buzer_alarma y
         # pisaría el control manual de esa salida).
         if not self._test_mode.is_set():
+            self._patron_emergencia()
             self.set_do.buzer.update()
+
+    def _patron_emergencia(self) -> None:
+        """Ajuste 27-nov: el patrón de emergencia se decide aquí para todos los
+        estados (antes solo PREPARACION, PREPARADO y FALLA lo pedían: en CICLO
+        el paro no sonaba). Suena con el paro real en cualquier estado y, fuera
+        de CICLO, también con el paro sin datos de entradas (como antes); en
+        CICLO, durante la tolerancia de la trama DI vencida, no. Al soltarse se
+        detiene solo ese patrón (los estados ya no apagan el buzzer en cada
+        tick, lo que cortaba cualquier otro patrón). Nunca lanza."""
+        try:
+            paro = self.estado.get_flag("PARO_EMERGENCIA") is True
+            if paro and self.estado.get_flag("PARO_REAL") is not True:
+                paro = self.estado.get_machine_state() != GlobalState.CICLO
+            if paro:
+                self.set_do.buzer_emergencia()
+            else:
+                self.set_do.buzer_emergencia_off()
+        except Exception:
+            logger.exception("ControlLoop: no se pudo actualizar el buzzer de emergencia")
 
     def _tick_retenido(self) -> None:
         """Tanda 26 (ARQ-D2): tick con el arranque retenido. Solo apaga y
@@ -1531,6 +1576,10 @@ class ControlLoop:
             # A1 (SAF-01): el lazo ya no gobierna las salidas; se apagan desde
             # ya (mejor esfuerzo, sin módulo E/S devuelve False al instante) y no
             # solo cuando stop() llegue tras la auditoría y el join del hilo
+            # Ajuste 27-nov (revisión SAF-01): el buzzer se calla y su hilo se
+            # detiene antes de este ALL_OFF directo (sin pausa del buzzer); si
+            # no, el hilo podía volver a encender DO 25 hasta stop()
+            self._detener_hilo_buzzer()
             try:
                 if self.link:
                     self.link.all_off()

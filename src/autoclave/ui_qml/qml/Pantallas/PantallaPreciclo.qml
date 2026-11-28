@@ -45,7 +45,9 @@ Item {
     // pantalla de carga (puerta 1). null = sin botón «Carga» ni ventana.
     property QtObject registroCarga: null
     property QtObject teclado: null
-    readonly property bool conCarga: registroCarga !== null
+    // Ajuste 27-nov: el botón «Carga» solo con el registro de la carga en Sí
+    // en el programa seleccionado
+    readonly property bool conCarga: registroCarga !== null && (registroCarga?.habilitada ?? false)
     readonly property bool cargaRequerida: registroCarga?.requerida ?? false
     readonly property string mensajeCarga: comandoCiclo?.mensajeCargaClave ?? ""
     // el programa (y sus parámetros, GET /cycle) puede cambiar: se revisa si

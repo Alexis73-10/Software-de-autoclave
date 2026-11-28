@@ -161,8 +161,13 @@ def _textos_arranque(ctx: dict, idioma: str) -> tuple[str, str]:
                 + _t("arranque.cierre_fabrica_incompleto", idioma),
                 _t("aviso_detalle.arranque.accion_cierre_fabrica", idioma))
     clave = "arranque.sin_progreso" if ctx.get("sinProgreso") else "arranque.fallo_bloqueante"
-    return (_t("arranque.fallo_titulo", idioma) + ": " + _t(clave, idioma),
-            _t("aviso_detalle.arranque.accion", idioma))
+    descripcion = _t("arranque.fallo_titulo", idioma) + ": " + _t(clave, idioma)
+    codigo = ctx.get("codigo")
+    if not ctx.get("sinProgreso") and isinstance(codigo, str) and codigo:
+        # Ajuste 27-nov: el código del fallo y dónde está el motivo
+        return (descripcion + " [" + codigo + "]",
+                _t("aviso_detalle.arranque.accion_con_codigo", idioma, codigo=codigo))
+    return descripcion, _t("aviso_detalle.arranque.accion", idioma)
 
 
 def armar(clave: str, contexto: dict | None = None) -> dict:

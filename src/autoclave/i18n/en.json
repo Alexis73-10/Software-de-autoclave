@@ -223,6 +223,16 @@
     "err_entradas_cantidad": "Choose 1 to 3 inputs.",
     "equipo_impresora": "Printer enabled",
     "equipo_impresora_ayuda": "When disabled, the unit does not warn when the printer is not connected.",
+    "equipo_prueba_impresora": "Printer test",
+    "equipo_prueba_ayuda": "Prints a strip with the logo, a 32-column ruler and accents to check a new printer.",
+    "equipo_prueba_boton": "Print test",
+    "equipo_prueba_enviando": "Printing…",
+    "equipo_prueba_impresa": "Test sent. Check that the strip prints complete.",
+    "equipo_prueba_no_impresa": "The test could not be printed.",
+    "equipo_prueba_desconectada": "The printer is not connected. Connect it; if the printer was replaced, the unit picks it up within seconds or on restart.",
+    "equipo_prueba_no_instalada": "The printer is not installed. Restart the unit with the printer connected.",
+    "equipo_prueba_sin_papel": "The printer is out of paper.",
+    "equipo_prueba_error": "The printer reports an error or did not respond.",
     "equipo_reinicio_pregunta": "The software will restart to apply the change.",
     "equipo_reinicio_aviso": "If the software does not reopen within 1 minute, turn the unit off and on again.",
     "equipo_reiniciar": "Restart",
@@ -1528,7 +1538,7 @@
       "delta_temp_chaqueta": "During the cycle, the jacket pressure setpoint is the larger of Psat(sterilization temperature + this value) and the chamber control ceiling, Psat(sterilization temperature) + sterilization additional pressure, plus the jacket flow margin. Jacket steam opens below setpoint − 10 kPa and closes above setpoint + 10 kPa. If setpoint + 10 kPa reaches 385 kPa (jacket relief) the program is rejected; above 350 kPa (supply) it is saved with a warning: the jacket steam valve stays open during the cycle.",
       "margen_flujo_chaqueta": "Pressure the jacket is held above the chamber control ceiling so that steam flows into the chamber. See the jacket temperature margin for the full setpoint calculation.",
       "tipo_carga": "Load type: solid or liquid. With a liquid load only depressurization modes 4, 5 and 0 are allowed: switching to liquid changes the mode to 4 (if it was not 4, 5 or 0) and switching back to solid restores the program default mode.",
-      "registro_carga_obligatorio": "Yes: the cycle does not start without the lot and at least one item read in the Load window of Pre-cycle (loading screen). No: the load is optional. The load stays linked to the cycle with its result and does not carry over to the next cycle.",
+      "registro_carga_obligatorio": "Yes: the cycle does not start without the lot and at least one item read in the Load window of Pre-cycle (loading screen). No: the load is not recorded and the Load button does not appear in Pre-cycle. The load stays linked to the cycle with its result and does not carry over to the next cycle.",
       "impresion_carga": "What the ticket prints about the load: nothing, the lot only, or the lot and the items (up to 15; the rest summarized in a final line). The database, PDF, email and history always keep and show the full load. With Nothing the load block is not printed; the load-not-sterile line of the footer is printed whenever the cycle does not end Completed."
     },
     "precalentamiento": {
@@ -2616,6 +2626,7 @@
     "arranque": {
       "titulo": "Startup failure",
       "accion": "Close the program and open it again. If the failure repeats, call technical service.",
+      "accion_con_codigo": "Failure code: {codigo}. The reason is in the backend.log file of the data folder. Turn the equipment off and on; if the failure repeats, call technical service with this code.",
       "accion_cierre_fabrica": "Restart the equipment. If the failure persists, contact Especifika. Do not operate the equipment."
     },
     "no_abrir_motivos": {

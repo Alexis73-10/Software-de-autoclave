@@ -26,9 +26,12 @@
     -Adaptador (la MAC del adaptador Ethernet dedicado; no es secreta, va en
     la linea de comandos y en el log); el inverso no la necesita (la toma de
     respaldo_08_red_modulos.json).
+  - Paso 09 (impresora termica, 27-nov): sin parametros; el script nunca
+    falla por el codigo del rol reparar-impresora (lo deja en
+    resultado_09_impresora.txt para la pagina final del Setup).
 #>
 param(
-    [Parameter(Mandatory)][ValidateSet('01', '02', '04', '05', '06', '07', '08')][string]$Paso,
+    [Parameter(Mandatory)][ValidateSet('01', '02', '04', '05', '06', '07', '08', '09')][string]$Paso,
     [Parameter(Mandatory)][ValidateSet('Aplicar', 'Revertir')][string]$Accion,
     [string]$Usuario,
     [string]$Dominio,
@@ -45,6 +48,7 @@ $scripts = @{
     '06' = @('06_asociar_tactiles.ps1', '06_revertir_asociar_tactiles.ps1')
     '07' = @('07_escritorio_estacion.ps1', '07_revertir_escritorio_estacion.ps1')
     '08' = @('08_red_modulos.ps1', '08_revertir_red_modulos.ps1')
+    '09' = @('09_impresora.ps1', '09_revertir_impresora.ps1')
 }
 $indice = if ($Accion -eq 'Aplicar') { 0 } else { 1 }
 $ruta = Join-Path $PSScriptRoot $scripts[$Paso][$indice]

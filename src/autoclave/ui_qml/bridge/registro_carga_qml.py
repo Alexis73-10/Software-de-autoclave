@@ -13,6 +13,10 @@
 #   ciclo con éxito (ComandoIniciarCiclo), con «Vaciar» y al entrar en standby.
 # - `requerida`: el programa seleccionado exige la carga y falta (RCB-09.1);
 #   se lee de los parámetros del programa (GET /cycle, caché del UIService).
+# - `habilitada` (ajuste 27-nov, pedido de Cristian Cubides): el programa
+#   seleccionado tiene `registro_carga_obligatorio` en Sí. Con No el botón
+#   «Carga» no aparece en Preciclo y el inicio no envía la carga (el borrador
+#   se conserva por si se vuelve a un programa que la registra).
 # Nunca envía nada al backend salvo la lectura del catálogo.
 
 import logging
@@ -34,6 +38,7 @@ class RegistroCarga(QObject):
     cambiado = Signal()
     avisoChanged = Signal()
     requeridaChanged = Signal()
+    habilitadaChanged = Signal()
     _catalogo_recibido = Signal(object)
 
     def __init__(self, backend_client=None, ui_service=None, parent=None, ejecutar=_en_hilo,
@@ -47,6 +52,7 @@ class RegistroCarga(QObject):
         self._aviso = ""
         self._aviso_tipo = ""
         self._requerida = False
+        self._habilitada = False
         self._catalogo_recibido.connect(self._al_recibir_catalogo)
 
     # ── catálogo ─────────────────────────────────────────────────────────
@@ -127,6 +133,8 @@ class RegistroCarga(QObject):
             self.limpiar()
 
     def para_inicio(self) -> dict | None:
+        if not self._habilitada:
+            return None
         return self._b.para_inicio()
 
     def _fijar_aviso(self, tipo: str, texto: str) -> None:
@@ -144,6 +152,10 @@ class RegistroCarga(QObject):
             parametros = ciclo.get("parameters") if isinstance(ciclo, dict) else None
         except Exception:
             parametros = None
+        habilitada = dominio.registro_habilitado(parametros)
+        if habilitada != self._habilitada:
+            self._habilitada = habilitada
+            self.habilitadaChanged.emit()
         valor = dominio.carga_requerida_falta(parametros, self._b)
         if valor != self._requerida:
             self._requerida = valor
@@ -190,3 +202,7 @@ class RegistroCarga(QObject):
     @Property(bool, notify=requeridaChanged)
     def requerida(self) -> bool:
         return self._requerida
+
+    @Property(bool, notify=habilitadaChanged)
+    def habilitada(self) -> bool:
+        return self._habilitada

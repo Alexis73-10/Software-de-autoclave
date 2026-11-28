@@ -223,6 +223,16 @@
     "err_entradas_cantidad": "Elija de 1 a 3 entradas.",
     "equipo_impresora": "Impresora habilitada",
     "equipo_impresora_ayuda": "Si está deshabilitada, el equipo no avisa cuando la impresora no está conectada.",
+    "equipo_prueba_impresora": "Prueba de impresora",
+    "equipo_prueba_ayuda": "Imprime una tira con el logo, una regla de 32 columnas y acentos para verificar una impresora nueva.",
+    "equipo_prueba_boton": "Imprimir prueba",
+    "equipo_prueba_enviando": "Imprimiendo…",
+    "equipo_prueba_impresa": "Prueba enviada. Revise que la tira salga completa.",
+    "equipo_prueba_no_impresa": "No se pudo imprimir la prueba.",
+    "equipo_prueba_desconectada": "La impresora no está conectada. Conéctela; si se cambió de impresora, el equipo la toma solo en unos segundos o al reiniciar.",
+    "equipo_prueba_no_instalada": "La impresora no está instalada. Reinicie el equipo con la impresora conectada.",
+    "equipo_prueba_sin_papel": "La impresora no tiene papel.",
+    "equipo_prueba_error": "La impresora reporta un error o no respondió.",
     "equipo_reinicio_pregunta": "Se reiniciará el software para aplicar el cambio.",
     "equipo_reinicio_aviso": "Si el software no vuelve a abrir en 1 minuto, apague y encienda el equipo.",
     "equipo_reiniciar": "Reiniciar",
@@ -1528,7 +1538,7 @@
       "delta_temp_chaqueta": "Durante el ciclo, la consigna de presión de chaqueta es la mayor entre Psat(«Temperatura de esterilización» + este valor) y el techo de control de cámara, Psat(«Temperatura de esterilización») + «Presión adicional de esterilización», más «Margen de flujo de chaqueta». El vapor de chaqueta abre bajo consigna − 10 kPa y cierra sobre consigna + 10 kPa. Si consigna + 10 kPa llega a 385 kPa (alivio de chaqueta) el programa se rechaza; sobre 350 kPa (suministro) se guarda con advertencia: la válvula de vapor de chaqueta queda abierta durante el ciclo.",
       "margen_flujo_chaqueta": "Presión que la chaqueta se mantiene por encima del techo de control de cámara, Psat(«Temperatura de esterilización») + «Presión adicional de esterilización», para que el vapor fluya hacia la cámara. El cálculo completo de la consigna está en «Margen de temperatura de chaqueta».",
       "tipo_carga": "Sólido o líquido. Al pasar a líquido, el modo de descompresión cambia a 4 (si no era 4, 5 o 0) y al volver a sólido regresa al modo por defecto del programa. Con líquido, el programa solo se acepta si: la descompresión es modo 4, 5 o 0, no hay pulsos de prevacío, «Tiempo de secado» = 0, la apertura automática está desactivada y, en los modos 4 y 5, «Presión de cámara durante el enfriamiento» ≥ Psat(«Temperatura de esterilización») + 30 kPa. Además, al terminar o ante un fallo, el escape rápido solo abre cuando la sonda Principal está en o por debajo de la temperatura de enfriamiento; antes se usa el escape lento.",
-      "registro_carga_obligatorio": "Sí: el ciclo no inicia sin el lote y al menos un elemento leídos en la ventana Carga de Preciclo (pantalla de carga). No: la carga es opcional. La carga queda ligada al ciclo con su resultado y no pasa al ciclo siguiente.",
+      "registro_carga_obligatorio": "Sí: el ciclo no inicia sin el lote y al menos un elemento leídos en la ventana Carga de Preciclo (pantalla de carga). No: no se registra la carga y el botón Carga no aparece en Preciclo. La carga queda ligada al ciclo con su resultado y no pasa al ciclo siguiente.",
       "impresion_carga": "Qué se imprime de la carga en la tirilla: nada, solo el lote, o el lote y los elementos (hasta 15; el resto se indica con una línea al final). La base de datos, el PDF, el correo y el historial guardan y muestran siempre la carga completa. Con la opción Nada no se imprime el bloque de la carga; la línea de carga no estéril del pie se imprime siempre que el ciclo no termina Completado."
     },
     "precalentamiento": {
@@ -2616,6 +2626,7 @@
     "arranque": {
       "titulo": "Fallo de arranque",
       "accion": "Cierre el programa y ábralo de nuevo. Si el fallo se repite, llame a servicio técnico.",
+      "accion_con_codigo": "Código del fallo: {codigo}. El motivo queda en el archivo backend.log de la carpeta de datos. Apague y encienda el equipo; si el fallo se repite, llame a servicio técnico con este código.",
       "accion_cierre_fabrica": "Reinicie el equipo. Si el fallo persiste, contacte a Especifika. No opere el equipo."
     },
     "no_abrir_motivos": {

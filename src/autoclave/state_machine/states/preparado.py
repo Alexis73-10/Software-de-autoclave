@@ -100,7 +100,8 @@ class preparado_state:
             self.timer_estabilidad = None
             return False
         else:
-            self.set_do.buzer_off()
+            # Ajuste 27-nov: el buzzer de emergencia lo detiene el lazo al
+            # soltar el paro (un buzer_off en cada tick cortaba otros patrones)
             self.alarm_manager.resolver(SIS_01)
 
         # Suministro eléctrico caído: causa propia de la chaqueta (2026-11-04)

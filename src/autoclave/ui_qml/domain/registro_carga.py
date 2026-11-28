@@ -213,6 +213,16 @@ def resumen_boton(borrador: BorradorCarga, t=_t_defecto) -> str:
     return t("registro_carga.resumen", lote=borrador.lote, n=borrador.total_unidades())
 
 
+def registro_habilitado(parametros_programa) -> bool:
+    """Ajuste 27-nov: el botón «Carga» de Preciclo solo con el registro de la
+    carga en Sí en el programa seleccionado. Sin programa o ilegible: False."""
+    from autoclave.core.managers import catalogo_parametros as cp
+    try:
+        return cp.registro_carga_obligatorio(parametros_programa) is True
+    except Exception:
+        return False
+
+
 def carga_requerida_falta(parametros_programa, borrador: BorradorCarga) -> bool:
     """RCB-09.1: el programa exige la carga y falta el lote o un elemento."""
     from autoclave.core.managers import catalogo_parametros as cp

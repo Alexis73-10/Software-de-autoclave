@@ -13,6 +13,8 @@
 #   Autoclave.exe --rol asociar-tactiles   (EST-06) asocia cada pantalla táctil con su
 #                                       monitor sin MultiDigitizer.exe (administrador;
 #                                       ver estacion/asociar_tactiles.py)
+#   Autoclave.exe --rol reparar-impresora   (27-nov) crea o reasocia la cola de la
+#                                       impresora térmica (administrador; tarea del paso 09)
 #   Autoclave.exe --rol configurar-modulo --resultado R [--clave-archivo C]
 #                                       (T20-04, tanda 20) prueba la conexión con los
 #                                       módulos M31-U y, con C, cambia la contraseña
@@ -111,7 +113,8 @@ def escribir_version(ruta: str) -> int:
 def _parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Autoclave — ejecutable único")
     parser.add_argument("--rol", choices=("lanzador", "backend", "ui", "ajustes", "instalar",
-                                          "asociar-tactiles", "configurar-modulo"),
+                                          "asociar-tactiles", "configurar-modulo",
+                                          "reparar-impresora"),
                         default="lanzador")
     parser.add_argument("--door", type=int, choices=(1, 2), default=1)
     parser.add_argument("--screen", type=int, default=0)
@@ -568,6 +571,16 @@ def main(argv=None) -> int:
             pass
         from autoclave.estacion.asociar_tactiles import main as asociar_main
         return asociar_main(args.sobrantes)
+    if args.rol == "reparar-impresora":
+        # Ajuste 27-nov: lo corre como SYSTEM la tarea del paso 09 del Setup
+        # en cada arranque (cola de la impresora térmica tras un cambio de
+        # impresora); sin Qt ni backend
+        try:
+            _log_a_archivo("reparar_impresora.log")
+        except Exception:
+            pass
+        from autoclave.estacion.reparar_impresora import main as reparar_main
+        return reparar_main(args.sobrantes)
     if args.rol == "configurar-modulo":
         # T20-04: sin Qt ni backend; lo invoca el Setup. Sin log de archivo se
         # sigue (el resultado va además al JSON de --resultado).

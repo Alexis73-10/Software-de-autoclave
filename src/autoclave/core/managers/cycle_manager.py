@@ -12,6 +12,13 @@ from autoclave.core.managers import catalogo_parametros
 
 logger = logging.getLogger(__name__)
 
+# Ajuste 27-nov: JSON de cycles/user que no son programas. numeros_usados.json
+# (gestion_programas.NUMEROS_USADOS; no se importa por la dependencia circular,
+# una prueba verifica que coinciden) se cargaba como programa, fallaba por no
+# tener cycle_id y degradaba el arranque con ARR_CICLO_CORRUPTO en cada
+# encendido (log del equipo del 7-nov).
+ARCHIVOS_NO_PROGRAMA = frozenset({"numeros_usados.json"})
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -1120,6 +1127,8 @@ class CycleManager:
                     else set())
 
         for file in os.listdir(folder_path):
+            if file in ARCHIVOS_NO_PROGRAMA:
+                continue
             if file.endswith(".json"):
                 full_path = os.path.join(folder_path, file)
 

@@ -789,6 +789,42 @@ class ParametrosEquipoController(QObject):
         """Serie interna (SNAANNNN) de un equipo de automatización; "" en fabricación."""
         return self._serial_especifika
 
+    # ── Ajuste 27-nov: «Imprimir prueba» (POST /printer/test) ────────────
+    pruebaImpresoraChanged = Signal()
+
+    @Slot(result=bool)
+    def imprimirPrueba(self) -> bool:
+        """Tira de prueba. `pruebaImpresora`: "enviando", "impresa",
+        "no_impresa" o el estado de Windows que la impidió ("desconectada",
+        "sin_papel"...); "error" sin respuesta válida. False si ya hay una en
+        curso."""
+        if getattr(self, "_prueba_impresora", "") == "enviando":
+            return False
+        self._fijar_prueba("enviando")
+
+        def al_terminar(r) -> None:
+            datos = r.datos if isinstance(getattr(r, "datos", None), dict) else {}
+            if not r.ok:
+                self._fijar_prueba("error")
+            elif datos.get("impreso") is True:
+                self._fijar_prueba("impresa")
+            else:
+                estado = datos.get("estado")
+                self._fijar_prueba(estado if isinstance(estado, str) and estado
+                                   and estado != "lista" else "no_impresa")
+        self._enviar("POST", "/printer/test", {}, al_terminar,
+                     al_fallar=lambda: self._fijar_prueba("error"))
+        return True
+
+    def _fijar_prueba(self, valor: str) -> None:
+        if getattr(self, "_prueba_impresora", "") != valor:
+            self._prueba_impresora = valor
+            self.pruebaImpresoraChanged.emit()
+
+    @Property(str, notify=pruebaImpresoraChanged)
+    def pruebaImpresora(self) -> str:
+        return getattr(self, "_prueba_impresora", "")
+
     @Property(bool, notify=datosChanged)
     def impresoraConocida(self) -> bool:
         return self._impresora is not None

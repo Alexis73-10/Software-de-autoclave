@@ -45,6 +45,12 @@ ARR_CIERRE_FABRICA = "ARR_CIERRE_FABRICA"
 
 PLAZO_ES_S = 15.0       # §4.7: a los 15 s sin E/S se anota ARR_SIN_ES (sigue reintentando)
 INTENTOS_BD = 3         # §4.6
+# Ajuste 27-nov (DECISIÓN SIN CONFIRMAR): cargando_configuracion se reintenta
+# ante fallos que pueden ser pasajeros (archivo bloqueado o a medio copiar al
+# encender: antivirus, indexador, siembra de la configuración por otro
+# proceso). CONFIGURACION_INVALIDA es determinista y no se reintenta.
+INTENTOS_CONFIG = 3
+PAUSA_CONFIG_S = 1.0
 PAUSA_ES_S = 0.25
 PLAZO_SENSORES_S = 10.0  # §4.8: 10 s tras la conexión (ARQ-D8, DECISIÓN SIN CONFIRMAR)
 PAUSA_INTERFAZ_S = 0.1
@@ -57,20 +63,36 @@ class ErrorArranque(Exception):
         self.codigo = codigo
 
 
-def _correr_etapa(registro, clave: str, funcion) -> bool:
+def _correr_etapa(registro, clave: str, funcion, *, intentos: int = 1,
+                  reintentables: frozenset = frozenset(), pausa_s: float = 0.0,
+                  dormir=time.sleep) -> bool:
     """Ejecuta una etapa. `funcion` devuelve None (ok) o un código (degradado)
-    y lanza ErrorArranque ante un fallo bloqueante. True si se puede seguir."""
+    y lanza ErrorArranque ante un fallo bloqueante. True si se puede seguir.
+    Ajuste 27-nov: un fallo con código en `reintentables` se reintenta hasta
+    `intentos` veces con `pausa_s` entre intentos (el estado de fallo es
+    final: sin reintento, un error pasajero dejaba el equipo trabado hasta el
+    siguiente encendido)."""
     registro.iniciar(clave)
-    try:
-        degradado = funcion()
-    except ErrorArranque as e:
-        logger.error("Arranque: fallo en %s: %s", clave, e)
-        registro.fallar(clave, e.codigo)
-        return False
-    except Exception:
-        logger.exception("Arranque: error no previsto en %s", clave)
-        registro.fallar(clave, ARR_ERROR_INTERNO)
-        return False
+    intento = 1
+    while True:
+        try:
+            degradado = funcion()
+            break
+        except ErrorArranque as e:
+            codigo, texto = e.codigo, str(e)
+            logger.error("Arranque: fallo en %s (intento %d de %d): %s",
+                         clave, intento, intentos, e)
+        except Exception:
+            codigo, texto = ARR_ERROR_INTERNO, ""
+            logger.exception("Arranque: error no previsto en %s (intento %d de %d)",
+                             clave, intento, intentos)
+        if intento >= intentos or codigo not in reintentables:
+            registro.fallar(clave, codigo)
+            return False
+        intento += 1
+        logger.warning("Arranque: se reintenta %s en %.1f s [%s] %s",
+                       clave, pausa_s, codigo, texto)
+        dormir(pausa_s)
     if degradado:
         registro.degradar(clave, degradado)
     else:
@@ -167,8 +189,12 @@ def ejecutar_arranque(context, registro, *, al_cancelar_prueba, al_operable,
     # 3. Este hilo solo arranca con el puerto ya enlazado (backend/main.py)
     _correr_etapa(registro, "iniciando_servicios", lambda: None)
 
+    if not _correr_etapa(registro, "cargando_configuracion", context.cargar_configuracion,
+                         intentos=INTENTOS_CONFIG, pausa_s=PAUSA_CONFIG_S, dormir=dormir,
+                         reintentables=frozenset({ARR_CONFIG_ILEGIBLE, ARR_CICLO_DEFECTO,
+                                                  ARR_ERROR_INTERNO})):
+        return
     for clave, funcion in (
-        ("cargando_configuracion", context.cargar_configuracion),
         ("verificando_calibracion", context.verificar_calibracion),
         ("abriendo_base_datos", lambda: context.abrir_base_datos(intentos_bd)),
     ):

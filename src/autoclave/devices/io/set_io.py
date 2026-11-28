@@ -5,6 +5,7 @@ from autoclave.core.runtime.asignacion_io import canal_do
 from autoclave.core.runtime.status import EstadoAutoclave
 from autoclave.state_machine.machine.enum_global import GlobalState
 import autoclave.devices.buzer.buzer as buzer
+import contextlib
 import logging
 import time
 
@@ -361,13 +362,30 @@ class SetOutput:
         self._salida("cerrar_puerta_2", False)
         
     def buzer_on(self):
-        self._salida("buzer_alarma", True)
-        
+        self._salida_buzzer(True)
+
     def buzer_off(self):
-        self._salida("buzer_alarma", False)
-        
+        self._salida_buzzer(False)
+
+    def _salida_buzzer(self, value: bool) -> None:
+        """Ajuste 27-nov: el buzzer escribe desde su propio hilo. No pasa por
+        _paro_bloquea (que nunca bloquea el buzzer y además mueve el estado
+        del paro: no debe tocarse desde otro hilo); sí respeta una
+        reasignación sin verificar. El enlace sigue exigiendo tick reciente
+        del lazo para encender (MOD-08)."""
+        canal = canal_do("buzer_alarma")
+        if value and ("buzer_alarma" in self.inhibidas or canal in self._canales_bloqueados):
+            value = False
+        self.io.set_output(canal, value)
+
     def buzer_emergencia(self):
-        self.buzer.play(buzer.BEEP_EMERGENCY)
+        """Patrón de emergencia sin fin mientras dure el paro (sin hueco entre
+        vueltas); lo detiene buzer_emergencia_off()."""
+        self.buzer.play(buzer.BEEP_EMERGENCY, repeticiones=None)
+
+    def buzer_emergencia_off(self):
+        """Detiene solo el patrón de emergencia (otro patrón sigue sonando)."""
+        self.buzer.detener_si(buzer.BEEP_EMERGENCY)
 
     def buzer_fallo(self):
         """Pitido de aviso: cámara alcanzó condiciones seguras tras fallo/cancelación."""
@@ -387,11 +405,17 @@ class SetOutput:
                 self._ultimo_pedido_paro = time.monotonic()
         except Exception:
             pass
-        ok =self.io.all_off() if timeout is None else self.io.all_off(timeout=timeout)
-        if not ok:
-            for channel in sorted(set(_CANALES_APAGADO_BASE)
-                                  | {i + 1 for i in EstadoAutoclave.map_do.values()}):
-                self.io.set_output(channel, False)
+        # Ajuste 27-nov: el hilo del buzzer no escribe durante el ALL_OFF (que
+        # exige leer las 32 salidas en 0) y al terminar reescribe el estado de
+        # su patrón: el ALL_OFF repetido del paro ya no corta la secuencia.
+        pausa = getattr(self.buzer, "pausa", None)
+        contexto = pausa() if callable(pausa) else contextlib.nullcontext()
+        with contexto:
+            ok = self.io.all_off() if timeout is None else self.io.all_off(timeout=timeout)
+            if not ok:
+                for channel in sorted(set(_CANALES_APAGADO_BASE)
+                                      | {i + 1 for i in EstadoAutoclave.map_do.values()}):
+                    self.io.set_output(channel, False)
         self.anotar_todo_apagado()
         return ok
 

@@ -173,7 +173,9 @@ class StateMachine:
                     self.prev_state = current_state
                 self.estado.set_flag("LISTO_PARA_CICLO", False)
                 self.set_do.apagar_por_paro()
-                self.set_do.buzer_off()
+                # Ajuste 27-nov: solo el patrón de emergencia (no un buzer_off
+                # por tick, que cortaba cualquier patrón)
+                self.set_do.buzer_emergencia_off()
                 return
 
         # Detectar cambio de estado → disparar hook de entrada

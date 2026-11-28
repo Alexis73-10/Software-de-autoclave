@@ -12,7 +12,11 @@ from autoclave.installation.identidad import (
     identidad_de_perfil, partir, rotulo_serial_especifika)
 from autoclave.installation.profile import InstallationProfile
 
-_W   = 48
+# Ajuste 27-nov (Cristian Cubides): papel de 56/58 mm en todos los equipos,
+# 32 columnas (antes 48, de 80 mm: con la impresora de 58 mm las líneas se
+# partían). Rótulo en _COL columnas y valor en las 20 restantes.
+_W   = 32
+_COL = 12
 _SEP = "=" * _W
 _DIV = "-" * _W
 
@@ -71,10 +75,16 @@ def _lineas_software(rotulo: str, version: str) -> list[str]:
     """VER-05: la versión de una compilación de verificación
     ("1.0.0-alpha.2.dev+g1a2b3c4.sucio") puede no caber junto al rótulo: va
     entonces en la línea siguiente, sin cortarse."""
-    linea = f"{rotulo:<16}v{version}"
+    linea = f"{rotulo:<{_COL}}v{version}"
     if len(linea) <= _W:
         return [linea]
     return [rotulo, f"  v{version}"[:_W]]
+
+
+def _fila(rotulo: str, valor) -> list[str]:
+    """Rótulo y valor; si el valor no cabe sigue en líneas indentadas."""
+    trozos = partir(str(valor), _W - _COL)
+    return [f"{rotulo:<{_COL}}{trozos[0]}"] + [" " * _COL + t for t in trozos[1:]]
 
 
 def _lineas_identidad(profile, tx: dict, idioma: str) -> list[str]:
@@ -82,15 +92,13 @@ def _lineas_identidad(profile, tx: dict, idioma: str) -> list[str]:
     Automatización: modelo y serie originales (si no caben en las 32 columnas
     del valor, siguen en líneas indentadas) y «Serial Especifika: SNAANNNN»."""
     ident = identidad_de_perfil(profile)
-    if ident["serial_especifika"] is None:
-        return [f"{tx['modelo']:<16}{ident['modelo']}",
-                f"{tx['serie']:<16}{ident['serie']}"]
     lineas = []
     for rotulo, valor in ((tx['modelo'], ident['modelo']), (tx['serie'], ident['serie'])):
-        trozos = partir(valor, _W - 16)
-        lineas.append(f"{rotulo:<16}{trozos[0]}")
-        lineas += [" " * 16 + t for t in trozos[1:]]
-    lineas.append(f"{rotulo_serial_especifika(idioma)}: {ident['serial_especifika']}"[:_W])
+        trozos = partir(valor, _W - _COL)
+        lineas.append(f"{rotulo:<{_COL}}{trozos[0]}")
+        lineas += [" " * _COL + t for t in trozos[1:]]
+    if ident["serial_especifika"] is not None:
+        lineas.append(f"{rotulo_serial_especifika(idioma)}: {ident['serial_especifika']}"[:_W])
     return lineas
 
 
@@ -107,7 +115,7 @@ def format_startup_ticket(
     idioma = _idioma(idioma)
     tx = _TXT[idioma]
     apagado = (
-        last_shutdown.strftime("%Y-%m-%d  %H:%M:%S")
+        last_shutdown.strftime("%Y-%m-%d %H:%M:%S")
         if last_shutdown is not None
         else tx["primer"]
     )
@@ -120,17 +128,17 @@ def format_startup_ticket(
         "ESPECIFIKA -- AUTOCLAVE".center(_W),
         _SEP,
         *_lineas_identidad(profile, tx, idioma),
-        f"{tx['clase']:<16}{_nombre_clase(profile.equipment_class, idioma)}",
+        *_fila(tx['clase'], _nombre_clase(profile.equipment_class, idioma)),
         *_lineas_software(tx['software'], version),
         _DIV,
-        f"{tx['encendido']:<16}{startup_time.strftime('%Y-%m-%d  %H:%M:%S')}",
-        f"{tx['apagado']:<16}{apagado}",
+        f"{tx['encendido']:<{_COL}}{startup_time.strftime('%Y-%m-%d %H:%M:%S')}",
+        f"{tx['apagado']:<{_COL}}{apagado}",
     ]
     if estados:
         lines.append(_DIV)
         for rotulo, codigo in estados:
             nombre = tx.get(str(rotulo).lower(), rotulo) if str(rotulo).lower() in ("backend", "modulo_es") else rotulo
-            lines.append(f"{nombre + ':':<16}{tx[codigo]}")
+            lines.append(f"{nombre + ':':<{_COL}}{tx[codigo]}")
     lines += [
         _DIV,
         footer.center(_W),
