@@ -9,6 +9,15 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.9 — 2026-11-27
+
+- Etiqueta: `v1.0.0-beta.9` (commit `chore(ver): 1.0.0-beta.9`, sobre `e210645`)
+- AppVerNum: `1.0.0.2009`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.9_2026-11-27/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.8`:
+  - e210645f fix(arranque): sin Bowie & Dick el equipo arranca con otro programa (ARR_CICLO_DEFECTO degradado) y el programa ilegible queda en el log
+
+
 ## 1.0.0-beta.8 — 2026-11-27
 
 - Etiqueta: `v1.0.0-beta.8` (commit `chore(ver): 1.0.0-beta.8`, sobre `209bee3`)
