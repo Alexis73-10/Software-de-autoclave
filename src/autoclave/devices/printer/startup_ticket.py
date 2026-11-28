@@ -78,7 +78,8 @@ def _lineas_software(rotulo: str, version: str) -> list[str]:
     linea = f"{rotulo:<{_COL}}v{version}"
     if len(linea) <= _W:
         return [linea]
-    return [rotulo, f"  v{version}"[:_W]]
+    # 27-nov (32 columnas): la versión sigue en líneas indentadas, nunca se corta
+    return [rotulo] + ["  " + t for t in partir(f"v{version}", _W - 2)]
 
 
 def _fila(rotulo: str, valor) -> list[str]:

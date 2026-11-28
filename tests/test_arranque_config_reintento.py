@@ -94,7 +94,7 @@ def test_detalle_del_fallo_muestra_el_codigo(idioma):
     desc, accion = detalle_aviso._textos_arranque(
         {"codigo": "ARR_CONFIG_ILEGIBLE", "sinProgreso": False}, idioma)
     assert "[ARR_CONFIG_ILEGIBLE]" in desc
-    assert "ARR_CONFIG_ILEGIBLE" in accion and "backend.log" in accion
+    assert "ARR_CONFIG_ILEGIBLE" in accion
 
 
 def test_detalle_sin_codigo_como_antes():

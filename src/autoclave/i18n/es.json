@@ -2626,7 +2626,7 @@
     "arranque": {
       "titulo": "Fallo de arranque",
       "accion": "Cierre el programa y ábralo de nuevo. Si el fallo se repite, llame a servicio técnico.",
-      "accion_con_codigo": "Código del fallo: {codigo}. El motivo queda en el archivo backend.log de la carpeta de datos. Apague y encienda el equipo; si el fallo se repite, llame a servicio técnico con este código.",
+      "accion_con_codigo": "Código del fallo: {codigo}. El motivo queda en el registro del programa, en la carpeta de datos. Apague y encienda el equipo; si el fallo se repite, llame a servicio técnico con este código.",
       "accion_cierre_fabrica": "Reinicie el equipo. Si el fallo persiste, contacte a Especifika. No opere el equipo."
     },
     "no_abrir_motivos": {

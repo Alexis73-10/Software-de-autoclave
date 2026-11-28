@@ -408,7 +408,7 @@ class SetOutput:
         # Ajuste 27-nov: el hilo del buzzer no escribe durante el ALL_OFF (que
         # exige leer las 32 salidas en 0) y al terminar reescribe el estado de
         # su patrón: el ALL_OFF repetido del paro ya no corta la secuencia.
-        pausa = getattr(self.buzer, "pausa", None)
+        pausa = getattr(getattr(self, "buzer", None), "pausa", None)
         contexto = pausa() if callable(pausa) else contextlib.nullcontext()
         with contexto:
             ok = self.io.all_off() if timeout is None else self.io.all_off(timeout=timeout)

@@ -162,7 +162,7 @@ def test_texto_puras_sin_efectos():
 
 def test_texto_puente_admite_el_paso_08_con_adaptador():
     puente = _ps("estacion_setup.ps1", INSTALADOR)
-    assert "ValidateSet('01', '02', '04', '05', '06', '07', '08')" in puente
+    assert "ValidateSet('01', '02', '04', '05', '06', '07', '08', '09')" in puente
     assert "'08' = @('08_red_modulos.ps1', '08_revertir_red_modulos.ps1')" in puente
     assert "[string]$Adaptador" in puente
     bloque = puente[puente.index("elseif ($Paso -eq '08' -and $Accion -eq 'Aplicar')"):]

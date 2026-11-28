@@ -245,10 +245,12 @@ def test_ticket_de_ciclo_no_corta_la_version(valor, lineas):
 
 def test_ticket_de_arranque_no_corta_la_version():
     from autoclave.devices.printer import startup_ticket as st
-    corta = st._lineas_software("Software", "1.0.0-alpha.1 (1a2b3c4)")
-    assert corta == [f"{'Software':<16}v1.0.0-alpha.1 (1a2b3c4)"]
+    # 27-nov: 32 columnas (papel de 56/58 mm); lo que no cabe sigue indentado
+    corta = st._lineas_software("Software", "1.0.0-beta.8")
+    assert corta == [f"{'Software':<{st._COL}}v1.0.0-beta.8"]
     larga = st._lineas_software("Software", "1.0.0-alpha.12.dev+g1a2b3c4.sucio")
-    assert larga == ["Software", "  v1.0.0-alpha.12.dev+g1a2b3c4.sucio"]
+    assert larga[0] == "Software"
+    assert "".join(l[2:] for l in larga[1:]) == "v1.0.0-alpha.12.dev+g1a2b3c4.sucio"
     assert all(len(l) <= st._W for l in corta + larga)
 
 

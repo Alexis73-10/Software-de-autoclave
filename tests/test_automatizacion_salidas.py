@@ -86,7 +86,7 @@ def test_rotulo_serial_especifika():
     assert identidad.rotulo_serial_especifika("en") == "Especifika serial"
 
 
-# ── Ticket de arranque (48 columnas) ──────────────────────────────────────
+# ── Ticket de arranque (32 columnas desde el 27-nov; antes 48) ──────────────────────────────────────
 
 INICIO = datetime(2026, 10, 22, 8, 0, 0)
 
@@ -98,8 +98,8 @@ def _arranque(perfil, idioma="es"):
 
 def test_arranque_fabricacion_identico():
     lineas = _arranque(_perfil()).splitlines()
-    assert lineas[3] == "Modelo:         SPK-SAT 45V"
-    assert lineas[4] == "Serie:          SN000123"
+    assert lineas[3] == "Modelo:     SPK-SAT 45V"
+    assert lineas[4] == "Serie:      SN000123"
     assert lineas[5].startswith("Clase:")
     assert not any("Especifika" in l for l in lineas)
 
@@ -118,23 +118,23 @@ def test_arranque_automatizacion(idioma, rotulo):
     assert f"{rotulo}: SN000123" in lineas
     assert "SPK-SAT 45V" not in texto            # el modelo interno ya no se muestra
     texto.encode("cp437")
-    assert all(len(l) <= 48 for l in lineas)
+    assert all(len(l) <= 32 for l in lineas)
 
 
 def test_arranque_modelo_de_80_caracteres_se_parte_sin_perder_nada():
     p = _perfil(auto=True, modelo_orig=MODELO_80, serie_orig="S" * 40)
     lineas = _arranque(p).splitlines()
-    assert all(len(l) <= 48 for l in lineas)
+    assert all(len(l) <= 32 for l in lineas)
     i = next(n for n, l in enumerate(lineas) if l.startswith("Modelo:"))
-    pedazos = [lineas[i][16:]]
+    pedazos = [lineas[i][12:]]
     j = i + 1
-    while lineas[j].startswith(" " * 16):
-        pedazos.append(lineas[j][16:])
+    while lineas[j].startswith(" " * 12):
+        pedazos.append(lineas[j][12:])
         j += 1
     assert "".join(pedazos) == MODELO_80
-    assert len(pedazos) == 3                      # 32 + 32 + 16
+    assert len(pedazos) == 4                      # 20 × 4
     k = next(n for n, l in enumerate(lineas) if l.startswith("Serie:"))
-    assert (lineas[k][16:] + lineas[k + 1][16:]) == "S" * 40
+    assert (lineas[k][12:] + lineas[k + 1][12:]) == "S" * 40
     assert "Serial Especifika: SN000123" in lineas
 
 
