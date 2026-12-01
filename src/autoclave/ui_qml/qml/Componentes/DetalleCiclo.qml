@@ -164,6 +164,7 @@ Item {
                 objectName: "resumenCargaDetalle"
                 width: parent.width
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText   // un código con <...> no es marcado
                 text: (raiz.carga.titulo || "") + " · " + (raiz.carga.resumen || "")
                 color: Colores.textoPrimario
                 font.family: Tipografia.familia
@@ -242,6 +243,7 @@ Item {
                             width: (filaElemento.width - 3 * filaElemento.spacing)
                                    * [0.1, 0.42, 0.24, 0.24][index]
                             wrapMode: Text.WrapAnywhere
+                            textFormat: Text.PlainText   // un código con <...> no es marcado
                             text: modelData
                             color: Colores.textoPrimario
                             font.family: Tipografia.familia

@@ -132,3 +132,11 @@ Revisión de seguridad (un subagente) sobre HAZ-RCB-01/02/03. Confirmó que no s
 - Trazabilidad REQ-107..REQ-115 (estaban libres).
 - Fallos de la suite que vienen de `dev` y la reescritura de `cycles/user` por la suite (§5).
 - Entrega no compilada: `python tools/entrega/compilar_entrega.py`.
+
+## 9. Prueba con el lector real (1-dic)
+Lector Steren COM-596 (inalámbrico, modo teclado), hoja `tests/Codigos-de-barras-prueba.pdf` (Code 128 y Code 39), en la PC de desarrollo y en la UI de puerta 1 con el backend simulado (sonda SUI, worktree).
+- **Configuración obligatoria del lector:** idioma «General Internacional (solo para Windows)» (manual, pág. 9; escribe cada carácter con Alt + teclado numérico, independiente de la distribución de Windows) y sufijo CR (de fábrica). Con «Español» (distribución de España) los símbolos con AltGr salían cambiados (`#` → `3`, `@` → `2`, `[ ] { } \ | ~` alterados).
+- **RCB-B1:** aprobado en PC (lote y 17 elementos, «sin catálogo», resumen). **RCB-B2:** aprobado con «General Internacional»: todo el ASCII idéntico al impreso; los códigos con `|` se rechazan con el aviso de lectura no válida.
+- **Limitación del lector (sin cambio de código):** no decodifica FNC4 y el manual no permite activarlo; los caracteres latinos llegan cambiados sin aviso (`ñ` → `q`, `é` → `i`, `¿` → `?`). Regla para el cliente: etiquetas de carga solo en ASCII (manual de usuario y banco).
+- **Corregido:** un código con `<...>` (p. ej. `<a>@b^c`) se veía como `@b^c` porque los `Text` de QML interpretaban marcado; los 14 `Text` que muestran datos de la carga (ventana Carga, resumen de Preciclo, detalle y búsqueda del Historial, catálogo) llevan `textFormat: Text.PlainText`. PDF (QPainter) y correo (texto plano) no estaban afectados. Prueba: `tests/test_rcb_texto_plano.py`.
+- **Pendiente:** RCB-B3 (foco) en la estación real: el lector escribe donde esté el foco del teclado; RCB-B4..B6.

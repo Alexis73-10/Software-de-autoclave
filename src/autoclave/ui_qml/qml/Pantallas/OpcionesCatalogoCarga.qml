@@ -319,6 +319,7 @@ Item {
                 x: Escala.px(24); width: raiz._anchoCodigo - Escala.px(24)
                 anchors.verticalCenter: parent.verticalCenter
                 fontSizeMode: Text.HorizontalFit; minimumPixelSize: Escala.fuenteMinima
+                textFormat: Text.PlainText   // un código con <...> no es marcado
                 text: fila.modelData.codigo
                 color: fila.modelData.activo ? Colores.textoPrimario : Colores.textoGuia
                 font.family: Tipografia.familiaMono
@@ -330,6 +331,7 @@ Item {
                 x: raiz._anchoCodigo + Escala.px(24); width: raiz._anchoNombre
                 anchors.verticalCenter: parent.verticalCenter
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText   // un código con <...> no es marcado
                 text: fila.modelData.nombre
                 color: fila.modelData.activo ? Colores.textoPrimario : Colores.textoGuia
                 font.family: Tipografia.familia
@@ -561,6 +563,7 @@ Item {
             visible: dialogoAlta.aviso !== ""
             width: parent.width
             wrapMode: Text.WordWrap
+            textFormat: Text.PlainText   // un código con <...> no es marcado
             text: raiz.texto(dialogoAlta.aviso)
             color: Colores.peligroTexto
             font.family: Tipografia.familia
@@ -614,6 +617,7 @@ Item {
             objectName: "codigoEditar"
             width: parent.width
             fontSizeMode: Text.HorizontalFit; minimumPixelSize: Escala.fuenteMinima
+            textFormat: Text.PlainText   // un código con <...> no es marcado
             text: dialogoEditar.fila.codigo ?? ""
             color: Colores.textoPrimario
             font.family: Tipografia.familiaMono
@@ -623,6 +627,7 @@ Item {
         Text {
             width: parent.width
             wrapMode: Text.Wrap
+            textFormat: Text.PlainText   // un código con <...> no es marcado
             text: dialogoEditar.fila.nombre ?? ""
             color: Colores.textoPrimario
             font.family: Tipografia.familia
@@ -824,6 +829,7 @@ Item {
                     required property var modelData
                     width: parent.width
                     wrapMode: Text.Wrap
+                    textFormat: Text.PlainText   // un código con <...> no es marcado
                     text: I18n.t("registro_carga.vista_linea", I18n.lang,
                                  { linea: modelData.linea, motivo: I18n.t(modelData.motivo, I18n.lang) })
                           + (modelData.texto !== "" ? "  " + modelData.texto : "")

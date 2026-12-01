@@ -164,6 +164,7 @@ Item {
                         anchors.topMargin: raiz.m(4)
                         x: raiz.m(20)
                         width: textoPasoLote.width
+                        textFormat: Text.PlainText   // un código con <...> no es marcado
                         text: (raiz.registro?.lote ?? "") !== "" ? raiz.registro.lote
                                                                : I18n.t("registro_carga.sin_lote", I18n.lang)
                         color: Colores.textoPrimario
@@ -226,6 +227,7 @@ Item {
                     x: raiz.m(20); width: parent.width - raiz.m(40)
                     anchors.verticalCenter: parent.verticalCenter
                     wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText   // un código con <...> no es marcado
                     text: raiz.registro?.aviso ?? ""
                     color: (raiz.registro?.avisoTipo ?? "") === "error" ? Colores.peligroTexto : Colores.menuVerdeTexto
                     font.family: Tipografia.familia
@@ -316,6 +318,7 @@ Item {
                     Text {
                         width: parent.width
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText   // un código con <...> no es marcado
                         text: fila.modelData.enCatalogo ? fila.modelData.nombre : fila.modelData.codigo
                         color: Colores.textoPrimario
                         font.family: Tipografia.familia
@@ -326,6 +329,7 @@ Item {
                         width: parent.width
                         spacing: raiz.m(12)
                         Text {
+                            textFormat: Text.PlainText   // un código con <...> no es marcado
                             text: fila.modelData.codigo
                             color: Colores.textoSecundario
                             font.family: Tipografia.familia

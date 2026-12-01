@@ -947,6 +947,7 @@ Item {
             Text {
                 objectName: "resumenCargaPreciclo"
                 width: parent.width
+                textFormat: Text.PlainText   // un código con <...> no es marcado
                 text: raiz.cargaRequerida && (raiz.registroCarga?.vacio ?? true)
                       ? I18n.t("registro_carga.requerida_inicio", I18n.lang)
                       : (raiz.registroCarga?.resumen ?? "")

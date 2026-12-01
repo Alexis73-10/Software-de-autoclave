@@ -695,6 +695,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - botonesBusqueda.width - raiz.m(16)
                     wrapMode: Text.Wrap
+                    textFormat: Text.PlainText   // un código con <...> no es marcado
                     text: ventanaHistorial.avisoBusqueda !== "" ? ventanaHistorial.avisoBusqueda
                           : filaBusquedaCarga.buscado !== ""
                             ? I18n.t("registro_carga.buscando", I18n.lang, { texto: filaBusquedaCarga.buscado })
