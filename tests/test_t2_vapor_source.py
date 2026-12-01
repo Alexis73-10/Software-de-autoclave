@@ -44,7 +44,7 @@ def test_campo_ausente_es_valido():
 
 @pytest.mark.parametrize("fuente,esperado", [
     ("generator", set()),          # S1 (tanda 2): sin DO1 ni DO2
-    ("boiler", {"vapor_caldera"}),
+    ("boiler", set()),             # 30-nov: sin DO1 ni DO2 (solo mixto las tiene)
     ("mixed", {"vapor_generador", "vapor_caldera"}),
     (None, {"vapor_generador", "vapor_caldera"}),
 ])
@@ -71,12 +71,12 @@ def test_generador_no_enciende_la_caldera():
     io.set_output.assert_called_with(1, False)        # S1: tampoco DO1
 
 
-def test_caldera_no_enciende_el_generador():
+def test_caldera_sola_no_enciende_do1_ni_do2():
     setdo, io = _setdo("boiler")
     setdo.vapor_generador_on()
     io.set_output.assert_called_once_with(1, False)
     setdo.vapor_caldera_on()
-    io.set_output.assert_called_with(2, True)
+    io.set_output.assert_called_with(2, False)        # 30-nov: tampoco DO2
 
 
 def test_set_output_generico_tambien_bloquea_la_fuente_ausente():
@@ -131,4 +131,7 @@ def test_valor_desconocido_falla_cerrado():
 def test_salida_bloqueada():
     setdo, _ = _setdo("boiler")
     assert setdo.salida_bloqueada(1) is True
+    assert setdo.salida_bloqueada(2) is True
+    setdo, _ = _setdo("mixed")
+    assert setdo.salida_bloqueada(1) is False
     assert setdo.salida_bloqueada(2) is False

@@ -39,7 +39,7 @@ def test_generador_nunca_enciende_do1_ni_do2():
 
 
 @pytest.mark.parametrize("fuente, permitidas", [
-    ("boiler", {"vapor_caldera"}),
+    ("boiler", set()),
     ("mixed", {"vapor_generador", "vapor_caldera"}),
     (None, {"vapor_generador", "vapor_caldera"}),
 ])

@@ -204,12 +204,14 @@ def modulo_es_emparejado(profile, id_modulo_es) -> bool | None:
 # = comportamiento previo (ambas disponibles) para perfiles anteriores a E1b.
 # S1 (tanda 2, decisión 1 de Cristian Cubides, 2026-10-19): con generador interno no
 # hay DO1 (vapor_generador) ni DO2 (vapor_caldera): el generador tiene sus
-# propios controles y el software no los enciende ni los lee. Caldera externa
-# y mixto conservan la asignación de E1b (abierta, por definir en campo).
+# propios controles y el software no los enciende ni los lee.
+# 30-nov (Cristian Cubides): DO1 y DO2 son las válvulas que eligen la fuente y
+# solo existen con alimentación doble (mixto); con caldera externa sola
+# tampoco hay ninguna de las dos. `vapor_chaqueta` no depende de la fuente.
 VAPOR_SOURCES = ("generator", "boiler", "mixed")
 _SALIDAS_VAPOR = {
     "generator": frozenset(),
-    "boiler":    frozenset({"vapor_caldera"}),
+    "boiler":    frozenset(),
     "mixed":     frozenset({"vapor_generador", "vapor_caldera"}),
 }
 

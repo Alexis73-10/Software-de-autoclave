@@ -91,7 +91,7 @@ def test_entradas_de_suministro_segun_perfil():
 
 
 @pytest.mark.parametrize("fuente, esperadas", [
-    ("generator", set()), ("boiler", {"vapor_caldera"}),
+    ("generator", set()), ("boiler", set()),
     ("mixed", {"vapor_generador", "vapor_caldera"})])
 def test_salidas_de_fuente_de_vapor(fuente, esperadas):
     do = {c["name"] for c in io_names.canales_digitales("DO", profile=_perfil(vapor_source=fuente))}
