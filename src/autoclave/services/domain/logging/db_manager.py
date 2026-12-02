@@ -488,6 +488,39 @@ def _migracion_v15(conn: sqlite3.Connection) -> None:
     conn.execute("CREATE INDEX IF NOT EXISTS idx_ciclos_lote_carga ON ciclos(lote_carga)")
 
 
+def _migracion_v17(conn: sqlite3.Connection) -> None:
+    """TIR-07 (tirilla con las entradas mostradas, 2-dic): por ciclo, la lista
+    de columnas del ticket fijada al iniciar (`ciclos.columnas_ticket`, JSON:
+    clave, tipo, nombre de pantalla y si es la Principal) y, por lectura, el
+    valor de cada columna (`lecturas.valor_1..valor_3`). Aditiva e idempotente,
+    sin DEFAULT: los ciclos y lecturas anteriores quedan en NULL y se
+    reimprimen con la Principal y la presión de cámara."""
+    columnas = {f[1] for f in conn.execute("PRAGMA table_info(ciclos)")}
+    if "columnas_ticket" not in columnas:
+        conn.execute("ALTER TABLE ciclos ADD COLUMN columnas_ticket TEXT")
+    columnas = {f[1] for f in conn.execute("PRAGMA table_info(lecturas)")}
+    for columna in ("valor_1", "valor_2", "valor_3"):
+        if columna not in columnas:
+            conn.execute(f"ALTER TABLE lecturas ADD COLUMN {columna} REAL")
+
+
+def _columnas_ticket_json(columnas) -> str | None:
+    """TIR-07: texto JSON de la lista de columnas del ticket, o None si no es
+    válida (un respaldo dañado no escribe columnas inválidas: el ciclo se
+    reimprime con la Principal y la presión). Nunca lanza."""
+    try:
+        from autoclave.services.domain.logging.ticket_formatter import columnas_validas
+        if columnas_validas(columnas) is None:
+            return None
+        return json.dumps(columnas, ensure_ascii=False, allow_nan=False)
+    except Exception:
+        return None
+
+
+def _redondear(v):
+    return round(v, 2) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
 # Modo fábrica (DF-01): valores de estado_fabrica.estado
 ESTADO_FABRICA = "FABRICA"
 ESTADO_ENTREGADO = "ENTREGADO"
@@ -606,6 +639,7 @@ _MIGRACIONES = (
     (14, _migracion_v14),
     (15, _migracion_v15),
     (16, _migracion_v16),
+    (17, _migracion_v17),
 )
 
 ESQUEMA_VERSION = _MIGRACIONES[-1][0]
@@ -1301,6 +1335,7 @@ class DbManager:
         serie_original: str | None = None,
         modelo_original: str | None = None,
         carga: dict | None = None,
+        columnas_ticket: list | None = None,
     ) -> int:
         """Inserta un nuevo ciclo y retorna su ID. `serie_original` y
         `modelo_original` solo los trae un equipo instalado por automatización
@@ -1338,12 +1373,21 @@ class DbManager:
                     modelo_original,
                 ),
             )
+            self._insertar_columnas_ticket(cur.lastrowid, columnas_ticket)   # TIR-07
             self._insertar_carga(cur.lastrowid, carga)
             self._conn.commit()
             return cur.lastrowid
           except Exception:
             self._conn.rollback()
             raise
+
+    def _insertar_columnas_ticket(self, ciclo_id: int, columnas) -> None:
+        """Con _lock tomado y dentro de la transacción del ciclo (TIR-07). Sin
+        columnas válidas no escribe nada: el ciclo queda como uno anterior a
+        TIR (Principal y presión de cámara)."""
+        texto = _columnas_ticket_json(columnas) if columnas is not None else None
+        if texto is not None:
+            self._conn.execute("UPDATE ciclos SET columnas_ticket=? WHERE id=?", (texto, ciclo_id))
 
     def _insertar_carga(self, ciclo_id: int, carga: dict | None) -> None:
         """Con _lock tomado y dentro de la transacción del ciclo (RCB-05)."""
@@ -1506,6 +1550,7 @@ class DbManager:
                     ),
                 )
                 ciclo_id = cur.lastrowid
+                self._insertar_columnas_ticket(ciclo_id, encabezado.get("columnas_ticket"))
                 self._insertar_carga(ciclo_id, carga)   # RCB-04.4
                 for l in lecturas:
                     self._insertar_lectura_respaldo(ciclo_id, l)
@@ -1521,15 +1566,19 @@ class DbManager:
             """
             INSERT INTO lecturas
                 (ciclo_id, timestamp_rel, timestamp_abs, fase_codigo,
-                 temp_camara, pres_camara, para_imprimir, temp_principal)
-            VALUES (?,?,?,?,?,?,?,?)
+                 temp_camara, pres_camara, para_imprimir, temp_principal,
+                 valor_1, valor_2, valor_3)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?)
             """,
             (ciclo_id, l.get("timestamp_rel") or "", l.get("timestamp_abs") or "",
              l.get("fase_codigo") or "",
              round(temp, 2) if isinstance(temp, (int, float)) else None,
              round(pres, 2) if isinstance(pres, (int, float)) else None,
              1 if l.get("para_imprimir") else 0,
-             round(tp, 2) if isinstance(tp, (int, float)) else None),
+             round(tp, 2) if isinstance(tp, (int, float)) else None,
+             # TIR-07: un respaldo viejo no trae los valores (NULL)
+             _redondear(l.get("valor_1")), _redondear(l.get("valor_2")),
+             _redondear(l.get("valor_3"))),
         )
 
     def _completar_ciclo_respaldo(self, ciclo_id: int, fecha_fin, lecturas: list[dict],
@@ -1715,14 +1764,20 @@ class DbManager:
         pres,
         para_imprimir: bool = False,
         temp_principal=None,
+        valor_1=None,
+        valor_2=None,
+        valor_3=None,
     ):
+        """`valor_1..valor_3` (TIR-07): el valor de cada columna del ticket del
+        ciclo, en el orden de `ciclos.columnas_ticket`."""
         with self._lock:
             self._conn.execute(
                 """
                 INSERT INTO lecturas
                     (ciclo_id, timestamp_rel, timestamp_abs, fase_codigo,
-                     temp_camara, pres_camara, para_imprimir, temp_principal)
-                VALUES (?,?,?,?,?,?,?,?)
+                     temp_camara, pres_camara, para_imprimir, temp_principal,
+                     valor_1, valor_2, valor_3)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?)
                 """,
                 (
                     ciclo_id,
@@ -1733,6 +1788,7 @@ class DbManager:
                     round(pres, 2) if pres is not None else None,
                     1 if para_imprimir else 0,
                     round(temp_principal, 2) if temp_principal is not None else None,
+                    _redondear(valor_1), _redondear(valor_2), _redondear(valor_3),
                 ),
             )
             self._conn.commit()

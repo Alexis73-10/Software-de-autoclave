@@ -6,6 +6,9 @@ from autoclave.devices.printer.win32_printer import PRINTER_NAME, estado_impreso
 
 logger = logging.getLogger(__name__)
 
+# TIR-02: ESC 2 (interlínea de fábrica), final de un trabajo con tabla
+FIN_TRABAJO_CON_TABLA = "\x1b2"
+
 
 class RealtimePrinter:
     """Imprime líneas de texto en orden, en un hilo dedicado, sin bloquear al llamador."""
@@ -25,7 +28,10 @@ class RealtimePrinter:
         queda pegado sin espacio al siguiente fragmento encolado — se agrega
         aquí para garantizar que cada fragmento encolado quede en su propia línea.
         """
-        if not text.endswith("\n"):
+        # TIR-02: un trabajo con tabla (ticket_formatter.para_impresora)
+        # termina en ESC 2 con su último salto de línea ya puesto antes: no se
+        # agrega otro (saldría una línea en blanco)
+        if not text.endswith("\n") and not text.endswith(FIN_TRABAJO_CON_TABLA):
             text += "\n"
         self._queue.put(text)
 

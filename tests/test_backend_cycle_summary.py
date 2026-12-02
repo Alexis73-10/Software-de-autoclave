@@ -300,7 +300,8 @@ def test_imprimir_encola_el_ticket_de_cada_ciclo_en_orden(cliente, db, estado_ma
     assert len(tickets) == 2
     assert f"Ciclo No.: {db.get_ciclo(b)['numero_ciclo']:06d}" in tickets[0]
     assert f"Ciclo No.: {db.get_ciclo(a)['numero_ciclo']:06d}" in tickets[1]
-    assert "0120.0 0200.0" in tickets[1]          # la lectura para_imprimir de a
+    # la lectura para_imprimir de a (TIR: celdas de 6 sin ceros a la izquierda)
+    assert "│ 120.0│ 200.0" in tickets[1]
 
 
 def test_imprimir_rechazado_durante_un_ciclo(cliente, db, estado_maquina):

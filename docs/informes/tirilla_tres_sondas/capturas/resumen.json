@@ -1,0 +1,21 @@
+{
+  "plataforma": "offscreen",
+  "fuentes_faltantes": [],
+  "fuente_mono_pdf_ciclo": "Consolas",
+  "glifos_en_fuente_mono": {
+    "0x2502": true,
+    "0x2500": true,
+    "0x253c": true,
+    "0xb7": true
+  },
+  "archivos": [
+    "pdf_ciclo_correo.pdf",
+    "pdf_ciclo_correo.png",
+    "pdf_ciclo_correo_ticket.png",
+    "pdf_liberacion_ciclo.pdf",
+    "pdf_liberacion_ciclo.png",
+    "pdf_liberacion_ciclo_p1.png",
+    "resumen.json",
+    "ticket_ejemplo.txt"
+  ]
+}

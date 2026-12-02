@@ -11,7 +11,7 @@ from fastapi import HTTPException, Query
 from pydantic import BaseModel, Field
 from autoclave.core.runtime import progreso_ciclo
 from autoclave.core.runtime import sensores_ciclo as sc
-from autoclave.services.domain.logging.ticket_formatter import format_ticket
+from autoclave.services.domain.logging.ticket_formatter import format_ticket, para_impresora
 from fastapi import APIRouter
 
 from autoclave.utils import periodos
@@ -74,7 +74,8 @@ def print_cycle_history(body: _ImprimirCiclosBody):
         if ciclo is None:
             raise HTTPException(status_code=404, detail=f"Ciclo {ciclo_id} no encontrado")
         lecturas = [dict(r) for r in context.db.get_lecturas_para_imprimir(ciclo_id)]
-        tickets.append(format_ticket(_con_carga(dict(ciclo), ciclo_id), lecturas))
+        # TIR-02/08: la interlínea de la tabla solo en lo que va a la impresora
+        tickets.append(para_impresora(format_ticket(_con_carga(dict(ciclo), ciclo_id), lecturas)))
     _encolar_en_impresora(tickets)
     return {"ok": True, "impresos": len(tickets)}
 

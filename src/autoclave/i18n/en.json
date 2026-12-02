@@ -2338,6 +2338,7 @@
     }
   },
   "ticket_ciclo": {
+    "marca_control": "(control)",
     "no_conforme_marca": "*** NONCONFORMING ***",
     "fecha": "Date",
     "hora": "Time",

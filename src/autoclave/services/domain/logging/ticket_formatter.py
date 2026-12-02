@@ -515,33 +515,252 @@ def format_header(meta: dict, p: Presentacion | None = None) -> str:
         lines.append(_t(p, "no_conforme_marca"))
     # RCB-06.1: bloque de la carga antes de las columnas de lecturas
     lines += lineas_carga(meta.get("carga"), p)
-    lines.append(f"  {_t(p, 'hora'):<4}      {st}      {sp}")
+    # TIR-06/01: leyenda de las columnas y cabecera de la tabla (32 columnas)
+    columnas = columnas_validas(meta.get("columnas")) or columnas_legadas()
+    lines += lineas_leyenda(columnas, p)
+    lines += lineas_cabecera_tabla(columnas, p)
     return "\n".join(lines)
 
 
-def _pres_fila(pc, p: Presentacion) -> str:
-    if pc is None:
-        return " -----"
-    if p.presion == "kPa":
-        return f"{pc:06.1f}"
-    valor, simbolo = u.pres_a_mostrar(pc, p.presion, p.p_atm)
-    if valor is None:
-        return " -----"                 # psi sin P_atm: nunca un número inventado
-    d = u.DECIMALES.get(simbolo, 1)
-    texto = f"{valor:06.{d}f}" if d else f"{valor:06.0f}"
-    return texto + ("v" if simbolo == "inHg" else "")
+# ── TIR-01..08: tabla de lecturas con las entradas mostradas ──────────────
+# Ancho imprimible de 48 mm con la letra de fábrica (como el ticket de
+# arranque). Fase y hora (11) y una columna de 6 por sonda, cada una precedida
+# de «│»: 11 + 3 × (1 + 6) = 32. Con menos sondas, más angosta. El texto no
+# lleva bytes de control (TIR-08): la interlínea la pone para_impresora().
+ANCHO_TABLA = 32
+ANCHO_FASE_HORA = 11
+ANCHO_CELDA = 6
+VERTICAL, HORIZONTAL, CRUCE, PUNTO = "│", "─", "┼", "·"   # │ ─ ┼ ·
+# TIR-02: interlínea de las líneas de la tabla para que las verticales salgan
+# continuas (ESC 3 n, en puntos de 1/203"). DECISIÓN SIN CONFIRMAR hasta el banco.
+INTERLINEA_TABLA_PUNTOS = 24
+ESC_INTERLINEA_TABLA = "\x1b3" + chr(INTERLINEA_TABLA_PUNTOS)
+ESC_INTERLINEA_FABRICA = "\x1b2"
 
 
-def format_row(lectura: dict, p: Presentacion | None = None) -> str:
-    """Una fila HORA/FASE/TEMP/PRES."""
+def columnas_validas(columnas) -> list[dict] | None:
+    """Lista de 1 a 3 columnas ({clave, tipo "temp"|"pres", nombre, principal})
+    o None si `columnas` (lista o su texto JSON) no es válida. Nunca lanza."""
+    try:
+        if isinstance(columnas, str):
+            columnas = json.loads(columnas) if columnas.strip() else None
+        if not isinstance(columnas, list) or not 1 <= len(columnas) <= 3:
+            return None
+        salida = []
+        for c in columnas:
+            if not isinstance(c, dict) or c.get("tipo") not in ("temp", "pres") \
+                    or not isinstance(c.get("clave"), str):
+                return None
+            salida.append({"clave": c["clave"], "tipo": c["tipo"],
+                           "principal": c.get("principal") is True,
+                           "nombre": c.get("nombre")})
+        return salida
+    except Exception:
+        return None
+
+
+def columnas_legadas(principal: str = "temp_camara", campo_temp: str = "temp_camara") -> list[dict]:
+    """TIR-07: columnas de un ciclo guardado antes de TIR (o de quien no pasa
+    columnas): la Principal como T1 y pres_camara como P1, leídas de los
+    campos de siempre de la lectura."""
+    from autoclave.core.runtime import columnas_ticket as ct
+    t1, p1 = ct.columnas_por_omision(principal)
+    return [{**t1, "campo": campo_temp}, {**p1, "campo": "pres_camara"}]
+
+
+def columnas_de_ciclo(ciclo) -> list[dict]:
+    """Columnas con que se imprimió un ciclo guardado. Con la lista guardada al
+    iniciar (TIR-07), sus valores van en valor_1..valor_3 de cada lectura; un
+    ciclo viejo, la Principal (temp_principal; sin asignación de sensores,
+    temp_camara, que era lo impreso entonces) y pres_camara. Nunca lanza."""
+    guardadas = columnas_validas(_campo(ciclo, "columnas_ticket"))
+    if guardadas:
+        return [{**c, "campo": f"valor_{i}"} for i, c in enumerate(guardadas, start=1)]
+    from autoclave.core.runtime import columnas_ticket as ct
+    principal, campo = ct.PRINCIPAL_POR_OMISION, "temp_camara"
+    try:
+        asignacion = _campo(ciclo, "asignacion_sensores")
+        if isinstance(asignacion, str) and asignacion.strip():
+            from autoclave.core.managers import gestion_programas as gp
+            from autoclave.core.runtime import sensores_ciclo as sc
+            roles = json.loads(asignacion)
+            sensor = next((s for s, r in roles.items() if r == sc.PRINCIPAL), None)
+            principal = gp.AI_DE_SENSOR.get(sensor, ct.PRINCIPAL_POR_OMISION)
+            campo = "temp_principal"
+    except Exception:
+        pass
+    return columnas_legadas(principal, campo)
+
+
+def rotulos(columnas) -> list[str]:
+    """T1, T2, T3 / P1, P2, P3 por tipo en el orden de las columnas."""
+    cuenta = {"temp": 0, "pres": 0}
+    salida = []
+    for c in columnas:
+        cuenta[c["tipo"]] += 1
+        salida.append(("T" if c["tipo"] == "temp" else "P") + str(cuenta[c["tipo"]]))
+    return salida
+
+
+def _nombre_columna(c: dict, p: Presentacion) -> str:
+    nombre = c.get("nombre")
+    if isinstance(nombre, dict):
+        for idioma in (p.idioma, "es", "en"):
+            if isinstance(nombre.get(idioma), str) and nombre[idioma]:
+                return nombre[idioma]
+    if isinstance(nombre, str) and nombre:
+        return nombre
+    from autoclave.core.runtime import columnas_ticket as ct
+    return ct.nombre_pantalla(c.get("clave") or "", p.idioma)
+
+
+def lineas_leyenda(columnas, p: Presentacion | None = None) -> list[str]:
+    """TIR-06: «T1: <nombre de pantalla>» por columna; la Principal con
+    «(control)». Si no cabe en 32 columnas pasa a la línea siguiente sin
+    recortar (lineas_rotulo)."""
     p = p or presentacion_actual()
-    fase = (lectura.get("fase_codigo") or " ").ljust(1)
-    ts   = lectura.get("timestamp_rel") or ""
-    tc   = lectura.get("temp_camara")
-    pc   = lectura.get("pres_camara")
-    tc_s = f"{_temp(tc, p):06.1f}" if tc is not None else " -----"
-    pc_s = _pres_fila(pc, p)
-    return f"{fase} {ts} {tc_s} {pc_s}"
+    lineas = []
+    for rotulo, c in zip(rotulos(columnas), columnas):
+        nombre = _nombre_columna(c, p)
+        if c.get("principal"):
+            nombre = f"{nombre} {_t(p, 'marca_control')}"
+        lineas += lineas_rotulo(rotulo, nombre, ANCHO_TABLA)
+    return lineas
+
+
+def _unidad_columna(c: dict, p: Presentacion) -> str:
+    return (_simbolo_t(p) if c["tipo"] == "temp" else _simbolo_p(p))[:ANCHO_CELDA]
+
+
+def lineas_cabecera_tabla(columnas, p: Presentacion | None = None) -> list[str]:
+    """TIR-01: rótulos, unidades y línea de caja (3 líneas del mismo ancho)."""
+    p = p or presentacion_actual()
+    izquierda = f"F  {_t(p, 'hora')}".ljust(ANCHO_FASE_HORA)[:ANCHO_FASE_HORA]
+    return [
+        " " * ANCHO_FASE_HORA + "".join(VERTICAL + r.center(ANCHO_CELDA) for r in rotulos(columnas)),
+        izquierda + "".join(VERTICAL + _unidad_columna(c, p).rjust(ANCHO_CELDA) for c in columnas),
+        HORIZONTAL * ANCHO_FASE_HORA + "".join(CRUCE + HORIZONTAL * ANCHO_CELDA for _ in columnas),
+    ]
+
+
+def linea_separador_fase(columnas) -> str:
+    """TIR-05: línea punteada con las «│» en su sitio, antes de la primera
+    fila de una fase nueva."""
+    return PUNTO * ANCHO_FASE_HORA + "".join(VERTICAL + PUNTO * ANCHO_CELDA for _ in columnas)
+
+
+def cambio_de_fase(anterior, actual) -> bool:
+    """TIR-05: True si cambió el código de fase; nunca antes de la primera fila
+    del ciclo (`anterior` None)."""
+    if anterior is None:
+        return False
+    return str(anterior or "").strip() != str(actual or "").strip()
+
+
+_SIN_LECTURA = "---".rjust(ANCHO_CELDA)
+
+
+def _celda(texto: str) -> str:
+    # un valor que no cabe en 6 (imposible con los rangos de las sondas) no
+    # corre las columnas
+    return texto.rjust(ANCHO_CELDA) if len(texto) <= ANCHO_CELDA else "*" * ANCHO_CELDA
+
+
+def _finito(v) -> bool:
+    return (isinstance(v, (int, float)) and not isinstance(v, bool)
+            and v == v and v not in (float("inf"), float("-inf")))
+
+
+def _celda_temp(v, p: Presentacion) -> str:
+    """TIR-03: sin ceros a la izquierda, un decimal."""
+    if not _finito(v):
+        return _SIN_LECTURA
+    return _celda(f"{_temp(v, p):.1f}")
+
+
+def _celda_pres(v, p: Presentacion) -> str:
+    """TIR-03: con los decimales de cada unidad (u.DECIMALES); psig con «v» de
+    vacío (inHg); psi sin P_atm, sin número."""
+    if not _finito(v):
+        return _SIN_LECTURA
+    if p.presion == "kPa":
+        return _celda(f"{v:.1f}")
+    valor, simbolo = u.pres_a_mostrar(v, p.presion, p.p_atm)
+    if valor is None:
+        return _SIN_LECTURA               # psi sin P_atm: nunca un número inventado
+    d = u.DECIMALES.get(simbolo, 1)
+    return _celda(f"{valor:.{d}f}" + ("v" if simbolo == "inHg" else ""))
+
+
+def _valores_fila(lectura: dict, columnas) -> list:
+    """Valores de la fila: `valores` (en vivo) o el campo de cada columna."""
+    vals = lectura.get("valores") if isinstance(lectura, dict) else None
+    if isinstance(vals, (list, tuple)):
+        return [vals[i] if i < len(vals) else None for i in range(len(columnas))]
+    return [_campo(lectura, c.get("campo") or f"valor_{i}")
+            for i, c in enumerate(columnas, start=1)]
+
+
+def format_row(lectura: dict, p: Presentacion | None = None, columnas=None) -> str:
+    """TIR-01/03/04: una fila de la tabla («PH 00:00:00│  95.3│ 101.8»).
+    `columnas`: las del ciclo; sin ellas, la Principal (campo `temp_camara`) y
+    `pres_camara`, como antes."""
+    p = p or presentacion_actual()
+    columnas = columnas or columnas_legadas()
+    fase = str(_campo(lectura, "fase_codigo") or "").strip()[:2].ljust(2)
+    ts = str(_campo(lectura, "timestamp_rel") or "")
+    izquierda = f"{fase} {ts}".ljust(ANCHO_FASE_HORA)[:ANCHO_FASE_HORA]
+    celdas = [(_celda_temp(v, p) if c["tipo"] == "temp" else _celda_pres(v, p))
+              for c, v in zip(columnas, _valores_fila(lectura, columnas))]
+    return izquierda + "".join(VERTICAL + celda for celda in celdas)
+
+
+def es_linea_tabla(linea: str) -> bool:
+    return VERTICAL in linea or CRUCE in linea
+
+
+def para_impresora(texto: str) -> str:
+    """TIR-02/08: el texto tal como va a la impresora. Cada tramo de líneas de
+    la tabla va entre ESC 3 n (interlínea de 24 puntos, verticales continuas)
+    y ESC 2 (la de fábrica), y un trabajo con tabla termina siempre en ESC 2
+    con su último salto de línea antes: un corte o un trabajo intercalado
+    nunca queda con la interlínea cambiada. Un texto sin tabla sale igual
+    (ningún otro ticket cambia de bytes)."""
+    if not any(es_linea_tabla(l) for l in texto.split("\n")):
+        return texto
+    if not texto.endswith("\n"):
+        texto += "\n"
+    salida, en_tabla = [], False
+    for linea in texto.split("\n")[:-1]:
+        tabla = es_linea_tabla(linea)
+        if tabla and not en_tabla:
+            salida.append(ESC_INTERLINEA_TABLA)
+        elif not tabla and en_tabla:
+            salida.append(ESC_INTERLINEA_FABRICA)
+        en_tabla = tabla
+        salida.append(linea + "\n")
+    salida.append(ESC_INTERLINEA_FABRICA)
+    return "".join(salida)
+
+
+def sin_control(texto: str) -> str:
+    """Quita lo que agrega para_impresora (pruebas y diagnóstico)."""
+    return texto.replace(ESC_INTERLINEA_TABLA, "").replace(ESC_INTERLINEA_FABRICA, "")
+
+
+def temp_final_de(lecturas, columnas):
+    """Temperatura del pie: la última lectura de la Principal (como el ticket
+    en vivo). Sin columna Principal, la primera de temperatura."""
+    col = next((c for c in columnas if c.get("principal")),
+               next((c for c in columnas if c["tipo"] == "temp"), None))
+    if col is None:
+        return None
+    i = columnas.index(col)
+    for r in reversed(list(lecturas or [])):
+        v = _valores_fila(r, columnas)[i]
+        if _finito(v):
+            return v
+    return None
 
 
 def format_footer(resultado: str, fecha_fin: str, temp_final=None, motivo: str | None = None,
@@ -706,31 +925,41 @@ def format_ticket(ciclo, lecturas, p: Presentacion | None = None) -> str:
     carga = _campo(ciclo, "carga")
     if isinstance(carga, dict):
         meta["carga"] = carga
-
-    temp_final = None
-    if lecturas:
-        tc = lecturas[-1].get("temp_camara")
-        if tc is not None:
-            temp_final = tc
+    # TIR-07: las columnas con que se imprimió (las guardadas al iniciar o,
+    # en un ciclo viejo, la Principal y la presión de cámara)
+    columnas = columnas_de_ciclo(ciclo)
+    meta["columnas"] = columnas
+    lecturas = list(lecturas or [])
+    temp_final = temp_final_de(lecturas, columnas)
 
     p = p or presentacion_actual()       # una sola vez: todo el ticket igual
     # D8-2.14: las líneas de aviso del pie guardadas al cerrar el ciclo
     sin_datos_s, avisos = leer_avisos_ticket(_campo(ciclo, "avisos_ticket"))
     parts = [format_header(meta, p)]
-    parts += [format_row(r, p) for r in lecturas]
     # ENT-06 (tanda 31): un ciclo con fecha_resultado imprimió en vivo las
     # líneas del resultado tras su primera fila «E» (las siguientes son de la
     # espera de la entrega); los ciclos anteriores quedan como antes
+    extra = []
     if _campo(ciclo, "fecha_resultado"):
         extra = lineas_resultado(
             ciclo["resultado"],
             motivo_ticket(_campo(ciclo, "codigo_fallo"), _campo(ciclo, "motivo_fallo"), p),
             _f0_guardado(_campo(ciclo, "f0_final")), p)
-        if extra:
-            filas_e = [i for i, r in enumerate(lecturas)
-                       if (r.get("fase_codigo") or "").strip() == "E"]
-            pos = 1 + (filas_e[0] if filas_e else len(lecturas) - 1)
-            parts[pos + 1:pos + 1] = extra
+    filas_e = [i for i, r in enumerate(lecturas)
+               if str(_campo(r, "fase_codigo") or "").strip() == "E"]
+    despues_de = (filas_e[0] if filas_e else len(lecturas) - 1) if extra else None
+    anterior = None
+    for i, r in enumerate(lecturas):
+        fase = _campo(r, "fase_codigo")
+        # TIR-05: separador al cambiar de fase, con la misma regla que en vivo
+        if cambio_de_fase(anterior, fase):
+            parts.append(linea_separador_fase(columnas))
+        anterior = str(fase or "")
+        parts.append(format_row(r, p, columnas))
+        if i == despues_de:
+            parts += extra
+    if extra and not lecturas:
+        parts += extra
     parts.append(format_footer(
         ciclo["resultado"], ciclo["fecha_fin"],
         temp_final=temp_final, motivo=motivo_ticket(

@@ -185,7 +185,12 @@ def test_reimpresion_pyside_lleva_no_conforme():
     pytest.importorskip("PySide6")
     import json
     from autoclave.ui_pyside.views.ciclos import _build_cycle_lines
-    ciclo = {"numero_ciclo": 7, "resultado": "COMPLETADO", "fecha_fin": "2026-10-26 10:00:00",
+    # TIR: _build_cycle_lines usa format_ticket, que lee la fila completa de
+    # la base (serie, modelo, versión...)
+    ciclo = {"numero_ciclo": 7, "serie": "S", "modelo": "M", "version_sw": "1",
+             "nombre_ciclo": "N", "tipo_ciclo": "solido", "temp_esterilizacion": 134.0,
+             "tiempo_esterilizacion": 4.0,
+             "resultado": "COMPLETADO", "fecha_fin": "2026-10-26 10:00:00",
              "fecha_inicio": "2026-10-26 09:00:00",
              "avisos_ticket": json.dumps({"avisos": [{"clave": "ticket_ciclo.no_conforme_referencia",
                                                      "sensor": "Referencia"}]})}
