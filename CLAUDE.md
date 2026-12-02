@@ -508,3 +508,24 @@ Informe `docs/informes/buzzer_paro/R_informe.md` (con las `DECISIÓN SIN CONFIRM
 - **Arranque:** `cargando_configuracion` se reintenta 3 veces con 1 s ante `ARR_CONFIG_ILEGIBLE`, `ARR_CICLO_DEFECTO` y `ARR_ERROR_INTERNO` (`secuencia.INTENTOS_CONFIG`); la fila y el detalle del fallo muestran el código `ARR_*`; `cycles/user/numeros_usados.json` ya no se carga como programa (`cycle_manager.ARCHIVOS_NO_PROGRAMA`).
 - **Botón Carga de Preciclo:** solo con `registro_carga_obligatorio` en Sí (`RegistroCarga.habilitada`); con No el inicio no envía la carga.
 - **Impresora:** papel de 56/58 mm en todos los equipos: ticket de arranque a 32 columnas. Logo por columnas (`win32_printer.IMPL_IMAGEN = "bitImageColumn"`; el raster corrompía el ticket en la SUPERRISC S31). `devices/printer/cola_impresora.py` reasocia la cola `Impresora_Termica` a la única impresora USB conectada (autocorrección activada por el backend, cada 10 s como máximo) y el programa no envía a una cola sin conexión; rol `Autoclave.exe --rol reparar-impresora` (crea la cola, permiso de administrarla solo para Usuarios) lo corre una tarea SYSTEM del paso 09 del Setup (`tools/estacion/09_impresora.ps1`) en cada arranque. «Imprimir prueba» en Parámetros del equipo › Impresión (`POST /printer/test`).
+
+## Conexión con el Software de laboratorio (LAB, 2-dic)
+
+Ver el informe `docs/informes/laboratorio_autoclave/R_informe.md`, que trae el formato de `laboratorio.json`, la demo y la lista de `DECISIÓN SIN CONFIRMAR`. Riesgos HAZ-LAB-01..06 (borrador); trazabilidad REQ-131..REQ-134. Rama `laboratorio-autoclave` (worktree `codigo_autoclave_lab`), sin unir a `dev` y sin compilar. No toca el control ni `autoclave.db`.
+
+- **Servicio (`core/runtime/laboratorio/`):**
+  - Lee `data/laboratorio.json`. Si el archivo falta o es inválido, el laboratorio queda deshabilitado y nada cambia.
+  - El token solo va en `Authorization`: nunca en logs, respuestas, la bitácora ni la pantalla.
+  - El cliente usa `urllib` sin proxy. La cola persistente va en `data/laboratorio_envios.json`.
+  - El hilo `laboratorio` enlaza cada inicio con la primera fila nueva de `ciclos` y envía `PUT /ciclos/{equipo}/{numero}`: `EN_CURSO` al enlazar y el resultado final con `fecha_fin`.
+  - El resultado se toma de la base. Lo que no sea COMPLETADO, CANCELADO ni INTERRUMPIDO va como FALLO.
+- **Rutas:**
+  - `GET /laboratorio/estado` y `POST /laboratorio/verificar`; deshabilitado responde 409 `laboratorio_deshabilitado`.
+  - `/cycle/start` acepta `laboratorio.unidades`, solo las registra (sin red) y nunca falla el inicio por ellas.
+- **Ventana «Carga»:**
+  - **Lectura con prefijo de laboratorio (`P-`/`PL-`).** Es una unidad. Pasa por formato y Luhn locales, con cantidad 1 y sin repetirse en el ciclo.
+  - **Verificación.** Corre en segundo plano sin bloquear la lectura. Estados: verificada, ámbar con advertencia, rojo con rechazo y «Quitar», o sin verificar.
+  - **Otro código.** Sigue la regla de RCB.
+  - **Inicio y red.** Los rechazos no impiden iniciar, y la red nunca detiene la producción.
+  - **Fuera de la carga de RCB.** Las unidades no se guardan en la base, no salen en el ticket y no cuentan para `registro_carga_obligatorio`.
+- **Fuera de alcance:** la marca en el ticket, PDF y correo; el paso del Setup para el segundo adaptador y el cortafuegos; y la pantalla de Opciones.
