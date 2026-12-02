@@ -55,7 +55,9 @@ def test_print_selected_imprime_directo_sin_dialogo():
         text_arg, printer_arg = mock_print.call_args[0]
         assert printer_arg == PRINTER_NAME
         expected_text = "\n".join(_build_cycle_lines(ciclo, lecturas))
-        assert text_arg == expected_text
+        # TIR-02/08: a la impresora va con la interlínea de la tabla
+        from autoclave.services.domain.logging.ticket_formatter import para_impresora
+        assert text_arg == para_impresora(expected_text)
 
 
 def test_print_selected_multiples_ciclos_concatena_texto():

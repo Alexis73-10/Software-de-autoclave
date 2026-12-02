@@ -21,7 +21,7 @@ from autoclave.services.domain.logging import db_manager as dbm
 from autoclave.services.domain.logging.cycle_logger import CycleLogger
 from autoclave.services.domain.logging.db_manager import DbManager
 from autoclave.services.domain.logging.ticket_formatter import (
-    CLAVE_ENTREGA_NO_REGISTRADA, format_ticket)
+    CLAVE_ENTREGA_NO_REGISTRADA, ESC_INTERLINEA_FABRICA, PUNTO, format_ticket, sin_control)
 from autoclave.state_machine.machine.enum_global import GlobalState
 
 MOTIVO_INT = "Ciclo interrumpido: corte"
@@ -73,14 +73,25 @@ class _Impresora:
         self.trozos = []
 
     def enqueue(self, texto):
-        self.trozos.append(texto)
+        # TIR-02/08: sin ESC 3/ESC 2 ni el salto final que trae un trabajo con
+        # tabla (el texto que ve el operador, como antes de TIR)
+        t = sin_control(texto)
+        if texto.endswith(ESC_INTERLINEA_FABRICA) and t.endswith("\n"):
+            t = t[:-1]
+        self.trozos.append(t)
 
     def texto(self):
         return "\n".join(self.trozos)
 
     def filas(self):
-        return [t for t in self.trozos if len(t) > 2 and t[1] == " " and t[0].isalpha()
+        trozos = [_sin_sep(t) for t in self.trozos]
+        return [t for t in trozos if len(t) > 2 and t[1] == " " and t[0].isalpha()
                 and "\n" not in t]
+
+
+def _sin_sep(trozo):
+    """TIR-05: el trozo sin la línea punteada del cambio de fase."""
+    return "\n".join(l for l in trozo.split("\n") if not l.startswith(PUNTO))
 
 
 def _entorno(tmp_path, f0=False, db=None):
@@ -124,7 +135,7 @@ def test_fallo_resultado_sin_pie_filas_periodicas_y_pie_en_la_entrega(tmp_path):
     _fallo_presurizado(cl, estado, reloj)
     cid = cl.ciclo_id
     # resultado: fila E + «Error de ciclo» + «F0 total», sin pie
-    assert imp.trozos[-2].startswith("E ")
+    assert _sin_sep(imp.trozos[-2]).startswith("E ")
     assert imp.trozos[-1].split("\n") == ["Error de ciclo: CIC-03 - " + imp.trozos[-1]
                                           .split("CIC-03 - ", 1)[1].split("\n")[0],
                                           "F0 total: 7.2 min"]
@@ -149,7 +160,7 @@ def test_fallo_resultado_sin_pie_filas_periodicas_y_pie_en_la_entrega(tmp_path):
     estado.sensores_temp["temp_camara"] = 96.7
     estado.sensores_pres["pres_camara"] = 101.0
     _avanzar(cl, reloj, 180)
-    assert imp.filas()[-1].startswith("E 00:06:10 0096.7 0101.0")
+    assert imp.filas()[-1].startswith("E  00:06:10│  96.7│ 101.0")   # TIR
     assert "Hora fin" not in imp.texto()
 
     # entrega: fila final E + pie con la hora de la entrega
@@ -160,7 +171,7 @@ def test_fallo_resultado_sin_pie_filas_periodicas_y_pie_en_la_entrega(tmp_path):
                              "forzable": False}
     cl.update()
     pie = imp.trozos[-1]
-    assert imp.trozos[-2].startswith("E 00:06:40 0070.0")
+    assert _sin_sep(imp.trozos[-2]).startswith("E  00:06:40│  70.0")
     assert "Temp. final: 70 C" in pie and "Estado: FALLO_ESTERILIZACION" in pie
     assert "Motivo: CIC-03 - " in pie and "F0 total: 7.2 min" in pie
     hora = datetime.strptime(pie.split("Hora fin: ")[1][:8], "%H:%M:%S").time()
@@ -205,9 +216,9 @@ def test_completado_espera_filas_e_y_pie_sin_error_de_ciclo(tmp_path):
     cl.update()
     estado.fase_ciclo = "COMPLETADO"
     cl.update()
-    assert imp.trozos[-1].startswith("E ")      # sin «Error de ciclo»
+    assert _sin_sep(imp.trozos[-1]).startswith("E ")      # sin «Error de ciclo»
     _avanzar(cl, reloj, 180)
-    assert imp.trozos[-1].startswith("E 00:03:00")
+    assert _sin_sep(imp.trozos[-1]).startswith("E  00:03:00")
     assert db.get_ciclo(cl.ciclo_id)["fecha_fin"] is None
     estado.entrega_camara = {"entregada": True}
     cl.update()
@@ -252,7 +263,7 @@ def test_confirmacion_forzada_lleva_la_linea_al_pie_y_a_la_base(tmp_path):
     pie = imp.trozos[-1]
     assert ("Confirmado sin condiciones seguras por ing1: Temperatura 105 C, máximo 80 C"
             in pie)
-    assert imp.trozos[-2].startswith("E 00:00:40")
+    assert _sin_sep(imp.trozos[-2]).startswith("E  00:00:40")
     avisos = json.loads(db.get_ciclo(cid)["avisos_ticket"])["avisos"]
     assert {"clave": "ticket_ciclo.confirmado_forzado", "usuario": "ing1",
             "motivo": "Temperatura 105 C, máximo 80 C"} in avisos

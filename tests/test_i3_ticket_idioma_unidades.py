@@ -22,10 +22,11 @@ def _sin_proveedor():
 def test_por_defecto_igual_que_antes():
     texto = tf.format_header(META)
     assert "Fecha: 20/OCT/2026" in texto and "Temp. Ester.: 134.0 C" in texto
-    assert texto.endswith("  Hora      C      kPa")
+    # TIR (2-dic): la cabecera de la tabla reemplaza la línea «Hora C kPa»
+    assert texto.endswith("\n".join(tf.lineas_cabecera_tabla(tf.columnas_legadas())))
     assert "Unidades" not in texto
     assert tf.format_row({"fase_codigo": "E", "timestamp_rel": "00:01", "temp_camara": 134.2,
-                          "pres_camara": 304.1}) == "E 00:01 0134.2 0304.1"
+                          "pres_camara": 304.1}) == "E  00:01   │ 134.2│ 304.1"
 
 
 def test_ingles_fahrenheit_y_psig():
@@ -35,10 +36,11 @@ def test_ingles_fahrenheit_y_psig():
     assert "Units: F, psig (v=inHg vacuum)" in h
     fila = tf.format_row({"fase_codigo": "E", "timestamp_rel": "00:01", "temp_camara": 134.0,
                           "pres_camara": ATM + 6.894757 * 29.5}, p)
-    assert "0273.2" in fila and "0029.5" in fila and not fila.endswith("v")
+    # TIR-03: sin ceros a la izquierda, alineado a la derecha
+    assert "│ 273.2│" in fila and fila.endswith("│  29.5") and not fila.endswith("v")
     vacio = tf.format_row({"fase_codigo": "V", "timestamp_rel": "00:02", "temp_camara": 20.0,
                            "pres_camara": ATM - 3.386389 * 15}, p)
-    assert vacio.endswith("0015.0v")
+    assert vacio.endswith("│ 15.0v")
     pie = tf.format_footer("COMPLETADO", "2026-10-20T10:40:00", temp_final=80.0, p=p)
     assert "Status: COMPLETED" in pie and "Final temp.: 176 F" in pie and "End time" in pie
 
@@ -46,7 +48,7 @@ def test_ingles_fahrenheit_y_psig():
 def test_psi_sin_p_atm_no_inventa():
     p = tf.Presentacion("es", "C", "psi", None)
     assert tf.format_row({"fase_codigo": "E", "timestamp_rel": "00:01", "temp_camara": 1.0,
-                          "pres_camara": 200.0}, p).endswith(" -----")
+                          "pres_camara": 200.0}, p).endswith("│   ---")   # TIR-03
 
 
 def test_temperatura_en_texto_se_convierte_y_si_no_se_puede_no_se_muestra():
@@ -84,4 +86,4 @@ def test_reimpresion_usa_una_sola_presentacion():
              "codigo_fallo": None, "motivo_fallo": None, "operador": "ana"}
     t = tf.format_ticket(ciclo, [{"fase_codigo": "E", "timestamp_rel": "00:01",
                                   "temp_camara": 134.0, "pres_camara": 300.0}])
-    assert "Status: CANCELLED" in t and "Operator: ana" in t and "0273.2" in t
+    assert "Status: CANCELLED" in t and "Operator: ana" in t and "│ 273.2│" in t   # TIR-03

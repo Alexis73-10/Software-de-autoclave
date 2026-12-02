@@ -27,7 +27,11 @@ def test_ticket_de_ciclo_nombre_mas_largo_sin_cortes(idioma):
     cab = tf.format_header(_meta(LARGO), p)
     lineas = cab.split("\n")
     assert LARGO in lineas                               # entero, en su propia línea
-    assert all(len(l) <= tf.ANCHO_TICKET for l in lineas), [l for l in lineas if len(l) > 24]
+    # TIR-09: el encabezado sigue en 24 columnas; la leyenda y la tabla, en 32
+    n_tabla = len(tf.lineas_leyenda(tf.columnas_legadas(), p)) + 3
+    encabezado, tabla = lineas[:-n_tabla], lineas[-n_tabla:]
+    assert all(len(l) <= tf.ANCHO_TICKET for l in encabezado), [l for l in encabezado if len(l) > 24]
+    assert all(len(l) <= tf.ANCHO_TABLA for l in tabla)
     i = lineas.index(LARGO)
     assert lineas[i - 1] in ("Modelo:", "Model:")
     cab.encode("cp437")

@@ -2,6 +2,7 @@ import time as time_module
 from types import SimpleNamespace
 
 from autoclave.services.domain.logging.cycle_logger import CycleLogger
+from autoclave.services.domain.logging.ticket_formatter import sin_control as _sin_control
 from autoclave.state_machine.machine.enum_global import GlobalState
 
 
@@ -143,7 +144,7 @@ def test_cambio_de_fase_encola_una_fila():
     cl.update()   # cambio de fase None -> "PH" -> fila
 
     assert len(printer.calls) == 2
-    assert printer.calls[1].startswith("PH ")
+    assert _sin_control(printer.calls[1]).startswith("PH ")   # TIR-02: lleva ESC 3/ESC 2
 
 
 def test_sin_cambio_de_fase_ni_intervalo_no_encola_nada_nuevo():
@@ -168,7 +169,7 @@ def test_cambio_de_sub_estado_encola_fila_sin_esperar_intervalo():
     cl.estado.sub_estado_ciclo = "VACIO_BAJO"
     cl.update()   # misma fase, pero cambió el paso interno -> fila igual
     assert len(printer.calls) == 3
-    assert printer.calls[2].startswith("PH ")
+    assert _sin_control(printer.calls[2]).startswith("PH ")
 
     cl.estado.sub_estado_ciclo = "HOLD_BAJO"
     cl.update()   # otro cambio de paso interno -> otra fila

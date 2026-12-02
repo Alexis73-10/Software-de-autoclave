@@ -40,11 +40,6 @@ from qfluentwidgets import (
 
 from autoclave.devices.printer.win32_printer import PRINTER_NAME, print_raw
 from autoclave.services.domain.logging import ticket_formatter as _tf
-from autoclave.services.domain.logging.ticket_formatter import (
-    format_footer,
-    format_header,
-    format_row,
-)
 
 _PAPER_W_MM   = 55.0
 _MARGIN_H_MM  = 2.0
@@ -57,39 +52,12 @@ _FONT_FAMILY  = "Courier New"
 # ── Construcción de líneas de un ciclo ────────────────────────────────────────
 
 def _build_cycle_lines(ciclo: dict, lecturas: list) -> list[str]:
-    """Arma el ticket de un ciclo guardado reutilizando el mismo formato
-    (header/row/footer) que usa la impresión en tiempo real, para que ambas
-    salidas sean idénticas."""
-    meta = {
-        "numero_ciclo":          ciclo.get("numero_ciclo", 0),
-        "serie":                 ciclo.get("serie", ""),
-        "modelo":                ciclo.get("modelo", ""),
-        **_tf._originales_del_ciclo(ciclo),   # automatización: identidad original
-        "version_sw":            ciclo.get("version_sw", ""),
-        "nombre_ciclo":          ciclo.get("nombre_ciclo") or "",
-        "tipo_ciclo":            ciclo.get("tipo_ciclo") or "",
-        "temp_esterilizacion":   ciclo.get("temp_esterilizacion"),
-        "tiempo_esterilizacion": ciclo.get("tiempo_esterilizacion"),
-        "fecha_inicio":          ciclo.get("fecha_inicio", ""),
-        # R (tanda 16, V16-s5-02; P4 / D-14.4): la reimpresión también lleva NO CONFORME
-        "no_conforme":           _tf.ciclo_no_conforme(ciclo),
-    }
-
-    temp_final = None
-    if lecturas:
-        tc = lecturas[-1].get("temp_camara")
-        if tc is not None:
-            temp_final = tc
-
-    lines = format_header(meta).split("\n")
-    lines += [format_row(lec) for lec in lecturas]
-    _sin_datos, avisos = _tf.leer_avisos_ticket(ciclo.get("avisos_ticket"))
-    lines += format_footer(
-        ciclo.get("resultado", ""), ciclo.get("fecha_fin", ""),
-        temp_final=temp_final, motivo=ciclo.get("motivo_fallo"),
-        avisos=avisos or None,
-    ).split("\n")
-    return lines
+    """Arma el ticket de un ciclo guardado con el mismo formato que la
+    reimpresión del backend (ticket_formatter.format_ticket), para que las dos
+    salidas sean idénticas. TIR (2-dic): antes armaba encabezado, filas y pie
+    por su cuenta (sin carga, F0, líneas del resultado ni la tabla de las
+    entradas mostradas). Texto sin bytes de control (TIR-08)."""
+    return _tf.format_ticket(ciclo, lecturas).split("\n")
 
 
 def _wrap(text: str, max_chars: int) -> list[str]:
@@ -390,7 +358,8 @@ class CiclosView(QWidget):
             for ciclo, lecturas in cycles_data
             for line in _build_cycle_lines(ciclo, lecturas)
         )
-        if not print_raw(text, PRINTER_NAME):
+        # TIR-02/08: la interlínea de la tabla solo en lo que va a la impresora
+        if not print_raw(_tf.para_impresora(text), PRINTER_NAME):
             QMessageBox.warning(self, "Imprimir", "No se pudo imprimir el ticket.")
 
     def _draw_cycles(self, printer: QPrinter, cycles_data: list) -> None:

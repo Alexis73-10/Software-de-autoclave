@@ -77,8 +77,10 @@ def _entrar(db, primera=True):
 # ── migración v16 ─────────────────────────────────────────────────────────────
 
 def test_esquema_v16(db):
-    assert dbm.ESQUEMA_VERSION == 16
-    assert db.get_version_esquema() == 16
+    # TIR-07 (2-dic): v17 agrega las columnas del ticket; v16 sigue aplicada
+    assert dbm.ESQUEMA_VERSION == 17
+    assert db.get_version_esquema() == 17
+    assert any(n == 16 for n, _ in dbm._MIGRACIONES)
 
 
 def test_base_nueva_queda_sin_fila_y_lee_entregado(db, ruta):

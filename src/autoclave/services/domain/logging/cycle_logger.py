@@ -28,6 +28,7 @@ import threading
 import uuid
 from datetime import datetime
 from autoclave.state_machine.machine.enum_global import GlobalState
+from autoclave.core.runtime import columnas_ticket
 from autoclave.core.runtime.sensores_ciclo import (asignacion_de, canonica, f0_disponible,
                                                    sensor_principal)
 from autoclave.services.domain.logging.ticket_formatter import (
@@ -36,12 +37,15 @@ from autoclave.services.domain.logging.ticket_formatter import (
     CLAVE_CONFIRMADO_TRAS_PARO,
     CLAVE_SECADO_TRAS_FALLO,
     aviso_secado_tras_fallo,
+    cambio_de_fase,
     f0_objetivo_de_programa,
     format_footer,
     format_header,
     format_row,
+    linea_separador_fase,
     lineas_resultado,
     motivo_ticket,
+    para_impresora,
     presentacion_actual,
 )
 
@@ -265,6 +269,10 @@ class CycleLogger:
         self._ultima_fase_codigo = None   # para detectar cambio de fase
         self._ultimo_sub_estado  = None   # para detectar cambio de paso interno de la fase
         self._ultima_temp        = None   # última temp_camara registrada (→ "Temp. final" del pie)
+        # TIR-10: columnas del ticket, fijadas al iniciar el ciclo hasta su
+        # cierre; TIR-05: código de fase de la última fila impresa
+        self._columnas: list | None = None
+        self._fase_impresa = None
         # CicloState deja el estado global en CICLO (ESPERANDO_CONFIRMACION)
         # tras un fallo/cancelación/emergencia hasta que el operador confirma
         # — puede tardar. Este flag marca que _on_fin() ya se ejecutó de
@@ -483,6 +491,11 @@ class CycleLogger:
                                            sort_keys=True)
         except Exception as exc:
             logger.warning("CycleLogger: no se pudo leer el ciclo: %s", exc)
+        # TIR-10: columnas del ticket (entradas mostradas del programa, sin las
+        # No en uso, con la Principal siempre), fijas hasta el cierre
+        self._columnas = (columnas_ticket.columnas_de_programa(cycle, self.profile)
+                          if cycle is not None else columnas_ticket.columnas_por_omision())
+        self._fase_impresa = None
 
         serie      = getattr(self.profile, "serial_number", "")
         modelo     = getattr(self.profile, "model_id", "")
@@ -531,6 +544,7 @@ class CycleLogger:
             numero_programa = numero_programa,
             programa_json = programa_json,
             operador    = operador,
+            columnas_ticket = self._columnas,     # TIR-07
         )
         # RCB-04.3/04.4: solo con carga (sin ella el encabezado queda como antes)
         if self._carga is not None:
@@ -592,6 +606,7 @@ class CycleLogger:
                 "fecha_inicio":          fecha_inicio,
                 "sin_registro":          self.sin_base_de_datos,
                 "operador":              operador,
+                "columnas":              self._columnas,     # TIR-06/01
             }
             if self._carga is not None:
                 meta["carga"] = self._carga          # RCB-06.1
@@ -610,7 +625,7 @@ class CycleLogger:
                 logger.warning("CycleLogger: no se pudo leer F0 del ciclo: %s", exc)
             # I3 (tanda 5): idioma y unidades vigentes al iniciar, para todo el ticket
             self._presentacion = presentacion_actual()
-            self.printer.enqueue(format_header(meta, self._presentacion))
+            self.printer.enqueue(para_impresora(format_header(meta, self._presentacion)))
 
         logger.info(
             "CycleLogger: ciclo #%05d iniciado → DB id=%s | %s",
@@ -716,7 +731,7 @@ class CycleLogger:
             p = getattr(self, "_presentacion", None)
             lineas = lineas_resultado(resultado, motivo_ticket(codigo, motivo, p), f0_total, p)
             if lineas:
-                self.printer.enqueue("\n".join(lineas))
+                self.printer.enqueue(para_impresora("\n".join(lineas)))
         logger.info("CycleLogger: ciclo id=%s con resultado %s; espera la entrega de la cámara",
                     self._ciclo_id, resultado)
 
@@ -780,7 +795,7 @@ class CycleLogger:
                 i, resultado, motivo, codigo, f0_final=f0_total, fecha_fin=fecha_fin, **extra))
 
             if self.printer is not None:
-                self.printer.enqueue(format_footer(
+                self.printer.enqueue(para_impresora(format_footer(
                     resultado, fecha_fin,
                     temp_final=self._ultima_temp,
                     motivo=motivo_ticket(codigo, motivo, getattr(self, "_presentacion", None)),
@@ -789,7 +804,7 @@ class CycleLogger:
                     operador=self._operador_ticket or None,
                     p=getattr(self, "_presentacion", None),
                     sin_datos_s=sin_datos_s,     # T2-a (tanda 7)
-                ))
+                )))
 
             logger.info(
                 "CycleLogger: ciclo id=%s cerrado → %s", self._ciclo_id, resultado
@@ -1016,6 +1031,10 @@ class CycleLogger:
         except Exception:
             temp = temp_c
         pres = self.estado.sensores_pres.get("pres_camara")
+        # TIR-07: el valor de cada columna del ticket (None sin lectura)
+        columnas = self._columnas or columnas_ticket.columnas_por_omision()
+        valores = columnas_ticket.valores(columnas, self.estado.sensores_temp,
+                                          self.estado.sensores_pres)
 
         if temp is not None:
             self._ultima_temp = temp
@@ -1028,6 +1047,8 @@ class CycleLogger:
             pres          = pres,
             para_imprimir = para_imprimir,
             temp_principal = temp,
+            **{f"valor_{i}": (valores[i - 1] if i <= len(valores) else None)
+               for i in range(1, columnas_ticket.MAX_COLUMNAS + 1)},
         )
         # TMG-03 de T8: primero el respaldo, después la base
         if self.respaldo is not None and self.uuid_ciclo:
@@ -1036,13 +1057,18 @@ class CycleLogger:
         self._bd("guardar la lectura", lambda i: self.db.insertar_lectura(ciclo_id=i, **lectura))
         self._ultimo_log = ahora
 
-        if para_imprimir and self.printer is not None:
-            self.printer.enqueue(format_row({
-                "fase_codigo":   fase_codigo,
-                "timestamp_rel": timestamp_rel,
-                "temp_camara":   temp,      # columna del ticket = Principal
-                "pres_camara":   pres,
-            }, getattr(self, "_presentacion", None)))
+        if para_imprimir:
+            # TIR-05: separador antes de la primera fila de una fase nueva
+            # (nunca antes de la primera fila del ciclo), como en la reimpresión
+            separar = cambio_de_fase(self._fase_impresa, fase_codigo)
+            self._fase_impresa = str(fase_codigo or "")
+            if self.printer is not None:
+                fila = format_row({"fase_codigo": fase_codigo, "timestamp_rel": timestamp_rel,
+                                   "valores": valores},
+                                  getattr(self, "_presentacion", None), columnas)
+                if separar:
+                    fila = linea_separador_fase(columnas) + "\n" + fila
+                self.printer.enqueue(para_impresora(fila))
 
         logger.debug(
             "LOG [%s] %s  %.1f°C  %.1f kPa  imprimir=%s",

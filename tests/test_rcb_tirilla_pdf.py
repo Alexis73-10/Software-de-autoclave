@@ -84,7 +84,8 @@ def test_encabezado_lleva_el_bloque_antes_de_las_columnas():
                             "carga": _carga()}, P)
     lineas = cab.split("\n")
     assert lineas.index("CARGA") < len(lineas) - 1
-    assert lineas[-1].strip().startswith("Hora")
+    # TIR: después del bloque van la leyenda y la cabecera de la tabla
+    assert lineas[-3:] == tf.lineas_cabecera_tabla(tf.columnas_legadas(), P)
 
 
 def _ciclo(resultado, carga):

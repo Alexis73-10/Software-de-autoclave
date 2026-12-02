@@ -53,8 +53,9 @@ def test_format_header_no_incluye_temp_final():
 
 
 def test_format_row_formatea_una_lectura():
+    # TIR (2-dic): tabla con líneas de caja, fase de 2 y sin ceros a la izquierda
     row = format_row({"fase_codigo": "S", "timestamp_rel": "00:20:00", "temp_camara": 134.2, "pres_camara": 210.0})
-    assert row == "S 00:20:00 0134.2 0210.0"
+    assert row == "S  00:20:00│ 134.2│ 210.0"
 
 
 def test_format_row_maneja_valores_none():
@@ -108,9 +109,14 @@ def test_header_filas_pie_equivalen_a_format_ticket():
     ciclo = _ciclo()
     lecturas = _lecturas()
 
+    # TIR-05: separador punteado al cambiar de fase (nunca antes de la primera fila)
+    from autoclave.services.domain.logging.ticket_formatter import (
+        columnas_legadas, linea_separador_fase)
+    sep = linea_separador_fase(columnas_legadas())
+    filas = [format_row(lecturas[0]), sep, format_row(lecturas[1]), sep, format_row(lecturas[2])]
     ensamblado = "\n".join(
         [format_header(ciclo)]
-        + [format_row(r) for r in lecturas]
+        + filas
         + [format_footer(
             ciclo["resultado"], ciclo["fecha_fin"],
             temp_final=lecturas[-1]["temp_camara"], motivo=None,
