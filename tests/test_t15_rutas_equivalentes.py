@@ -55,6 +55,11 @@ Cambios deliberados de la línea base (nada más cambia sin tocar este archivo):
   router ``rutas/reportes.py``), insertada en ``rutas.json`` tras
   ``GET /printer/config`` sin reordenar las demás; ``openapi.json`` se regeneró
   con ``openapi_ordenado`` (solo ese path).
+- Software de laboratorio (LAB, 2-dic): rutas nuevas ``GET /laboratorio/estado``
+  y ``POST /laboratorio/verificar`` (router ``rutas/laboratorio.py``),
+  agregadas al final de ``rutas.json`` sin reordenar las demás;
+  ``openapi.json`` se regeneró con ``openapi_ordenado`` (solo esos paths y el
+  esquema ``_VerificarLaboratorioBody``).
 """
 import json
 from pathlib import Path

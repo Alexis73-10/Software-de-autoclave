@@ -1019,6 +1019,26 @@ class BackendContext:
             return self._config_tema
 
     @property
+    def laboratorio(self):
+        """LAB (2-dic): servicio del Software de laboratorio. Lee
+        data/laboratorio.json una vez (ausente o inválido = deshabilitado,
+        sin error); el hilo trabajador solo arranca habilitado."""
+        with _LOCK_MANTENIMIENTO:
+            if getattr(self, "_laboratorio", None) is None:
+                from autoclave.core.runtime.laboratorio import configuracion
+                from autoclave.core.runtime.laboratorio.cola import ColaLaboratorio, NOMBRE_ARCHIVO
+                from autoclave.core.runtime.laboratorio.servicio import ServicioLaboratorio
+                datos = app_root() / "data"
+                config = configuracion.leer(datos / configuracion.NOMBRE_ARCHIVO)
+                if not config.habilitado and config.motivo not in ("sin_archivo", "deshabilitado"):
+                    logger.warning("Laboratorio: configuración inválida (%s); queda deshabilitado",
+                                   config.motivo)
+                self._laboratorio = ServicioLaboratorio(
+                    config, ColaLaboratorio(datos / NOMBRE_ARCHIVO),
+                    obtener_db=lambda: getattr(self, "db", None))
+            return self._laboratorio
+
+    @property
     def config_unidades(self):
         """U1 (tanda 5): unidades de presentación, data/unidades.json."""
         with _LOCK_MANTENIMIENTO:
