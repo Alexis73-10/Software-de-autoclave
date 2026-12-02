@@ -23,6 +23,12 @@ FUENTES = {"normal": ("F1", "Helvetica"), "negrita": ("F2", "Helvetica-Bold"),
            "mono": ("F3", "Courier"), "mono_negrita": ("F4", "Courier-Bold")}
 # ancho de un carácter de Courier en unidades de la fuente (1000 = tamaño)
 ANCHO_MONO = 0.6
+# TIR (2-dic): caracteres de caja de la tabla del ticket del ciclo (cp437 en la
+# impresora; no existen en WinAnsi) y geometría del renglón de Flujo.linea
+_VERTICAL, _HORIZONTAL, _CRUCE = "│", "─", "┼"
+_CAJA = frozenset((_VERTICAL, _HORIZONTAL, _CRUCE))
+_ALTO_RENGLON = 1.25          # Flujo.linea avanza tam × 1,25 por renglón
+_BAJO_LINEA_BASE = 0.3        # parte del renglón bajo la línea base
 
 
 def _texto_pdf(s: str) -> bytes:
@@ -80,10 +86,31 @@ class DocumentoPdf:
     # ── dibujo ─────────────────────────────────────────────────────────
     def texto(self, x: float, y: float, s: str, tam: float = 9, fuente: str = "mono",
               color=(0, 0, 0)) -> None:
-        """Texto con la línea base en (x, y)."""
+        """Texto con la línea base en (x, y). TIR (2-dic): con la fuente de ancho
+        fijo, «│ ─ ┼» (la tabla del ticket del ciclo), que Courier WinAnsi no
+        tiene, se dibujan como trazos en su celda y en el texto van espacios."""
+        if fuente.startswith("mono") and any(c in s for c in _CAJA):
+            self._caja(x, y, s, tam, color)
+            s = "".join(" " if c in _CAJA else c for c in s)
         nombre = FUENTES.get(fuente, FUENTES["mono"])[0]
         self._op(f"BT /{nombre} {_num(tam)} Tf {_color(color)} rg "
                  f"{_num(x)} {_num(self._y(y))} Td ".encode("ascii") + _texto_pdf(s) + b" Tj ET")
+
+    def _caja(self, x: float, y: float, s: str, tam: float, color) -> None:
+        """Trazos de «│ ─ ┼» de una línea de texto mono: la vertical ocupa la
+        altura completa del renglón de Flujo (tam × 1,25) para que salga
+        continua entre renglones; la horizontal, a media altura de la letra."""
+        celda = ANCHO_MONO * tam
+        arriba, abajo = y - tam * (_ALTO_RENGLON - _BAJO_LINEA_BASE), y + tam * _BAJO_LINEA_BASE
+        medio = y - tam * 0.3
+        for i, c in enumerate(s):
+            if c not in _CAJA:
+                continue
+            x0 = x + i * celda
+            if c in (_VERTICAL, _CRUCE):
+                self.linea(x0 + celda / 2, arriba, x0 + celda / 2, abajo, 0.5, color)
+            if c in (_HORIZONTAL, _CRUCE):
+                self.linea(x0, medio, x0 + celda, medio, 0.5, color)
 
     def linea(self, x1, y1, x2, y2, grosor: float = 0.5, color=(0, 0, 0),
               discontinua: bool = False) -> None:
@@ -231,6 +258,12 @@ def envolver(texto: str, ancho: int) -> list[str]:
     palabra más larga que el ancho se parte."""
     salida = []
     for parrafo in str(texto).splitlines() or [""]:
+        if len(parrafo) <= ancho:
+            # TIR (2-dic): una línea que cabe sale tal cual (la cabecera de la
+            # tabla del ticket empieza con espacios, que el corte por palabras
+            # se comía)
+            salida.append(parrafo)
+            continue
         actual = ""
         for palabra in parrafo.split(" "):
             while len(palabra) > ancho:

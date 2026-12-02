@@ -52,6 +52,11 @@ _DIVISOR_FASE = QColor("#BCBCBC")
 _AVISO_NO_ESTERIL = QColor("#C62828")
 _FUENTE = "Montserrat"
 _MONO = "mono"   # la de ancho fijo del sistema (el ticket se alinea por columnas)
+# TIR (2-dic): el ticket se dibuja con Consolas (Tipografia.familiaMono, fuente
+# requerida por FOF), que tiene los caracteres de caja de la tabla; la de ancho
+# fijo «del sistema» en offscreen no es de ancho fijo y la tabla se corría.
+# Sin Consolas, la de ancho fijo del sistema (como antes). DECISIÓN SIN CONFIRMAR.
+_FAMILIA_MONO = "Consolas"
 
 
 def _mm(v: float) -> float:
@@ -88,6 +93,14 @@ def _texto_numero(v: float) -> str:
     return f"{v:.0f}" if float(v).is_integer() else f"{v:g}"
 
 
+
+def _fuente_mono() -> QFont:
+    if _FAMILIA_MONO in QFontDatabase.families():
+        f = QFont(_FAMILIA_MONO)
+        f.setStyleHint(QFont.StyleHint.Monospace)
+        return f
+    return QFontDatabase.systemFont(QFontDatabase.FixedFont)
+
 class _Lienzo:
     def __init__(self, painter: QPainter, ancho: float, alto: float):
         self.p = painter
@@ -95,7 +108,7 @@ class _Lienzo:
         self.alto = alto
 
     def fuente(self, tam: float, negrita=False, familia=_FUENTE) -> QFontMetricsF:
-        f = QFontDatabase.systemFont(QFontDatabase.FixedFont) if familia == _MONO else QFont(familia)
+        f = _fuente_mono() if familia == _MONO else QFont(familia)
         f.setPointSizeF(tam)
         f.setBold(negrita)
         self.p.setFont(f)
