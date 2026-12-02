@@ -2889,6 +2889,33 @@
     "err_generico": "The close-out did not complete. The unit did not change.",
     "err_marca": "The close-out could not be completed. The software will restart and the unit stays in factory mode."
   },
+  "laboratorio": {
+    "aviso_unidad": "Laboratory unit read: {codigo}",
+    "aviso_formato": "Invalid laboratory code: {codigo}",
+    "aviso_control": "Wrong check digit: {codigo}. Scan the label again",
+    "aviso_lote": "{codigo} is a batch code: scan the label of each unit",
+    "aviso_prefijo": "Prefix not configured: {codigo}",
+    "aviso_repetida": "{codigo} is already in this load",
+    "aviso_solo_laboratorio": "This program does not record the load: only laboratory units are accepted",
+    "estado_verificando": "Checking…",
+    "estado_verificada": "Verified",
+    "estado_sin_verificar": "Not verified (no connection)",
+    "advertencia_sin_llenado": "Not filled",
+    "advertencia_vencida": "Expired",
+    "advertencia_lote_vencido": "Batch expired",
+    "resultado_desconocida": "Not registered in the laboratory",
+    "resultado_baja": "Withdrawn",
+    "resultado_en_otro_ciclo": "In another running cycle",
+    "resultado_formato_invalido": "Invalid format for the laboratory",
+    "quitar": "Remove",
+    "total": "{n} laboratory units",
+    "resumen": "{n} laboratory units",
+    "resumen_corto": "{n} lab.",
+    "conexion_conectado": "Laboratory: connected",
+    "conexion_sin_conexion": "Laboratory: no connection (units stay unverified)",
+    "conexion_autenticacion": "Laboratory: device credential rejected",
+    "conexion_desconocida": "Laboratory: checking connection"
+  },
   "accesible": {
     "barra_inferior_menu": "Navigation bar",
     "barra_inferior_menu_cerrar_sesion": "Log out",
@@ -2920,6 +2947,7 @@
     "selector_periodo_anterior": "Previous period",
     "selector_periodo_siguiente": "Next period",
     "selector_segmentos": "Options",
-    "ventana_carga_quitar_uno": "Remove one"
+    "ventana_carga_quitar_uno": "Remove one",
+    "ventana_carga_quitar_unidad": "Remove laboratory unit"
   }
 }

@@ -232,7 +232,7 @@ class UIServiceBackend:
     # ==============================
 
     def start_cycle(self, confirmar_sin_registro: bool = False, operador_id: int | None = None,
-                    carga: dict | None = None) -> bool:
+                    carga: dict | None = None, laboratorio: dict | None = None) -> bool:
         """Envía POST /cycle/start. Retorna True si tuvo éxito. Sin base de
         datos (T8) el backend exige `confirmar_sin_registro` en cada ciclo.
         T30-01: `operador_id` = operador elegido sin sesión. El rechazo HTTP
@@ -252,6 +252,9 @@ class UIServiceBackend:
             # RCB-04.1: la carga va en el mismo inicio (nunca en una ruta aparte)
             if carga is not None:
                 cuerpo["carga"] = carga
+            # LAB (2-dic): unidades del Software de laboratorio, mismo inicio
+            if laboratorio is not None:
+                cuerpo["laboratorio"] = laboratorio
             if cuerpo:
                 self.backend.post(path="/cycle/start", body=cuerpo, **extra)
             else:

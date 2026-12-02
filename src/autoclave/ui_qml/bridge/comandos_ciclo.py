@@ -113,6 +113,17 @@ class ComandoIniciarCiclo(QObject):
                 logger.exception("No se pudo leer el borrador de la carga")
                 carga = None
         extra = {"carga": carga} if carga is not None else {}
+        # LAB (2-dic): unidades del Software de laboratorio (None sin unidades
+        # o sin laboratorio: el cuerpo queda como antes)
+        laboratorio = None
+        if self._registro_carga is not None:
+            try:
+                laboratorio = self._registro_carga.laboratorio_para_inicio()
+            except Exception:
+                logger.exception("No se pudieron leer las unidades de laboratorio")
+                laboratorio = None
+        if laboratorio is not None:
+            extra["laboratorio"] = laboratorio
 
         def tarea():
             resultado = {"ok": False, "codigo": None, "operadores": None}
