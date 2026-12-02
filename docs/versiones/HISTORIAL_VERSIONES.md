@@ -9,6 +9,22 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.10 — 2026-12-02
+
+- Etiqueta: `v1.0.0-beta.10` (commit `chore(ver): 1.0.0-beta.10`, sobre `bd469b6`)
+- AppVerNum: `1.0.0.2010`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.10_2026-12-02/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.9`:
+  - a6d298a6 docs(tir): cierre: CLAUDE.md, HAZ-TIR-01, REQ-131, banco TIR, informe; ajuste de 2 pruebas
+  - 511d635f test(tir): columnas, formato, impresión y vivo = reimpresión (paso 6)
+  - 32581206 feat(tir): tabla del ticket en los PDF (Consolas en el del correo, trazos en el de liberación) (paso 5)
+  - 76b4e0b4 feat(tir): tabla de lecturas con las entradas mostradas (TIR-01..10, pasos 2-4)
+  - fc6743c4 docs(tir): inventario del ticket del ciclo (paso 1)
+  - 0f220af2 fix(rcb): los códigos de carga se muestran como texto plano
+  - 34f1f808 fix(vapor): DO1 y DO2 solo con alimentación doble; caldera sola sin válvulas de fuente
+  - 158cccc3 docs(buzzer_paro): dónde quedamos el 27-nov y qué falta
+
+
 ## 1.0.0-beta.9 — 2026-11-27
 
 - Etiqueta: `v1.0.0-beta.9` (commit `chore(ver): 1.0.0-beta.9`, sobre `e210645`)
