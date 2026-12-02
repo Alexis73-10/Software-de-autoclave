@@ -10,5 +10,5 @@ Rama `tirilla-tres-sondas` (desde `dev` 0f220af2).
 | 3. Formato | Hecho | 76b4e0b4 |
 | 4. Impresión (`para_impresora`) | Hecho | 76b4e0b4 |
 | 5. Vistas y PDF | Hecho | 32581206 |
-| 6. Pruebas | Hecho | (este commit) |
-| Cierre (suite, CLAUDE.md, riesgo, banco, informe, merge, CERRADO) | Pendiente | |
+| 6. Pruebas | Hecho | 511d635f |
+| Cierre (suite, CLAUDE.md, riesgo, banco, informe, merge, CERRADO) | Hecho | (merge en CERRADO.txt) |

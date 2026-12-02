@@ -3642,3 +3642,35 @@ Precondiciones: compilado de la rama `modo-fabrica` (Setup); un código de insta
 - **Criterio:** Aprobado si la franja se ve en todas, no tapa ningún texto ni control (sin solapes reportados) y sigue visible sobre modales y teclados. Captura para Cristian Cubides.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+## Bloque TIR. Tirilla con las entradas mostradas (2-dic)
+
+Impresora SUPERRISC S31 (papel de 58 mm), cola `Impresora_Termica`. Referencia visual: `docs/diseno/mockups/tirilla/tirilla_58mm_separadores.pdf`, variante B.
+
+### TIR-B1 — Ciclo completo con Referencia
+- **Modo:** Con vapor  ·  **Origen:** TIR-01..10; HAZ-TIR-01, REQ-131
+- **Pasos:** en Opciones › Programas elegir un programa sólido con una Referencia y fijar sus entradas mostradas en Principal, Referencia y presión de cámara; correr el ciclo completo con impresión.
+- **Criterio:** Aprobado si la tabla mide 32 columnas, las líneas verticales salen continuas (sin cortes entre renglones), la leyenda dice «T1: … (control)», «T2: …», «P1: …» con los nombres de pantalla, cada cambio de fase lleva la línea punteada (ninguna antes de la primera fila), los valores no llevan ceros a la izquierda y el encabezado y el pie siguen en 24 columnas. Foto de la tirilla para Cristian Cubides.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### TIR-B2 — Ciclo sin Referencia
+- **Modo:** Con vapor  ·  **Origen:** TIR-01..10; HAZ-TIR-01, REQ-131
+- **Pasos:** programa sin Referencia (la Referencia en No en uso), entradas mostradas con la Principal y una presión; correr el ciclo completo.
+- **Criterio:** Aprobado si la tabla solo trae T1 y P1 (más angosta, sin columnas vacías) y ninguna fila muestra la Referencia.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### TIR-B3 — Sonda No en uso entre las entradas mostradas
+- **Modo:** Con vapor  ·  **Origen:** TIR-01..10; HAZ-TIR-01, REQ-131
+- **Pasos:** programa con una sonda en No en uso elegida en Entradas mostradas (con «(monitoreo)» en pantalla); correr el ciclo completo.
+- **Criterio:** Aprobado si la sonda No en uso no aparece en la tirilla (ni en la leyenda ni como columna) y la Principal sí.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### TIR-B4 — Reimpresión idéntica y ticket siguiente con interlínea normal
+- **Modo:** Sin vapor  ·  **Origen:** TIR-01..10; HAZ-TIR-01, REQ-131
+- **Pasos:** tras TIR-B1, reimprimir el ciclo desde Historial; luego imprimir el ticket de arranque (reiniciar) o «Imprimir prueba» en Parámetros del equipo › Impresión.
+- **Criterio:** Aprobado si la reimpresión es idéntica a la tirilla en vivo (mismas columnas, valores y separadores) y el ticket impreso después sale con la interlínea normal (renglones no encimados ni separados de más).
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
