@@ -19,8 +19,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 PROGRAMAS = sorted(glob.glob(str(RAIZ / "src" / "autoclave" / "cycles" / "*" / "*.json")))
 
 
-def test_son_los_10_programas():
-    assert len(PROGRAMAS) == 10
+def test_son_los_12_programas():
+    # Prion (9-nov): 6 programas de fábrica, en factory/ y en user/
+    assert len(PROGRAMAS) == 12
 
 
 @pytest.mark.parametrize("ruta", PROGRAMAS, ids=lambda r: "/".join(Path(r).parts[-2:]))

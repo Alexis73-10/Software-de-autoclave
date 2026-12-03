@@ -12,9 +12,10 @@ Celdas por programa (el programa es el del "ciclo interrumpido"):
 - arranque_presurizado: cámara caliente y a presión: PREPARACION ventea
   hasta la banda atmosférica (líquidos: nunca la rápida).
 - arranque_vacio: cámara en vacío: aire atmosférico, nunca la lenta.
-- arranque_sin_presion: transductor de cámara sin lectura: ninguna válvula
-  de cámara, SEN-06 sin CIC-10, modo prueba y cambio de programa
-  permitidos, inicio de ciclo bloqueado.
+- arranque_sin_presion: transductor de cámara sin lectura: ni vapor ni
+  escapes de cámara; con las puertas cerradas el aire atmosférico queda
+  abierto (aire de reposo, 12-nov); SEN-06 sin CIC-10, modo prueba y cambio
+  de programa permitidos, inicio de ciclo bloqueado.
 - paro_real_en_arranque: paro real pulsado y liberado: confirmación; nada
   se mueve hasta confirmar; al confirmar, PREPARACION.
 - modo_prueba_en_arranque: ESG-02 con la cámara presurizada.
@@ -308,7 +309,9 @@ def test_ensayo_s9(programas, monkeypatch, numero, celda):  # noqa: F811
         assert r["presion_nivelada"] is True, r
     if celda == "arranque_sin_presion":
         assert not set(r["salidas_abiertas"]) & {"descompresion_lenta", "descompresion_rapida",
-                                                 "aire_admosferico_camara", "vapor_camara"}, r
+                                                 "vapor_camara"}, r
+        # 12-nov (aire de reposo): puertas cerradas y sin lectura → aire abierto
+        assert "aire_admosferico_camara" in r["salidas_abiertas"], r
         assert "SEN-06" in r["alarmas"] and "CIC-10" not in r["alarmas"], r
         assert r["modo_prueba_permitido"] and r["cambio_programa_permitido"], r
         assert r["inicio_bloqueado"], r

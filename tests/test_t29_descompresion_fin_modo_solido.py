@@ -130,7 +130,13 @@ def test_programas_del_repo_con_el_parametro_y_validos(ruta):
     assert cp.errores_programa(p) == []
     agregadas, corr = [], []
     migrar_parametros(p, corr, [], recuperacion=True, agregadas=agregadas)
-    assert agregadas == [] and corr == []
+    # CRI-04 (tanda 35): los JSON del repositorio no llevan la marca
+    # migrado_cri, así que al cargarlos se anota (una vez) la migración de
+    # significado de brecha_segura_presion, sin cambiar el valor. Es la única
+    # migración admitida aquí.
+    assert corr == []
+    assert all(a.get("origen") == cp.ORIGEN_MIGRACION_CRI and a["anterior"] == a["nuevo"]
+               for a in agregadas), agregadas
 
 
 def _datos(nombre="factory/instrumental_134.json"):

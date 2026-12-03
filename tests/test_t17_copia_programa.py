@@ -95,8 +95,9 @@ def test_fase_pendiente_aplica_al_ciclo_en_curso(seccion):
     assert _valor(ciclo.programa_en_curso, seccion, path) == nuevo
 
 
+# 9-nov: la sección `estabilizacion` se retiró (fusionada en CALENTAMIENTO)
 @pytest.mark.parametrize("seccion", ["precalentamiento", "prevacio",        # terminadas
-                                     "calentamiento", "estabilizacion"])   # en curso
+                                     "calentamiento"])                     # en curso
 def test_fase_iniciada_o_terminada_rige_desde_el_siguiente(seccion):
     ciclo, programa = _ciclo(fase_idx=2)
     path, _, aplico = _editar(ciclo, programa, seccion)

@@ -470,7 +470,11 @@ def test_cargar_configuracion_fija_el_config_antes_de_cargar(monkeypatch):
 
     class _CM:
         def __init__(self):
-            self.cycles, self.errores_carga = {}, []
+            # 2-dic: un arranque sin ningún programa seleccionable es bloqueante
+            # (ARR_CICLO_DEFECTO); esta prueba solo mira el orden config → carga
+            from types import SimpleNamespace
+            self.cycles = {"bowe_dick": SimpleNamespace(id="bowe_dick", number=1, source="user")}
+            self.errores_carga = []
 
         def load_all_cycles(self):
             visto["config"] = cp._config_equipo

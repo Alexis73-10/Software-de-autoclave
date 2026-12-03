@@ -23,7 +23,10 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 def exe(tmp_path, monkeypatch):
     """Simula un build congelado: paquete (MEIPASS) copiado, datos persistentes aparte."""
     paquete = tmp_path / "meipass"
-    shutil.copytree(SRC / "autoclave" / "cycles", paquete / "autoclave" / "cycles")
+    # solo lo versionado: los .bak y .lst que la suite deja en src/ (ignorados por
+    # git) volvían a sembrarse en el «reinicio» y la prueba dependía del disco local
+    shutil.copytree(SRC / "autoclave" / "cycles", paquete / "autoclave" / "cycles",
+                    ignore=shutil.ignore_patterns("*.bak", "*.lst", "*.borrado", "__pycache__"))
     shutil.copytree(SRC / "autoclave" / "config", paquete / "autoclave" / "config",
                     ignore=shutil.ignore_patterns("instances", "models", "__pycache__"))
     datos = tmp_path / "ProgramData"

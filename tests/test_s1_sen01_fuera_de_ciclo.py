@@ -83,7 +83,28 @@ def test_chaqueta_no_habilitada_no_usa_sen07(io_sin_chaqueta, clase):
 def test_camara_sin_lectura_run_no_queda_lista(io_completo, clase):
     obj, am, set_do = _make(clase, None, pres_camara=None)
     assert obj.run() is False
+    # sin lectura no se ventea la cámara
+    set_do.descompresion_lenta_on.assert_not_called()
+    set_do.descompresion_rapida_on.assert_not_called()
+
+
+# 12-nov (Cristian Cubides, aire de reposo; reemplaza la comprobación anterior
+# de «sin lectura, aire cerrado»): sin lectura de presión el aire atmosférico
+# queda abierto solo con todas las puertas confirmadas cerradas (la toma lleva
+# una check en serie: no sale vapor); con alguna puerta abierta, cerrado.
+@pytest.mark.parametrize("clase", _ESTADOS)
+def test_camara_sin_lectura_con_puerta_abierta_no_abre_el_aire(io_completo, clase):
+    obj, am, set_do = _make(clase, None, pres_camara=None, puerta_1_cerrada=0)
+    assert obj.run() is False
     set_do.aire_admosferico_camara_on.assert_not_called()
+
+
+def test_preparado_sin_lectura_puertas_cerradas_aire_de_reposo(io_completo):
+    obj, am, set_do = _make(preparado_state, None, pres_camara=None)
+    assert obj.run() is False
+    set_do.aire_admosferico_camara_on.assert_called()
+    set_do.descompresion_lenta_on.assert_not_called()
+    set_do.descompresion_rapida_on.assert_not_called()
 
 
 def test_catalogo_sen06_bloquea_inicio_con_el_texto_de_servicio():
