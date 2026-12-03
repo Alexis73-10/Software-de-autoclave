@@ -37,6 +37,12 @@ _PUBLICA = _PRIVADA.public_key().public_bytes(_ser.Encoding.Raw, _ser.PublicForm
 @pytest.fixture(autouse=True)
 def _clave_de_prueba(monkeypatch):
     monkeypatch.setattr(firma, "CLAVE_PUBLICA_HEX", _PUBLICA.hex())
+    # Las pruebas instalan la beta.11 sobre la beta.10: la versión instalada
+    # se fija aquí para que no dependa de la versión real del programa (con la
+    # beta.12 el lanzador las rechazaba por «versión anterior»). La que
+    # necesita otra la vuelve a fijar.
+    from autoclave import exe_unico
+    monkeypatch.setattr(exe_unico, "_version_instalada", lambda: "1.0.0-beta.10")
 
 
 def _firmar(carpeta: Path, privada=None) -> None:
