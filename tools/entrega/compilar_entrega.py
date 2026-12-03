@@ -26,6 +26,9 @@ Desde `dev` con el árbol limpio:
 Si falla un paso de 3 a 8, el commit del paso 2 se deshace (`git reset --keep`),
 no queda etiqueta y N no se consume. No hace push: imprime el comando.
 
+El avance se imprime como `[ 42%] paso` y queda en
+`build/progreso_compilacion.json` (ver `progreso.py`).
+
 Salidas: 0 entrega hecha; 1 falló un paso (deshecho); 2 verificaciones previas
 no superadas (nada tocado)."""
 
@@ -49,6 +52,7 @@ sys.path.insert(0, str(AQUI))
 sys.path.insert(0, str(RAIZ / "src"))
 import info_compilacion as ic  # noqa: E402
 import firma_actualizacion as firma_act  # noqa: E402
+from progreso import PROGRESO, fraccion_pytest  # noqa: E402
 from autoclave import _version as ver  # noqa: E402
 
 RAMA = "dev"
@@ -232,8 +236,15 @@ def verificaciones_previas(git, correr_suite, existe=os.path.exists, herramienta
 def correr_suite_real(python: str, raiz: Path, reintentar_en_serie: bool = True):
     """Misma invocación que las tandas (`pytest tests -n auto`). Las rojas se
     repiten en serie (`--lf`); verde solo si en serie pasan todas."""
-    r = subprocess.run([python, "-m", "pytest", "tests", "-n", "auto", "-q"], cwd=str(raiz),
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    PROGRESO.empezar("suite", "Suite de pruebas")
+
+    def avance(linea):
+        f = fraccion_pytest(linea)
+        if f is not None:
+            PROGRESO.avanzar(f)
+
+    r = _ejecutar([python, "-m", "pytest", "tests", "-n", "auto", "-q"], raiz, avance,
+                  dict(os.environ, PYTHONUNBUFFERED="1"))
     resumen = (r.stdout.strip().splitlines() or ["(sin salida)"])[-1]
     print(f"   suite en paralelo: {resumen}")
     if r.returncode == 0:
@@ -267,9 +278,29 @@ class Contexto:
         return f"v{self.semver}"
 
 
-def _correr(cmd, cwd, entorno=None, timeout=None, registro: Path | None = None):
-    r = subprocess.run([str(c) for c in cmd], cwd=str(cwd), env=entorno, timeout=timeout,
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+def _ejecutar(cmd, cwd, en_linea, entorno=None):
+    """Como `subprocess.run` capturando la salida (stderr junto con stdout), pero
+    entrega cada línea a `en_linea` mientras el proceso corre."""
+    lineas = []
+    with subprocess.Popen([str(c) for c in cmd], cwd=str(cwd), env=entorno,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, encoding="utf-8", errors="replace") as p:
+        try:
+            for linea in p.stdout:
+                lineas.append(linea)
+                en_linea(linea)
+        except BaseException:
+            p.kill()
+            raise
+    return subprocess.CompletedProcess(p.args, p.returncode, "".join(lineas), "")
+
+
+def _correr(cmd, cwd, entorno=None, timeout=None, registro: Path | None = None, en_linea=None):
+    if en_linea is None:
+        r = subprocess.run([str(c) for c in cmd], cwd=str(cwd), env=entorno, timeout=timeout,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+    else:
+        r = _ejecutar(cmd, cwd, en_linea, entorno)
     if registro is not None:
         registro.parent.mkdir(parents=True, exist_ok=True)
         registro.write_text(f"$ {' '.join(map(str, cmd))}\n{r.stdout}\n{r.stderr}", encoding="utf-8")
@@ -279,15 +310,34 @@ def _correr(cmd, cwd, entorno=None, timeout=None, registro: Path | None = None):
     return r
 
 
+def _lineas_previas(registro: Path) -> int:
+    """Líneas del registro de la compilación anterior: referencia del avance."""
+    try:
+        return len(registro.read_text(encoding="utf-8", errors="replace").splitlines()) or 250
+    except OSError:
+        return 250
+
+
+def _avance_por_lineas(total: int):
+    vistas = []
+
+    def en_linea(_linea):
+        vistas.append(None)
+        PROGRESO.avanzar(len(vistas) / total)
+    return en_linea
+
+
 def paso_compilar(ctx: Contexto) -> None:
     entorno = dict(os.environ, **{ic.VARIABLE_ETIQUETA: ctx.etiqueta})
     registros = ctx.raiz / "build" / "entrega_registros"
     specs = list(SPECS) + (["GeneradorCodigos"] if ctx.con_generador else [])
     for spec in specs:
         print(f"   PyInstaller {spec}.spec ...")
+        PROGRESO.empezar(spec, f"Compilando {spec}")
+        registro = registros / f"build_{spec}.log"
         _correr([ctx.python_compilacion, "-m", "PyInstaller", "--noconfirm",
                  Path("packaging") / f"{spec}.spec"], ctx.raiz, entorno,
-                registro=registros / f"build_{spec}.log")
+                registro=registro, en_linea=_avance_por_lineas(_lineas_previas(registro)))
     info = (ctx.raiz / ic.ARCHIVO).read_text(encoding="utf-8")
     if f"ETIQUETA = {ctx.etiqueta!r}" not in info or "SUCIO = False" not in info:
         raise FalloPaso(f"_build_info.py no es de entrega limpia:\n{info}")
@@ -381,6 +431,19 @@ def paso_carpeta(ctx: Contexto) -> None:
         raise FalloPaso("La copia del Setup en usb/ no coincide")
 
 
+# paso -> (clave de progreso, texto); `paso_compilar` informa cada .spec
+_PROGRESO_PASOS = {"4 verificar_entrega_neutra": ("verificar", "Verificando entrega neutra"),
+                   "5 versión del .exe": ("version", "Verificando la versión del .exe"),
+                   "6 Inno Setup": ("setup", "Creando el Setup"),
+                   "7 carpeta de entrega": ("carpeta", "Armando la carpeta de entrega")}
+
+
+def claves_progreso(con_suite: bool, con_generador: bool) -> list[str]:
+    specs = list(SPECS) + (["GeneradorCodigos"] if con_generador else [])
+    return (["suite"] if con_suite else []) + specs + [
+        "verificar", "version", "setup", "carpeta", "etiqueta"]
+
+
 PASOS = [("3 compilar", paso_compilar),
          ("4 verificar_entrega_neutra", paso_verificar_neutra),
          ("5 versión del .exe", paso_verificar_version_exe),
@@ -442,8 +505,11 @@ def entregar(raiz: Path, python_compilacion: str, iscc: str, con_generador=False
         for nombre, funcion in pasos:
             paso_actual = nombre
             print(f"{nombre} ...")
+            if nombre in _PROGRESO_PASOS:
+                PROGRESO.empezar(*_PROGRESO_PASOS[nombre])
             funcion(ctx)
         paso_actual = "8 etiqueta"
+        PROGRESO.empezar("etiqueta", "Etiquetando")
         git("tag", "-a", ctx.etiqueta, ctx.commit, "-m", mensaje_etiqueta(ctx, commits))
     except BaseException as e:   # 9: deshacer, N no se consume (también con Ctrl+C)
         print(f"\nFALLÓ el paso {paso_actual}: {e}", file=sys.stderr)
@@ -518,22 +584,33 @@ def main(argv=None) -> int:
         print("Entrega no iniciada: no se tocó nada.", file=sys.stderr)
         return 2
     print("Verificaciones previas ...")
+    PROGRESO.iniciar(RAIZ, semver, claves_progreso(not args.sin_suite, args.con_generador))
     if args.sin_suite:
         print("AVISO: --sin-suite: la suite de pruebas NO se corre en esta entrega")
-    previas = verificaciones_previas(
-        git, (lambda: (True, "omitida (--sin-suite)")) if args.sin_suite
-        else (lambda: correr_suite_real(sys.executable, RAIZ, not args.sin_suite_serie)),
-        herramientas=[("el python de compilación", args.python_compilacion),
-                      ("ISCC.exe", args.iscc)])
+    try:
+        previas = verificaciones_previas(
+            git, (lambda: (True, "omitida (--sin-suite)")) if args.sin_suite
+            else (lambda: correr_suite_real(sys.executable, RAIZ, not args.sin_suite_serie)),
+            herramientas=[("el python de compilación", args.python_compilacion),
+                          ("ISCC.exe", args.iscc)])
+    except BaseException:
+        PROGRESO.terminar(False)
+        raise
     for a in previas.avisos:
         print(f"AVISO: {a}")
     if previas.errores:
         for e in previas.errores:
             print(f"BLOQUEA: {e}", file=sys.stderr)
         print("Entrega no iniciada: no se tocó nada.", file=sys.stderr)
+        PROGRESO.terminar(False)
         return 2
-    return entregar(RAIZ, args.python_compilacion, args.iscc, args.con_generador,
-                    etapa=args.etapa, base=args.base)
+    codigo = 1
+    try:
+        codigo = entregar(RAIZ, args.python_compilacion, args.iscc, args.con_generador,
+                          etapa=args.etapa, base=args.base)
+    finally:
+        PROGRESO.terminar(codigo == 0)
+    return codigo
 
 
 if __name__ == "__main__":
