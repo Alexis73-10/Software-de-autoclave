@@ -164,6 +164,9 @@ class ControlLoop:
         # `estado_seguro`). `al_evento_seguridad(evento, detalle)` lo fija el
         # backend para el audit_log.
         self.al_evento_seguridad = None
+        # Modo fábrica (3-dic): lo fija el backend (BackendContext.modo_fabrica);
+        # solo True estricto exime las puertas en modo prueba
+        self.modo_fabrica = lambda: False
         self.estado_seguro = ConfirmacionParo(estado, al_evento=self._evento_seguridad)
         # Hotfix ES (revisión, ALTA): soltado el paro real y sin "Confirmar",
         # SetOutput no enciende nada (las puertas re-afirmaban cerrar_on y
@@ -714,6 +717,16 @@ class ControlLoop:
             logger.exception("Modo prueba: no se pudo leer si las puertas están cerradas")
             return False
 
+    def _en_modo_fabrica(self) -> bool:
+        """True solo si `modo_fabrica()` devuelve True; un error cuenta como
+        entregado (rigen las protecciones de puerta)."""
+        try:
+            return self.modo_fabrica() is True
+        except Exception:
+            logger.exception("Modo prueba: no se pudo leer el modo fábrica; "
+                             "rigen las protecciones de puerta")
+            return False
+
     def salidas_prueba_bloqueadas(self) -> dict[str, str]:
         """{salida: código} de las salidas que el modo prueba no puede encender
         ahora (ver core/runtime/salidas_prueba_seguridad.py). S9 (revisión ★
@@ -737,11 +750,21 @@ class ControlLoop:
                 presion_segura, _ = camara_segura.evaluar_presion(
                     self.estado, self.config_manager, datos_vigentes=vigente)
                 lectura_vigente = vigente and camara_segura.lectura_presion(self.estado) is not None
-                return salidas_prueba_seguridad.bloqueadas(
+                bloqueos = salidas_prueba_seguridad.bloqueadas(
                     es_activo, recuperacion, segura is True,
                     presion_vigente=lectura_vigente,
                     presion_segura=presion_segura is True,
                     puertas_cerradas=self.puertas_confirmadas_cerradas())
+                if not self._en_modo_fabrica():
+                    return bloqueos
+                # 3-dic (HAZ-FAB-08): en FÁBRICA las puertas se mueven si la
+                # cámara no es segura solo por falta de lectura
+                codigos = [getattr(m, "codigo", None) for m in camara_segura.motivos(
+                    self.estado, self.config_manager, self.programas_para_seguridad(),
+                    self.profile, datos_vigentes=vigente,
+                    temp_max_ciclo=self.temp_max_tras_ciclo())]
+                return salidas_prueba_seguridad.ajustar_fabrica(
+                    bloqueos, codigos, getattr(self.estado, "salidas_do", None))
         except Exception:
             logger.exception("Modo prueba: no se pudo evaluar las salidas bloqueadas; "
                              "se bloquean todas")
@@ -777,10 +800,12 @@ class ControlLoop:
     def _cierres_prueba_a_cortar(self) -> dict[str, str]:
         """Tanda 27 (A4, revisión; DECISIÓN SIN CONFIRMAR): {clave cerrar_puerta_N:
         código} a apagar en modo prueba (salidas_prueba_seguridad.cierres_a_cortar).
-        Falla cerrada: un error al leer las entradas cuenta como DI no vigentes."""
+        Falla cerrada: un error al leer las entradas cuenta como DI no vigentes.
+        En modo fábrica (3-dic) solo con atrapamiento leído."""
+        evaluar = (salidas_prueba_seguridad.cierres_a_cortar_fabrica
+                   if self._en_modo_fabrica() else salidas_prueba_seguridad.cierres_a_cortar)
         try:
-            canales = salidas_prueba_seguridad.cierres_a_cortar(
-                self.doors, self.estado.sensores_di, self.datos_vigentes is True)
+            canales = evaluar(self.doors, self.estado.sensores_di, self.datos_vigentes is True)
         except Exception:
             logger.exception("Modo prueba: no se pudo evaluar el atrapamiento; "
                              "se apagan los cierres de puerta")

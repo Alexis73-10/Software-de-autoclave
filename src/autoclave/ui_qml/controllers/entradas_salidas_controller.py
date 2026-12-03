@@ -87,7 +87,11 @@ _CAUSAS_SOLO_CATALOGO = frozenset({"aire_atmosferico_con_presion",
                                    "salida_prueba_camara_presurizada",
                                    "salida_prueba_puerta_abierta",
                                    # Tanda 27 (A4, revisión)
-                                   "salida_prueba_opuesta_sin_apagar"})
+                                   "salida_prueba_opuesta_sin_apagar",
+                                   # 3-dic (HAZ-FAB-08): modo fábrica
+                                   "salida_prueba_puerta_en_apertura",
+                                   "salida_prueba_vapor_encendido",
+                                   "salida_prueba_cierre_atrapamiento"})
 
 # Un /status del caché más viejo que esto no se muestra como vigente (el
 # sondeo es de 0,2 s con plazos de 0,8 s por petición)

@@ -3643,6 +3643,13 @@ Precondiciones: compilado de la rama `modo-fabrica` (Setup); un código de insta
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
+### FAB-B12 — Puertas en modo prueba sin la cámara segura (solo FÁBRICA)
+- **Modo:** Sin vapor (cámara a presión atmosférica y fría)  ·  **Origen:** pedido de Cristian Cubides del 3-dic; HAZ-FAB-08
+- **Pasos:** (1) con el equipo en FÁBRICA, sin sensores de presión ni temperatura conectados (y la cámara confirmada a presión atmosférica con el manómetro), entrar al modo prueba como ingeniero y encender abrir_puerta_1, luego cerrar_puerta_1 y desbloqueo_puerta_1 (y la puerta 2 si existe); (2) con abrir_puerta_1 encendida, intentar encender vapor_camara y aire_comprimido_camara; (3) con el sensor de presión conectado y la cámara sobre la banda atmosférica, intentar abrir; (4) con la entrada de atrapamiento cableada y activada, intentar cerrar; (5) en un equipo ENTREGADO, repetir el paso 1 sin lectura de presión.
+- **Criterio:** Aprobado si en (1) las salidas encienden y no se apagan solas, en (2) vapor y aire se rechazan (puerta abriéndose), en (3) la puerta se rechaza (cámara presurizada), en (4) el cierre se rechaza sin abrir la puerta y en (5) las puertas se rechazan como antes.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
 ## Bloque TIR. Tirilla con las entradas mostradas (2-dic)
 
 Impresora SUPERRISC S31 (papel de 58 mm), cola `Impresora_Termica`. Referencia visual: `docs/diseno/mockups/tirilla/tirilla_58mm_separadores.pdf`, variante B.

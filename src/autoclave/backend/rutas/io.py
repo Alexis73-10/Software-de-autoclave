@@ -701,6 +701,16 @@ def io_test_exit(sesion: Sesion = Depends(_requiere_rol_prueba),
     return {"ok": True, "all_off_confirmado": confirmado}
 
 
+def _en_modo_fabrica() -> bool:
+    """3-dic: True solo con context.modo_fabrica() is True; un error, False."""
+    try:
+        return context.modo_fabrica() is True
+    except Exception:
+        logger.exception("Modo prueba: no se pudo leer el modo fábrica; "
+                         "rigen las protecciones de puerta")
+        return False
+
+
 # canales cerrar_puerta_N cuya orden se invirtió y siguen pulsados (P-ES-8)
 _cierres_invertidos: set[int] = set()
 
@@ -712,6 +722,10 @@ def _puerta_con_atrapamiento(canal_cerrar: int, encender: bool):
     invertida hasta que el usuario suelta (OFF), aunque la señal se libere.
     Interpreta la entrada semántica (NC: 0 = atrapada), no el bit crudo."""
     if not encender:
+        _cierres_invertidos.discard(canal_cerrar)
+        return None, False
+    if _en_modo_fabrica():
+        # 3-dic: en FÁBRICA el cierre no se invierte por atrapamiento
         _cierres_invertidos.discard(canal_cerrar)
         return None, False
     for door in (context.doors or []):
@@ -796,6 +810,16 @@ def io_test_set_output(name: str, body: _OutputSetBody,
             codigo = _salidas_prueba_bloqueadas().get(clave)
             if codigo is not None:
                 raise _Rechazo(409, codigo, salidas_prueba_seguridad.MOTIVOS[codigo])
+            if clave.startswith("cerrar_puerta_") and _en_modo_fabrica():
+                # 3-dic (HAZ-FAB-08): en FÁBRICA el cierre no se invierte; con
+                # atrapamiento leído (DI vigentes y entrada en 0) se rechaza
+                canal = EstadoAutoclave.map_do[clave] + 1
+                cortar = salidas_prueba_seguridad.cierres_a_cortar_fabrica(
+                    context.doors, context.estado.sensores_di,
+                    getattr(context.control_loop, "datos_vigentes", False) is True)
+                if canal in cortar:
+                    codigo = salidas_prueba_seguridad.CIERRE_ATRAPAMIENTO
+                    raise _Rechazo(409, codigo, salidas_prueba_seguridad.MOTIVOS[codigo])
         # map_do es 0-indexado (posición en el bitstream DO), pero
         # el enlace (EnlaceES.set_output()) espera el número de canal DO físico
         # 1-indexado (DO1..DO32), igual que SetOutput y la fábrica de puertas.

@@ -132,6 +132,10 @@ _CLAVES = {
     "salida_prueba_puerta_abierta": "io.err_vapor_puerta_abierta",
     # Tanda 27 (A4, revisión): enclavamiento abrir/cerrar sin apagado confirmado
     "salida_prueba_opuesta_sin_apagar": "io.err_opuesta_sin_apagar",
+    # 3-dic (HAZ-FAB-08): modo fábrica
+    "salida_prueba_puerta_en_apertura": "io.err_puerta_en_apertura",
+    "salida_prueba_vapor_encendido": "io.err_vapor_encendido",
+    "salida_prueba_cierre_atrapamiento": "io.err_cierre_atrapamiento",
     "sin_base_de_datos": "io.err_sin_base",
     "auditoria_no_disponible": "io.err_sin_base",
     "sin_calibracion_previa": "io.err_sin_previa",

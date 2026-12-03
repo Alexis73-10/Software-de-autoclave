@@ -971,6 +971,8 @@ class BackendContext:
             self.control_loop.bloquear_por_configuracion(self.motivo_asignacion)
         # Fin de ciclo §15: paro, confirmación y estado seguro en audit_log
         self.control_loop.al_evento_seguridad = self._auditar_evento_seguridad
+        # 3-dic: en modo fábrica el modo prueba mueve las puertas sin la cámara segura
+        self.control_loop.modo_fabrica = self.modo_fabrica
         # T2-b (tanda 7): DESPEJAR de COM-02/03 exige el enlace de vuelta en "ok"
         self.alarm_manager.enlace_ok = self._enlace_confirmado_ok
         # E4 (D-08; SAF-01 de T6): el programa del ciclo interrumpido, si no
