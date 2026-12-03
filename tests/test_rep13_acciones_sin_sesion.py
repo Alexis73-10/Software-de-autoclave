@@ -4,7 +4,8 @@
 # control de la pantalla. Sin sesión, AccionesCiclos ignora las direcciones
 # escritas a mano (las que no están entre las guardadas) y solo envía a las
 # guardadas; si no queda ninguna, no envía. Con sesión, igual que antes.
-# SMTP falso local (tests/helpers/smtp_falso.py) con el smtplib real.
+# COR (3-dic): `correo.enviar` real con un transporte de Brevo simulado que
+# guarda las direcciones del cuerpo JSON (`to`).
 
 import os
 import sys
@@ -19,10 +20,10 @@ from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import QApplication
 
 from autoclave.cliente.session_manager import SessionManager
+from autoclave.services.domain.correo import brevo
 from autoclave.ui_qml.bridge.acciones_ciclos import AccionesCiclos
 from autoclave.ui_qml.exportacion import correo
 from autoclave.ui_qml.exportacion.config_correo import ConfigCorreo
-from tests.helpers.smtp_falso import SMTPSinTLS, SmtpFalso
 
 _GUARDADOS = [{"nombre": "Mantenimiento", "correo": "mant@x.com"},
               {"nombre": "Calidad", "correo": "cal@x.com"}]
@@ -50,14 +51,26 @@ def _generar_pdf(ruta, *a):
         f.write(b"%PDF-x")
 
 
-def _acciones(puerto, posts, **kw):
+class _Brevo:
+    """Transporte simulado: `rcpt` son las direcciones que habrían ido a Brevo."""
+
+    def __init__(self):
+        self.rcpt = []
+
+    def __call__(self, clave, cuerpo):
+        self.rcpt.extend(t["email"] for t in cuerpo["to"])
+        return brevo.Resultado(brevo.ENVIADO, message_id="<m>", http=201)
+
+
+def _acciones(s, posts, **kw):
     backend = MagicMock()
     backend.get.side_effect = _get
     backend.post.side_effect = lambda ruta, body, **k: (posts.append((ruta, body)), {"ok": True})[1]
-    config = ConfigCorreo("equipo@x.com", "127.0.0.1", puerto, [dict(d) for d in _GUARDADOS], "c")
+    config = ConfigCorreo(remitente="equipo@x.com", destinos=[dict(d) for d in _GUARDADOS],
+                          clave="c")
     a = AccionesCiclos(backend, cargar_config=lambda: config, ejecutar=lambda t: t(),
                        generar_pdf=_generar_pdf,
-                       enviar=lambda c, m: correo.enviar(c, m, smtp=SMTPSinTLS), **kw)
+                       enviar=lambda c, m: correo.enviar(c, m, transporte=s), **kw)
     return a, QSignalSpy(a.accionTerminada)
 
 
@@ -69,21 +82,21 @@ def _resultado(espia):
 
 def test_sin_sesion_la_manual_sola_no_se_envia():
     posts = []
-    with SmtpFalso() as s:
-        a, espia = _acciones(s.puerto, posts, sesion_activa=lambda: False)
-        a.enviarCorreo([12], "juan@gmail.com")
-        exito, mensaje = _resultado(espia)
+    s = _Brevo()
+    a, espia = _acciones(s, posts, sesion_activa=lambda: False)
+    a.enviarCorreo([12], "juan@gmail.com")
+    exito, mensaje = _resultado(espia)
     assert not exito and "Inicie sesión" in mensaje
-    assert s.rcpt == [] and s.entregados == []
+    assert s.rcpt == []
     assert posts == []                       # sin intento, nada en la bitácora
 
 
 def test_sin_sesion_mixta_solo_llega_a_las_guardadas():
     posts = []
-    with SmtpFalso() as s:
-        a, espia = _acciones(s.puerto, posts, sesion_activa=lambda: False)
-        a.enviarCorreo([12], "juan@gmail.com,mant@x.com,cal@x.com")
-        exito, mensaje = _resultado(espia)
+    s = _Brevo()
+    a, espia = _acciones(s, posts, sesion_activa=lambda: False)
+    a.enviarCorreo([12], "juan@gmail.com,mant@x.com,cal@x.com")
+    exito, mensaje = _resultado(espia)
     assert exito and "juan@gmail.com" not in mensaje
     assert s.rcpt == ["mant@x.com", "cal@x.com"]
     filas = [b for r, b in posts if r == "/email/sent"]
@@ -93,19 +106,19 @@ def test_sin_sesion_mixta_solo_llega_a_las_guardadas():
 
 def test_sin_sesion_las_guardadas_se_envian_como_antes():
     posts = []
-    with SmtpFalso() as s:
-        a, espia = _acciones(s.puerto, posts, sesion_activa=lambda: False)
-        a.enviarCorreo([12], "MANT@x.com")    # sin distinguir mayúsculas
-        exito, _ = _resultado(espia)
+    s = _Brevo()
+    a, espia = _acciones(s, posts, sesion_activa=lambda: False)
+    a.enviarCorreo([12], "MANT@x.com")    # sin distinguir mayúsculas
+    exito, _ = _resultado(espia)
     assert exito and s.rcpt == ["MANT@x.com"]
 
 
 def test_con_sesion_la_manual_se_envia():
     posts = []
-    with SmtpFalso() as s:
-        a, espia = _acciones(s.puerto, posts, sesion_activa=lambda: True)
-        a.enviarCorreo([12], "juan@gmail.com")
-        exito, _ = _resultado(espia)
+    s = _Brevo()
+    a, espia = _acciones(s, posts, sesion_activa=lambda: True)
+    a.enviarCorreo([12], "juan@gmail.com")
+    exito, _ = _resultado(espia)
     assert exito and s.rcpt == ["juan@gmail.com"]
 
 
@@ -113,20 +126,20 @@ def test_error_al_consultar_la_sesion_falla_cerrado():
     def rota():
         raise RuntimeError("x")
     posts = []
-    with SmtpFalso() as s:
-        a, espia = _acciones(s.puerto, posts, sesion_activa=rota)
-        a.enviarCorreo([12], "juan@gmail.com")
-        exito, _ = _resultado(espia)
+    s = _Brevo()
+    a, espia = _acciones(s, posts, sesion_activa=rota)
+    a.enviarCorreo([12], "juan@gmail.com")
+    exito, _ = _resultado(espia)
     assert not exito and s.rcpt == []
 
 
 def test_por_defecto_usa_la_sesion_de_la_ventana():
     SessionManager.logout()
     posts = []
-    with SmtpFalso() as s:
-        a, espia = _acciones(s.puerto, posts)
-        a.enviarResumen("mes", "2026-09-15", "juan@gmail.com")
-        exito, _ = _resultado(espia)
+    s = _Brevo()
+    a, espia = _acciones(s, posts)
+    a.enviarResumen("mes", "2026-09-15", "juan@gmail.com")
+    exito, _ = _resultado(espia)
     assert not exito and s.rcpt == []
 
 

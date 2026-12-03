@@ -65,8 +65,8 @@ class SoloEnviar:
 
 CORREO = {"envio_activo": True, "destinatarios": [{"nombre": "A", "correo": "a@x.co"},
                                                    {"nombre": "B", "correo": "b@x.co"}],
-          "remitente": "e@x.co", "servidor": "smtp.x.co", "puerto": 587,
-          "contrasena_configurada": True, "max_destinatarios": 10}
+          "proveedor": "brevo", "remitente": "e@x.co", "responder_a": "soporte@x.co",
+          "clave_configurada": True, "max_destinatarios": 10}
 
 
 def _conn(sesion):

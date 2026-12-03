@@ -157,8 +157,9 @@ def _meta_equipo() -> dict:
 # Red en SOLO LECTURA (cambiar Wi-Fi o IP no se habilita: DECISIÓN SIN
 # CONFIRMAR). Correo de ciclos: admin, técnico e ingeniero leen; admin e
 # ingeniero cambian destinatarios e interruptor (el técnico, 403) y envían el
-# correo de prueba. La contraseña del relay nunca se devuelve ni se registra:
-# solo `contrasena_configurada`. Cambios con ciclo en curso: 409 (R-01).
+# correo de prueba. COR (3-dic): la clave API de Brevo la carga solo el
+# ingeniero (PUT /email/key, con reautenticación) y nunca se devuelve ni se
+# registra: solo `clave_configurada`. Cambios con ciclo en curso: 409 (R-01).
 
 _LEEN_CONECTIVIDAD = (ROL_ADMIN, ROL_TECNICO, ROL_INGENIERO)
 

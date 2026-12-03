@@ -103,7 +103,11 @@ $script:ValoresGestionados = @(
     'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings|ActiveHoursEnd',
     'HKLM:\SOFTWARE\Policies\Microsoft\Windows\EdgeUI|AllowEdgeSwipe',
     'HKLM:\SOFTWARE\Policies\Microsoft\Dsh|AllowNewsAndInterests',
-    'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power|HiberbootEnabled'
+    'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power|HiberbootEnabled',
+    # Paso 10 (COR, 3-dic): sin reproduccion automatica al conectar una USB
+    'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer|NoDriveTypeAutoRun',
+    'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer|NoAutorun',
+    'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer|NoAutoplayfornonVolume'
 )
 # Valores que nunca se escriben en el log
 $script:NombresSecretos = @('DefaultPassword')

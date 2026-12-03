@@ -1,29 +1,13 @@
-import os
-import smtplib
 import socket
-import tempfile
-import zipfile
 from datetime import datetime
-from email import encoders
-from email.mime.base import MIMEBase
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 
-import keyring
-
-from PySide6.QtCore import QDate, QMarginsF, QSettings, QSizeF, Qt
+from PySide6.QtCore import QDate, QMarginsF, QSizeF, Qt
 from PySide6.QtGui import QFont, QPainter, QPageLayout, QPageSize
 from PySide6.QtPrintSupport import QPrinter
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QDialog,
-    QDialogButtonBox,
-    QFormLayout,
     QHBoxLayout,
-    QLabel,
-    QLineEdit,
     QMessageBox,
-    QPushButton,
     QTableWidgetItem,
     QVBoxLayout,
     QWidget,
@@ -66,142 +50,11 @@ def _wrap(text: str, max_chars: int) -> list[str]:
     return [text[i:i + max_chars] for i in range(0, len(text), max_chars)]
 
 
-# ── Diálogo de correo ─────────────────────────────────────────────────────────
+# COR (3-dic): el envío por correo de AutoclaveSettings (SMTP con una cuenta
+# propia) se retiró; el correo de ciclos sale solo por Brevo desde la
+# pantalla principal (Historial y Reportes). DECISIÓN PENDIENTE de Cristian
+# Cubides (DEP-01): adaptar este botón al envío por Brevo o retirarlo.
 
-class _EmailDialog(QDialog):
-    _S_FROM    = "email/from"
-    _S_SMTP    = "email/smtp_server"
-    _S_PORT    = "email/smtp_port"
-    _KR_SVC    = "Especifika-Autoclave-Email"
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle("Enviar ciclos por correo")
-        self.setMinimumWidth(400)
-
-        cfg = QSettings("Especifika", "Autoclave")
-        saved_from = cfg.value(self._S_FROM, "")
-
-        form = QFormLayout()
-
-        self._to = QLineEdit()
-        self._to.setPlaceholderText("destinatario@ejemplo.com")
-        form.addRow("Para:", self._to)
-
-        self._from = QLineEdit(saved_from)
-        self._from.setPlaceholderText("remitente@gmail.com")
-        self._from.textChanged.connect(self._on_from_changed)
-        form.addRow("De:", self._from)
-
-        self._pw = QLineEdit()
-        self._pw.setEchoMode(QLineEdit.EchoMode.Password)
-        self._pw.setPlaceholderText("xxxx xxxx xxxx xxxx  (16 caracteres)")
-        form.addRow("Contraseña de app:", self._pw)
-
-        # Fila de estado del guardado + botón olvidar
-        pw_status_row = QHBoxLayout()
-        self._lbl_saved = QLabel()
-        self._lbl_saved.setStyleSheet("color: #4caf50; font-size: 11px;")
-        pw_status_row.addWidget(self._lbl_saved)
-        pw_status_row.addStretch()
-        self._btn_forget = QPushButton("Olvidar contraseña")
-        self._btn_forget.setStyleSheet("font-size: 11px; color: #e57373; border: none;")
-        self._btn_forget.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._btn_forget.clicked.connect(self._forget_password)
-        pw_status_row.addWidget(self._btn_forget)
-        form.addRow("", pw_status_row)
-
-        self._smtp = QLineEdit(cfg.value(self._S_SMTP, "smtp.gmail.com"))
-        form.addRow("Servidor SMTP:", self._smtp)
-
-        self._port = QLineEdit(cfg.value(self._S_PORT, "587"))
-        form.addRow("Puerto:", self._port)
-
-        note = QLabel(
-            "<small><b>Gmail:</b> la contraseña de app se genera en<br>"
-            "Cuenta Google → Seguridad → Verificación en 2 pasos<br>"
-            "→ Contraseñas de aplicaciones (NO uses tu contraseña normal).</small>"
-        )
-        note.setWordWrap(True)
-        note.setStyleSheet("color: #888; padding: 4px 0;")
-
-        btns = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
-        btns.accepted.connect(self._on_ok)
-        btns.rejected.connect(self.reject)
-
-        root = QVBoxLayout(self)
-        root.addLayout(form)
-        root.addWidget(note)
-        root.addWidget(btns)
-
-        # Pre-cargar contraseña guardada si existe
-        self._load_saved_password(saved_from)
-        # C1a (tanda 6): teclado en pantalla al tocar cada campo (equipo táctil)
-        from autoclave.ui_pyside.views._teclado_pantalla import conectar_todos
-        conectar_todos(self)
-
-    # ── Contraseña guardada ───────────────────────────────────────────
-
-    def _load_saved_password(self, from_addr: str) -> None:
-        if not from_addr:
-            self._lbl_saved.setText("")
-            self._btn_forget.setVisible(False)
-            return
-        stored = keyring.get_password(self._KR_SVC, from_addr)
-        if stored:
-            self._pw.setText(stored)
-            self._lbl_saved.setText("✓ Contraseña guardada")
-            self._btn_forget.setVisible(True)
-        else:
-            self._lbl_saved.setText("")
-            self._btn_forget.setVisible(False)
-
-    def _on_from_changed(self, text: str) -> None:
-        self._pw.clear()
-        self._load_saved_password(text.strip())
-
-    def _forget_password(self) -> None:
-        addr = self._from.text().strip()
-        if addr:
-            try:
-                keyring.delete_password(self._KR_SVC, addr)
-            except keyring.errors.PasswordDeleteError:
-                pass
-        self._pw.clear()
-        self._lbl_saved.setText("")
-        self._btn_forget.setVisible(False)
-
-    # ── Aceptar ───────────────────────────────────────────────────────
-
-    def _on_ok(self):
-        if not self._to.text().strip() or not self._from.text().strip() or not self._pw.text():
-            QMessageBox.warning(self, "Datos incompletos", "Complete todos los campos.")
-            return
-        addr = self._from.text().strip()
-        cfg  = QSettings("Especifika", "Autoclave")
-        cfg.setValue(self._S_FROM, addr)
-        cfg.setValue(self._S_SMTP, self._smtp.text().strip())
-        cfg.setValue(self._S_PORT, self._port.text().strip())
-        keyring.set_password(self._KR_SVC, addr, self._pw.text())
-        self.accept()
-
-    @property
-    def to_addr(self)     -> str: return self._to.text().strip()
-    @property
-    def from_addr(self)   -> str: return self._from.text().strip()
-    @property
-    def password(self)    -> str: return self._pw.text()
-    @property
-    def smtp_server(self) -> str: return self._smtp.text().strip()
-    @property
-    def smtp_port(self)   -> int:
-        try:   return int(self._port.text().strip())
-        except ValueError: return 587
-
-
-# ── Vista principal ───────────────────────────────────────────────────────────
 
 class CiclosView(QWidget):
     def __init__(self, nav_callback):
@@ -416,61 +269,8 @@ class CiclosView(QWidget):
             return False
 
     def _email_selected(self) -> None:
-        ids = self._get_selected_ids()
-        if not ids:
-            return
-        dlg = _EmailDialog(self)
-        if dlg.exec() != QDialog.DialogCode.Accepted:
-            return
+        QMessageBox.information(
+            self, "Correo",
+            "El envío por correo se hace desde la pantalla principal del autoclave "
+            "(Historial o Reportes).")
 
-        cycles_data = self._load_cycles_data(ids)
-        with tempfile.TemporaryDirectory() as tmp:
-            pdf_paths = []
-            for ciclo, lecturas in cycles_data:
-                n    = ciclo.get("numero_ciclo", 0)
-                path = os.path.join(tmp, f"ciclo_{n:06d}.pdf")
-                self._generate_cycle_pdf(ciclo, lecturas, path)
-                pdf_paths.append(path)
-
-            zip_path = os.path.join(tmp, "ciclos_autoclave.zip")
-            with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-                for p in pdf_paths:
-                    zf.write(p, os.path.basename(p))
-
-            try:
-                self._send_email(dlg, zip_path)
-                QMessageBox.information(
-                    self, "Correo enviado",
-                    f"Se enviaron {len(pdf_paths)} ciclo(s) a {dlg.to_addr}."
-                )
-            except Exception as exc:
-                QMessageBox.critical(
-                    self, "Error al enviar",
-                    f"No se pudo enviar el correo:\n{exc}"
-                )
-
-    @staticmethod
-    def _send_email(dlg: _EmailDialog, zip_path: str) -> None:
-        msg            = MIMEMultipart()
-        msg["From"]    = dlg.from_addr
-        msg["To"]      = dlg.to_addr
-        msg["Subject"] = "Historial de Ciclos — Especifika Autoclave"
-        msg.attach(MIMEText(
-            "Adjunto encontrará los ciclos de autoclave seleccionados en formato PDF.",
-            "plain",
-        ))
-        with open(zip_path, "rb") as f:
-            part = MIMEBase("application", "zip")
-            part.set_payload(f.read())
-        encoders.encode_base64(part)
-        part.add_header(
-            "Content-Disposition",
-            'attachment; filename="ciclos_autoclave.zip"',
-        )
-        msg.attach(part)
-
-        with smtplib.SMTP(dlg.smtp_server, dlg.smtp_port, timeout=15) as srv:
-            srv.ehlo()
-            srv.starttls()
-            srv.login(dlg.from_addr, dlg.password)
-            srv.sendmail(dlg.from_addr, [dlg.to_addr], msg.as_string())

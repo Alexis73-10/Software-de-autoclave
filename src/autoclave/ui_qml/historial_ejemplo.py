@@ -132,20 +132,19 @@ class BackendEjemplo:
 
 
 def config_correo_ejemplo():
-    """Destinos de config/correo.json con un remitente ficticio, para ver el
+    """Destinos de config/correo.json con una clave ficticia, para ver el
     flujo de envío completo en el arnés sin configurar el correo real."""
     from autoclave.ui_qml.exportacion import config_correo
-    config = config_correo.cargar(contrasena=lambda remitente: None)
-    config.remitente = config.remitente or "equipo.ejemplo@example.com"
-    config.contrasena = "ejemplo"
+    config = config_correo.cargar(clave=lambda: None)
+    config.clave = "ejemplo"
     return config
 
 
 def enviar_ejemplo(config, mensaje):
     """No envía nada: deja el correo armado en el registro (arnés sin --backend).
-    C2 (tanda 7): devuelve un resultado simulado con todos aceptados."""
-    from autoclave.ui_qml.exportacion import correo
+    COR: devuelve un resultado simulado de Brevo (201 con messageId)."""
+    from autoclave.services.domain.correo import brevo
     time.sleep(1.5)
-    adjuntos = [a.get_filename() for a in mensaje.iter_attachments()]
-    logger.info("EJEMPLO: correo a %s con %s (no se envió)", mensaje["To"], adjuntos)
-    return correo.ResultadoEnvio(tuple(correo.separar_destinos(mensaje["To"])), {})
+    adjunto = mensaje.archivo[0] if mensaje.archivo else None
+    logger.info("EJEMPLO: correo a %s con %s (no se envió)", list(mensaje.destinos), adjunto)
+    return brevo.Resultado(brevo.ENVIADO, message_id="<ejemplo@brevo>", http=201)

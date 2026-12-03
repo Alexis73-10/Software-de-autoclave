@@ -19,7 +19,11 @@ from autoclave.ui_qml import sesion_backend
 ESPERADOS = {
     "/email": {"correo_invalido", "duplicado", "demasiados", "nombre_largo",
                "sin_destinatarios", "correo_no_configurado", "envio_fallido",
-               "envio_desactivado", "ARCHIVO_NO_ESCRIBIBLE"},
+               "envio_desactivado", "ARCHIVO_NO_ESCRIBIBLE",
+               # COR (3-dic): clave de Brevo y códigos del correo de prueba (502)
+               "correo_clave_formato", "correo_sin_red", "correo_clave_invalida",
+               "correo_rechazado", "correo_limite", "correo_proveedor",
+               "correo_adjunto_grande", "correo_sin_clave"},
     "/maintenance": {"reloj_invalido", "reloj_adelantado", "calibracion_en_curso"},
     "/programas": {"nombre_repetido", "programa_activo", "programa_no_encontrado",
                    "programa_existente", "maximo_programas_fabrica"},

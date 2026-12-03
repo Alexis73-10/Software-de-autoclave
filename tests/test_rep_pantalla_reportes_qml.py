@@ -37,10 +37,9 @@ _SCRIPT = textwrap.dedent(r"""
     from autoclave.ui_qml.bridge.acciones_ciclos import AccionesCiclos
     from autoclave.ui_qml.bridge.ciclos_historial import CiclosHistorial
     from autoclave.ui_qml.bridge.reporte_dashboard import ReporteDashboard
-    from autoclave.ui_qml.exportacion import correo
+    from autoclave.services.domain.correo import brevo
     from autoclave.ui_qml.exportacion.config_correo import ConfigCorreo
     from tests.helpers.reportes_ejemplo import ClienteReportes, HOY
-    from tests.helpers.smtp_falso import SMTPSinTLS, SmtpFalso
 
     cfg = json.loads(sys.argv[1])
     i18n.cargar()
@@ -54,16 +53,17 @@ _SCRIPT = textwrap.dedent(r"""
         destinos.append({"nombre": "Calidad", "correo": "malo@x.com"})
     if cfg["modo"] == "sin_destinos":
         destinos = []
-    correos, entregados = [], []
+    intentos = []          # destinos de cada correo.Mensaje que habría ido a Brevo
     pdf = lambda ruta, *a, **k: (open(ruta, "wb").write(b"%PDF"), [])[1]
+    # COR (3-dic): Brevo acepta o rechaza el envío entero
+    codigo = brevo.RECHAZADO if cfg["modo"] == "rechazo" else brevo.ENVIADO
 
-    with SmtpFalso(rechazar={"malo@x.com"}) as smtp, \
-            ClienteReportes(Path(tempfile.mkdtemp()), sin_conexion=(cfg["modo"] == "sin_conexion")) as cli:
-        config = ConfigCorreo("equipo@x.com", "127.0.0.1", smtp.puerto, destinos, "clave")
-        if cfg["modo"] == "rechazo":
-            enviar = lambda c, m: correo.enviar(c, m, smtp=SMTPSinTLS)
-        else:
-            enviar = lambda c, m: (correos.append(m["To"]), correo.ResultadoEnvio((m["To"],), {}))[1]
+    def enviar(c, m):
+        intentos.append(list(m.destinos))
+        return brevo.Resultado(codigo, message_id="<m>" if codigo == brevo.ENVIADO else "")
+
+    with ClienteReportes(Path(tempfile.mkdtemp()), sin_conexion=(cfg["modo"] == "sin_conexion")) as cli:
+        config = ConfigCorreo(remitente="equipo@x.com", destinos=destinos, clave="clave")
         rd = ReporteDashboard(cli, ejecutar=lambda t: t(), hoy=lambda: HOY)
         hist = CiclosHistorial(cli, ejecutar=lambda t: t(), hoy=lambda: HOY)
         acc = AccionesCiclos(cli, cargar_config=lambda: config, ejecutar=lambda t: t(), generar_pdf=pdf,
@@ -138,7 +138,8 @@ _SCRIPT = textwrap.dedent(r"""
             r["aviso"] = {"visible": a.isVisible(), "error": a.property("error"),
                           "fondo": a.property("color").name(), "color_texto": t.property("color").name(),
                           "texto": t.property("text")}
-            r["entregados"] = [e["para"] for e in smtp.entregados]
+            r["intentos"] = intentos
+            r["texto_esperado"] = i18n.t("correo_brevo.error_rechazado")
         elif cfg["modo"] == "sin_destinos":
             v.setProperty("sesionActiva", False)
             QTest.qWait(150)
@@ -368,12 +369,14 @@ def test_sin_destinatarios_guardados_y_sin_sesion_no_se_puede_enviar(sin_destino
     assert r["sin_destinos_con_sesion"] == [True, True]                  # con sesión basta escribir uno
 
 
-def test_rechazo_parcial_del_correo_en_rojo_con_la_direccion(rechazo):
+def test_rechazo_del_correo_en_rojo_con_su_aviso(rechazo):
+    # COR (3-dic): Brevo rechaza el envío entero; el aviso es el de su código
+    # (CB-07) y nunca «enviado»
     a = rechazo["aviso"]
     assert a["visible"] is True and a["error"] is True
     assert a["fondo"] == "#ffecec" and a["color_texto"] == "#d00000"        # Colores.peligro*
-    assert "malo@x.com" in a["texto"] and "mant@x.com" in a["texto"]
-    assert rechazo["entregados"] == [["mant@x.com"]]
+    assert a["texto"] == rechazo["texto_esperado"]
+    assert rechazo["intentos"] == [["mant@x.com", "malo@x.com"]]
 
 
 def test_sin_conexion_tarjeta_de_error_y_reintento(sin_conexion):

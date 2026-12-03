@@ -47,6 +47,31 @@ Item {
             })
     }
 
+    // CB-08: modo acción (TEC-ACC): la clave se pide oculta, luego la
+    // contraseña del ingeniero, y solo al Confirmar la segunda se envía
+    property string _claveNueva: ""
+    function pedirClaveCorreo() {
+        if (!control.puedeCambiarClave || raiz.teclado === null)
+            return
+        raiz.teclado.abrirAlfanumericoAccion(I18n.t("conectividad.clave_titulo", I18n.lang), "", 256, true,
+            function (clave) {
+                raiz._claveNueva = clave
+                Qt.callLater(function () {
+                    raiz.teclado.abrirAlfanumericoAccion(I18n.t("conectividad.clave_contrasena", I18n.lang),
+                        "", 64, true, function (contrasena) {
+                            control.guardarClave(raiz._claveNueva, contrasena)
+                            raiz._claveNueva = ""
+                        })
+                })
+            })
+    }
+    function pedirBorrarClave() {
+        if (!control.puedeCambiarClave || raiz.teclado === null)
+            return
+        raiz.teclado.abrirAlfanumericoAccion(I18n.t("conectividad.clave_contrasena", I18n.lang), "", 64, true,
+            function (contrasena) { control.borrarClave(contrasena) })
+    }
+
     component Titulo: Text {
         width: parent ? parent.width : 0
         topPadding: Escala.px(16)
@@ -251,13 +276,44 @@ Item {
             }
             Dato {
                 rotulo: I18n.t("conectividad.servidor", I18n.lang)
-                valor: control.servidor !== "" ? control.servidor : "—"
+                valor: I18n.t("conectividad.proveedor_brevo", I18n.lang)
             }
             Dato {
-                objectName: "datoContrasena"
-                rotulo: I18n.t("conectividad.contrasena", I18n.lang)
-                valor: control.contrasenaConfigurada ? I18n.t("conectividad.configurada", I18n.lang)
-                                                     : I18n.t("conectividad.no_configurada", I18n.lang)
+                objectName: "datoClaveCorreo"
+                rotulo: I18n.t("conectividad.clave", I18n.lang)
+                valor: control.claveConfigurada ? I18n.t("conectividad.configurada", I18n.lang)
+                                                : I18n.t("conectividad.no_configurada", I18n.lang)
+            }
+            // CB-08 (D2): solo el ingeniero carga o borra la clave, con su
+            // contraseña; la clave nunca se vuelve a mostrar
+            Text {
+                visible: !control.puedeCambiarClave
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: I18n.t("conectividad.clave_motivo", I18n.lang)
+                color: Colores.textoGuia
+                font.family: Tipografia.familia
+                font.pixelSize: Escala.fuente(20)
+            }
+            Row {
+                visible: control.puedeCambiarClave
+                width: parent.width
+                spacing: Escala.px(16)
+                Boton {
+                    objectName: "botonCargarClaveCorreo"
+                    width: (parent.width - parent.spacing) / 2
+                    texto: I18n.t("conectividad.clave_guardar", I18n.lang)
+                    habilitado: raiz.teclado !== null && control.pendientes.clave === undefined
+                    onPulsado: raiz.pedirClaveCorreo()
+                }
+                Boton {
+                    objectName: "botonBorrarClaveCorreo"
+                    width: (parent.width - parent.spacing) / 2
+                    texto: I18n.t("conectividad.clave_borrar", I18n.lang)
+                    habilitado: control.claveConfigurada && raiz.teclado !== null
+                                && control.pendientes.clave === undefined
+                    onPulsado: modalBorrarClave.abrir()
+                }
             }
         }
         Column {
@@ -365,5 +421,16 @@ Item {
             }
         }
         }
+    }
+    ModalConfirmacion {
+        id: modalBorrarClave
+        objectName: "modalBorrarClaveCorreo"
+        titulo: I18n.t("conectividad.clave_borrar_titulo", I18n.lang)
+        cuerpo: I18n.t("conectividad.clave_borrar_texto", I18n.lang)
+        textoVolver: I18n.t("acciones.cancelar", I18n.lang)
+        textoAccion: I18n.t("conectividad.clave_borrar", I18n.lang)
+        colorAccion: Colores.peligroFondo
+        colorTextoAccion: Colores.peligroTexto
+        onAceptado: raiz.pedirBorrarClave()
     }
 }

@@ -1,7 +1,7 @@
 """D9-7 (tanda 9, E9): la entrega no lleva datos precargados del banco.
 
-- `config/correo.json` empaquetado = plantilla neutra (sin remitente ni
-  destinatarios);
+- `config/correo.json` empaquetado = plantilla neutra (sin destinatarios; COR,
+  3-dic: el único remitente es el verificado de Especifika en Brevo);
 - de `cycles/` solo va `cycles/factory/` (ni `user/` ni `defecto/`);
 - `tools/verificar_entrega_neutra.py <dist>` falla (salida 1) si algo de eso no
   se cumple, y también si la calibración no es la neutra (D8-3.18)."""
@@ -20,18 +20,27 @@ SPECS = ("Autoclave.spec", "AutoclaveBackend.spec", "AutoclaveSettings.spec")
 
 # ── plantilla de correo ──────────────────────────────────────────────────────
 
-def test_plantilla_correo_sin_remitente_ni_destinatarios():
+REMITENTE_ESPECIFIKA = "ciclos@notificaciones.especifika.com"
+
+
+def test_plantilla_correo_solo_con_el_remitente_de_especifika():
     datos = json.loads(CORREO_NEUTRO.read_text(encoding="utf-8"))
-    assert datos["remitente"] == ""
+    assert datos["proveedor"] == "brevo"
+    assert datos["remitente"] == REMITENTE_ESPECIFIKA
     assert datos["destinos"] == []
-    assert "@" not in CORREO_NEUTRO.read_text(encoding="utf-8")   # ninguna dirección
+    # ninguna dirección fuera de las de Especifika (remitente y «responder a»)
+    texto = CORREO_NEUTRO.read_text(encoding="utf-8")
+    assert all(d.endswith("especifika.com")
+               for d in (datos.get("remitente"), datos.get("responder_a")))
+    assert "clave" not in {k.lower() for k in datos} and "contrasena" not in texto
 
 
-def test_plantilla_correo_se_lee_como_sin_configurar(tmp_path):
+def test_plantilla_correo_se_lee_sin_destinatarios_ni_clave(tmp_path):
     from autoclave.ui_qml.exportacion import config_correo
-    cfg = config_correo.cargar(CORREO_NEUTRO, contrasena=lambda r: "x",
+    cfg = config_correo.cargar(CORREO_NEUTRO, clave=lambda: None,
                                ruta_equipo=tmp_path / "no_existe.json")
-    assert cfg.remitente == "" and cfg.destinos == []
+    assert cfg.remitente == REMITENTE_ESPECIFIKA and cfg.destinos == []
+    # sin clave de Brevo (la carga el ingeniero en el equipo): sin configurar
     assert not cfg.configurado
 
 
@@ -106,7 +115,16 @@ def test_verificador_acepta_entrega_neutra(tmp_path):
 
 
 def test_verificador_rechaza_correo_del_banco(tmp_path):
-    r = _verificar(_dist(tmp_path, correo=(CONFIG / "correo.json").read_bytes()))
+    # un remitente propio del banco o de un sitio no va en la entrega
+    datos = json.loads(CORREO_NEUTRO.read_text(encoding="utf-8"))
+    datos["remitente"] = "equipo.banco@gmail.com"
+    r = _verificar(_dist(tmp_path, correo=json.dumps(datos).encode("utf-8")))
+    assert r.returncode == 1 and "remitente" in r.stdout
+
+
+def test_verificador_rechaza_correo_distinto_de_la_plantilla(tmp_path):
+    r = _verificar(_dist(tmp_path, correo=(CONFIG / "correo.json").read_bytes()
+                         .replace(b"Especifika\"", b"Banco\"")))
     assert r.returncode == 1 and "correo" in r.stdout
 
 

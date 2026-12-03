@@ -3706,3 +3706,56 @@ Precondiciones: compilado de la rama `composicion-modulos` (Setup); un código d
 - **Criterio:** Aprobado si la lectura en AI 13 coincide con el patrón con la misma corrección que tenía en AI 01, el diálogo y la bitácora recomiendan calibrar, y al volver la calibración vuelve con ella.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+## Bloque COR. Correo de ciclos por Brevo y USB sin reproducción automática (3-dic)
+
+Necesita internet en el PC del autoclave y la clave API del equipo (la entrega soporte de Especifika; nunca va en el repositorio).
+
+### COR-B1 — Envío de un ciclo a Gmail y a Outlook
+- **Modo:** Sin vapor  ·  **Origen:** CB-03/06; REQ-138, HAZ-COR-01/04
+- **Pasos:** con la clave del equipo cargada (Opciones › Conectividad, ingeniero), enviar un ciclo COMPLETADO y uno con FALLO desde Historial a una cuenta Gmail y a una Outlook guardadas.
+- **Criterio:** Aprobado si los dos llegan a la bandeja de entrada (no a spam), con el PDF adjunto, el asunto «Ciclo NNNNNN Completado - serie» / «… Fallo - …», el remitente «Especifika <ciclos@notificaciones.especifika.com>» y el aviso de envío automático al pie; la bitácora dice `correo_enviado` con el `message_id`.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### COR-B2 — Destinatario escrito a mano
+- **Modo:** Sin vapor  ·  **Origen:** CB-02; regresión del 20-oct
+- **Pasos:** con sesión, enviar un ciclo a una dirección escrita a mano sola, y luego a una escrita a mano más los guardados.
+- **Criterio:** Aprobado si llega a la dirección escrita (completa) y, en el segundo envío, también a los guardados; el aviso verde nombra las direcciones.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### COR-B3 — Sin red
+- **Modo:** Sin vapor  ·  **Origen:** D1; HAZ-COR-01/02
+- **Pasos:** desconectar el cable de red (o el Wi-Fi) y enviar un ciclo.
+- **Criterio:** Aprobado si en menos de 20 s aparece «No se pudo enviar: el equipo no tiene conexión a internet», la bitácora dice `correo_fallido` con `sin_red` y, al reconectar, no sale nada solo (sin cola).
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### COR-B4 — Clave anulada en Brevo
+- **Modo:** Sin vapor  ·  **Origen:** CB-07; HAZ-COR-01
+- **Pasos:** anular la clave del equipo en el panel de Brevo y enviar un ciclo; luego cargar una clave nueva.
+- **Criterio:** Aprobado si aparece «La clave de correo del equipo está vencida o anulada. Contacte a soporte de Especifika» y, con la clave nueva, el envío vuelve a funcionar.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### COR-B5 — Consulta mensual de la clave
+- **Modo:** Sin vapor  ·  **Origen:** CB-09; HAZ-COR-05
+- **Pasos:** con el software cerrado, borrar `datos\correo_uso.json`; arrancar y esperar 5 minutos.
+- **Criterio:** Aprobado si el log dice «consulta mensual de la clave de Brevo correcta», `correo_uso.json` queda con la fecha de hoy y la columna «Último uso» de la clave en Brevo cambia.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### COR-B6 — Responder al correo
+- **Modo:** Sin vapor  ·  **Origen:** D3
+- **Pasos:** responder al correo recibido en COR-B1.
+- **Criterio:** Aprobado si la respuesta llega a soporte@especifika.com y no al remitente ni al hospital.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### COR-B7 — USB sin reproducción automática
+- **Modo:** Sin vapor  ·  **Origen:** Paso 10 de la estación; HAZ-COR-06
+- **Pasos:** tras instalar o actualizar con el Setup, conectar una memoria USB en el PC del autoclave con el programa abierto (y otra vez con el escritorio a la vista).
+- **Criterio:** Aprobado si no se abre el Explorador ni ninguna ventana de reproducción automática, y el programa sigue viendo la USB (Respaldo o Actualizar software).
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________

@@ -1,4 +1,5 @@
 {
+  "correo_brevo": {"error_sin_red": "Could not send: the equipment has no internet connection", "error_clave_invalida": "The equipment email key has expired or been revoked. Contact Especifika support", "error_limite": "The daily email limit was reached. Try again tomorrow", "error_rechazado": "The email service rejected the message. Check the addresses and contact Especifika support", "error_proveedor": "The email service did not respond. Try again later", "error_adjunto_grande": "Could not send: the attachment exceeds 4 MB. Send fewer cycles at a time", "error_sin_clave": "Could not send: the equipment email key is missing"},
   "parametros_equipo": {"timeout_puerta": "Door time limit", "temp_max_apertura": "Opening temperature without program", "rango_presion_atm": "Atmospheric pressure band (±)", "intervalo_impresion": "General printing rate", "intervalo_impresion_esterilizacion": "Printing rate in sterilization", "temp_segura_drenaje": "Safe drain temperature", "rango_temp_drenaje": "Drain temperature range", "presion_empaque": "Gasket pressure", "vacio_empaque": "Gasket vacuum", "tiempo_standby": "Standby", "tiempo_estable_alarma": "Alarm stability time", "pausa_max_esterilizacion_s": "Maximum pause in sterilization", "espera_sellado_sin_sonda_min": "Sealed wait without probe", "presion_atmosferica": "Reference atmospheric pressure", "presion_max_chaqueta_control": "Maximum jacket pressure", "timeout_aislamiento_camara": "Chamber isolation time limit", "max_aislamientos_camara": "Allowed chamber isolations", "ventana_aislamientos_camara": "Isolation counting window", "presion_fondo_escala": "Transducer full scale", "presion_suministro_vapor": "Steam supply pressure", "presion_alivio_camara": "Chamber relief", "presion_alivio_chaqueta": "Jacket relief", "secado_tras_fallo_s": "Drying after failure", "secado_tras_fallo_vacio_s": "Sustained vacuum of the drying after failure"},
   "parametros_equipo_desc": {"timeout_puerta": "Maximum time for the door to finish opening or closing.", "temp_max_apertura": "Maximum chamber temperature to open the door when there is no program to take it from. After a cycle, its program's «Maximum temperature to open» applies.", "rango_presion_atm": "Band around atmospheric pressure in which the chamber is considered at atmospheric pressure to open the door.", "intervalo_impresion": "How often a line is printed during the cycle.", "intervalo_impresion_esterilizacion": "How often a line is printed during sterilization.", "temp_segura_drenaje": "Drain temperature ceiling; above it, water cooling turns on.", "rango_temp_drenaje": "Tolerance over the safe temperature before the alarm.", "presion_empaque": "Door gasket pressure to consider it sealed.", "vacio_empaque": "Pressure below which the gasket is considered deflated.", "tiempo_standby": "Minutes without activity before the screens go to standby; 0 disables it.", "tiempo_estable_alarma": "Time a condition must hold before the alarm is raised or cleared.", "pausa_max_esterilizacion_s": "Maximum total of pauses caused by missing I/O module data in one sterilization. If exceeded, the cycle fails due to unstable communication.", "espera_sellado_sin_sonda_min": "Liquid load: if the Main probe is lost during cooling and no other valid probe remains, the chamber waits sealed for this time before venting through the slow exhaust.", "presion_atmosferica": "Atmospheric pressure at the installation site.", "presion_max_chaqueta_control": "With the jacket at this pressure or above, the jacket steam valve always closes. It must stay at least 10 kPa below the jacket relief.", "timeout_aislamiento_camara": "Units with jacket: maximum time the chamber can stay isolated due to overpressure without the pressure dropping. If exceeded, the cycle fails.", "max_aislamientos_camara": "Units with jacket: number of chamber overpressure isolations within the window that makes the cycle fail.", "ventana_aislamientos_camara": "Units with jacket: moving window in which chamber isolations are counted.", "presion_fondo_escala": "Maximum pressure measured by the transducer. Reliefs cannot exceed it.", "presion_suministro_vapor": "Absolute pressure of the regulated supply steam. A control ceiling above it only produces a warning.", "presion_alivio_camara": "Opening pressure of the chamber relief valve. Programs whose control ceiling reaches it are rejected.", "presion_alivio_chaqueta": "Opening pressure of the jacket relief valve. Programs whose jacket setpoint reaches it are rejected.", "secado_tras_fallo_s": "Solid load: after a failure or a cancellation, once the chamber reaches atmospheric pressure, vacuum is applied for this time to remove the residual steam and then the vacuum is broken with air, before the chamber is considered safe. 0 disables it.", "secado_tras_fallo_vacio_s": "Continuous time the chamber pressure must stay below the atmospheric band during the drying after failure for it to count as done. If it is not reached, the result is reported without verified vacuum and a warning is shown."},
   "instalacion": {
@@ -712,7 +713,7 @@
     "recordar_usuario": "Remember Username",
     "olvido_contrasena": "Forgot your password?"
   },
-  "exportacion": {
+  "exportacion": {"asunto_ciclo": "Cycle {ciclos} - {serie}", "asunto_ciclos": "Cycles {ciclos} - {serie}", "asunto_mas": "and {n} more", "resultado_asunto_no_conforme": "reference not verified", "resultado_interrumpido": "Interrupted", "resultado_sin_dato": "no result", "cuerpo_linea_ciclo": "Cycle {numero} · {programa} · {fecha} · {resultado}", "aviso_automatico": "Automatic email sent from autoclave {serie}. If you reply, your message will reach Especifika S.A.S., the equipment manufacturer, and not the person who sent it.", "correo_no_configurado": "Email not configured: the equipment email key is missing", 
     "cuerpo_no_conforme": "ATTENTION: NONCONFORMING cycles (load not releasable: reference point not verified): {ciclos}.",
     "cuerpo_observacion": "Cycle {numero}: {linea}",
     "lote": "Lot",
@@ -729,7 +730,6 @@
     "carga_no_esteril": "LOAD NOT STERILE: the cycle did not end Completed.",
     "cuerpo_carga": "Cycle {numero}: lot {lote} · {codigos} codes · {unidades} units.",
     "cuerpo_carga_no_esteril": "LOAD NOT STERILE.",
-    "asunto_no_conforme": "[NONCONFORMING] {asunto}",
     "no_conforme_resultado": "NONCONFORMING — {resultado}",
     "unidades": "Units",
     "motivo": "Reason",
@@ -742,11 +742,8 @@
     "impresora_error": "The printer reports an error",
     "enviado": "{n} cycle(s) sent to {destino}",
     "correo_invalido": "The destination email is not valid",
-    "correo_no_configurado": "Email not configured: the sender or its password is missing",
     "error_datos": "Could not send: no connection with the equipment",
-    "error_autenticacion": "Could not send the email: the sender or the password is not valid",
     "error_envio": "Could not send the email: check the internet connection",
-    "asunto": "Autoclave {serie} cycles: {ciclos}",
     "cuerpo": "Attached are the selected autoclave cycles in PDF format, with their chart and their record.",
     "empresa": "Especifika S.A.S. · Autoclave {modelo} · Serial {serie}",
     "empresa_automatizacion": "Automated by Especifika S.A.S. · {modelo} · Serial {serie}",
@@ -1769,7 +1766,7 @@
     "err_impresora": "The printer is not ready (disconnected, out of paper or in error).",
     "err_impresion_ciclo": "Cannot print while a cycle is running."
   },
-  "conectividad": {
+  "conectividad": {"servidor": "Provider", "proveedor_brevo": "Brevo (API)", "clave": "Equipment email key", "clave_guardar": "Load key", "clave_borrar": "Delete key", "clave_titulo": "Paste or type the email key", "clave_contrasena": "Type your password to confirm", "clave_borrar_titulo": "Delete the email key", "clave_borrar_texto": "The equipment will stop sending emails until another key is loaded.", "clave_guardada": "Email key saved.", "clave_borrada": "Email key deleted.", "clave_motivo": "Only the engineer loads or deletes the email key.", "err_clave_formato": "The key is not in a valid format.", "err_no_configurado": "The equipment email key has not been loaded.", "err_envio": "The test email could not be sent.", 
     "red": "Network",
     "wifi": "Wi-Fi",
     "senal": "signal {n} %",
@@ -1783,8 +1780,6 @@
     "envio": "Email sending",
     "envio_detalle": "Allows sending cycles and reports by email to the saved recipients.",
     "remitente": "Sender",
-    "servidor": "Server",
-    "contrasena": "Server password",
     "configurada": "Configured",
     "no_configurada": "Not configured",
     "destinatarios": "Recipients ({n} of {max})",
@@ -1800,8 +1795,6 @@
     "err_demasiados": "The maximum number of recipients was reached.",
     "err_nombre_largo": "The name is too long (40 characters maximum).",
     "err_sin_destinatarios": "No saved recipients.",
-    "err_no_configurado": "The email sender, server or password is not configured.",
-    "err_envio": "The test email could not be sent. Check the network and the server settings.",
     "err_desactivado": "Email sending is disabled.",
     "err_archivo": "The email settings could not be saved on the equipment.",
     "asunto_prueba": "Autoclave {serie}: test email",
@@ -2001,7 +1994,7 @@
     "vacia": "No records",
     "err_fecha": "The date must be YYYY-MM-DD.",
     "ev_generico": "{evento} {entidad}",
-    "ev": {
+    "ev": {"correo_fallido": "could not send an e-mail from History or Reports: {nuevo}", "correo_clave_cambiada": "loaded the equipment e-mail key", "correo_clave_borrada": "deleted the equipment e-mail key", 
       "estado_seguro_secado_iniciado": "started the drying after failure (residual steam)",
       "estado_seguro_secado_terminado": "finished the drying after failure",
       "equipo_instalado": "registered the installation of equipment {entidad}",
@@ -2080,7 +2073,7 @@
       "catalogo_carga_reactivado": "reactivated {entidad} in the load catalog: {nuevo}",
       "catalogo_carga_importado": "imported the load catalog from {entidad}"
     },
-    "tipo": {
+    "tipo": {"correo_fallido": "E-mail not sent", "correo_clave_cambiada": "E-mail key", "correo_clave_borrada": "E-mail key deleted", 
       "estado_seguro_secado_iniciado": "Drying after failure started",
       "estado_seguro_secado_terminado": "Drying after failure finished",
       "equipo_instalado": "Equipment installed",
@@ -2160,8 +2153,6 @@
   },
   "correo_c2": {
     "direccion_invalida": "Invalid email address: {correo}. Nothing was sent",
-    "rechazados_todos": "The mail server rejected: {correos}. Nothing was sent",
-    "rechazados_parcial": "The mail server rejected: {correos}",
     "solo_manual": "SEND ONLY TO THIS ADDRESS",
     "manual_y_guardados": "SEND TO THIS ONE AND THE SAVED ONES",
     "todos_guardados": "All saved recipients",

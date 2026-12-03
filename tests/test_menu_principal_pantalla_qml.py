@@ -39,7 +39,7 @@ _SCRIPT = textwrap.dedent(r"""
     from autoclave.ui_qml.bridge.ciclos_historial import CiclosHistorial
     from autoclave.ui_qml.bridge.resumen_sistema import ResumenSistema
     from autoclave.ui_qml.exportacion.config_correo import ConfigCorreo
-    from autoclave.ui_qml.exportacion.correo import ResultadoEnvio
+    from autoclave.services.domain.correo.brevo import Resultado
 
     ancho, alto, falla = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3] == "falla"
 
@@ -98,17 +98,18 @@ _SCRIPT = textwrap.dedent(r"""
     impresos, correos = [], []
     backend.post.side_effect = lambda ruta, body: (impresos.append((ruta, body)),
                                                    {"ok": True, "impresos": len(body.get("ids", []))})[1]
-    config = ConfigCorreo("equipo@x.com", "smtp.x.com", 587,
-                          [{"nombre": "Mantenimiento", "correo": "mant@x.com"}], "clave")
+    config = ConfigCorreo(remitente="equipo@x.com",
+                          destinos=[{"nombre": "Mantenimiento", "correo": "mant@x.com"}],
+                          clave="clave")
     acciones = AccionesCiclos(backend, cargar_config=lambda: config,
                               ejecutar=lambda t: t(),
                               generar_pdf=lambda ruta, *a: open(ruta, "wb").write(b"%PDF"),
                               generar_pdf_resumen=lambda ruta, *a: open(ruta, "wb").write(b"%PDF"),
                               generar_pdf_consolidado=lambda ruta, *a, **k: (
                                   open(ruta, "wb").write(b"%PDF"), [])[1],
-                              # C2 (tanda 7): el relay simulado acepta al destinatario
-                              enviar=lambda c, m: (correos.append(m["To"]), ResultadoEnvio(
-                                  (m["To"],), {}))[1])
+                              # COR (3-dic): Brevo simulado acepta el envío (201 + messageId)
+                              enviar=lambda c, m: (correos.append(",".join(m.destinos)),
+                                                   Resultado("enviado", message_id="<m>"))[1])
 
     class InfoEquipo(QObject):          # misma interfaz que bridge/info_equipo.py
         filasChanged = Signal()

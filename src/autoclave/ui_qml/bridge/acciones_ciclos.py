@@ -7,8 +7,9 @@
 #     reporta la impresora lista: desconectada, sin papel, no instalada o error).
 #   - Enviar por correo: por cada ciclo pide GET /cycle/history/{id}/ticket y
 #     /graph, arma un PDF con la gráfica y el ticket (exportacion/pdf_ciclo.py) y
-#     lo envía por SMTP con el remitente de exportacion/config_correo.py (un PDF,
-#     o varios en un ZIP), como lo hacía ui_pyside/views/ciclos.py.
+#     lo envía por la API de Brevo (COR, 3-dic; exportacion/correo.py y
+#     services/domain/correo/brevo.py) con el remitente de
+#     exportacion/config_correo.py (un PDF, o varios en un ZIP).
 #   - Resumen por periodo: POST /report/summary/print (mismas reglas que la
 #     reimpresión) o GET /report/summary -> PDF (exportacion/pdf_resumen.py) -> correo.
 #   - Reporte consolidado de un periodo: resumen + /cycle/list + ticket y curva de
@@ -18,15 +19,15 @@
 # Una acción a la vez (`ocupado`); el resultado llega por accionTerminada(éxito,
 # mensaje) para que la pantalla lo muestre.
 # C2 (tanda 7): `destino` puede traer varias direcciones separadas por coma
-# (las guardadas y/o una escrita a mano). Todas se validan antes de enviar; el
-# mensaje sale de lo que el relay ACEPTÓ por destinatario (nunca "enviado" sin
-# aceptación) y cada intento queda en la bitácora del backend (POST
-# /email/sent) con las direcciones y el resultado, sin la contraseña. Una
+# (las guardadas y/o una escrita a mano). Todas se validan antes de enviar;
+# "Enviado" solo con 201 y messageId de Brevo (COR, CB-07; el envío es uno
+# solo para todos) y cada intento queda en la bitácora del backend (POST
+# /email/sent) con las direcciones, el resultado y el message_id, nunca la
+# clave. Una
 # dirección escrita a mano NO se guarda: los destinatarios guardados siguen
 # siendo de admin e ingeniero (OPCIONES › Conectividad).
 
 import logging
-import smtplib
 import tempfile
 import threading
 from pathlib import Path
@@ -40,6 +41,7 @@ from autoclave.core.runtime.progreso_ciclo import FASES_UI
 from autoclave.core.runtime import alarmas_i18n
 from autoclave.installation.identidad import identidad_de_ciclo, rotulo_serial_especifika
 from autoclave.installation.modelo import desglosar_modelo
+from autoclave.services.domain.correo import brevo
 from autoclave.services.domain.logging import ticket_formatter
 from autoclave.services.domain.logging.ticket_formatter import format_ticket
 from autoclave.ui_qml.domain import registro_carga as dominio_carga
@@ -52,7 +54,7 @@ from autoclave.ui_qml.exportacion import config_correo, correo
 from autoclave.ui_qml.exportacion import unidades_pdf
 from autoclave.ui_qml.exportacion.textos import textos_ciclo
 
-# tope de ciclos del consolidado: el adjunto queda lejos del límite de 25 MB de Gmail
+# tope de ciclos del consolidado (el adjunto sigue sujeto al tope de Brevo, COR)
 MAX_CICLOS_CONSOLIDADO = 200
 # C2: todos los guardados (config_correo_equipo.MAX_DESTINATARIOS = 10) más uno a mano
 MAX_DESTINOS_ENVIO = 11
@@ -80,6 +82,13 @@ def texto_empresa(modelo, serie, idioma: str | None = None,
         clase=i18n.t("equipo.clase_" + datos["clase"], idioma),
         capacidad=datos["capacidad_litros"],
         carga=i18n.t("exportacion.carga_" + datos["tipo_carga"], idioma))
+
+
+def mensaje_resultado(codigo: str) -> str:
+    """CB-07: aviso al operador para un código de brevo.CODIGOS."""
+    if codigo not in brevo.CODIGOS or codigo == brevo.ENVIADO:
+        codigo = brevo.PROVEEDOR
+    return i18n.t("correo_brevo.error_" + codigo)
 
 
 def _en_hilo(tarea) -> None:
@@ -118,9 +127,53 @@ def _observaciones_cuerpo(ciclos) -> list[str]:
     return lineas
 
 
+# COR (D6): resultado real en el asunto, con el texto de pantalla y ticket.
+# Nunca «aprobado», «conforme» ni «apto» (DR-H01): un ciclo NO CONFORME
+# registrado antes de la tanda 21 sale con su propio texto («referencia sin
+# verificar»), y el aviso completo va en el cuerpo.
+MAX_CICLOS_ASUNTO = 5
+
+
+def resultado_visible(ciclo) -> str:
+    if _es_no_conforme(ciclo):
+        return i18n.t("exportacion.resultado_asunto_no_conforme")
+    clave = str((ciclo or {}).get("resultado") or "").lower()
+    if clave in ("completado", "fallo", "cancelado"):
+        return i18n.t("menu.resultado_" + clave)
+    if clave == "interrumpido":
+        return i18n.t("exportacion.resultado_interrumpido")
+    return i18n.t("exportacion.resultado_sin_dato")
+
+
+def asunto_ciclos(ciclos, serie: str) -> str:
+    """«Ciclo 000123 Completado - SN260001» o, con varios, «Ciclos 000123
+    Completado, 000124 Fallo - SN260001» (los primeros MAX_CICLOS_ASUNTO y
+    «y N más»)."""
+    partes = [f"{_numero(c)} {resultado_visible(c)}" for c in ciclos[:MAX_CICLOS_ASUNTO]]
+    texto = ", ".join(partes)
+    if len(ciclos) > MAX_CICLOS_ASUNTO:
+        texto += " " + i18n.t("exportacion.asunto_mas", n=len(ciclos) - MAX_CICLOS_ASUNTO)
+    clave = "exportacion.asunto_ciclo" if len(ciclos) == 1 else "exportacion.asunto_ciclos"
+    return i18n.t(clave, ciclos=texto, serie=serie or "-")
+
+
+def cuerpo_ciclos(ciclos) -> str:
+    """CB-06: cuerpo breve con programa, fecha y resultado de cada ciclo."""
+    lineas = [i18n.t("exportacion.cuerpo")]
+    for c in ciclos:
+        p = dominio.ciclo_presentable({
+            "id": c.get("id"), "numero_ciclo": c.get("numero_ciclo"),
+            "fecha_inicio": c.get("fecha_inicio"), "fecha_fin": c.get("fecha_fin"),
+            "programa_nombre": c.get("nombre_ciclo"), "resultado": c.get("resultado")})
+        lineas.append(i18n.t("exportacion.cuerpo_linea_ciclo", numero=_numero(c),
+                             programa=c.get("nombre_ciclo") or dominio.SIN_DATO,
+                             fecha=f"{p['fecha']} {p['hora']}", resultado=resultado_visible(c)))
+    return "\n".join(lineas)
+
+
 def _marcar_no_conforme(asunto: str, cuerpo: str, ciclos) -> tuple[str, str]:
     """P4 (D-14.4): con algún ciclo NO CONFORME (registrado antes de la tanda
-    21), el asunto lo dice y el cuerpo nombra esos ciclos. FC-08 (tanda 21):
+    21), el cuerpo nombra esos ciclos (el asunto no cambia: COR, D6). FC-08 (tanda 21):
     las observaciones de Referencia sin lectura van al cuerpo, una por línea.
     Sin nada de eso, asunto y cuerpo quedan igual."""
     numeros = [_numero(c) for c in ciclos or [] if _es_no_conforme(c)]
@@ -138,8 +191,9 @@ def _marcar_no_conforme(asunto: str, cuerpo: str, ciclos) -> tuple[str, str]:
         cuerpo = cuerpo + "\n\n" + "\n".join(cargas)
     if not numeros:
         return asunto, cuerpo
-    return (i18n.t("exportacion.asunto_no_conforme", asunto=asunto),
-            cuerpo + "\n\n" + i18n.t("exportacion.cuerpo_no_conforme", ciclos=", ".join(numeros)))
+    cuerpo = cuerpo + "\n\n" + i18n.t("exportacion.cuerpo_no_conforme", ciclos=", ".join(numeros))
+    # COR (D6, DR-H01): el asunto no lleva «conforme»; el aviso va en el cuerpo
+    return asunto, cuerpo
 
 
 def _presentacion_vigente() -> "ticket_formatter.Presentacion":
@@ -324,14 +378,13 @@ class AccionesCiclos(QObject):
             destinos = self._validar_envio(config, destino)
             pdfs, ciclos = self._pdfs(ids)
             serie = identidad_de_ciclo(ciclos[0])["serie"] or ""
-            numeros = ", ".join(f"{c['numero_ciclo']:06d}" for c in ciclos)
             asunto, cuerpo = _marcar_no_conforme(
-                i18n.t("exportacion.asunto", serie=serie, ciclos=numeros),
-                i18n.t("exportacion.cuerpo"), ciclos)
+                asunto_ciclos(ciclos, serie),
+                cuerpo_ciclos(ciclos), ciclos)
             r = self._enviar_mensaje(config, destinos, asunto, cuerpo,
                                      correo.adjunto(pdfs, i18n.t("exportacion.nombre_zip")),
-                                     tipo="ciclos", ciclos=ids)
-            return self._resultado(r, "exportacion.enviado", n=len(ids))
+                                     tipo="ciclos", ciclos=ids, serie=serie)
+            return self._resultado(r, "exportacion.enviado", destinos, n=len(ids))
 
         self._empezar(tarea)
 
@@ -366,8 +419,9 @@ class AccionesCiclos(QObject):
                                          i18n.t("exportacion.asunto_resumen",
                                                 serie=r.get("serie") or "", periodo=texto_periodo),
                                          i18n.t("exportacion.cuerpo_resumen"),
-                                         (nombre, contenido, "pdf"), tipo="resumen")
-            return self._resultado(envio, "exportacion.enviado_resumen")
+                                         (nombre, contenido, "pdf"), tipo="resumen",
+                                         serie=r.get("serie") or "")
+            return self._resultado(envio, "exportacion.enviado_resumen", destinos)
 
         self._empezar(tarea)
 
@@ -436,8 +490,9 @@ class AccionesCiclos(QObject):
                        serie=r.get("serie") or "", periodo=texto_periodo),
                 i18n.t("exportacion.cuerpo_consolidado"), [c["ciclo"] for c in ciclos])
             envio = self._enviar_mensaje(config, destinos, asunto, cuerpo,
-                                         (nombre, contenido, "pdf"), tipo="consolidado")
-            return self._resultado(envio, "exportacion.enviado_consolidado", n=len(ciclos))
+                                         (nombre, contenido, "pdf"), tipo="consolidado",
+                                         serie=r.get("serie") or "")
+            return self._resultado(envio, "exportacion.enviado_consolidado", destinos, n=len(ciclos))
 
         self._empezar(tarea)
 
@@ -466,45 +521,34 @@ class AccionesCiclos(QObject):
         return destinos
 
     def _enviar_mensaje(self, config, destinos: list, asunto: str, cuerpo: str, archivo,
-                        tipo: str, ciclos=None) -> "correo.ResultadoEnvio":
-        """Envía y devuelve lo que el relay aceptó. Si no aceptó a nadie (o no
-        hubo respuesta que lo confirme) lanza el aviso. Registra el intento."""
-        mensaje = correo.armar_mensaje(config.remitente, destinos, asunto, cuerpo, archivo)
+                        tipo: str, ciclos=None, serie: str = "") -> "brevo.Resultado":
+        """Envía por Brevo (COR) y registra el intento. «Enviado» solo con
+        201 y messageId; cualquier otro código lanza su aviso (CB-07)."""
+        cuerpo = correo.con_aviso(cuerpo, i18n.t("exportacion.aviso_automatico",
+                                                 serie=serie or "-"))
+        mensaje = correo.armar_mensaje(destinos, asunto, cuerpo, archivo)
         registro = {"tipo": tipo, "destinatarios": list(destinos),
-                    "manuales": self._manuales(config, destinos), "ciclos": list(ciclos or []),
-                    "aceptados": [], "rechazados": {}}
-        try:
-            r = self._enviar(config, mensaje)
-        except smtplib.SMTPAuthenticationError:
-            self._auditar_envio({**registro, "resultado": "error_autenticacion"})
-            raise _ErrorConMensaje(i18n.t("exportacion.error_autenticacion"))
-        except (smtplib.SMTPException, OSError) as e:
-            # solo el tipo: el texto de smtplib puede repetir datos de la sesión
-            logger.warning("Envío de correo fallido (%s)", type(e).__name__)
-            self._auditar_envio({**registro, "resultado": "error_conexion"})
-            raise _ErrorConMensaje(i18n.t("exportacion.error_envio"))
-        if not isinstance(r, correo.ResultadoEnvio):
-            # sin respuesta por destinatario no hay aceptación que mostrar
-            self._auditar_envio({**registro, "resultado": "sin_confirmacion"})
-            raise _ErrorConMensaje(i18n.t("exportacion.error_envio"))
-        registro.update(aceptados=list(r.aceptados), rechazados=dict(r.rechazados),
-                        resultado="enviado" if r.todos_aceptados
-                        else "rechazado" if r.ninguno_aceptado else "parcial")
-        self._auditar_envio(registro)
-        if r.ninguno_aceptado:
-            raise _ErrorConMensaje(i18n.t("correo_c2.rechazados_todos",
-                                          correos=", ".join(r.rechazados) or ", ".join(destinos)))
+                    "manuales": self._manuales(config, destinos), "ciclos": list(ciclos or [])}
+        if correo.adjunto_excede(mensaje):
+            r = brevo.Resultado(brevo.ADJUNTO_GRANDE)
+        else:
+            try:
+                r = self._enviar(config, mensaje)
+            except Exception as e:
+                # solo el tipo: nunca el cuerpo ni la clave
+                logger.warning("Envío de correo fallido (%s)", type(e).__name__)
+                r = brevo.Resultado(brevo.SIN_RED)
+        if not isinstance(r, brevo.Resultado):
+            r = brevo.Resultado(brevo.PROVEEDOR)
+        self._auditar_envio({**registro, "resultado": r.codigo,
+                             "message_id": r.message_id or None})
+        if not r.enviado:
+            raise _ErrorConMensaje(mensaje_resultado(r.codigo))
         return r
 
     @staticmethod
-    def _resultado(r: "correo.ResultadoEnvio", clave: str, **kw) -> tuple[bool, str]:
-        """Mensaje final con las direcciones ACEPTADAS; si el relay rechazó
-        alguna, se dice cuál y el aviso queda como no exitoso."""
-        texto = i18n.t(clave, destino=", ".join(r.aceptados), **kw)
-        if r.rechazados:
-            return False, texto + ". " + i18n.t("correo_c2.rechazados_parcial",
-                                                 correos=", ".join(r.rechazados))
-        return True, texto
+    def _resultado(r, clave: str, destinos=(), **kw) -> tuple[bool, str]:
+        return True, i18n.t(clave, destino=", ".join(destinos), **kw)
 
     def _hay_sesion(self) -> bool:
         """Sesión de esta ventana; ante un error, sin sesión (falla cerrado)."""
