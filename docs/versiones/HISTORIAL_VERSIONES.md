@@ -9,6 +9,37 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.13 — 2026-12-03
+
+- Etiqueta: `v1.0.0-beta.13` (commit `chore(ver): 1.0.0-beta.13`, sobre `aebf30d`)
+- AppVerNum: `1.0.0.2013`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.13_2026-12-03/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.12`:
+  - aebf30dc test(cor): pruebas previas ajustadas al correo por Brevo y al paso 10; base de rutas con /email/key
+  - 76c906d4 feat(correo): envío de ciclos por la API de Brevo (COR, CB-01..11) y USB sin reproducción automática
+  - 5c86a6c0 test(act): versión instalada fija en las pruebas del lanzador
+  - 2e057fa7 fix(calibracion-atm): texto para los motivos de rechazo de A7 (H1 de la tanda 28)
+  - 6b79cdc4 fix(programas): JSON de fábrica y de usuario con la marca migrado_cri
+  - ec0bd56d test: pruebas al día con Prion, retiro de estabilizacion, aire de reposo y regla del 2-dic
+  - b63f02f8 docs(lab): informe, riesgos HAZ-LAB-01..06 (borrador), REQ-131..134 y sección en CLAUDE.md
+  - 8fe8d702 fix(lab): PantallaPreciclo.qml conserva los fines de línea CRLF de dev
+  - 6ae7db83 feat(lab): unidades de laboratorio en la ventana Carga (verificación en segundo plano)
+  - 28c91431 feat(lab): servicio del Software de laboratorio en el backend (verificación, cola y envío del ciclo)
+  - f51fd843 docs(cmp): CERRADO.txt y estado
+  - 4777758d fix(cmp): cierre: casilla del cableado conservada hasta instalar, configuración del enlace desde modbus_link, pruebas del asistente; CLAUDE.md e informe final
+  - da452621 feat(cmp): pantallas del paso Cableado, Composición de módulos y aviso de calibración (CMP-11, CMP-13, CMP-16)
+  - 4974b27b docs(cmp): revisión de seguridad y riesgos actualizados (HAZ-CMP-08)
+  - 622c81c0 fix(cmp): correcciones de la revisión de seguridad SAF-01..06, 08..13, 15, 16
+  - 6126c4c4 docs(cmp): riesgos HAZ-CMP-01..07, trazabilidad REQ-124..131 y bloque de banco CMP
+  - 62ac0b2c feat(cmp): configurar-modulo informa la composición detectada y si está en el catálogo (CMP-15)
+  - 5a23c5ae feat(cmp): el asistente verifica la capacidad, compacta la E/S y exige confirmar el cableado (CMP-09..11, CMP-14, D6)
+  - 13d33804 feat(cmp): la calibración viaja con la función reasignada y API de composición desde Opciones (P-5 a, CMP-13, CMP-14, CMP-16)
+  - 3adc1767 feat(cmp): el backend arranca con la composición persistida y la asignación por defecto del equipo (CMP-02..05, CMP-12, CMP-R06)
+  - 08966017 feat(cmp): catálogo, capacidad, mapa calculado y compactación de E/S (CMP-01..12, núcleo)
+  - 4bbea3c5 fix(A7/H1,H2): texto de motivo para incoherente_empaque en calibración atmosférica y retiro de la clave incoherente
+  - c27b1ebb A7: mensaje de incoherencia propio por regla en Parámetros del equipo
+
+
 ## 1.0.0-beta.12 — 2026-12-03
 
 - Etiqueta: `v1.0.0-beta.12` (commit `chore(ver): 1.0.0-beta.12`, sobre `1c79a0d`)
