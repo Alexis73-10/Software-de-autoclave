@@ -182,5 +182,10 @@ def test_sin_bloqueo_el_inicio_de_ciclo_funciona():
     ctx = MagicMock()
     ctx.control_loop.bloqueo_configuracion = None
     ctx.estado.get_flag.return_value = True
+    # programa seleccionable (es_seleccionable, 2-dic)
+    ctx.control_loop.cycle.source = "user"
+    ctx.control_loop.cycle.number = 1
+    ctx.control_loop.cycle.habilitado = True
+    ctx.control_loop.cycle.danado = []
     srv, _ = cargar_servidor(ctx)
     assert TestClient(srv.app).post("/cycle/start").status_code == 200

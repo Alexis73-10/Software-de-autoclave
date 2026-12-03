@@ -103,28 +103,32 @@ def _por_dia(filas) -> dict:
     return mapa
 
 
-def _estado_del_dia(delante: list, dia: date, programa, activo, hoy: date):
+def _estado_del_dia(delante: list, dia: date, programa, activo, hoy: date,
+                    prueba_diaria: bool = True):
     """(estado, intentos reales del programa, éxitos) del día `dia`. `delante`:
-    las filas de ese día (de cualquier programa)."""
+    las filas de ese día (de cualquier programa). `prueba_diaria`: el 01 es la
+    prueba diaria (Bowie & Dick activo); si no, un día sin él no es «faltó»."""
     del_programa = [f for f in delante if programa is not None and f["_n"] == programa]
     n_dia = sum(1 for f in delante if activo is None or f["id"] != activo)
-    estado = dashboard.estado_dia(del_programa, n_dia, programa == 1, activo, hoy, dia)
+    estado = dashboard.estado_dia(del_programa, n_dia, prueba_diaria and programa == 1,
+                                  activo, hoy, dia)
     reales = [f for f in del_programa if activo is None or f["id"] != activo]
     return estado, reales, sum(1 for f in reales if dashboard.es_exito(f))
 
 
-def _lista_programas(filas_periodo, numeros: dict, ciclos) -> list[dict]:
+def _lista_programas(filas_periodo, numeros: dict, ciclos, prueba_diaria: bool = True) -> list[dict]:
     """DR-D06: programas con algún ciclo en el periodo (número efectivo) y el 01
-    si el equipo lo tiene y el periodo tiene algún ciclo; el 01 primero."""
+    si el equipo lo tiene como prueba diaria y el periodo tiene algún ciclo; el
+    01 primero."""
     nombres: dict[int, tuple] = {}
     for f in filas_periodo:           # por inicio e id: el último gana
         if f["_n"] is not None:
             nombres[f["_n"]] = (f["tipo_ciclo"], f["nombre_ciclo"])
-    if filas_periodo and 1 in numeros.values():
+    if prueba_diaria and filas_periodo and 1 in numeros.values():
         nombres.setdefault(1, (None, None))
     actuales = {n: tipo for tipo, n in numeros.items() if n is not None}
     lista = []
-    for n in sorted(nombres, key=lambda n: (n != 1, n)):
+    for n in sorted(nombres, key=lambda n: (not (prueba_diaria and n == 1), n)):
         tipo, nombre = nombres[n]
         if n in actuales:
             tipo = actuales[n]
@@ -133,8 +137,11 @@ def _lista_programas(filas_periodo, numeros: dict, ciclos) -> list[dict]:
     return lista
 
 
-def armar_calendario(db, periodo, fecha, programa, numeros, ciclos, activo, hoy) -> dict:
-    """Cuerpo de GET /report/calendar (compartido con el simulador, solo lectura)."""
+def armar_calendario(db, periodo, fecha, programa, numeros, ciclos, activo, hoy,
+                     prueba_diaria: bool = True) -> dict:
+    """Cuerpo de GET /report/calendar (compartido con el simulador, solo lectura).
+    `prueba_diaria` (2-dic): False si el equipo no tiene Bowie & Dick activo;
+    entonces no hay «faltó» ni se prefiere el 01."""
     p_ini, p_fin = periodos.rango(periodo, fecha)
     if periodo == "anio":
         c_ini, c_fin = p_ini, p_fin
@@ -143,11 +150,11 @@ def armar_calendario(db, periodo, fecha, programa, numeros, ciclos, activo, hoy)
         c_fin = (c_ini + timedelta(days=32)).replace(day=1)
     filas = _con_programa(db.get_ciclos_periodo(_iso(c_ini), _iso(c_fin)), numeros)
     en_periodo = [f for f in filas if f["_dia"] is not None and p_ini <= f["_dia"] < p_fin]
-    programas = _lista_programas(en_periodo, numeros, ciclos)
+    programas = _lista_programas(en_periodo, numeros, ciclos, prueba_diaria)
     disponibles = [p["numero"] for p in programas]
     if programa in disponibles:
         elegido = programa
-    elif 1 in disponibles:
+    elif prueba_diaria and 1 in disponibles:
         elegido = 1
     else:
         elegido = disponibles[0] if disponibles else None
@@ -155,17 +162,19 @@ def armar_calendario(db, periodo, fecha, programa, numeros, ciclos, activo, hoy)
     dias = []
     for k in range((c_fin - c_ini).days):
         dia = c_ini + timedelta(days=k)
-        estado, reales, exitos = _estado_del_dia(por_dia.get(dia, []), dia, elegido, activo, hoy)
+        estado, reales, exitos = _estado_del_dia(por_dia.get(dia, []), dia, elegido, activo, hoy,
+                                                 prueba_diaria)
         dias.append({"fecha": dia.isoformat(), "estado": estado,
                      "intentos": len(reales), "exitos": exitos})
     return {"periodo": periodo, "desde": c_ini.isoformat(), "hasta": _ultimo_dia(c_fin),
             "programas": programas, "programa": elegido, "dias": dias}
 
 
-def armar_dia(db, programa, fecha, numeros, activo, hoy, ciclo_json) -> dict:
+def armar_dia(db, programa, fecha, numeros, activo, hoy, ciclo_json,
+              prueba_diaria: bool = True) -> dict:
     """Cuerpo de GET /report/day-cycles (compartido con el simulador, solo lectura)."""
     delante = _con_programa(
         db.get_ciclos_periodo(_iso(fecha), _iso(fecha + timedelta(days=1))), numeros)
-    estado, _, _ = _estado_del_dia(delante, fecha, programa, activo, hoy)
+    estado, _, _ = _estado_del_dia(delante, fecha, programa, activo, hoy, prueba_diaria)
     ciclos = [{**ciclo_json(f), "programa_numero": f["_n"]} for f in delante if f["_n"] == programa]
     return {"fecha": fecha.isoformat(), "estado": estado, "ciclos": ciclos}

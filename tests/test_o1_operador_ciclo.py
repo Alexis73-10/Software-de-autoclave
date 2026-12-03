@@ -24,6 +24,10 @@ def api(monkeypatch):
     ctx.control_loop.bloqueo_configuracion = None
     ctx.control_loop.apagando = False
     ctx.control_loop.cycle.danado = []
+    # programa seleccionable (es_seleccionable, 2-dic)
+    ctx.control_loop.cycle.source = "user"
+    ctx.control_loop.cycle.number = 1
+    ctx.control_loop.cycle.habilitado = True
     ctx.control_loop.cycle.get_param.side_effect = lambda *a, default=None: default
     ctx.estado = SimpleNamespace(
         get_flag=lambda f: True, set_flag=MagicMock(), operador_inicio="",

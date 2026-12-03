@@ -28,7 +28,7 @@ from tests.helpers.backend_doble import cargar_servidor, parche_en_backend
 HOY = date(2026, 10, 31)
 
 # (id de programa, nombre, número)
-PROGRAMAS = (("bd", "Bowie & Dick", 1), ("inst", "Instrumental 134", 2),
+PROGRAMAS = (("bowe_dick", "Bowie & Dick", 1), ("inst", "Instrumental 134", 2),
              ("tex", "Textiles 134", 3), ("liq", "Líquidos 121", 4))
 _OPERADORES = ("ana", "luis", "marta", "")
 _FALLOS = ("FALLO_ESTERILIZACION", "FALLO_CALENTAMIENTO", "FALLO_SECADO", "FALLO_ESTERILIZACION")

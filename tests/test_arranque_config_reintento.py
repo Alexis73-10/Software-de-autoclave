@@ -116,7 +116,7 @@ def test_sin_bowie_dick_arranca_con_otro_programa_sin_degradar(monkeypatch):
             self.alterno = SimpleNamespace(id="instrumental_134")
             self.selected_cycle = None
 
-        def primer_programa_disponible(self):
+        def primer_programa_disponible(self, cap=None):
             return self.alterno
 
     ciclos = _SinDefecto()
@@ -138,7 +138,7 @@ def test_bowie_dick_deshabilitado_no_se_preselecciona(monkeypatch):
             self.alterno = SimpleNamespace(id="instrumental_134")
             self.selected_cycle = None
 
-        def primer_programa_disponible(self):
+        def primer_programa_disponible(self, cap=None):
             return self.alterno
 
     ciclos = _Deshabilitado()
@@ -157,7 +157,7 @@ def test_sin_ningun_programa_es_bloqueante(monkeypatch):
             super().__init__(con_defecto=False)
             self.cycles = {}
 
-        def primer_programa_disponible(self):
+        def primer_programa_disponible(self, cap=None):
             return None
 
     ctx = _configuracion(monkeypatch, ciclos=_Vacio())

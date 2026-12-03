@@ -8,6 +8,7 @@ import threading
 from unittest.mock import MagicMock
 
 import pytest
+from types import SimpleNamespace
 
 from autoclave.backend import context as ctx_mod
 from autoclave.backend.arranque import secuencia
@@ -233,7 +234,10 @@ class _Config:
 
 class _Ciclos:
     def __init__(self, con_defecto=True, errores=()):
-        self.cycles = {"bowe_dick": object()} if con_defecto else {}
+        # Bowie & Dick seleccionable (de usuario, con número): el arranque solo
+        # preselecciona un programa que cumpla es_seleccionable (2-dic)
+        self.cycles = ({"bowe_dick": SimpleNamespace(id="bowe_dick", number=1, source="user")}
+                       if con_defecto else {})
         self.errores_carga = list(errores)
 
     def load_all_cycles(self):

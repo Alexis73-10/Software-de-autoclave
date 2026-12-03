@@ -16,6 +16,7 @@ from fastapi import APIRouter
 from autoclave.backend.dependencias import (DISTINTO_DE_CICLO, RechazoApi, _Rechazo, _auditar,
     _log_desarrollo, _nombre_estado, _rechazar, _rechazar_si_config_invalida, _token_de,
     context, guard_estado, reautenticar, requiere_rol, tokens)
+from autoclave.core.managers.cycle_manager import es_seleccionable
 from autoclave.backend.rutas._comun import (_ai_habilitadas, _campos_motivo, _carga_liquida,
     _ciclo_de_pantalla, _i18n_t, _motivo_paro, _nombres_ciclo, _salidas_sin_confirmar_pendiente,
     _terminacion_y_alarmas)
@@ -473,6 +474,19 @@ def _validar_inicio(estado) -> tuple | None:
         cap = getattr(context, "cap", None)
         if cap is not None and getattr(cap, "has_liquids", None) is False:
             return "carga_liquida_no_disponible", "Este equipo no admite programas de carga líquida"
+
+    # 2-dic (segundo seguro, aprobado por Cristian Cubides): solo se inicia un
+    # programa que el operador podría elegir en Preciclo (es_seleccionable:
+    # de usuario, con número, habilitado; líquidos solo con capacidad). Antes
+    # una copia de fábrica preseleccionada al arrancar se podía iniciar.
+    # Falla cerrada: sin programa seleccionado tampoco se inicia.
+    if seleccionado is None or not es_seleccionable(seleccionado, getattr(context, "cap", None)):
+        logger.warning("/cycle/start rechazado: programa no seleccionable (id %s, origen %s, "
+                       "número %s, habilitado %s)", getattr(seleccionado, "id", None),
+                       getattr(seleccionado, "source", None), getattr(seleccionado, "number", None),
+                       getattr(seleccionado, "habilitado", None))
+        return ("programa_no_seleccionable",
+                _i18n_t("ciclo.err_programa_no_seleccionable"))
 
     # RS-06 (tanda §1.1): asignación de sensores válida y todos los sensores
     # en uso del programa seleccionado con lectura

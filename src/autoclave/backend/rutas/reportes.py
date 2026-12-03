@@ -371,6 +371,22 @@ def _hoy() -> date:
     return date.fromisoformat(_inicio_del_dia()[:10])
 
 
+def _prueba_diaria_activa() -> bool:
+    """2-dic: el programa 01 es la prueba diaria (estado «faltó» en el
+    calendario) solo si el equipo tiene Bowie & Dick con el número 1 y el
+    operador lo puede elegir (es_seleccionable). Un equipo sin Bowie & Dick, con
+    él deshabilitado o con otro programa en el 01 no marca «faltó». Ante un
+    error, True (el comportamiento anterior)."""
+    try:
+        from autoclave.core.managers.cycle_manager import es_seleccionable
+        bowie = context.cycle_manager.cycles.get("bowe_dick")
+        return (bowie is not None and getattr(bowie, "number", None) == 1
+                and es_seleccionable(bowie, getattr(context, "cap", None)))
+    except Exception:
+        logger.exception("No se pudo saber si Bowie & Dick es la prueba diaria")
+        return True
+
+
 def _numeros_programas() -> dict:
     return {tipo: getattr(c, "number", None) for tipo, c in list(context.cycle_manager.cycles.items())}
 
@@ -411,7 +427,8 @@ def get_report_calendar(periodo: Literal["dia", "semana", "mes", "anio"] = "mes"
     días del año; en los demás, los del mes que contiene `fecha`. El selector de
     programas sale del periodo pedido (DR-D06). Solo lectura."""
     return armar_calendario(context.db, periodo, fecha or _hoy(), programa, _numeros_programas(),
-                            context.cycle_manager.cycles, _ciclo_activo(), _hoy())
+                            context.cycle_manager.cycles, _ciclo_activo(), _hoy(),
+                            prueba_diaria=_prueba_diaria_activa())
 
 
 @router.get("/report/day-cycles")
@@ -420,4 +437,5 @@ def get_report_day_cycles(programa: int = Query(ge=1), fecha: FechaAcotada = Non
     local `fecha` (por defecto hoy), en orden de inicio, con la forma de
     /cycle/list, y el estado del día en el calendario. Solo lectura."""
     return armar_dia(context.db, programa, fecha or _hoy(), _numeros_programas(),
-                     _ciclo_activo(), _hoy(), _ciclo_json)
+                     _ciclo_activo(), _hoy(), _ciclo_json,
+                     prueba_diaria=_prueba_diaria_activa())

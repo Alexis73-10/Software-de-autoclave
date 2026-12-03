@@ -9,6 +9,7 @@ import logging
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel, StrictBool
 from autoclave.backend.autenticacion import Sesion
+from autoclave.core.managers.cycle_manager import es_seleccionable
 from autoclave.core.runtime import sensores_ciclo as sc
 from autoclave.core.runtime.lectura import lectura_valida
 from autoclave.state_machine.machine.enum_global import GlobalState
@@ -18,7 +19,7 @@ from fastapi import APIRouter
 from autoclave.backend.dependencias import (DISTINTO_DE_CICLO, _Rechazo, _auditar,
     _equipo_en_modo_fabrica, _lock_archivos, _rechazar, context, guard_estado,
     requiere_modo_fabrica, requiere_rol)
-from autoclave.backend.rutas._comun import (_ai_habilitadas, _carga_liquida,
+from autoclave.backend.rutas._comun import (_ai_habilitadas,
     _escribir_json_programa, _nombres_ciclo, _puertas_simples)
 
 # Mismo nombre de logger que antes de partir server.py (ORG-12): los
@@ -110,13 +111,9 @@ def get_programas_seleccionables():
     cap = getattr(context, "cap", None)
     filas = []
     for cycle in list(context.cycle_manager.cycles.values()):
-        if getattr(cycle, "number", None) is None or getattr(cycle, "source", "user") != "user":
-            continue
-        if getattr(cycle, "danado", None):
-            continue
-        if getattr(cycle, "habilitado", True) is False:      # O1: deshabilitado
-            continue
-        if _carga_liquida(cycle) and getattr(cap, "has_liquids", None) is False:
+        # de usuario, con número, no dañado, habilitado (O1) y líquidos solo
+        # con capacidad: la misma regla que la preselección del arranque
+        if not es_seleccionable(cycle, cap):
             continue
         filas.append({
             "numero": cycle.number, "cycle_id": cycle.id, "nombre": cycle.name,
