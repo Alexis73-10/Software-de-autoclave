@@ -9,6 +9,16 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.15 — 2026-12-03
+
+- Etiqueta: `v1.0.0-beta.15` (commit `chore(ver): 1.0.0-beta.15`, sobre `58a4c82`)
+- AppVerNum: `1.0.0.2015`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.15_2026-12-03/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.14`:
+  - aac8d52b feat(fab): en modo fábrica el modo prueba mueve las puertas sin lectura de la cámara
+  - 266be9f5 feat(ver): la compilación de la entrega informa el porcentaje de avance
+
+
 ## 1.0.0-beta.14 — 2026-12-03
 
 - Etiqueta: `v1.0.0-beta.14` (commit `chore(ver): 1.0.0-beta.14`, sobre `1cc19ed`)
