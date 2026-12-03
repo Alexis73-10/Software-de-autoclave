@@ -671,6 +671,29 @@ def test_evaluacion_que_falla_cuenta_como_no_segura(api, monkeypatch):
     assert api.mod.motivo_camara()[0] == "camara_no_segura"
 
 
+# ── modo fábrica (3-dic): sin exigir la cámara segura ───────────────────────
+
+def test_modo_fabrica_actualiza_con_camara_no_segura(api):
+    api.camara["segura"] = False
+    api.ctx.control_loop.datos_vigentes = False      # sensores sin conectar
+    api.ctx.modo_fabrica.return_value = True
+    r = api.client.get("/system/update", headers=cabecera(api.srv, "ingeniero"))
+    assert r.json()["camara_no_segura"] is None
+    r = _post(api)
+    assert r.status_code == 202, r.text
+
+
+@pytest.mark.parametrize("valor", [False, None, "FABRICA", 1, RuntimeError("base")])
+def test_fuera_de_modo_fabrica_o_ante_error_se_exige_la_camara(api, valor):
+    api.camara["segura"] = False
+    if isinstance(valor, Exception):
+        api.ctx.modo_fabrica.side_effect = valor
+    else:
+        api.ctx.modo_fabrica.return_value = valor
+    r = _post(api)
+    assert r.status_code == 409 and r.json()["codigo"] == "camara_no_segura"
+
+
 # ── firma de Especifika (SAF-02) ────────────────────────────────────────────
 
 def test_ed25519_vector_del_rfc_8032():

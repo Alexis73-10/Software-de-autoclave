@@ -64,7 +64,16 @@ def motivo_camara() -> tuple[str, str] | None:
     cámara ni muestra NO ABRIR, y el Setup puede tardar minutos; por eso solo
     se actualiza con la cámara segura (mismo criterio que el botón CONFIRMAR
     y «NO ABRIR») y datos vigentes. Falla cerrada: cualquier error cuenta como
-    no segura."""
+    no segura.
+
+    Modo fábrica (3-dic, decisión de Cristian Cubides): en FÁBRICA no se exige
+    la cámara segura, porque en el armado suelen faltar sensores y sin ellos la
+    cámara nunca es segura. Solo cuenta un True estricto de
+    `context.modo_fabrica()`; un error o cualquier otro valor exige la cámara
+    segura (ENTREGADO nunca se exime). Siguen rigiendo el rol ingeniero, la
+    reautenticación, fuera de ciclo y la firma."""
+    if _en_modo_fabrica():
+        return None
     try:
         loop = context.control_loop
         vigentes = getattr(loop, "datos_vigentes", False) is True
@@ -80,6 +89,17 @@ def motivo_camara() -> tuple[str, str] | None:
     if segura is not True:
         return "camara_no_segura", str(motivo or "Cámara no segura")
     return None
+
+
+def _en_modo_fabrica() -> bool:
+    try:
+        fabrica = context.modo_fabrica() is True
+    except Exception:
+        logger.exception("Actualización: no se pudo leer el modo fábrica; se exige la cámara segura")
+        return False
+    if fabrica:
+        logger.warning("Actualización en modo fábrica: no se exige la cámara segura")
+    return fabrica
 
 
 def _motivo_no_disponible() -> str | None:
@@ -157,7 +177,8 @@ def post_actualizacion(body: _ActualizarBody = Body(default=_ActualizarBody()),
         apagado.lanzar_reinicio(
             f"actualización a {version}", estado, sesion, entidad=ENTIDAD,
             detalle={"version_anterior": instalada, "version_nueva": version,
-                     "archivo": origen.name, "sha256": suma},
+                     "archivo": origen.name, "sha256": suma,
+                     "modo_fabrica": _en_modo_fabrica()},
             evento="actualizacion_iniciada", codigo=reinicio.CODIGO_ACTUALIZAR)
         return {"ok": True, "version": version}
     finally:
