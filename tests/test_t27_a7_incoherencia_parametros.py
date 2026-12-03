@@ -460,3 +460,24 @@ def test_textos_del_mensaje_y_rango_sin_elide():
         i = qml.index('objectName: "%s"' % nombre)
         bloque = qml[i:qml.index("\n                }", i)]
         assert "elide" not in bloque and "Text.WordWrap" in bloque, nombre
+
+
+# --- H1 (revisión A7, tanda 28, traída a dev el 3-dic): todo motivo con el que
+# la calibración atmosférica puede terminar tiene texto en es y en; sin la clave
+# la pantalla (OpcionesCalibracionAtm.qml) no muestra la línea de resultado.
+
+def test_motivos_de_calibracion_atm_con_texto():
+    import ast, json, re
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parents[1]
+    fuente = (raiz / "src/autoclave/core/runtime/calibracion_atm.py").read_text(encoding="utf-8")
+    motivos = {n.args[1].value for n in ast.walk(ast.parse(fuente))
+               if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "_terminar"
+               and len(n.args) >= 2 and isinstance(n.args[1], ast.Constant) and n.args[1].value}
+    # los que llegan de ConfigManager al aplicar (línea `_terminar(RECHAZADA, codigo, ...)`)
+    motivos |= {"incoherente_empaque", "incoherente_limites", "no_existe", "tipo_invalido",
+                "fuera_de_rango"}
+    for lang in ("es", "en"):
+        textos = json.loads((raiz / f"src/autoclave/i18n/{lang}.json").read_text(encoding="utf-8"))
+        faltan = {m for m in motivos if f"motivo_{m}" not in textos["calibracion_atm"]}
+        assert not faltan, (lang, faltan)
