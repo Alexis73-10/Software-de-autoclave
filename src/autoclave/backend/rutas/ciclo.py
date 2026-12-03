@@ -324,7 +324,23 @@ def start_cycle(body: dict | None = Body(default=None),
     _auditar("ciclo_iniciado", sesion_operador,
              usuario="" if sesion_operador is not None else operador,
              entidad="/cycle/start", valor_nuevo=operador or "—", detalle=detalle)
+    _registrar_laboratorio(body)
     return {"ok": True, "action": "START_CICLO"}
+
+
+def _registrar_laboratorio(body) -> None:
+    """LAB (2-dic): unidades del Software de laboratorio de este inicio
+    (`laboratorio.unidades`, lista de identificadores). Después de aceptar
+    el inicio y fuera del lock de la máquina; nunca lanza ni demora el
+    inicio (no habla con la red: el trabajador del servicio enlaza las
+    unidades con el ciclo y lo envía). Sin laboratorio habilitado, nada."""
+    try:
+        datos = body.get("laboratorio") if isinstance(body, dict) else None
+        if not isinstance(datos, dict) or not datos.get("unidades"):
+            return
+        context.laboratorio.registrar_inicio(datos.get("unidades"))
+    except Exception:
+        logger.exception("/cycle/start: no se pudieron registrar las unidades de laboratorio")
 
 
 CARGA_REQUERIDA = "carga_requerida"

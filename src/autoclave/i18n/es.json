@@ -2984,6 +2984,33 @@
     "err_generico": "El cierre no se completó. El equipo no cambió.",
     "err_marca": "No se pudo completar el cierre. El software se reiniciará y el equipo sigue en modo fábrica."
   },
+  "laboratorio": {
+    "aviso_unidad": "Unidad de laboratorio leída: {codigo}",
+    "aviso_formato": "Código de laboratorio no válido: {codigo}",
+    "aviso_control": "Dígito de control incorrecto: {codigo}. Vuelva a leer la etiqueta",
+    "aviso_lote": "{codigo} es un código de lote: lea la etiqueta de cada unidad",
+    "aviso_prefijo": "Prefijo no configurado: {codigo}",
+    "aviso_repetida": "{codigo} ya está en esta carga",
+    "aviso_solo_laboratorio": "Este programa no registra la carga: solo se aceptan unidades de laboratorio",
+    "estado_verificando": "Verificando…",
+    "estado_verificada": "Verificada",
+    "estado_sin_verificar": "Sin verificar (sin conexión)",
+    "advertencia_sin_llenado": "Sin llenado",
+    "advertencia_vencida": "Vencida",
+    "advertencia_lote_vencido": "Lote vencido",
+    "resultado_desconocida": "No registrada en el laboratorio",
+    "resultado_baja": "Dada de baja",
+    "resultado_en_otro_ciclo": "En otro ciclo en curso",
+    "resultado_formato_invalido": "Formato no válido para el laboratorio",
+    "quitar": "Quitar",
+    "total": "{n} unidades de laboratorio",
+    "resumen": "{n} unidades de laboratorio",
+    "resumen_corto": "{n} lab.",
+    "conexion_conectado": "Laboratorio: conectado",
+    "conexion_sin_conexion": "Laboratorio: sin conexión (las unidades quedan sin verificar)",
+    "conexion_autenticacion": "Laboratorio: credencial del equipo rechazada",
+    "conexion_desconocida": "Laboratorio: comprobando conexión"
+  },
   "accesible": {
     "barra_inferior_menu": "Barra de navegación",
     "barra_inferior_menu_cerrar_sesion": "Cerrar sesión",
@@ -3015,7 +3042,8 @@
     "selector_periodo_anterior": "Periodo anterior",
     "selector_periodo_siguiente": "Periodo siguiente",
     "selector_segmentos": "Opciones",
-    "ventana_carga_quitar_uno": "Quitar uno"
+    "ventana_carga_quitar_uno": "Quitar uno",
+    "ventana_carga_quitar_unidad": "Quitar unidad de laboratorio"
   },
   "actualizacion": {
     "err_actualizacion_pendiente": "El instalador de una actualización sigue abierto en la pantalla de la puerta 1: termine la instalación o ciérrelo antes de iniciar un ciclo.",

@@ -252,6 +252,14 @@ def _parametros_de_perfiles():
 
 FAMILIAS = {
     "menu.": _sufijos_menu,
+    # LAB (2-dic): estado de las unidades del Software de laboratorio en la
+    # ventana Carga (ui_qml/domain/registro_carga.py y registro_carga_qml.py)
+    "laboratorio.advertencia_": lambda: list(__import__(
+        "autoclave.ui_qml.domain.registro_carga", fromlist=["x"]).ADVERTENCIAS_LAB),
+    "laboratorio.resultado_": lambda: list(__import__(
+        "autoclave.ui_qml.domain.registro_carga", fromlist=["x"]).RECHAZOS_LAB),
+    "laboratorio.aviso_": lambda: ["formato", "control", "lote", "prefijo"],
+    "laboratorio.conexion_": lambda: ["conectado", "sin_conexion", "autenticacion", "desconocida"],
     # Modo fábrica, Etapa 5: etapas del cierre de fabricación (OpcionesCierreFabrica.qml)
     "cierre_fabrica.etapa_": lambda: list(__import__(
         "autoclave.core.runtime.cierre_fabrica", fromlist=["ETAPAS"]).ETAPAS),

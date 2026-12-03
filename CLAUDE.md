@@ -546,3 +546,23 @@ Informe `docs/informes/actualizacion_usb/R_informe.md` (revisión de seguridad S
 - **Tope:** `TOPE_SETUP_S` 600 s: con la confirmación de Windows (pantalla de la puerta 1) o el asistente abiertos, Autoclave vuelve a abrir y el script sigue esperando al Setup (4 h) para abrirlo otra vez (el mutex de instancia única evita un duplicado); mientras el Setup siga abierto, la marca `datos\actualizacion\setup_abierto.json` (PID del script) hace que `POST /cycle/start` responda 409 `actualizacion_pendiente` (falla cerrada, `actualizacion.setup_pendiente`); el script espera al Setup sin límite, lo mantiene abierto sin permitir escribir desde la suma y no lo abre si el backend no terminó; el lanzador rechaza una versión anterior. **Instalador durante un ciclo:** `tools/instalador/act_ciclo.iss` (incluido en `autoclave.iss`) consulta `GET 127.0.0.1:8000/status` en `InitializeSetup`, `wpPreparing` y `PrepareToInstall` y no instala con `machine_state` CICLO ni ante una respuesta que no pueda interpretar (sin respuesta o 503 de arranque sí instala); a su vez, `POST /cycle/start` responde 409 `actualizacion_pendiente` con un proceso `Autoclave_Setup_*` en marcha (`actualizacion.setup_en_ejecucion`, falla cerrada). Pruebas `tests/test_act_setup_ciclo.py` (compila con ISCC). `tests/test_act_actualizacion.py::test_script_real_de_powershell` corre el script real.
 - **Pendiente de Cristian Cubides:** copia de respaldo de la clave privada, `DECISIÓN SIN CONFIRMAR` del informe y banco ACT-B1..B8 en la estación real.
 
+## Conexión con el Software de laboratorio (LAB, 2-dic)
+
+Ver el informe `docs/informes/laboratorio_autoclave/R_informe.md`, que trae el formato de `laboratorio.json`, la demo y la lista de `DECISIÓN SIN CONFIRMAR`. Riesgos HAZ-LAB-01..06 (borrador); trazabilidad REQ-134..REQ-137. Rama `laboratorio-autoclave`, unida a `dev` el 3-dic. No toca el control ni `autoclave.db`.
+
+- **Servicio (`core/runtime/laboratorio/`):**
+  - Lee `data/laboratorio.json`. Si el archivo falta o es inválido, el laboratorio queda deshabilitado y nada cambia.
+  - El token solo va en `Authorization`: nunca en logs, respuestas, la bitácora ni la pantalla.
+  - El cliente usa `urllib` sin proxy. La cola persistente va en `data/laboratorio_envios.json`.
+  - El hilo `laboratorio` enlaza cada inicio con la primera fila nueva de `ciclos` y envía `PUT /ciclos/{equipo}/{numero}`: `EN_CURSO` al enlazar y el resultado final con `fecha_fin`.
+  - El resultado se toma de la base. Lo que no sea COMPLETADO, CANCELADO ni INTERRUMPIDO va como FALLO.
+- **Rutas:**
+  - `GET /laboratorio/estado` y `POST /laboratorio/verificar`; deshabilitado responde 409 `laboratorio_deshabilitado`.
+  - `/cycle/start` acepta `laboratorio.unidades`, solo las registra (sin red) y nunca falla el inicio por ellas.
+- **Ventana «Carga»:**
+  - **Lectura con prefijo de laboratorio (`P-`/`PL-`).** Es una unidad. Pasa por formato y Luhn locales, con cantidad 1 y sin repetirse en el ciclo.
+  - **Verificación.** Corre en segundo plano sin bloquear la lectura. Estados: verificada, ámbar con advertencia, rojo con rechazo y «Quitar», o sin verificar.
+  - **Otro código.** Sigue la regla de RCB.
+  - **Inicio y red.** Los rechazos no impiden iniciar, y la red nunca detiene la producción.
+  - **Fuera de la carga de RCB.** Las unidades no se guardan en la base, no salen en el ticket y no cuentan para `registro_carga_obligatorio`.
+- **Fuera de alcance:** la marca en el ticket, PDF y correo; el paso del Setup para el segundo adaptador y el cortafuegos; y la pantalla de Opciones.

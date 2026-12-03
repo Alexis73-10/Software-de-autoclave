@@ -22,6 +22,7 @@ from autoclave.backend.dependencias import (RechazoApi, _cierre_ordenado_hecho,
     _contexto_operable, _detener_arranque, context, registro_arranque)
 from autoclave.backend.rutas import (actualizacion, alarmas, apagado, carga, ciclo, fabrica,
     historial, mantenimiento, parametros_ciclo, programas, puertas, reportes, respaldo, sistema, usuarios)
+from autoclave.backend.rutas import laboratorio as rutas_laboratorio
 from autoclave.backend.rutas import arranque as rutas_arranque
 from autoclave.backend.rutas import io as rutas_io
 from autoclave.backend.rutas._comun import _reasignacion
@@ -105,6 +106,13 @@ def iniciar_arranque() -> None:
         # SAF-01 (revisión de B7). H5 (revisión ARQ): dentro del lock y solo
         # la primera vez (las siguientes salen arriba): un solo vigilante
         _iniciar_vigilancia_dueno_prueba()
+        # LAB (2-dic): trabajador del Software de laboratorio (solo con la
+        # configuración habilitada; envía los ciclos pendientes tras un
+        # reinicio). Un error aquí nunca detiene el arranque.
+        try:
+            context.laboratorio.iniciar()
+        except Exception:
+            logger.exception("Laboratorio: no se pudo iniciar el trabajador")
 
 
 rutas_arranque.fijar_iniciador(iniciar_arranque)
@@ -193,6 +201,7 @@ app.include_router(programas.router)
 app.include_router(carga.router)       # RCB-08: catálogo de carga
 app.include_router(fabrica.router)     # modo fábrica, Etapa 5: cierre de fabricación
 app.include_router(actualizacion.router)   # ACT (2-dic): actualización desde la USB
+app.include_router(rutas_laboratorio.router)   # LAB (2-dic): Software de laboratorio
 
 # ── R8 (tanda 8, D8-5.12): Opciones avanzadas = reasignación de E/S ───────────
 # Sus rutas viven en server_reasignacion.py; se registran aquí, al final, con

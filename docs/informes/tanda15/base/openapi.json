@@ -900,6 +900,26 @@
     ],
     "title": "_VerificarBody",
     "type": "object"
+   },
+   "_VerificarLaboratorioBody": {
+    "properties": {
+     "borrador_id": {
+      "default": "",
+      "maxLength": 64,
+      "title": "Borrador Id",
+      "type": "string"
+     },
+     "identificador": {
+      "maxLength": 128,
+      "title": "Identificador",
+      "type": "string"
+     }
+    },
+    "required": [
+     "identificador"
+    ],
+    "title": "_VerificarLaboratorioBody",
+    "type": "object"
    }
   }
  },
@@ -4076,6 +4096,58 @@
      }
     },
     "summary": "Io Test Set Output"
+   }
+  },
+  "/laboratorio/estado": {
+   "get": {
+    "operationId": "get_estado_laboratorio_laboratorio_estado_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Estado Laboratorio"
+   }
+  },
+  "/laboratorio/verificar": {
+   "post": {
+    "operationId": "post_verificar_laboratorio_laboratorio_verificar_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/_VerificarLaboratorioBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Verificar Laboratorio"
    }
   },
   "/language": {

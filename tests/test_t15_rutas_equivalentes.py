@@ -65,6 +65,11 @@ Cambios deliberados de la línea base (nada más cambia sin tocar este archivo):
   insertadas en ``rutas.json`` tras las de ``/io/assignment`` sin reordenar las
   demás; ``openapi.json`` se regeneró con ``openapi_ordenado`` (solo ese path
   y el esquema ``_ComposicionBody``).
+- Software de laboratorio (LAB, 2-dic): rutas nuevas ``GET /laboratorio/estado``
+  y ``POST /laboratorio/verificar`` (router ``rutas/laboratorio.py``),
+  agregadas al final de ``rutas.json`` sin reordenar las demás;
+  ``openapi.json`` se regeneró con ``openapi_ordenado`` (solo esos paths y el
+  esquema ``_VerificarLaboratorioBody``).
 """
 import json
 from pathlib import Path
