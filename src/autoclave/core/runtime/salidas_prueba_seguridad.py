@@ -156,3 +156,80 @@ def bloqueadas(estado_seguro_activo: bool, recuperacion_pendiente: bool,
 def todas() -> dict[str, str]:
     """Falla cerrada (error al evaluar): todas bloqueadas."""
     return bloqueadas(True, True, False)
+
+
+# Modo fábrica (3-dic, decisiones de Cristian Cubides; HAZ-FAB-08): en el
+# armado faltan sensores y la cámara nunca resulta segura, así que el modo
+# prueba no podía mover las puertas. Solo con el equipo en FÁBRICA
+# (modo_fabrica() is True):
+# - abrir_puerta_N y desbloqueo_puerta_N se permiten cuando la cámara no es
+#   segura SOLO por falta de lectura (sensor sin lectura o trama AI vencida);
+#   una lectura que mide sobrepresión, vacío o temperatura alta, la falta de
+#   configuración o el secado tras fallo siguen bloqueando;
+# - cerrar_puerta_N solo se corta con atrapamiento leído (DI vigentes y la
+#   entrada en 0); sin lectura no se corta, y el cierre no se invierte;
+# - enclavamiento propio: con una salida de puerta encendida no se encienden
+#   vapor_camara ni aire_comprimido_camara, y al revés (el lazo apaga las dos).
+# Lo demás sigue igual (vapor de cámara con puerta abierta, estado seguro sobre
+# el vapor, aire atmosférico, paro, datos vigentes).
+CODIGOS_SIN_LECTURA = frozenset({"sin_presion_camara", "sin_temp_camara", "sin_datos_vigentes"})
+SALIDAS_PRESURIZAN = ("vapor_camara", "aire_comprimido_camara")
+PUERTA_EN_APERTURA = "salida_prueba_puerta_en_apertura"
+VAPOR_ENCENDIDO = "salida_prueba_vapor_encendido"
+MOTIVOS.update({
+    PUERTA_EN_APERTURA: ("No se puede encender: hay una puerta abriéndose o desbloqueada "
+                         "(modo fábrica)"),
+    VAPOR_ENCENDIDO: ("No se puede abrir ni desbloquear la puerta: el vapor o el aire "
+                      "comprimido de cámara están encendidos (modo fábrica)"),
+})
+AVISOS_CORTE.update({
+    PUERTA_EN_APERTURA: "io.ui.aviso_cortado_puerta_y_vapor",
+    VAPOR_ENCENDIDO: "io.ui.aviso_cortado_puerta_y_vapor",
+})
+
+
+def solo_sin_lectura(codigos) -> bool:
+    """True si la cámara no es segura solo por falta de lectura (lista no
+    vacía y todos sus códigos en CODIGOS_SIN_LECTURA). Falla cerrada."""
+    try:
+        lista = list(codigos)
+    except Exception:
+        return False
+    return bool(lista) and all(c in CODIGOS_SIN_LECTURA for c in lista)
+
+
+def ajustar_fabrica(bloqueos: dict[str, str], codigos_camara, salidas_do) -> dict[str, str]:
+    """Bloqueos del modo prueba en FÁBRICA a partir de los de siempre. Pura.
+    `codigos_camara`: códigos de camara_segura.motivos; `salidas_do`: salidas
+    reportadas por el módulo E/S (clave → 0/1)."""
+    resultado = dict(bloqueos)
+    if solo_sin_lectura(codigos_camara):
+        for k in SALIDAS_PUERTA:
+            resultado.pop(k, None)
+    do = salidas_do if isinstance(salidas_do, dict) else {}
+    if any(_uno(do.get(k)) for k in SALIDAS_PUERTA):
+        for k in SALIDAS_PRESURIZAN:
+            resultado.setdefault(k, PUERTA_EN_APERTURA)
+    if any(_uno(do.get(k)) for k in SALIDAS_PRESURIZAN):
+        for k in SALIDAS_PUERTA:
+            resultado.setdefault(k, VAPOR_ENCENDIDO)
+    return resultado
+
+
+def cierres_a_cortar_fabrica(puertas, sensores_di, di_vigentes: bool) -> dict[int, str]:
+    """Como cierres_a_cortar, pero solo con atrapamiento leído: DI vigentes y
+    la entrada declarada en 0. Sin lectura no corta (modo fábrica). Pura."""
+    if di_vigentes is not True:
+        return {}
+    resultado = {}
+    for canal, codigo in cierres_a_cortar(puertas, sensores_di, True).items():
+        if codigo != CIERRE_ATRAPAMIENTO:
+            continue
+        for door in (puertas or []):
+            do, di = getattr(door, "do", None), getattr(door, "di", None)
+            if (isinstance(do, dict) and do.get("cerrar") == canal and isinstance(di, dict)
+                    and isinstance(sensores_di, dict)):
+                valor = sensores_di.get(di.get("atrapamiento"))
+                if type(valor) is int and not isinstance(valor, bool) and valor == 0:
+                    resultado[canal] = codigo
+    return resultado

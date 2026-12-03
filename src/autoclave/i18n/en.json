@@ -1428,6 +1428,9 @@
     "err_dueno_vigente": "Another session is using test mode and is still active.",
     "err_confirmacion_requerida": "Confirm the action to continue.",
     "err_vapor_puerta_abierta": "Chamber steam cannot be opened: a door is open or not confirmed closed.",
+    "err_puerta_en_apertura": "Cannot turn on: a door is opening or unlocked (factory mode).",
+    "err_vapor_encendido": "Cannot open or unlock the door: chamber steam or compressed air is on (factory mode).",
+    "err_cierre_atrapamiento": "Cannot close the door: entrapment detected.",
     "err_opuesta_sin_apagar": "The output was not turned on: the opposite direction of the door was not confirmed off.",
     "err_puerta_camara_presurizada": "The door cannot be opened or unlocked: the chamber is pressurized or under vacuum, or there is no pressure reading.",
     "err_rechazado": "The equipment rejected the command.",
@@ -1495,6 +1498,7 @@
     "ui": {
       "aviso_salida_cortada_presion": "Output turned off: the chamber is no longer at atmospheric pressure.",
       "aviso_vapor_cortado_puerta": "Chamber steam turned off: a door is no longer closed.",
+      "aviso_cortado_puerta_y_vapor": "Door and chamber steam turned off: they cannot be on at the same time (factory mode).",
       "aviso_cierre_cortado_atrapamiento": "Door closing turned off: entrapment detected.",
       "aviso_cierre_cortado_sin_datos": "Door closing turned off: no current reading of the door inputs.",
       "presion_camara": "Chamber pressure",

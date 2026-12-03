@@ -1428,6 +1428,9 @@
     "err_dueno_vigente": "Otra sesión está usando el modo prueba y sigue activa.",
     "err_confirmacion_requerida": "Confirme la acción para continuar.",
     "err_vapor_puerta_abierta": "No se puede abrir el vapor de cámara: hay una puerta abierta o sin confirmación de cerrada.",
+    "err_puerta_en_apertura": "No se puede encender: hay una puerta abriéndose o desbloqueada (modo fábrica).",
+    "err_vapor_encendido": "No se puede abrir ni desbloquear la puerta: el vapor o el aire comprimido de cámara están encendidos (modo fábrica).",
+    "err_cierre_atrapamiento": "No se puede cerrar la puerta: se detectó atrapamiento.",
     "err_opuesta_sin_apagar": "No se encendió la salida: no se confirmó el apagado del sentido contrario de la puerta.",
     "err_puerta_camara_presurizada": "No se puede abrir ni desbloquear la puerta: la cámara está presurizada o en vacío, o no hay lectura de presión.",
     "err_rechazado": "El equipo rechazó la orden.",
@@ -1495,6 +1498,7 @@
     "ui": {
       "aviso_salida_cortada_presion": "Salida apagada: la cámara dejó de estar a presión atmosférica.",
       "aviso_vapor_cortado_puerta": "Vapor de cámara apagado: una puerta dejó de estar cerrada.",
+      "aviso_cortado_puerta_y_vapor": "Puerta y vapor de cámara apagados: no pueden estar encendidos a la vez (modo fábrica).",
       "aviso_cierre_cortado_atrapamiento": "Cierre de puerta apagado: se detectó atrapamiento.",
       "aviso_cierre_cortado_sin_datos": "Cierre de puerta apagado: sin lectura vigente de las entradas de la puerta.",
       "presion_camara": "Presión de cámara",
