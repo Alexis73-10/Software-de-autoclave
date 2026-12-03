@@ -2,11 +2,14 @@
 #
 # AccionesCiclos (ui_qml/bridge/acciones_ciclos.py): reimprimir ciclos del
 # Historial en la impresora térmica (POST /cycle/history/print) y enviarlos por
-# correo como PDF con gráfica. Hilo de trabajo, PDF y SMTP simulados.
+# correo como PDF con gráfica. Hilo de trabajo, PDF y envío simulados.
+# COR (3-dic): el correo sale por la API de Brevo; el doble de `enviar`
+# recibe el `correo.Mensaje` y devuelve un `brevo.Resultado`.
 
+import io
 import os
-import smtplib
 import sys
+import zipfile
 from unittest.mock import MagicMock
 
 import pytest
@@ -19,6 +22,7 @@ from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import QApplication
 
 from autoclave import i18n
+from autoclave.services.domain.correo import brevo
 from autoclave.ui_qml.bridge.acciones_ciclos import AccionesCiclos
 from autoclave.ui_qml.exportacion import correo
 from autoclave.ui_qml.exportacion.config_correo import ConfigCorreo
@@ -62,7 +66,7 @@ class _Entorno:
         self.backend.get.side_effect = get
         self.pdfs = []
         self.enviados = []
-        self.config = config or ConfigCorreo("equipo@gmail.com", "smtp.gmail.com", 587, _DESTINOS, "clave")
+        self.config = config or ConfigCorreo(remitente="equipo@x.com", destinos=_DESTINOS, clave="clave")
 
         def generar_pdf(ruta, datos, ticket, grafica, fases, textos, consigna=None):
             self.pdfs.append({"datos": datos, "ticket": ticket, "grafica": grafica, "fases": fases,
@@ -77,9 +81,9 @@ class _Entorno:
         self.terminadas = QSignalSpy(self.a.accionTerminada)
 
     def _enviar_aceptado(self, config, m):
-        # C2 (tanda 7): el relay simulado acepta a todos los destinatarios de To
+        # COR: Brevo acepta el envío entero (201 con messageId)
         self.enviados.append(m)
-        return correo.ResultadoEnvio(tuple(correo.separar_destinos(m["To"])), {})
+        return brevo.Resultado(brevo.ENVIADO, message_id="<id-1@brevo>", http=201)
 
     def resultado(self):
         QCoreApplication.processEvents()
@@ -184,9 +188,17 @@ def test_enviar_un_ciclo_con_su_pdf_y_grafica():
     campos = dict(pdf["datos"]["campos"])
     assert "Fallo" in campos["Resultado"]                   # texto del resultado (FALLO_SECADO)
     m = e.enviados[0]
-    assert m["To"] == "mant@x.com" and m["From"] == "equipo@gmail.com"
-    adjunto = next(m.iter_attachments())
-    assert adjunto.get_filename() == "ciclo_000012.pdf"
+    assert m.destinos == ("mant@x.com",)
+    assert m.archivo[0] == "ciclo_000012.pdf" and m.archivo[2] == "pdf"
+    # D6: el asunto lleva el número, el resultado visible y la serie
+    assert m.asunto.startswith("Ciclo 000012 ") and m.asunto.endswith(" - S1")
+    # D5: aviso de envío automático al pie del cuerpo
+    assert m.texto.rstrip().endswith(i18n.t("exportacion.aviso_automatico", serie="S1"))
+    # bitácora del intento en el backend, con el messageId de Brevo
+    registro = [c.args[1] for c in e.backend.post.call_args_list if c.args[0] == "/email/sent"]
+    assert registro == [{"tipo": registro[0]["tipo"], "destinatarios": ["mant@x.com"],
+                         "manuales": [], "ciclos": registro[0]["ciclos"],
+                         "resultado": "enviado", "message_id": "<id-1@brevo>"}]
 
 
 def test_enviar_varios_ciclos_en_un_zip():
@@ -194,7 +206,11 @@ def test_enviar_varios_ciclos_en_un_zip():
     e.a.enviarCorreo([12, 13], "mant@x.com")
     exito, _ = e.resultado()
     assert exito and len(e.pdfs) == 2
-    assert next(e.enviados[0].iter_attachments()).get_content_type() == "application/zip"
+    nombre, contenido, subtipo = e.enviados[0].archivo
+    assert subtipo == "zip" and nombre.endswith(".zip")
+    assert sorted(zipfile.ZipFile(io.BytesIO(contenido)).namelist()) == [
+        "ciclo_000012.pdf", "ciclo_000013.pdf"]
+    assert e.enviados[0].asunto.startswith("Ciclos 000012 ")
 
 
 def test_destino_invalido_no_envia():
@@ -223,13 +239,29 @@ def test_sin_backend_no_envia():
     assert e.enviados == []
 
 
-def test_error_de_autenticacion():
-    def enviar(config, m):
-        raise smtplib.SMTPAuthenticationError(535, b"bad")
-    e = _Entorno(enviar=enviar)
+@pytest.mark.parametrize("codigo", [c for c in brevo.CODIGOS if c != brevo.ENVIADO])
+def test_envio_no_aceptado_muestra_el_aviso_de_su_codigo(codigo):
+    # CB-07: nunca «enviado» sin 201 y messageId; cada código tiene su aviso
+    e = _Entorno(enviar=lambda config, m: brevo.Resultado(codigo))
     e.a.enviarCorreo([12], "mant@x.com")
     exito, mensaje = e.resultado()
-    assert not exito and "contraseña" in mensaje
+    assert not exito and mensaje == i18n.t("correo_brevo.error_" + codigo)
+    registro = [c.args[1] for c in e.backend.post.call_args_list if c.args[0] == "/email/sent"]
+    assert [r["resultado"] for r in registro] == [codigo]
+    assert registro[0]["message_id"] is None
+
+
+def test_clave_invalida():
+    e = _Entorno(enviar=lambda config, m: brevo.Resultado(brevo.CLAVE_INVALIDA, http=401))
+    e.a.enviarCorreo([12], "mant@x.com")
+    exito, mensaje = e.resultado()
+    assert not exito and "clave" in mensaje
+
+
+def test_respuesta_inesperada_del_transporte_no_es_enviado():
+    e = _Entorno(enviar=lambda config, m: None)
+    e.a.enviarCorreo([12], "mant@x.com")
+    assert e.resultado() == (False, i18n.t("correo_brevo.error_proveedor"))
 
 
 def test_error_de_red_al_enviar():
@@ -282,9 +314,8 @@ def test_enviar_resumen_en_pdf():
     assert datos["titulo"] == "Resumen de ciclos" and "01/09/2026" in datos["periodo"]
     assert datos["resumen"]["total"] == "3"
     m = e.enviados[0]
-    adjunto = next(m.iter_attachments())
-    assert adjunto.get_filename() == "resumen_2026-09-01_2026-09-30.pdf"
-    assert "SPK-1" in m["Subject"]
+    assert m.archivo[0] == "resumen_2026-09-01_2026-09-30.pdf"
+    assert "SPK-1" in m.asunto
 
 
 def test_enviar_resumen_sin_backend():
@@ -373,9 +404,9 @@ def test_consolidado_en_un_pdf_con_los_ciclos_en_orden_de_inicio():
     assert g["ciclos"][0]["indice"] == ["000011", "11/09/2026", "08:00", "02 · Instrumental 134",
                                         "Fallo (FALLO_SECADO)"]
     assert g["portada"]["resumen"]["total"] == "3"
-    adjunto = next(c.e.enviados[0].iter_attachments())
-    assert adjunto.get_filename() == "consolidado_2026-09-01_2026-09-30.pdf"
-    assert adjunto.get_content() == b"%PDF-consolidado"
+    nombre, contenido, _ = c.e.enviados[0].archivo
+    assert nombre == "consolidado_2026-09-01_2026-09-30.pdf"
+    assert contenido == b"%PDF-consolidado"
     # avance visible mientras trabaja y limpio al terminar
     assert c.avances.count() >= 3 and c.e.a.progreso == ""
 
@@ -407,3 +438,43 @@ def test_consolidado_destino_invalido_no_consulta():
     c = _Consolidado()
     c.e.a.enviarConsolidado("mes", "2026-09-15", "x")
     assert c.e.resultado()[0] is False and c.pedidos == []
+
+
+# ── correo.adjunto y correo.enviar (antes en test_correo_ciclos.py, SMTP) ──
+
+def test_un_ciclo_va_como_pdf():
+    assert correo.adjunto([("ciclo_000012.pdf", b"%PDF-1")], "ciclos.zip") == (
+        "ciclo_000012.pdf", b"%PDF-1", "pdf")
+
+
+def test_varios_ciclos_van_en_un_zip():
+    nombre, contenido, subtipo = correo.adjunto(
+        [("ciclo_000012.pdf", b"%PDF-a"), ("ciclo_000013.pdf", b"%PDF-b")], "ciclos.zip")
+    assert (nombre, subtipo) == ("ciclos.zip", "zip")
+    z = zipfile.ZipFile(io.BytesIO(contenido))
+    assert z.namelist() == ["ciclo_000012.pdf", "ciclo_000013.pdf"]
+    assert z.read("ciclo_000013.pdf") == b"%PDF-b"
+
+
+def test_enviar_arma_el_cuerpo_de_brevo_con_la_configuracion():
+    llamadas = []
+
+    def transporte(clave, cuerpo):
+        llamadas.append((clave, cuerpo))
+        return brevo.Resultado(brevo.ENVIADO, message_id="<m>")
+
+    config = ConfigCorreo(remitente="equipo@x.com", nombre_remitente="Equipo",
+                          responder_a="soporte@x.com", clave="clave")
+    m = correo.armar_mensaje("a@x.com, b@x.com;a@x.com", "Asunto", "Cuerpo",
+                             ("c.pdf", b"%PDF", "pdf"))
+    assert m.destinos == ("a@x.com", "b@x.com")
+    r = correo.enviar(config, m, transporte=transporte)
+    assert r.enviado and r.message_id == "<m>"
+    clave, cuerpo = llamadas[0]
+    assert clave == "clave"
+    assert cuerpo["sender"] == {"name": "Equipo", "email": "equipo@x.com"}
+    assert cuerpo["replyTo"] == {"email": "soporte@x.com"}
+    assert cuerpo["to"] == [{"email": "a@x.com"}, {"email": "b@x.com"}]
+    assert cuerpo["subject"] == "Asunto" and cuerpo["textContent"] == "Cuerpo"
+    assert cuerpo["attachment"][0]["name"] == "c.pdf"
+    assert "bcc" not in cuerpo

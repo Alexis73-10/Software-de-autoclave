@@ -5,10 +5,11 @@
 # Reproducción de punta a punta con el código actual y sin red:
 #   SelectorDestino.qml + PanelTeclado.qml reales (teclas a 150 ms, como en el
 #   equipo) -> AccionesCiclos real con su hilo de trabajo y un PDF lento (1 s)
-#   -> correo.enviar con el smtplib real -> SMTP falso local (127.0.0.1).
-# Se exige que el relay reciba UNA sola vez la dirección COMPLETA (nunca una
+#   -> doble de `enviar` (COR, 3-dic: el correo sale por la API de Brevo) que
+#   guarda el `correo.Mensaje` y responde 201 con messageId.
+# Se exige que el envío lleve UNA sola vez la dirección COMPLETA (nunca una
 # parcial como «juan@gmail.c», la causa de C2 en la tanda 7) y que el aviso
-# «enviado» nombre la dirección que el relay aceptó. Resultado y conclusión en
+# «enviado» nombre la dirección enviada. Resultado y conclusión en
 # docs/informes/dashboard_reportes/F_diagnostico_correo.md.
 
 import json
@@ -65,9 +66,8 @@ _SCRIPT = textwrap.dedent(r"""
     from PySide6.QtQuick import QQuickItem, QQuickWindow  # noqa: F401
     from PySide6.QtTest import QTest
     from autoclave.ui_qml.bridge.acciones_ciclos import AccionesCiclos
-    from autoclave.ui_qml.exportacion import correo
+    from autoclave.services.domain.correo import brevo
     from autoclave.ui_qml.exportacion.config_correo import ConfigCorreo
-    from tests.helpers.smtp_falso import SMTPSinTLS, SmtpFalso
 
     qml_dir, qml, escenario = sys.argv[1], sys.argv[2], sys.argv[3]
     app = QGuiApplication([])
@@ -93,76 +93,82 @@ _SCRIPT = textwrap.dedent(r"""
     bitacora = []
     backend.post.side_effect = lambda ruta, body, **k: (bitacora.append(body), {"ok": True})[1]
 
-    with SmtpFalso() as smtp:
-        config = ConfigCorreo("equipo@x.com", "127.0.0.1", smtp.puerto,
-                              [{"nombre": "Mantenimiento", "correo": "mant@x.com"}], "c")
-        acciones = AccionesCiclos(backend, cargar_config=lambda: config, generar_pdf=pdf_lento,
-                                  enviar=lambda c, m: correo.enviar(c, m, smtp=SMTPSinTLS),
-                                  sesion_activa=lambda: True)   # hilo de trabajo real
-        avisos_pantalla = []
-        acciones.accionTerminada.connect(lambda e, m: avisos_pantalla.append([e, m]))
+    mensajes = []        # cada correo.Mensaje que habría ido a Brevo
 
-        engine = QQmlEngine()
-        engine.addImportPath(qml_dir)
-        avisos = []
-        engine.warnings.connect(lambda ws: avisos.extend(w.toString() for w in ws))
-        comp = QQmlComponent(engine)
-        comp.setData(qml.encode("utf-8"), QUrl.fromLocalFile(qml_dir + "/prueba_dr_h06.qml"))
-        w = comp.createWithInitialProperties({"acciones": acciones})
-        assert w is not None, comp.errorString()
-        w.show()
-        QTest.qWait(200)
+    def enviar(config, mensaje):
+        mensajes.append(mensaje)
+        return brevo.Resultado(brevo.ENVIADO, message_id="<dr-h06@brevo>", http=201)
 
-        def item(o, nombre):
-            for h in o.childItems():
-                if h.objectName() == nombre:
-                    return h
-                encontrado = item(h, nombre)
-                if encontrado is not None:
-                    return encontrado
-            return None
+    config = ConfigCorreo(remitente="equipo@x.com",
+                          destinos=[{"nombre": "Mantenimiento", "correo": "mant@x.com"}],
+                          clave="c")
+    acciones = AccionesCiclos(backend, cargar_config=lambda: config, generar_pdf=pdf_lento,
+                              enviar=enviar,
+                              sesion_activa=lambda: True)   # hilo de trabajo real
+    avisos_pantalla = []
+    acciones.accionTerminada.connect(lambda e, m: avisos_pantalla.append([e, m]))
 
-        raiz = w.contentItem()
-        def tocar(nombre):
-            o = item(raiz, nombre)
-            assert o is not None, nombre
-            c = o.mapToScene(o.boundingRect().center()).toPoint()
-            QTest.mouseClick(w, Qt.LeftButton, Qt.NoModifier, c)
-            QTest.qWait(30)
+    engine = QQmlEngine()
+    engine.addImportPath(qml_dir)
+    avisos = []
+    engine.warnings.connect(lambda ws: avisos.extend(w.toString() for w in ws))
+    comp = QQmlComponent(engine)
+    comp.setData(qml.encode("utf-8"), QUrl.fromLocalFile(qml_dir + "/prueba_dr_h06.qml"))
+    w = comp.createWithInitialProperties({"acciones": acciones})
+    assert w is not None, comp.errorString()
+    w.show()
+    QTest.qWait(200)
 
-        from autoclave.ui_qml.controllers.teclado_alfanumerico_controller import \
-            TecladoAlfanumericoController
-        ctrl = [o for o in item(raiz, "tecladoAlfanumerico").findChildren(QObject)
-                if isinstance(o, TecladoAlfanumericoController)][0]
-        panel = item(raiz, "panelTeclado")
+    def item(o, nombre):
+        for h in o.childItems():
+            if h.objectName() == nombre:
+                return h
+            encontrado = item(h, nombre)
+            if encontrado is not None:
+                return encontrado
+        return None
 
-        r = {}
-        tocar("destinoOtro")
-        for ch in "juan@gmail.com":
-            ctrl.presionarCaracter(ch)
-            QTest.qWait(150)            # ritmo de un operador en la pantalla táctil
-        r["rcpt_al_escribir"] = list(smtp.rcpt)
-        if escenario == "ocultar":
-            from PySide6.QtCore import QMetaObject
-            QMetaObject.invokeMethod(panel, "ocultar")
-        else:
-            ctrl.confirmar()
-        QTest.qWait(100)
-        r["texto_confirmacion"] = item(raiz, "textoCorreoManual").property("text")
-        tocar("botonManualYGuardados" if escenario == "mixto" else "botonSoloManual")
-        limite = time.monotonic() + 20
-        while not avisos_pantalla and time.monotonic() < limite:
-            QTest.qWait(50)
-        QTest.qWait(300)                # por si llegara un segundo envío tardío
-        r["elegidos"] = list(w.property("elegidos").toVariant()
-                             if hasattr(w.property("elegidos"), "toVariant")
-                             else w.property("elegidos"))
-        r["rcpt"] = list(smtp.rcpt)
-        r["entregados"] = [e["para"] for e in smtp.entregados]
-        r["aviso"] = avisos_pantalla
-        r["bitacora"] = [{k: b.get(k) for k in ("destinatarios", "manuales", "aceptados",
-                                                 "resultado")} for b in bitacora]
-        r["avisos_qml"] = avisos
+    raiz = w.contentItem()
+    def tocar(nombre):
+        o = item(raiz, nombre)
+        assert o is not None, nombre
+        c = o.mapToScene(o.boundingRect().center()).toPoint()
+        QTest.mouseClick(w, Qt.LeftButton, Qt.NoModifier, c)
+        QTest.qWait(30)
+
+    from autoclave.ui_qml.controllers.teclado_alfanumerico_controller import \
+        TecladoAlfanumericoController
+    ctrl = [o for o in item(raiz, "tecladoAlfanumerico").findChildren(QObject)
+            if isinstance(o, TecladoAlfanumericoController)][0]
+    panel = item(raiz, "panelTeclado")
+
+    r = {}
+    tocar("destinoOtro")
+    for ch in "juan@gmail.com":
+        ctrl.presionarCaracter(ch)
+        QTest.qWait(150)            # ritmo de un operador en la pantalla táctil
+    r["rcpt_al_escribir"] = [d for m in mensajes for d in m.destinos]
+    if escenario == "ocultar":
+        from PySide6.QtCore import QMetaObject
+        QMetaObject.invokeMethod(panel, "ocultar")
+    else:
+        ctrl.confirmar()
+    QTest.qWait(100)
+    r["texto_confirmacion"] = item(raiz, "textoCorreoManual").property("text")
+    tocar("botonManualYGuardados" if escenario == "mixto" else "botonSoloManual")
+    limite = time.monotonic() + 20
+    while not avisos_pantalla and time.monotonic() < limite:
+        QTest.qWait(50)
+    QTest.qWait(300)                # por si llegara un segundo envío tardío
+    r["elegidos"] = list(w.property("elegidos").toVariant()
+                         if hasattr(w.property("elegidos"), "toVariant")
+                         else w.property("elegidos"))
+    r["rcpt"] = [d for m in mensajes for d in m.destinos]
+    r["entregados"] = [list(m.destinos) for m in mensajes]
+    r["aviso"] = avisos_pantalla
+    r["bitacora"] = [{k: b.get(k) for k in ("destinatarios", "manuales", "resultado",
+                                             "message_id")} for b in bitacora]
+    r["avisos_qml"] = avisos
     print("RESULTADO=" + json.dumps(r, ensure_ascii=False))
 """)
 
@@ -185,8 +191,10 @@ def _una_vez_completa(r, esperados):
     assert [[d.lower() for d in p] for p in r["entregados"]] == [esperados]
     assert len(r["aviso"]) == 1 and r["aviso"][0][0] is True
     for d in esperados:
-        assert d in r["aviso"][0][1].lower()             # el aviso nombra lo aceptado
+        assert d in r["aviso"][0][1].lower()             # el aviso nombra lo enviado
     assert len(r["bitacora"]) == 1 and r["bitacora"][0]["resultado"] == "enviado"
+    assert r["bitacora"][0]["message_id"] == "<dr-h06@brevo>"
+    assert [d.lower() for d in r["bitacora"][0]["destinatarios"]] == esperados
 
 
 def test_manual_confirmada_llega_completa_una_vez():

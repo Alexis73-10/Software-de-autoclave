@@ -307,6 +307,8 @@ _PY_PERMITIDOS = {
     "Especifika Autoclave",
     # mensaje interno de una aserción del PDF consolidado
     "el índice cambió de tamaño entre las dos pasadas",
+    # COR (3-dic): envoltura HTML del cuerpo del correo de Brevo (estilo, no texto)
+    '<html><body style="font-family:Arial,sans-serif;font-size:14px">',
 }
 _LLAMADAS_INTERNAS = {"debug", "info", "warning", "error", "exception", "critical", "log",
                       "print", "add_argument", "ArgumentParser", "_avisar_una_vez", "warn"}

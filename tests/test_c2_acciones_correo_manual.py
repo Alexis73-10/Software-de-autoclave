@@ -1,10 +1,12 @@
 # tests/test_c2_acciones_correo_manual.py
 #
-# C2 (tanda 7): AccionesCiclos con el smtplib real contra el SMTP falso local
-# (tests/helpers/smtp_falso.py). Guardadas, manual, mixtas, dirección inválida,
-# rechazo parcial del relay y relay caído. El mensaje sale de lo que el relay
-# ACEPTÓ; la dirección escrita a mano no se agrega a los guardados; cada
-# intento queda en la bitácora (POST /email/sent) sin la contraseña.
+# C2 (tanda 7), adaptado a COR (3-dic, API de Brevo): AccionesCiclos con el
+# `correo.enviar` real y un transporte de Brevo simulado que guarda el cuerpo
+# JSON. Guardadas, manual, mixtas, dirección inválida, envío no aceptado y sin
+# red. «Enviado» solo con 201 y messageId; la dirección escrita a mano no se
+# agrega a los guardados; cada intento queda en la bitácora (POST /email/sent)
+# sin la clave. Brevo acepta o rechaza el envío entero (ya no hay resultado
+# por destinatario).
 
 import json
 import os
@@ -19,10 +21,11 @@ from PySide6.QtCore import QCoreApplication
 from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import QApplication
 
+from autoclave import i18n
+from autoclave.services.domain.correo import brevo
 from autoclave.ui_qml.bridge.acciones_ciclos import AccionesCiclos
 from autoclave.ui_qml.exportacion import correo
 from autoclave.ui_qml.exportacion.config_correo import ConfigCorreo
-from tests.helpers.smtp_falso import SMTPSinTLS, SmtpFalso
 
 _GUARDADOS = [{"nombre": "Mantenimiento", "correo": "mant@x.com"},
               {"nombre": "Calidad", "correo": "cal@x.com"}]
@@ -47,15 +50,23 @@ def _get(ruta, **k):
 
 
 class _Entorno:
-    def __init__(self, puerto, smtp=SMTPSinTLS):
+    def __init__(self, resultado=None):
         self.backend = MagicMock()
         self.posts = []
         self.backend.post.side_effect = lambda ruta, body, **k: (self.posts.append((ruta, body)),
                                                                  {"ok": True})[1]
         self.backend.get.side_effect = _get
-        self.config = ConfigCorreo("equipo@x.com", "127.0.0.1", puerto,
-                                   [dict(d) for d in _GUARDADOS], _CLAVE)
+        self.config = ConfigCorreo(remitente="equipo@x.com",
+                                   destinos=[dict(d) for d in _GUARDADOS], clave=_CLAVE)
         self.guardados_antes = json.dumps(self.config.destinos)
+        self.cuerpos = []          # cuerpos JSON que habrían ido a Brevo
+        self._resultado = resultado or brevo.Resultado(brevo.ENVIADO, message_id="<m-1>",
+                                                       http=201)
+
+        def transporte(clave, cuerpo):
+            assert clave == _CLAVE
+            self.cuerpos.append(cuerpo)
+            return self._resultado
 
         def generar_pdf(ruta, *a):
             with open(ruta, "wb") as f:
@@ -63,9 +74,13 @@ class _Entorno:
 
         self.a = AccionesCiclos(self.backend, cargar_config=lambda: self.config,
                                 ejecutar=lambda t: t(), generar_pdf=generar_pdf,
-                                enviar=lambda c, m: correo.enviar(c, m, smtp=smtp),
+                                enviar=lambda c, m: correo.enviar(c, m, transporte=transporte),
                                 sesion_activa=lambda: True)   # REP-13: con sesión
         self.terminadas = QSignalSpy(self.a.accionTerminada)
+
+    def para(self):
+        assert len(self.cuerpos) == 1
+        return [t["email"] for t in self.cuerpos[0]["to"]]
 
     def resultado(self):
         QCoreApplication.processEvents()
@@ -80,35 +95,31 @@ class _Entorno:
 
 
 def test_guardada():
-    with SmtpFalso() as s:
-        e = _Entorno(s.puerto)
-        e.a.enviarCorreo([12], "mant@x.com")
-        exito, mensaje = e.resultado()
+    e = _Entorno()
+    e.a.enviarCorreo([12], "mant@x.com")
+    exito, mensaje = e.resultado()
     assert exito and "mant@x.com" in mensaje
-    assert s.entregados[0]["para"] == ["mant@x.com"]
+    assert e.para() == ["mant@x.com"]
+    assert e.cuerpos[0]["sender"]["email"] == "equipo@x.com"
     b = e.bitacora()
-    assert b["tipo"] == "ciclos" and b["resultado"] == "enviado"
-    assert b["destinatarios"] == ["mant@x.com"] and b["manuales"] == []
-    assert b["aceptados"] == ["mant@x.com"] and b["rechazados"] == {}
-    assert b["ciclos"] == [12]
+    assert b == {"tipo": "ciclos", "destinatarios": ["mant@x.com"], "manuales": [],
+                 "ciclos": [12], "resultado": "enviado", "message_id": "<m-1>"}
 
 
 def test_todas_las_guardadas():
-    with SmtpFalso() as s:
-        e = _Entorno(s.puerto)
-        e.a.enviarCorreo([12], "mant@x.com,cal@x.com")
-        exito, mensaje = e.resultado()
+    e = _Entorno()
+    e.a.enviarCorreo([12], "mant@x.com,cal@x.com")
+    exito, mensaje = e.resultado()
     assert exito and "mant@x.com" in mensaje and "cal@x.com" in mensaje
-    assert s.entregados[0]["para"] == ["mant@x.com", "cal@x.com"]
+    assert e.para() == ["mant@x.com", "cal@x.com"]
 
 
 def test_manual_sola_llega_y_no_se_guarda():
-    with SmtpFalso() as s:
-        e = _Entorno(s.puerto)
-        e.a.enviarCorreo([12], " Juan@Gmail.com ")
-        exito, mensaje = e.resultado()
+    e = _Entorno()
+    e.a.enviarCorreo([12], " Juan@Gmail.com ")
+    exito, mensaje = e.resultado()
     assert exito and "Juan@Gmail.com" in mensaje
-    assert s.rcpt == ["Juan@Gmail.com"] and s.entregados[0]["para"] == ["Juan@Gmail.com"]
+    assert e.para() == ["Juan@Gmail.com"]
     assert json.dumps(e.config.destinos) == e.guardados_antes
     assert e.a.destinos == _GUARDADOS
     b = e.bitacora()
@@ -116,82 +127,72 @@ def test_manual_sola_llega_y_no_se_guarda():
 
 
 def test_mixta_manual_y_guardadas():
-    with SmtpFalso() as s:
-        e = _Entorno(s.puerto)
-        e.a.enviarCorreo([12, 13], "juan@gmail.com,mant@x.com,cal@x.com")
-        exito, mensaje = e.resultado()
+    e = _Entorno()
+    e.a.enviarCorreo([12, 13], "juan@gmail.com,mant@x.com,cal@x.com")
+    exito, _ = e.resultado()
     assert exito
-    assert s.entregados[0]["para"] == ["juan@gmail.com", "mant@x.com", "cal@x.com"]
+    assert e.para() == ["juan@gmail.com", "mant@x.com", "cal@x.com"]
     assert json.dumps(e.config.destinos) == e.guardados_antes
     b = e.bitacora()
     assert b["manuales"] == ["juan@gmail.com"] and b["ciclos"] == [12, 13]
 
 
 def test_direccion_invalida_no_envia_y_dice_cual():
-    with SmtpFalso() as s:
-        e = _Entorno(s.puerto)
-        e.a.enviarCorreo([12], "mant@x.com,juan@gmail")
-        exito, mensaje = e.resultado()
+    e = _Entorno()
+    e.a.enviarCorreo([12], "mant@x.com,juan@gmail")
+    exito, mensaje = e.resultado()
     assert not exito and "juan@gmail" in mensaje
-    assert s.rcpt == [] and s.entregados == []
+    assert e.cuerpos == []
     assert [r for r, _ in e.posts] == []          # sin intento: nada en la bitácora
 
 
-def test_rechazo_parcial_lo_dice_con_la_direccion():
-    with SmtpFalso(rechazar={"malo@x.com"}) as s:
-        e = _Entorno(s.puerto)
-        e.a.enviarCorreo([12], "mant@x.com,malo@x.com")
-        exito, mensaje = e.resultado()
-    assert exito is False                          # aviso, no "todo bien"
-    assert "malo@x.com" in mensaje and "mant@x.com" in mensaje
-    assert s.entregados[0]["para"] == ["mant@x.com"]
-    b = e.bitacora()
-    assert b["resultado"] == "parcial"
-    assert b["aceptados"] == ["mant@x.com"] and b["rechazados"] == {"malo@x.com": 550}
-
-
-def test_rechazo_total_nunca_dice_enviado():
-    with SmtpFalso(rechazar={"malo@x.com"}) as s:
-        e = _Entorno(s.puerto)
-        e.a.enviarCorreo([12], "malo@x.com")
-        exito, mensaje = e.resultado()
-    assert not exito and "malo@x.com" in mensaje
+def test_rechazo_nunca_dice_enviado():
+    e = _Entorno(brevo.Resultado(brevo.RECHAZADO, http=400))
+    e.a.enviarCorreo([12], "malo@x.com")
+    exito, mensaje = e.resultado()
+    assert not exito and mensaje == i18n.t("correo_brevo.error_rechazado")
     assert "Se envi" not in mensaje
-    assert e.bitacora()["resultado"] == "rechazado"
+    b = e.bitacora()
+    assert b["resultado"] == "rechazado" and b["message_id"] is None
 
 
-def test_relay_caido():
-    with SmtpFalso() as s:
-        puerto = s.puerto
-    e = _Entorno(puerto)
+def test_201_sin_message_id_nunca_dice_enviado():
+    # CB-07: el transporte real devuelve «proveedor» si falta el messageId
+    e = _Entorno(brevo.Resultado(brevo.PROVEEDOR, http=201))
+    e.a.enviarCorreo([12], "mant@x.com")
+    exito, mensaje = e.resultado()
+    assert not exito and "Se envi" not in mensaje
+    assert e.bitacora()["resultado"] == "proveedor"
+
+
+def test_sin_red():
+    e = _Entorno(brevo.Resultado(brevo.SIN_RED))
     e.a.enviarCorreo([12], "juan@gmail.com")
     exito, mensaje = e.resultado()
     assert not exito and "internet" in mensaje
     b = e.bitacora()
-    assert b["resultado"] == "error_conexion" and b["aceptados"] == []
-    assert b["destinatarios"] == ["juan@gmail.com"]
+    assert b["resultado"] == "sin_red" and b["destinatarios"] == ["juan@gmail.com"]
 
 
-def test_resumen_y_consolidado_tambien_por_destinatario():
-    with SmtpFalso(rechazar={"malo@x.com"}) as s:
-        e = _Entorno(s.puerto)
-        e.backend.get.side_effect = lambda ruta, **k: {
-            "desde": "2026-09-01", "hasta": "2026-09-30", "serie": "S", "modelo": "M",
-            "totales": {"total": 1, "completados": 1, "fallos": 0, "cancelados": 0,
-                        "sin_cierre": 0}, "por_programa": [], "causas_fallo": []}
-        e.a._generar_pdf_resumen = lambda ruta, *a: open(ruta, "wb").write(b"%PDF")
-        e.a.enviarResumen("mes", "2026-09-15", "juan@gmail.com,malo@x.com")
-        exito, mensaje = e.resultado()
-    assert not exito and "malo@x.com" in mensaje and "juan@gmail.com" in mensaje
+def test_resumen_tambien_registra_el_resultado():
+    e = _Entorno(brevo.Resultado(brevo.LIMITE, http=429))
+    e.backend.get.side_effect = lambda ruta, **k: {
+        "desde": "2026-09-01", "hasta": "2026-09-30", "serie": "S", "modelo": "M",
+        "totales": {"total": 1, "completados": 1, "fallos": 0, "cancelados": 0,
+                    "sin_cierre": 0}, "por_programa": [], "causas_fallo": []}
+    e.a._generar_pdf_resumen = lambda ruta, *a: open(ruta, "wb").write(b"%PDF")
+    e.a.enviarResumen("mes", "2026-09-15", "juan@gmail.com,cal@x.com")
+    exito, mensaje = e.resultado()
+    assert not exito and mensaje == i18n.t("correo_brevo.error_limite")
     b = e.bitacora()
-    assert b["tipo"] == "resumen" and b["resultado"] == "parcial"
+    assert b["tipo"] == "resumen" and b["resultado"] == "limite"
+    assert b["destinatarios"] == ["juan@gmail.com", "cal@x.com"]
+    assert b["manuales"] == ["juan@gmail.com"]
 
 
 def test_la_bitacora_caida_no_cambia_el_resultado():
-    with SmtpFalso() as s:
-        e = _Entorno(s.puerto)
-        e.backend.post.side_effect = ConnectionError("sin backend")
-        e.a.enviarCorreo([12], "juan@gmail.com")
-        exito, mensaje = e.resultado()
+    e = _Entorno()
+    e.backend.post.side_effect = ConnectionError("sin backend")
+    e.a.enviarCorreo([12], "juan@gmail.com")
+    exito, mensaje = e.resultado()
     assert exito and "juan@gmail.com" in mensaje
-

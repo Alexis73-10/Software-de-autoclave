@@ -252,6 +252,9 @@ def _parametros_de_perfiles():
 
 FAMILIAS = {
     "menu.": _sufijos_menu,
+    # COR (3-dic): avisos del envío por Brevo (acciones_ciclos.mensaje_resultado)
+    "correo_brevo.error_": lambda: [c for c in __import__(
+        "autoclave.services.domain.correo.brevo", fromlist=["CODIGOS"]).CODIGOS if c != "enviado"],
     # LAB (2-dic): estado de las unidades del Software de laboratorio en la
     # ventana Carga (ui_qml/domain/registro_carga.py y registro_carga_qml.py)
     "laboratorio.advertencia_": lambda: list(__import__(

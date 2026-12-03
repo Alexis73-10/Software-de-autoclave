@@ -25,6 +25,7 @@ Primero simular cada uno con `-WhatIf`; luego sin él. Reiniciar al final.
 | 7 | `07_escritorio_estacion.ps1 [-Usuario cuenta -Dominio equipo] [-Imagen ruta]` | Escritorio de la estación en el perfil de la cuenta del inicio automático: fondo de Especifika (Rellenar, todos los monitores, tipo «Imagen»), barra de tareas con «Ocultar automáticamente», íconos del escritorio ocultos y sin gestos táctiles de 3 y 4 dedos (`TouchGestureSetting=0`, 20-nov). Ver «Paso 7» abajo | EST-09 (tanda 18) |
 | 8 | `08_red_modulos.ps1 -Adaptador <MAC>` | Red del módulo E/S: el adaptador Ethernet dedicado (elegido por su MAC) queda en `192.168.3.10/24`, sin puerta de enlace ni DNS y sin DHCP. Ver «Paso 8» abajo | T20-05 (tanda 20) |
 | 9 | `09_impresora.ps1` | Impresora térmica: tarea programada de SYSTEM (inicio de Windows e inicio de sesión) que ejecuta `Autoclave.exe --rol reparar-impresora`, y una ejecución inmediata. Ver «Paso 9» abajo | Ajuste 27-nov |
+| 10 | `10_sin_reproduccion_automatica.ps1` | Sin reproducción automática al conectar una USB (no se abre el Explorador sobre la pantalla del equipo): `NoDriveTypeAutoRun` = 255 y `NoAutorun` = 1 en `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer` y `NoAutoplayfornonVolume` = 1 en `HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer`, con respaldo; sin casilla, en todos los modos del Setup; inverso `10_revertir_sin_reproduccion_automatica.ps1` | COR (3-dic) |
 
 Ejemplo:
 

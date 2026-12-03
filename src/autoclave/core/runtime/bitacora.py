@@ -30,6 +30,8 @@ EVENTOS = (
     "entradas_mostradas",
     "calibracion_atm_ok", "calibracion_atm_abortada", "calibracion_atm_rechazada",
     "correo_configurado", "correo_enviado",
+    # COR (3-dic): correo por Brevo (fallo de envío y clave API del equipo)
+    "correo_fallido", "correo_clave_cambiada", "correo_clave_borrada",
     "respaldo_exportado", "respaldo_rechazado", "respaldo_restaurado",
     "aire_atmosferico_cortado_prueba", "apagado_windows_rechazado",
     "param_ciclo_cambio",
@@ -139,6 +141,7 @@ _CATEGORIA = {
         "param_sistema_cambio", "idioma_configurado", "unidades_configuradas",
         "impresora_configurada", "param_ciclo_cambio", "param_ciclo_no_aplicado_en_curso",
         "ROLES_SENSOR", "entradas_mostradas", "correo_configurado",
+        "correo_clave_cambiada", "correo_clave_borrada",
         "programa_creado", "programa_duplicado", "programa_habilitado", "programa_borrado",
         "programa_fabrica_borrado",
         "reasignacion_io", "reasignacion_io_fabrica", "reasignacion_io_rechazada",
@@ -159,7 +162,8 @@ _CATEGORIA = {
         "calibracion_cambio", "mantenimiento_migrado", "recomendacion_calibracion",
     ),
     "sistema": (
-        "correo_enviado", "respaldo_exportado", "respaldo_rechazado", "respaldo_restaurado",
+        "correo_enviado", "correo_fallido",
+        "respaldo_exportado", "respaldo_rechazado", "respaldo_restaurado",
         "reinicio_control", "software_reiniciado", "equipo_instalado",
         "actualizacion_iniciada", "software_actualizado",
         "equipo_liberado_fabrica",

@@ -5,8 +5,10 @@
 # (GET/PUT /email/config, POST /email/test). Los permisos los decide el
 # backend (403); aquí solo se reflejan con permisos_opciones.motivo_destinatarios
 # para deshabilitar los controles del técnico con el motivo (decisión 1.9).
-# La contraseña del relay nunca llega a esta capa: el backend solo informa si
-# está configurada.
+# COR (3-dic): la clave API de Brevo la carga solo el ingeniero (PUT
+# /email/key con reautenticación; POST /email/key/delete para borrarla). Una
+# vez guardada nunca vuelve a esta capa: el backend solo informa si está
+# configurada (D2).
 #
 # Sin HTTP síncrono en la GUI (AJUSTES 2026-11-02, paso 2 fase 4):
 #   - Interruptor y destinatarios (PUT /email/config): cambio optimista con
@@ -34,6 +36,9 @@ _MENSAJES = {
     "sin_destinatarios": "conectividad.err_sin_destinatarios",
     "correo_no_configurado": "conectividad.err_no_configurado",
     "envio_fallido": "conectividad.err_envio",
+    "correo_clave_formato": "conectividad.err_clave_formato",
+    "reautenticacion_fallida": "reasignacion.err_clave",
+    "reautenticacion_requerida": "reasignacion.err_clave_requerida",
     "envio_desactivado": "conectividad.err_desactivado",
     "ARCHIVO_NO_ESCRIBIBLE": "conectividad.err_archivo",
     "rol_sin_permiso": "opciones.err_rol",
@@ -41,6 +46,10 @@ _MENSAJES = {
     "estado_no_permitido": "opciones.err_bloqueada",
     sesion_backend.BACKEND_NO_RESPONDE: "opciones.err_sin_respuesta",
 }
+# CB-07: los códigos del envío por Brevo (correo de prueba), mismos textos que la UI
+for _c in ("sin_red", "clave_invalida", "rechazado", "limite", "proveedor",
+           "adjunto_grande", "sin_clave"):
+    _MENSAJES["correo_" + _c] = "correo_brevo.error_" + _c
 MENSAJE_SIN_CONFIRMAR = "opciones.cambio_sin_confirmar"
 _CLAVE_EMAIL = "email"
 
@@ -131,6 +140,11 @@ class ConectividadController(QObject):
     @Property(bool, notify=rolChanged)
     def puedeEditar(self) -> bool:
         return self.motivoEdicion == ""
+
+    @Property(bool, notify=rolChanged)
+    def puedeCambiarClave(self) -> bool:
+        """CB-08 (D2): solo el ingeniero, fuera de ciclo (el backend decide)."""
+        return self._rol == "ingeniero" and self._estado != "CICLO"
 
     # ── estado de los envíos ──────────────────────────────────────────
     @Property("QVariantMap", notify=pendientesChanged)
@@ -273,6 +287,45 @@ class ConectividadController(QObject):
         resuelto, self._resuelto = self._resuelto, None
         return True if resuelto is None else resuelto
 
+    # ── clave de Brevo (CB-08): asíncrono, nunca se guarda en esta capa ──
+    def _accion_clave(self, metodo, ruta, cuerpo, mensaje_ok) -> bool:
+        clave = "clave"
+        if clave in self._en_vuelo:
+            return False
+        self._en_vuelo[clave] = ENVIANDO
+        self.pendientesChanged.emit()
+        self._resuelto = None
+
+        def terminar(r):
+            self._en_vuelo.pop(clave, None)
+            self.pendientesChanged.emit()
+            self._resuelto = r.ok
+            if r.ok and isinstance(r.datos, dict):
+                self._correo = r.datos
+                self.datosChanged.emit()
+            self._fijar_mensaje(mensaje_ok if r.ok else mensaje_de(r.causa))
+            self.cambioResuelto.emit(clave, r.ok, self._mensaje)
+
+        self._enviar(metodo, ruta, cuerpo, terminar)
+        resuelto, self._resuelto = self._resuelto, None
+        return True if resuelto is None else resuelto
+
+    @Slot(str, str, result=bool)
+    def guardarClave(self, clave_api: str, contrasena: str) -> bool:
+        clave_api = (clave_api or "").strip()
+        if not self.puedeCambiarClave or not clave_api:
+            return False
+        return self._accion_clave("PUT", "/email/key",
+                                  {"clave_api": clave_api, "contrasena": contrasena or ""},
+                                  "conectividad.clave_guardada")
+
+    @Slot(str, result=bool)
+    def borrarClave(self, contrasena: str) -> bool:
+        if not self.puedeCambiarClave:
+            return False
+        return self._accion_clave("POST", "/email/key/delete", {"contrasena": contrasena or ""},
+                                  "conectividad.clave_borrada")
+
     # ── propiedades ───────────────────────────────────────────────────
     @Property(bool, notify=datosChanged)
     def envioActivo(self) -> bool:
@@ -287,15 +340,9 @@ class ConectividadController(QObject):
     def remitente(self) -> str:
         return str(self._correo.get("remitente") or "")
 
-    @Property(str, notify=datosChanged)
-    def servidor(self) -> str:
-        s = str(self._correo.get("servidor") or "")
-        p = self._correo.get("puerto")
-        return f"{s}:{p}" if s and isinstance(p, int) else s
-
     @Property(bool, notify=datosChanged)
-    def contrasenaConfigurada(self) -> bool:
-        return self._correo.get("contrasena_configurada") is True
+    def claveConfigurada(self) -> bool:
+        return self._correo.get("clave_configurada") is True
 
     @Property(int, notify=datosChanged)
     def maxDestinatarios(self) -> int:

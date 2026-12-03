@@ -29,9 +29,11 @@
   - Paso 09 (impresora termica, 27-nov): sin parametros; el script nunca
     falla por el codigo del rol reparar-impresora (lo deja en
     resultado_09_impresora.txt para la pagina final del Setup).
+  - Paso 10 (COR, 3-dic): sin reproduccion automatica al conectar una USB;
+    sin parametros.
 #>
 param(
-    [Parameter(Mandatory)][ValidateSet('01', '02', '04', '05', '06', '07', '08', '09')][string]$Paso,
+    [Parameter(Mandatory)][ValidateSet('01', '02', '04', '05', '06', '07', '08', '09', '10')][string]$Paso,
     [Parameter(Mandatory)][ValidateSet('Aplicar', 'Revertir')][string]$Accion,
     [string]$Usuario,
     [string]$Dominio,
@@ -49,6 +51,7 @@ $scripts = @{
     '07' = @('07_escritorio_estacion.ps1', '07_revertir_escritorio_estacion.ps1')
     '08' = @('08_red_modulos.ps1', '08_revertir_red_modulos.ps1')
     '09' = @('09_impresora.ps1', '09_revertir_impresora.ps1')
+    '10' = @('10_sin_reproduccion_automatica.ps1', '10_revertir_sin_reproduccion_automatica.ps1')
 }
 $indice = if ($Accion -eq 'Aplicar') { 0 } else { 1 }
 $ruta = Join-Path $PSScriptRoot $scripts[$Paso][$indice]

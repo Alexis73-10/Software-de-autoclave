@@ -18,7 +18,8 @@ from autoclave.auth.roles import ROL_ADMIN, ROL_INGENIERO, ROL_TECNICO
 from fastapi import APIRouter
 
 from autoclave.backend.dependencias import (DISTINTO_DE_CICLO, RechazoApi, _auditar,
-    _log_desarrollo, _rechazar, _token_de, context, guard_estado, requiere_rol, tokens)
+    _log_desarrollo, _rechazar, _token_de, context, guard_estado, reautenticar, requiere_rol,
+    tokens)
 from autoclave.backend.rutas._comun import (_LEEN_CONECTIVIDAD, _ciclo_de_pantalla, _ciclo_json,
     _encolar_en_impresora, _inicio_del_dia, _meta_equipo, _rango_del_periodo)
 from autoclave.installation.identidad import (
@@ -139,23 +140,23 @@ def _cargar_config_correo():
     return config_correo.cargar()
 
 
-def _enviar_correo(config, mensaje) -> None:
-    """C2 (tanda 7): correo.enviar ya no lanza si el relay rechaza a todos
-    (devuelve el resultado por destinatario); aquí eso sigue siendo un fallo."""
-    import smtplib
+def _enviar_correo(config, mensaje):
+    """COR (3-dic): un solo camino de envío (Brevo), el mismo que la UI.
+    Devuelve el brevo.Resultado; nunca lanza."""
     from autoclave.ui_qml.exportacion import correo
-    r = correo.enviar(config, mensaje)
-    if not isinstance(r, correo.ResultadoEnvio) or r.ninguno_aceptado:
-        raise smtplib.SMTPRecipientsRefused(dict(getattr(r, "rechazados", {}) or {}))
+    return correo.enviar(config, mensaje)
 
 
-# C2 (tanda 7): bitácora de los envíos del Historial y de Reportes. El envío lo
-# hace la UI (ui_qml/bridge/acciones_ciclos.py), que no tiene la base; aquí
-# solo se registra. Sin sesión obligatoria: el Menú Principal envía sin
-# iniciar sesión, y el backend solo escucha en 127.0.0.1 (backend/main.py). Si
-# llega un token válido, se anota el usuario. El cuerpo se valida a mano para
-# que un 422 nunca repita lo recibido (podría traer algo que no debe salir).
+# C2 (tanda 7) y COR (3-dic): bitácora de los envíos del Historial y de
+# Reportes. El envío lo hace la UI (ui_qml/bridge/acciones_ciclos.py), que no
+# tiene la base; aquí solo se registra. Sin sesión obligatoria: el Menú
+# Principal envía sin iniciar sesión, y el backend solo escucha en 127.0.0.1
+# (backend/main.py). Si llega un token válido, se anota el usuario. El cuerpo
+# se valida a mano para que un 422 nunca repita lo recibido. Nunca lleva la
+# clave, el cuerpo ni el adjunto.
 _MAX_DIRECCIONES_REGISTRO = 20
+_CODIGOS_RESULTADO_CORREO = ("enviado", "sin_red", "clave_invalida", "rechazado", "limite",
+                             "proveedor", "adjunto_grande", "sin_clave")
 
 
 class _CorreoEnviadoBody(BaseModel):
@@ -164,11 +165,8 @@ class _CorreoEnviadoBody(BaseModel):
     destinatarios: list[str] = Field(default_factory=list, max_length=_MAX_DIRECCIONES_REGISTRO)
     manuales: list[str] = Field(default_factory=list, max_length=_MAX_DIRECCIONES_REGISTRO)
     ciclos: list[StrictInt] = Field(default_factory=list, max_length=500)
-    aceptados: list[str] = Field(default_factory=list, max_length=_MAX_DIRECCIONES_REGISTRO)
-    rechazados: dict[str, StrictInt] = Field(default_factory=dict,
-                                              max_length=_MAX_DIRECCIONES_REGISTRO)
-    resultado: Literal["enviado", "parcial", "rechazado", "error_conexion",
-                       "error_autenticacion", "sin_confirmacion"]
+    resultado: Literal[_CODIGOS_RESULTADO_CORREO]
+    message_id: str | None = Field(default=None, max_length=200)
 
 
 @router.post("/email/sent")
@@ -178,32 +176,32 @@ def post_email_sent(body: dict, authorization: str | None = Header(None)):
         datos = _CorreoEnviadoBody.model_validate(body)
     except Exception:
         raise RechazoApi(422, "validacion", "Datos inválidos")
-    direcciones = (datos.destinatarios + datos.manuales + datos.aceptados
-                   + list(datos.rechazados))
+    direcciones = datos.destinatarios + datos.manuales
     if any(not isinstance(d, str) or len(d) > 254 for d in direcciones):
         raise RechazoApi(422, "validacion", "Datos inválidos")
     sesion = tokens.obtener(_token_de(authorization))
+    evento = "correo_enviado" if datos.resultado == "enviado" else "correo_fallido"
     # valor_nuevo: lo que la pantalla de Bitácora muestra ({nuevo}); el resto, en detalle
-    _auditar("correo_enviado", sesion, entidad=entidad,
+    _auditar(evento, sesion, entidad=entidad,
              valor_nuevo={"resultado": datos.resultado, "destinatarios": datos.destinatarios},
              detalle=datos.model_dump())
     return {"ok": True}
 
 
 def _correo_dto() -> dict:
+    """La clave de Brevo nunca sale de aquí: solo si está configurada (D2)."""
     from autoclave.core.runtime.config_correo_equipo import MAX_DESTINATARIOS
     equipo = context.config_correo_equipo.leer()
     try:
         base = _cargar_config_correo()
-        remitente, servidor, puerto = base.remitente, base.servidor, base.puerto
-        con_clave = bool(base.contrasena)
+        remitente, responder_a, con_clave = base.remitente, base.responder_a, bool(base.clave)
     except Exception:
         logger.exception("No se pudo leer la configuración de correo")
-        remitente, servidor, puerto, con_clave = "", "", None, False
+        remitente, responder_a, con_clave = "", "", False
     return {"envio_activo": equipo["envio_activo"], "destinatarios": equipo["destinatarios"],
-            "personalizado": equipo["personalizado"], "remitente": remitente,
-            "servidor": servidor, "puerto": puerto, "contrasena_configurada": con_clave,
-            "max_destinatarios": MAX_DESTINATARIOS}
+            "personalizado": equipo["personalizado"], "proveedor": "brevo",
+            "remitente": remitente, "responder_a": responder_a,
+            "clave_configurada": con_clave, "max_destinatarios": MAX_DESTINATARIOS}
 
 
 @router.get("/email/config")
@@ -233,12 +231,72 @@ def put_email_config(body: _CorreoConfigBody,
     return _correo_dto()
 
 
+# CB-08 (D2): la clave API de Brevo la carga solo el ingeniero, con
+# reautenticación. Rutas de solo escritura: la clave nunca vuelve en una
+# respuesta ni va a la bitácora o al log.
+class _ClaveCorreoBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    clave_api: str = Field(default="", max_length=512)
+    contrasena: str = Field(default="", max_length=256)
+
+
+class _BorrarClaveCorreoBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    contrasena: str = Field(default="", max_length=256)
+
+
+def _validar_cuerpo(modelo, body: dict):
+    try:
+        return modelo.model_validate(body if isinstance(body, dict) else {})
+    except Exception:
+        # sin repetir lo recibido: podría traer la clave
+        raise RechazoApi(422, "validacion", "Datos inválidos")
+
+
+@router.put("/email/key")
+def put_email_key(body: dict, sesion: Sesion = Depends(requiere_rol(ROL_INGENIERO))):
+    from autoclave.ui_qml.exportacion import config_correo
+    entidad = "/email/key"
+    datos = _validar_cuerpo(_ClaveCorreoBody, body)
+    reautenticar(datos.contrasena, sesion, entidad, origen="correo_clave")
+    clave = datos.clave_api.strip()
+    if not config_correo.clave_valida(clave):
+        raise RechazoApi(422, "correo_clave_formato", "La clave no tiene un formato válido")
+    with guard_estado(DISTINTO_DE_CICLO, entidad, sesion):
+        pass
+    try:
+        config_correo.guardar_clave(clave)
+    except Exception as e:
+        logger.warning("No se pudo guardar la clave de correo (%s)", type(e).__name__)
+        _rechazar(503, "ARCHIVO_NO_ESCRIBIBLE", "No se pudo guardar la clave", entidad, sesion)
+    _auditar("correo_clave_cambiada", sesion, entidad=entidad)
+    return _correo_dto()
+
+
+@router.post("/email/key/delete")
+def delete_email_key(body: dict, sesion: Sesion = Depends(requiere_rol(ROL_INGENIERO))):
+    from autoclave.ui_qml.exportacion import config_correo
+    entidad = "/email/key"
+    datos = _validar_cuerpo(_BorrarClaveCorreoBody, body)
+    reautenticar(datos.contrasena, sesion, entidad, origen="correo_clave")
+    with guard_estado(DISTINTO_DE_CICLO, entidad, sesion):
+        pass
+    try:
+        config_correo.borrar_clave()
+    except Exception as e:
+        logger.warning("No se pudo borrar la clave de correo (%s)", type(e).__name__)
+        _rechazar(503, "ARCHIVO_NO_ESCRIBIBLE", "No se pudo borrar la clave", entidad, sesion)
+    _auditar("correo_clave_borrada", sesion, entidad=entidad)
+    return _correo_dto()
+
+
 @router.post("/email/test")
 def post_email_test(sesion: Sesion = Depends(requiere_rol(*_EDITAN_CORREO))):
-    """Correo de prueba a cada destinatario GUARDADO (nunca a uno escrito a mano)."""
+    """Correo de prueba a los destinatarios GUARDADOS (nunca a uno escrito a
+    mano), en un solo envío por Brevo; mismos códigos que la UI (CB-07)."""
     from autoclave import i18n
+    from autoclave.ui_qml.exportacion import correo
     from autoclave.ui_qml.exportacion.config_correo import correo_valido
-    from email.message import EmailMessage
     entidad = "/email/test"
     config = _cargar_config_correo()
     if not config.envio_activo:
@@ -247,37 +305,30 @@ def post_email_test(sesion: Sesion = Depends(requiere_rol(*_EDITAN_CORREO))):
     if not destinos:
         raise RechazoApi(409, "sin_destinatarios", "No hay destinatarios guardados")
     if not config.configurado:
-        raise RechazoApi(409, "correo_no_configurado", "Falta remitente, servidor o contraseña")
+        raise RechazoApi(409, "correo_no_configurado", "Falta la clave de correo del equipo")
     meta = _meta_equipo()
-    # Automatización: serie y modelo originales + serial Especifika (mismo texto
-    # que antes en fabricación)
+    # Automatización: serie y modelo originales + serial Especifika
     ident = identidad_de_meta(meta_con_originales(meta, getattr(context, "profile", None)))
     serie_visible, modelo_visible = ident["serie"], ident["modelo"]
-    enviados, fallidos = 0, []
-    for destino in destinos:
-        m = EmailMessage()
-        m["From"], m["To"] = config.remitente, destino
-        m["Subject"] = i18n.t("conectividad.asunto_prueba", None, serie=serie_visible or "-")
-        cuerpo = i18n.t("conectividad.cuerpo_prueba", None, serie=serie_visible or "-",
-                        modelo=modelo_visible or "-",
-                        fecha=datetime.now().strftime("%Y-%m-%d %H:%M"))
-        if ident["serial_especifika"]:
-            cuerpo += f"\n{rotulo_serial_especifika()}: {ident['serial_especifika']}"
-        m.set_content(cuerpo)
-        try:
-            _enviar_correo(config, m)
-            enviados += 1
-        except Exception as e:
-            # el texto de la excepción no se devuelve ni se audita (podría
-            # contener credenciales del servidor); solo su tipo
-            logger.warning("Correo de prueba a %s fallido (%s)", destino, type(e).__name__)
-            fallidos.append(destino)
-    _log_desarrollo("correo_prueba", sesion, entidad=entidad,
-                    enviados=enviados, fallidos=fallidos)   # D9-6
-    if not enviados:
-        raise RechazoApi(502, "envio_fallido", "No se pudo enviar el correo de prueba",
-                         extra={"fallidos": fallidos})
-    return {"ok": True, "enviados": enviados, "fallidos": fallidos}
+    asunto = i18n.t("conectividad.asunto_prueba", None, serie=serie_visible or "-")
+    cuerpo = i18n.t("conectividad.cuerpo_prueba", None, serie=serie_visible or "-",
+                    modelo=modelo_visible or "-",
+                    fecha=datetime.now().strftime("%Y-%m-%d %H:%M"))
+    if ident["serial_especifika"]:
+        cuerpo += f"\n{rotulo_serial_especifika()}: {ident['serial_especifika']}"
+    cuerpo = correo.con_aviso(cuerpo, i18n.t("exportacion.aviso_automatico", None,
+                                             serie=serie_visible or "-"))
+    try:
+        r = _enviar_correo(config, correo.armar_mensaje(destinos, asunto, cuerpo))
+        codigo = r.codigo
+    except Exception as e:
+        logger.warning("Correo de prueba fallido (%s)", type(e).__name__)
+        codigo, r = "sin_red", None
+    _log_desarrollo("correo_prueba", sesion, entidad=entidad, destinatarios=destinos,
+                    resultado=codigo, message_id=getattr(r, "message_id", "") or None)   # D9-6
+    if codigo != "enviado":
+        raise RechazoApi(502, "correo_" + codigo, "No se pudo enviar el correo de prueba")
+    return {"ok": True, "enviados": len(destinos), "fallidos": []}
 
 
 def _resumen_periodo(periodo: str, fecha: date | None) -> dict:

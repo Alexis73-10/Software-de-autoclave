@@ -1,4 +1,5 @@
 {
+  "correo_brevo": {"error_sin_red": "No se pudo enviar: el equipo no tiene conexión a internet", "error_clave_invalida": "La clave de correo del equipo está vencida o anulada. Contacte a soporte de Especifika", "error_limite": "Se alcanzó el límite diario de correos. Intente mañana", "error_rechazado": "El servicio de correo rechazó el envío. Revise las direcciones y contacte a soporte de Especifika", "error_proveedor": "El servicio de correo no respondió. Intente más tarde", "error_adjunto_grande": "No se pudo enviar: el adjunto supera 4 MB. Envíe menos ciclos a la vez", "error_sin_clave": "No se pudo enviar: falta la clave de correo del equipo"},
   "parametros_equipo": {"timeout_puerta": "Tiempo límite de puerta", "temp_max_apertura": "Temperatura de apertura sin programa", "rango_presion_atm": "Brecha de presión atmosférica (±)", "intervalo_impresion": "Tasa de impresión general", "intervalo_impresion_esterilizacion": "Tasa de impresión en esterilización", "temp_segura_drenaje": "Temperatura segura de drenaje", "rango_temp_drenaje": "Rango de temperatura de drenaje", "presion_empaque": "Presión de empaque", "vacio_empaque": "Vacío de empaque", "tiempo_standby": "Suspensión", "tiempo_estable_alarma": "Tiempo de estabilidad para alarma", "pausa_max_esterilizacion_s": "Pausa máxima en esterilización", "espera_sellado_sin_sonda_min": "Espera sellada sin sonda", "presion_atmosferica": "Presión atmosférica de referencia", "presion_max_chaqueta_control": "Presión máxima de chaqueta", "timeout_aislamiento_camara": "Tiempo límite de aislamiento de cámara", "max_aislamientos_camara": "Aislamientos de cámara permitidos", "ventana_aislamientos_camara": "Ventana de conteo de aislamientos", "presion_fondo_escala": "Fondo de escala del transductor", "presion_suministro_vapor": "Presión de suministro de vapor", "presion_alivio_camara": "Alivio de cámara", "presion_alivio_chaqueta": "Alivio de chaqueta", "secado_tras_fallo_s": "Secado tras fallo", "secado_tras_fallo_vacio_s": "Vacío sostenido del secado tras fallo"},
   "parametros_equipo_desc": {"timeout_puerta": "Tiempo máximo para que la puerta termine de abrir o cerrar.", "temp_max_apertura": "Temperatura máxima de cámara para abrir la puerta cuando no hay un programa del que tomarla. Tras un ciclo rige la «Temperatura máxima para abrir» de su programa.", "rango_presion_atm": "Banda alrededor de la presión atmosférica en la que la cámara se considera a presión atmosférica para abrir la puerta.", "intervalo_impresion": "Cada cuánto se imprime una línea durante el ciclo.", "intervalo_impresion_esterilizacion": "Cada cuánto se imprime una línea durante la esterilización.", "temp_segura_drenaje": "Techo de temperatura del drenaje; por encima se enfría con agua.", "rango_temp_drenaje": "Tolerancia sobre la temperatura segura antes de la alarma.", "presion_empaque": "Presión del empaque de la puerta para considerarla sellada.", "vacio_empaque": "Presión bajo la cual el empaque se considera desinflado.", "tiempo_standby": "Minutos sin actividad antes de la suspensión de pantallas; 0 la desactiva.", "tiempo_estable_alarma": "Tiempo que una condición debe mantenerse antes de activar o despejar la alarma.", "pausa_max_esterilizacion_s": "Suma máxima de pausas por falta de datos del módulo E/S en una misma esterilización. Si se supera, el ciclo falla por comunicación inestable.", "espera_sellado_sin_sonda_min": "Carga líquida: si se pierde la sonda Principal durante el enfriamiento y no queda ninguna otra sonda válida, la cámara espera sellada este tiempo antes de ventear por la descompresión lenta.", "presion_atmosferica": "Presión atmosférica del lugar de instalación.", "presion_max_chaqueta_control": "Con la chaqueta en esta presión o más, la válvula de vapor de chaqueta se cierra siempre. Debe quedar al menos 10 kPa por debajo del alivio de chaqueta.", "timeout_aislamiento_camara": "Equipos con chaqueta: tiempo máximo que la cámara puede quedar aislada por sobrepresión sin que la presión baje. Si se supera, el ciclo falla.", "max_aislamientos_camara": "Equipos con chaqueta: cantidad de aislamientos de cámara por sobrepresión dentro de la ventana que hace fallar el ciclo.", "ventana_aislamientos_camara": "Equipos con chaqueta: ventana móvil en la que se cuentan los aislamientos de cámara.", "presion_fondo_escala": "Presión máxima que mide el transductor. Los alivios no pueden superarla.", "presion_suministro_vapor": "Presión absoluta del vapor regulado de suministro. Un techo de control por encima solo genera advertencia.", "presion_alivio_camara": "Presión de apertura de la válvula de alivio de la cámara. Se rechazan los programas cuyo techo de control la alcance.", "presion_alivio_chaqueta": "Presión de apertura de la válvula de alivio de la chaqueta. Se rechazan los programas cuya consigna de chaqueta la alcance.", "secado_tras_fallo_s": "Carga sólida: tras un fallo o una cancelación, al llegar la cámara a la presión atmosférica se hace vacío durante este tiempo para retirar el vapor residual y luego se rompe el vacío con aire, antes de dar la cámara por segura. 0 lo desactiva.", "secado_tras_fallo_vacio_s": "Tiempo continuo que la presión de cámara debe quedar por debajo de la banda atmosférica durante el secado tras fallo para darlo por hecho. Si no se logra, el resultado queda sin vacío verificado y aparece un aviso."},
   "instalacion": {
@@ -712,7 +713,7 @@
     "recordar_usuario": "Recordar usuario",
     "olvido_contrasena": "¿Olvidó su contraseña?"
   },
-  "exportacion": {
+  "exportacion": {"asunto_ciclo": "Ciclo {ciclos} - {serie}", "asunto_ciclos": "Ciclos {ciclos} - {serie}", "asunto_mas": "y {n} más", "resultado_asunto_no_conforme": "referencia sin verificar", "resultado_interrumpido": "Interrumpido", "resultado_sin_dato": "sin resultado", "cuerpo_linea_ciclo": "Ciclo {numero} · {programa} · {fecha} · {resultado}", "aviso_automatico": "Correo automático enviado desde el autoclave {serie}. Si responde, su mensaje llegará a Especifika S.A.S., fabricante del equipo, y no a la persona que lo envió.", "correo_no_configurado": "Correo no configurado: falta la clave de correo del equipo", 
     "cuerpo_no_conforme": "ATENCIÓN: ciclos NO CONFORMES (carga no liberable: punto de referencia sin verificar): {ciclos}.",
     "cuerpo_observacion": "Ciclo {numero}: {linea}",
     "lote": "Lote",
@@ -729,7 +730,6 @@
     "carga_no_esteril": "CARGA NO ESTÉRIL: el ciclo no terminó Completado.",
     "cuerpo_carga": "Ciclo {numero}: lote {lote} · {codigos} códigos · {unidades} unidades.",
     "cuerpo_carga_no_esteril": "CARGA NO ESTÉRIL.",
-    "asunto_no_conforme": "[NO CONFORME] {asunto}",
     "no_conforme_resultado": "NO CONFORME — {resultado}",
     "unidades": "Unidades",
     "motivo": "Motivo",
@@ -742,11 +742,8 @@
     "impresora_error": "La impresora reporta un error",
     "enviado": "Se enviaron {n} ciclo(s) a {destino}",
     "correo_invalido": "El correo de destino no es válido",
-    "correo_no_configurado": "Correo no configurado: falta el remitente o su contraseña",
     "error_datos": "No se pudo enviar: sin conexión con el equipo",
-    "error_autenticacion": "No se pudo enviar el correo: el remitente o la contraseña no son válidos",
     "error_envio": "No se pudo enviar el correo: revise la conexión a internet",
-    "asunto": "Ciclos del autoclave {serie}: {ciclos}",
     "cuerpo": "Se adjuntan los ciclos de autoclave seleccionados en formato PDF, con su gráfica y su registro.",
     "empresa": "Especifika S.A.S. · Autoclave {modelo} · Serie {serie}",
     "empresa_automatizacion": "Automatizado por Especifika S.A.S. · {modelo} · Serie {serie}",
@@ -1769,7 +1766,7 @@
     "err_impresora": "La impresora no está lista (desconectada, sin papel o con error).",
     "err_impresion_ciclo": "No se puede imprimir con un ciclo en curso."
   },
-  "conectividad": {
+  "conectividad": {"servidor": "Proveedor", "proveedor_brevo": "Brevo (API)", "clave": "Clave de correo del equipo", "clave_guardar": "Cargar clave", "clave_borrar": "Borrar clave", "clave_titulo": "Pegue o escriba la clave de correo", "clave_contrasena": "Escriba su contraseña para confirmar", "clave_borrar_titulo": "Borrar la clave de correo", "clave_borrar_texto": "El equipo dejará de enviar correos hasta que se cargue otra clave.", "clave_guardada": "Clave de correo guardada.", "clave_borrada": "Clave de correo borrada.", "clave_motivo": "Solo el ingeniero carga o borra la clave de correo.", "err_clave_formato": "La clave no tiene un formato válido.", "err_no_configurado": "Falta cargar la clave de correo del equipo.", "err_envio": "No se pudo enviar el correo de prueba.", 
     "red": "Red",
     "wifi": "Wi-Fi",
     "senal": "señal {n} %",
@@ -1783,8 +1780,6 @@
     "envio": "Envío de correo",
     "envio_detalle": "Permite enviar ciclos y reportes por correo a los destinatarios guardados.",
     "remitente": "Remitente",
-    "servidor": "Servidor",
-    "contrasena": "Contraseña del servidor",
     "configurada": "Configurada",
     "no_configurada": "No configurada",
     "destinatarios": "Destinatarios ({n} de {max})",
@@ -1800,8 +1795,6 @@
     "err_demasiados": "Se alcanzó el máximo de destinatarios.",
     "err_nombre_largo": "El nombre es demasiado largo (máximo 40 caracteres).",
     "err_sin_destinatarios": "No hay destinatarios guardados.",
-    "err_no_configurado": "Falta configurar el remitente, el servidor o la contraseña del correo.",
-    "err_envio": "No se pudo enviar el correo de prueba. Revise la red y la configuración del servidor.",
     "err_desactivado": "El envío de correo está desactivado.",
     "err_archivo": "No se pudo guardar la configuración de correo en el equipo.",
     "asunto_prueba": "Autoclave {serie}: correo de prueba",
@@ -2001,7 +1994,7 @@
     "vacia": "Sin registros",
     "err_fecha": "La fecha debe tener el formato AAAA-MM-DD.",
     "ev_generico": "{evento} {entidad}",
-    "ev": {
+    "ev": {"correo_fallido": "no se pudo enviar un correo desde Historial o Reportes: {nuevo}", "correo_clave_cambiada": "cargó la clave de correo del equipo", "correo_clave_borrada": "borró la clave de correo del equipo", 
       "estado_seguro_secado_iniciado": "inició el secado tras fallo (vapor residual)",
       "estado_seguro_secado_terminado": "terminó el secado tras fallo",
       "equipo_instalado": "registró la instalación del equipo {entidad}",
@@ -2080,7 +2073,7 @@
       "catalogo_carga_reactivado": "reactivó {entidad} en el catálogo de carga: {nuevo}",
       "catalogo_carga_importado": "importó el catálogo de carga desde {entidad}"
     },
-    "tipo": {
+    "tipo": {"correo_fallido": "Correo no enviado", "correo_clave_cambiada": "Clave de correo", "correo_clave_borrada": "Clave de correo borrada", 
       "estado_seguro_secado_iniciado": "Secado tras fallo iniciado",
       "estado_seguro_secado_terminado": "Secado tras fallo terminado",
       "equipo_instalado": "Equipo instalado",
@@ -2160,8 +2153,6 @@
   },
   "correo_c2": {
     "direccion_invalida": "Dirección de correo no válida: {correo}. No se envió nada",
-    "rechazados_todos": "El servidor de correo rechazó: {correos}. No se envió nada",
-    "rechazados_parcial": "El servidor de correo rechazó: {correos}",
     "solo_manual": "ENVIAR SOLO A ESTA DIRECCIÓN",
     "manual_y_guardados": "ENVIAR A ESTA Y A LOS GUARDADOS",
     "todos_guardados": "Todos los guardados",

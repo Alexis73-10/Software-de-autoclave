@@ -1,8 +1,9 @@
 # tests/test_o2g_conectividad.py
 #
 # O2g (tanda 6): Conectividad. Red en solo lectura, correo de ciclos
-# (destinatarios, interruptor, correo de prueba). Sin red ni SMTP reales:
-# dobles para psutil/netsh y para el envío. La contraseña nunca sale.
+# (destinatarios, interruptor, correo de prueba). Sin red ni Brevo reales:
+# dobles para psutil/netsh y para el envío (COR, 3-dic: API de Brevo, un solo
+# envío a todos los guardados). La clave de Brevo nunca sale.
 
 import json
 from unittest.mock import MagicMock
@@ -90,16 +91,16 @@ def test_historial_usa_destinatarios_del_equipo(tmp_path, monkeypatch):
     """El envío del Historial toma los destinatarios guardados y respeta el interruptor."""
     from autoclave.ui_qml.exportacion import config_correo
     base = tmp_path / "correo.json"
-    base.write_text(json.dumps({"remitente": "r@x.co", "servidor_smtp": "smtp.x.co", "puerto": 587,
+    base.write_text(json.dumps({"proveedor": "brevo", "remitente": "r@x.co",
                                 "destinos": [{"nombre": "F", "correo": "f@x.co"}]}), encoding="utf-8")
     equipo = tmp_path / "correo_equipo.json"
-    c = config_correo.cargar(base, contrasena=lambda r: "secreta", ruta_equipo=equipo)
+    c = config_correo.cargar(base, clave=lambda: "secreta", ruta_equipo=equipo)
     assert c.destinos == [{"nombre": "F", "correo": "f@x.co"}] and c.configurado
     ConfigCorreoEquipo(equipo).guardar(True, [{"nombre": "N", "correo": "n@x.co"}])
-    c = config_correo.cargar(base, contrasena=lambda r: "secreta", ruta_equipo=equipo)
+    c = config_correo.cargar(base, clave=lambda: "secreta", ruta_equipo=equipo)
     assert c.destinos == [{"nombre": "N", "correo": "n@x.co"}]
     ConfigCorreoEquipo(equipo).guardar(False, [{"nombre": "N", "correo": "n@x.co"}])
-    c = config_correo.cargar(base, contrasena=lambda r: "secreta", ruta_equipo=equipo)
+    c = config_correo.cargar(base, clave=lambda: "secreta", ruta_equipo=equipo)
     assert c.configurado is False and c.envio_activo is False
 
 
@@ -110,6 +111,7 @@ def api(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
     from autoclave.services.domain.logging.db_manager import DbManager
     from autoclave.state_machine.machine.enum_global import GlobalState
+    from autoclave.services.domain.correo import brevo
     from autoclave.ui_qml.exportacion.config_correo import ConfigCorreo
     from tests.helpers.backend_doble import cabecera, cargar_servidor
     ctx = MagicMock()
@@ -121,11 +123,16 @@ def api(tmp_path, monkeypatch):
     srv, _ = cargar_servidor(ctx)
     ctx.estado.get_machine_state.return_value = GlobalState.PREPARADO
     enviados = []
+    clave = {"valor": "SECRETA-123"}
+    ctx.clave_correo = clave          # las pruebas pueden quitarla
     monkeypatch.setattr(modulo_backend("rutas.reportes"), "_cargar_config_correo", lambda: ConfigCorreo(
-        remitente="r@x.co", servidor="smtp.x.co", puerto=587,
-        destinos=ctx.config_correo_equipo.leer()["destinatarios"], contrasena="SECRETA-123",
-        envio_activo=ctx.config_correo_equipo.leer()["envio_activo"]))
-    monkeypatch.setattr(modulo_backend("rutas.reportes"), "_enviar_correo", lambda config, mensaje: enviados.append(mensaje))
+        remitente="r@x.co", destinos=ctx.config_correo_equipo.leer()["destinatarios"],
+        clave=clave["valor"], envio_activo=ctx.config_correo_equipo.leer()["envio_activo"]))
+
+    def enviar(config, mensaje):
+        enviados.append(mensaje)
+        return brevo.Resultado(brevo.ENVIADO, message_id="<m-1>", http=201)
+    monkeypatch.setattr(modulo_backend("rutas.reportes"), "_enviar_correo", enviar)
     yield TestClient(srv.app), srv, ctx, cabecera, enviados
     ctx.db.close()
 
@@ -142,8 +149,10 @@ def test_matriz_lectura(api, rol):
     assert r.status_code == LECTURA[rol]
     if r.status_code == 200:
         texto = json.dumps(r.json())
-        assert "SECRETA" not in texto and "contrasena\"" not in texto
-        assert r.json()["contrasena_configurada"] is True
+        assert "SECRETA" not in texto and "\"clave\"" not in texto
+        d = r.json()
+        assert d["clave_configurada"] is True and d["proveedor"] == "brevo"
+        assert d["remitente"] == "r@x.co" and "servidor" not in d and "puerto" not in d
     assert client.get("/network/status", headers=cab(srv, rol)).status_code == LECTURA[rol]
 
 
@@ -199,8 +208,11 @@ def test_prueba_va_a_los_guardados_sin_bitacora(api):
         {"nombre": "A", "correo": "a@x.co"}, {"nombre": "B", "correo": "b@x.co"}]}, headers=h)
     r = client.post("/email/test", headers=h)
     assert r.status_code == 200 and r.json()["enviados"] == 2
-    assert sorted(m["To"] for m in enviados) == ["a@x.co", "b@x.co"]
+    # COR: un solo envío a todos los guardados
+    assert len(enviados) == 1 and enviados[0].destinos == ("a@x.co", "b@x.co")
     assert "SECRETA" not in str(enviados[0])
+    # D5: aviso de envío automático al pie del cuerpo
+    assert "\n\n--\n" in enviados[0].texto
     assert not ctx.db.get_auditoria(evento="correo_prueba")   # D9-6 (tanda 9): solo log
 
 
@@ -220,8 +232,27 @@ def test_prueba_rechazos(api, monkeypatch):
         raise OSError("SECRETA-123 conexión rechazada")
     monkeypatch.setattr(modulo_backend("rutas.reportes"), "_enviar_correo", falla)
     r = client.post("/email/test", headers=h)
-    assert r.status_code == 502 and r.json()["codigo"] == "envio_fallido"
+    assert r.status_code == 502 and r.json()["codigo"] == "correo_sin_red"
     assert "SECRETA" not in r.text
+    # sin clave: no se intenta
+    ctx.clave_correo["valor"] = None
+    r = client.post("/email/test", headers=h)
+    assert r.status_code == 409 and r.json()["codigo"] == "correo_no_configurado"
+
+
+@pytest.mark.parametrize("codigo", ["sin_red", "clave_invalida", "rechazado", "limite",
+                                    "proveedor", "adjunto_grande", "sin_clave"])
+def test_prueba_no_enviada_responde_502_con_su_codigo(api, monkeypatch, codigo):
+    from autoclave.services.domain.correo import brevo
+    client, srv, ctx, cab, enviados = api
+    h = cab(srv, "ingeniero")
+    llamadas = []
+    monkeypatch.setattr(modulo_backend("rutas.reportes"), "_enviar_correo",
+                        lambda config, mensaje: (llamadas.append(mensaje),
+                                                 brevo.Resultado(codigo))[1])
+    r = client.post("/email/test", headers=h)
+    assert r.status_code == 502 and r.json()["codigo"] == "correo_" + codigo
+    assert len(llamadas) == 1
 
 
 def test_red_solo_lectura(api):
@@ -244,8 +275,8 @@ def test_motivo_destinatarios():
 
 CORREO = {"envio_activo": True, "destinatarios": [{"nombre": "Administrativo", "correo": "adm@x.co"},
                                                    {"nombre": "Mantenimiento", "correo": "mant@x.co"}],
-          "remitente": "equipo@x.co", "servidor": "smtp.x.co", "puerto": 587,
-          "contrasena_configurada": True, "max_destinatarios": 10}
+          "proveedor": "brevo", "remitente": "equipo@x.co", "responder_a": "soporte@x.co",
+          "clave_configurada": True, "max_destinatarios": 10}
 RED = {"adaptadores": [{"nombre": "Wi-Fi", "conectado": True, "ipv4": "192.168.0.40",
                         "velocidad_mbps": 144, "tipo": "wifi"},
                        {"nombre": "Ethernet", "conectado": False, "ipv4": None,

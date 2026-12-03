@@ -72,6 +72,12 @@
 ; tarea y el permiso de Usuarios de la cola; no borra la cola). Un código del
 ; rol distinto de 0 no interrumpe nada: va en una línea de la página final.
 ;
+; COR (3-dic): paso 10 de tools\estacion (sin reproducción automática al
+; conectar una USB: no se abre el Explorador sobre la pantalla del equipo).
+; SIN casilla, en todos los modos (instalación, actualización y Reparar), como
+; el 09. Anotado como Paso10; el desinstalador lo revierte primero. Un fallo
+; solo va al log del Setup.
+;
 ; T20-05 (tanda 20, docs/mis_plans/decisiones_tanda_20.md, decisiones 2 a 6):
 ;   - Página "Red del módulo E/S" (después de la de la cuenta), con la
 ;     casilla "Configurar la red del módulo E/S" (marcada; NO es una tarea de
@@ -397,6 +403,8 @@ es.AplicandoRed=Configurando la red del módulo E/S...
 en.AplicandoRed=Setting up the I/O module network...
 es.Paso09=impresora térmica (paso 09)
 en.Paso09=thermal printer (step 09)
+es.Paso10=sin reproducción automática de USB (paso 10)
+en.Paso10=no USB AutoPlay (step 10)
 es.ImpresoraRes_0=Impresora térmica: lista.
 en.ImpresoraRes_0=Thermal printer: ready.
 es.ImpresoraRes_2=Impresora térmica: no se pudo preparar (faltan permisos de administrador). Se reintenta al iniciar Windows.
@@ -542,6 +550,9 @@ Source: "..\estacion\08_revertir_red_modulos.ps1"; DestDir: "{app}\estacion"; Fl
 ; Ajuste 27-nov: paso 09, impresora térmica
 Source: "..\estacion\09_impresora.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
 Source: "..\estacion\09_revertir_impresora.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
+; COR (3-dic): paso 10, sin reproducción automática de USB
+Source: "..\estacion\10_sin_reproduccion_automatica.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
+Source: "..\estacion\10_revertir_sin_reproduccion_automatica.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Autoclave"; Filename: "{app}\Autoclave.exe"; WorkingDir: "{app}"
@@ -2872,6 +2883,17 @@ begin
   PaginaResultado.MsgLabel.Caption := TextoResultadoModulo;
 end;
 
+// COR (3-dic): paso 10 (sin reproducción automática de USB) en todos los
+// modos, también Reparar y la actualización, sin casilla. Se anota Paso10
+// ANTES de aplicar; un fallo solo va al log del Setup.
+procedure AplicarSinAutoplay;
+begin
+  WizardForm.StatusLabel.Caption := CustomMessage('AplicandoEstacion');
+  MarcarPaso('10');
+  if not EjecutarPaso('10', 'Aplicar', '') then
+    Log('Paso 10 (sin reproducción automática) falló; detalle en ' + ArchivoLogEstacion);
+end;
+
 // T20-05: la contraseña web va SOLO a este archivo de {tmp} (el rol lo lee y
 // lo borra; el Setup lo borra también después). Nunca al log ni a la línea de comandos.
 function EscribirArchivoClave(Ruta: String): Boolean;
@@ -3175,6 +3197,8 @@ begin
     ProbarModulo;
     // Ajuste 27-nov: impresora térmica (paso 09), también en Reparar y sin casilla
     AplicarImpresora;
+    // COR (3-dic): sin reproducción automática de USB (paso 10), también Reparar
+    AplicarSinAutoplay;
     // ModoMantenimiento sin elegir = instalación silenciosa de la misma versión
     if (Modo = ModoReparar) or (Modo = ModoMantenimiento) then
     begin
@@ -3223,6 +3247,8 @@ begin
   // T20-05: el paso 08 (red del módulo E/S) primero; después, EST-09: orden
   // inverso 07, 06, 05, 04, 02, 01
   // Ajuste 27-nov: el paso 09 (impresora) antes que el 08
+  // COR (3-dic): el paso 10 (reproducción automática) primero
+  EjecutarReversion('10', 'Paso10', Fallas);
   EjecutarReversion('09', 'Paso09', Fallas);
   EjecutarReversion('08', 'Paso08', Fallas);
   EjecutarReversion('07', 'Paso07', Fallas);

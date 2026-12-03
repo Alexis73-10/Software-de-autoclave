@@ -163,7 +163,7 @@ def test_correo_y_pdf_de_acciones_ciclos_llevan_la_carga():
     pytest.importorskip("PySide6")
     from PySide6.QtCore import QCoreApplication
     from autoclave.ui_qml.bridge.acciones_ciclos import AccionesCiclos
-    from autoclave.ui_qml.exportacion import correo
+    from autoclave.services.domain.correo import brevo
     from autoclave.ui_qml.exportacion.config_correo import ConfigCorreo
     QCoreApplication.instance() or QCoreApplication(sys.argv)
     ciclo = {**_ciclo("FALLO_ESTERILIZACION", _carga()), "id": 7, "operador": "Laura"}
@@ -181,10 +181,10 @@ def test_correo_y_pdf_de_acciones_ciclos_llevan_la_carga():
 
     def enviar(config, m):
         enviados.append(m)
-        return correo.ResultadoEnvio(tuple(correo.separar_destinos(m["To"])), {})
+        return brevo.Resultado(brevo.ENVIADO, message_id="<m>")
 
     a = AccionesCiclos(backend, cargar_config=lambda: ConfigCorreo(
-        "e@x.com", "smtp.x.com", 587, [{"nombre": "M", "correo": "m@x.com"}], "c"),
+        remitente="e@x.com", destinos=[{"nombre": "M", "correo": "m@x.com"}], clave="c"),
         ejecutar=lambda t: t(), generar_pdf=generar_pdf, enviar=enviar,
         sesion_activa=lambda: True)
     a.enviarCorreo([7], "m@x.com")
@@ -192,7 +192,7 @@ def test_correo_y_pdf_de_acciones_ciclos_llevan_la_carga():
     assert datos["carga"]["filas"] and "NO ESTÉRIL" in datos["carga"]["no_esteril"].upper()
     assert ("Lote", "LT-241124-03") in datos["campos"]
     assert "Lote: LT-241124-03" in ticket and "CARGA NO ESTÉRIL" in ticket
-    cuerpo = enviados[0].get_body(("plain",)).get_content()
+    cuerpo = enviados[0].texto
     assert "LT-241124-03" in cuerpo and "NO ESTÉRIL" in cuerpo
 
 

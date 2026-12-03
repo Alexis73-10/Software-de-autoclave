@@ -566,3 +566,16 @@ Ver el informe `docs/informes/laboratorio_autoclave/R_informe.md`, que trae el f
   - **Inicio y red.** Los rechazos no impiden iniciar, y la red nunca detiene la producción.
   - **Fuera de la carga de RCB.** Las unidades no se guardan en la base, no salen en el ticket y no cuentan para `registro_carga_obligatorio`.
 - **Fuera de alcance:** la marca en el ticket, PDF y correo; el paso del Setup para el segundo adaptador y el cortafuegos; y la pantalla de Opciones.
+
+## Correo de ciclos por Brevo (COR, 3-dic)
+
+Ver `docs/mis_plans/prompt_claude_code_correo_brevo.md` (D1–D6, CB-01..11) e informe `docs/informes/correo_brevo/R_informe.md` (causa del 20-oct, `DECISIÓN SIN CONFIRMAR`); riesgos HAZ-COR-01..06; trazabilidad REQ-138 y REQ-139; banco: bloque COR. Rama `correo-brevo`, unida a `dev` el 3-dic.
+
+- **Transporte (`services/domain/correo/brevo.py`, puro):** `POST https://api.brevo.com/v3/smtp/email` con `urllib` (TLS del sistema, 20 s); «Enviado» solo con 201 y `messageId`; códigos `sin_red`, `clave_invalida` (401/403), `rechazado` (400), `limite` (429), `proveedor` (5xx o sin `messageId`), `adjunto_grande` (más de 4 MB, `DECISIÓN SIN CONFIRMAR`), `sin_clave`; 2 reintentos (2 y 4 s) ante 429/5xx bajo 20 s. Nunca en logs la clave, el base64 ni el cuerpo. Ya no hay SMTP ni resultado por destinatario.
+- **Un solo camino:** `ui_qml/exportacion/correo.enviar(config, mensaje)` para la UI (`bridge/acciones_ciclos.py`) y el backend (correo de prueba, un solo envío a los guardados, 502 `correo_<código>`). `config/correo.json`: proveedor, remitente `ciclos@notificaciones.especifika.com`, `nombre_remitente`, `responder_a` `soporte@especifika.com` (D3), destinos; sin bcc (D4). `correo_equipo.json` sin cambio.
+- **Contenido (D5/D6):** asunto «Ciclo {n} {resultado} - {serie}» (varios: «Ciclos … y N más»), nunca «aprobado/conforme/apto» (un NO CONFORME antiguo sale «referencia sin verificar»); cuerpo con programa, fecha y resultado y al pie `exportacion.aviso_automatico`. Avisos `correo_brevo.error_*` (es/en). Bitácora `correo_enviado` (con `message_id`) y `correo_fallido`.
+- **Clave (D2):** keyring `Especifika-Autoclave-Brevo` (la entrada SMTP vieja no se borra ni se lee); `PUT /email/key` y `POST /email/key/delete` solo ingeniero con reautenticación, fuera de ciclo; `/email/config` solo da `clave_configurada`; bitácora `correo_clave_cambiada`/`_borrada` sin el valor. Opciones › Conectividad: «Cargar clave» (oculta, luego la contraseña, `abrirAlfanumericoAccion`) y «Borrar clave» con `ModalConfirmacion`.
+- **Uso mensual (CB-09, `services/domain/correo/uso_mensual.py`):** hilo del backend que cada 30 días (fecha en `data/correo_uso.json`) consulta `GET /v3/smtp/statistics/aggregatedReport?days=1`; solo log; sin clave no consulta (`DECISIÓN SIN CONFIRMAR`, COR-B5).
+- **`ui_pyside`:** el botón de correo de AutoclaveSettings ya no envía (SMTP retirado; DEP-01, decisión pendiente).
+- **USB sin reproducción automática:** paso 10 de la estación (`tools/estacion/10_sin_reproduccion_automatica.ps1`): `NoDriveTypeAutoRun` = 255, `NoAutorun` = 1 y `NoAutoplayfornonVolume` = 1, con respaldo; sin casilla, en todos los modos del Setup (`AplicarSinAutoplay`, también Reparar y actualización); el desinstalador lo revierte primero (`Paso10`).
+- Pruebas: `tests/test_cor_*.py`.

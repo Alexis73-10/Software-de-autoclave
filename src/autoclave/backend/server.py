@@ -113,6 +113,15 @@ def iniciar_arranque() -> None:
             context.laboratorio.iniciar()
         except Exception:
             logger.exception("Laboratorio: no se pudo iniciar el trabajador")
+        # COR (CB-09): consulta mensual de la clave de Brevo para que no se dé
+        # de baja por inactividad. Fuera del lazo; un error no detiene nada.
+        try:
+            from autoclave.services.domain.correo.uso_mensual import UsoMensual
+            from autoclave.ui_qml.exportacion import config_correo
+            UsoMensual(config_correo.RUTA_EQUIPO.parent / "correo_uso.json",
+                       config_correo.leer_clave).iniciar()
+        except Exception:
+            logger.exception("Correo: no se pudo iniciar la consulta mensual de la clave")
 
 
 rutas_arranque.fijar_iniciador(iniciar_arranque)

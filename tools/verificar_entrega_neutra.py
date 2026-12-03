@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
+REMITENTE_ESPECIFIKA = "ciclos@notificaciones.especifika.com"
 PLANTILLA_CORREO = RAIZ / "src" / "autoclave" / "config" / "plantillas" / "correo_neutro.json"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,7 +48,9 @@ def fallas_correo(interno: Path) -> list[str]:
         return fallas + [f"FALLA: {correo} ilegible: {e}"]
     if not isinstance(datos, dict):
         return fallas + [f"FALLA: {correo} no es un objeto JSON"]
-    if datos.get("remitente"):
+    # COR (3-dic): el único remitente permitido es el verificado de Especifika en
+    # Brevo (sin cuentas personales ni de un sitio en la entrega)
+    if datos.get("remitente") not in ("", None, REMITENTE_ESPECIFIKA):
         fallas.append(f"FALLA: el correo empaquetado tiene remitente ({datos['remitente']!r})")
     if datos.get("destinos"):
         fallas.append(f"FALLA: el correo empaquetado tiene {len(datos['destinos'])} destinatario(s)")

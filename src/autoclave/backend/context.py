@@ -1090,7 +1090,7 @@ class BackendContext:
                 from autoclave.ui_qml.exportacion import config_correo
                 self._config_correo_equipo = ConfigCorreoEquipo(
                     config_correo.RUTA_EQUIPO,
-                    semilla=lambda: config_correo.cargar(contrasena=lambda r: None,
+                    semilla=lambda: config_correo.cargar(clave=lambda: None,
                                                          ruta_equipo=os.devnull).destinos)
             return self._config_correo_equipo
 
