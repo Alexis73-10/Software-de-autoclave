@@ -341,6 +341,10 @@ es.PermisosFallo=No se pudieron fijar los permisos de:%n%1%n%nPor seguridad no s
 en.PermisosFallo=The permissions of this folder could not be set:%n%1%n%nFor safety nothing was installed: the program must not be modifiable by a user without privileges. Details in the installer log.
 es.CarpetaNoCreada=No se pudo crear la carpeta:%n%1%n%nNo se instaló nada.
 en.CarpetaNoCreada=The folder could not be created:%n%1%n%nNothing was installed.
+es.CicloEnCurso=Hay un ciclo de esterilización en curso en este equipo (también cuenta la espera para confirmar su resultado).%n%nEl instalador cerraría el software a mitad del ciclo. Espere a que termine y a que se confirme, y vuelva a abrir el instalador.%n%nNo se instaló nada.
+en.CicloEnCurso=A sterilization cycle is in progress on this equipment (waiting to confirm its result also counts).%n%nThe installer would close the software in the middle of the cycle. Wait until it ends and is confirmed, then open the installer again.%n%nNothing was installed.
+es.CicloNoVerificable=Autoclave está abierto pero no se pudo comprobar si hay un ciclo en curso.%n%nPara instalar use Opciones › Opciones avanzadas › Actualizar software, o cierre Autoclave y vuelva a abrir el instalador.%n%nNo se instaló nada.
+en.CicloNoVerificable=Autoclave is open but it could not be checked whether a cycle is in progress.%n%nTo install, use Options › Advanced options › Software update, or close Autoclave and open the installer again.%n%nNothing was installed.
 es.RutaInesperada=La carpeta de instalación no es la esperada:%n%1%n(se esperaba %2)%n%nNo se instaló nada.
 en.RutaInesperada=The installation folder is not the expected one:%n%1%n(expected %2)%n%nNothing was installed.
 es.EstacionNoApartada=Ya existe una carpeta de la estación que no creó este instalador y no se pudo apartar:%n%1%n%nPor seguridad no se instaló nada. Muévala o bórrela como administrador y vuelva a ejecutar este instalador.
@@ -547,6 +551,8 @@ Name: "{autodesktop}\Autoclave"; Filename: "{app}\Autoclave.exe"; WorkingDir: "{
 Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""{#NombreTarea}"" /F"; Flags: runhidden; RunOnceId: "BorrarTareaArranque"
 
 [Code]
+#include "act_ciclo.iss"
+
 const
   VarClave = 'AUTOCLAVE_CLAVE_AUTOLOGON';
   ClaveDesinstalar = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{#AppGuid}_is1';
@@ -1589,8 +1595,17 @@ var
   AdaptadorParametro, AdaptadorGuardado, MensajeRed: String;
   Comparacion, I: Integer;
   HayInstalacion, TieneRuta, AdvertirRed: Boolean;
+  MotivoCiclo: String;
 begin
   Result := True;
+  // ACT: con un ciclo en curso el Setup no sigue (también en silencioso)
+  MotivoCiclo := MotivoCicloEnCurso;
+  if MotivoCiclo <> '' then
+  begin
+    SuppressibleMsgBox(MotivoCiclo, mbError, MB_OK, IDOK);
+    Result := False;
+    exit;
+  end;
   Modo := ModoNuevo;
   ModoBase := ModoNuevo;
   AsociacionesTactiles := -1;
@@ -2359,7 +2374,11 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   I: Integer;
 begin
-  Result := '';
+  // ACT: otra vez justo antes de cerrar las aplicaciones e instalar (el
+  // asistente pudo quedar abierto mientras se iniciaba un ciclo)
+  Result := MotivoCicloEnCurso;
+  if Result <> '' then
+    exit;
   // {app} debe ser exactamente X:\Especifika\Autoclave\programa
   if CompareText(RemoveBackslashUnlessRoot(WizardDirValue), DirPrograma) <> 0 then
   begin
@@ -2608,6 +2627,17 @@ var
   Advertir: Boolean;
 begin
   Result := True;
+  // ACT: en «Preparando la instalación», al aceptar cerrar las aplicaciones
+  if CurPageID = wpPreparing then
+  begin
+    Mensaje := MotivoCicloEnCurso;
+    if Mensaje <> '' then
+    begin
+      SuppressibleMsgBox(Mensaje, mbError, MB_OK, IDOK);
+      Result := False;
+      exit;
+    end;
+  end;
   // T20-05: red del módulo E/S. Casilla desmarcada = no tocar la red; si no,
   // hay que elegir un adaptador, sin otro adaptador en 192.168.3.0/24 y, si es
   // el único con puerta de enlace, confirmando que se perderá esa red.

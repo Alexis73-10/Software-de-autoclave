@@ -55,6 +55,11 @@ Cambios deliberados de la línea base (nada más cambia sin tocar este archivo):
   router ``rutas/reportes.py``), insertada en ``rutas.json`` tras
   ``GET /printer/config`` sin reordenar las demás; ``openapi.json`` se regeneró
   con ``openapi_ordenado`` (solo ese path).
+- Actualización desde la USB (ACT, 2-dic): rutas nuevas ``GET``/``POST
+  /system/update`` (router ``rutas/actualizacion.py``, solo ingeniero),
+  agregadas al final de ``rutas.json`` sin reordenar las demás;
+  ``openapi.json`` se regeneró con ``openapi_ordenado`` (solo ese path y el
+  esquema ``_ActualizarBody``).
 """
 import json
 from pathlib import Path

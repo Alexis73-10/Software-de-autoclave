@@ -105,7 +105,7 @@ def test_detalle_sin_codigo_como_antes():
 
 # ── 27-nov (equipo SN260002): ARR_CICLO_DEFECTO en cada arranque ──────────
 
-def test_sin_bowie_dick_arranca_con_otro_programa_degradado(monkeypatch):
+def test_sin_bowie_dick_arranca_con_otro_programa_sin_degradar(monkeypatch):
     from types import SimpleNamespace
     from autoclave.backend import context as ctx_mod
     from tests.test_secuencia_arranque import _Ciclos, _configuracion
@@ -122,8 +122,49 @@ def test_sin_bowie_dick_arranca_con_otro_programa_degradado(monkeypatch):
     ciclos = _SinDefecto()
     ctx = _configuracion(monkeypatch, ciclos=ciclos)
     monkeypatch.setattr(ctx, "cargar_asignacion_io", lambda: None, raising=False)
-    assert ctx.cargar_configuracion() == secuencia.ARR_CICLO_DEFECTO
+    # 2-dic: un equipo sin Bowie & Dick es una configuración normal
+    assert ctx.cargar_configuracion() is None
     assert ciclos.selected_cycle.id == "instrumental_134"
+
+
+def test_bowie_dick_deshabilitado_no_se_preselecciona(monkeypatch):
+    from types import SimpleNamespace
+    from tests.test_secuencia_arranque import _Ciclos, _configuracion
+
+    class _Deshabilitado(_Ciclos):
+        def __init__(self):
+            super().__init__(con_defecto=False)
+            self.cycles = {"bowe_dick": SimpleNamespace(id="bowe_dick", habilitado=False)}
+            self.alterno = SimpleNamespace(id="instrumental_134")
+            self.selected_cycle = None
+
+        def primer_programa_disponible(self):
+            return self.alterno
+
+    ciclos = _Deshabilitado()
+    ctx = _configuracion(monkeypatch, ciclos=ciclos)
+    monkeypatch.setattr(ctx, "cargar_asignacion_io", lambda: None, raising=False)
+    assert ctx.cargar_configuracion() is None
+    assert ciclos.selected_cycle.id == "instrumental_134"
+
+
+def test_sin_ningun_programa_es_bloqueante(monkeypatch):
+    from tests.test_secuencia_arranque import _Ciclos, _configuracion
+    from autoclave.backend.arranque.secuencia import ErrorArranque
+
+    class _Vacio(_Ciclos):
+        def __init__(self):
+            super().__init__(con_defecto=False)
+            self.cycles = {}
+
+        def primer_programa_disponible(self):
+            return None
+
+    ctx = _configuracion(monkeypatch, ciclos=_Vacio())
+    monkeypatch.setattr(ctx, "cargar_asignacion_io", lambda: None, raising=False)
+    with pytest.raises(ErrorArranque) as e:
+        ctx.cargar_configuracion()
+    assert e.value.codigo == secuencia.ARR_CICLO_DEFECTO
 
 
 def test_primer_programa_disponible_salta_deshabilitados_y_danados():

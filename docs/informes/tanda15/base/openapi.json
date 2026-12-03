@@ -89,6 +89,27 @@
     "title": "_ActivoBody",
     "type": "object"
    },
+   "_ActualizarBody": {
+    "properties": {
+     "archivo": {
+      "default": "",
+      "title": "Archivo",
+      "type": "string"
+     },
+     "clave": {
+      "default": "",
+      "title": "Clave",
+      "type": "string"
+     },
+     "unidad": {
+      "default": "",
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "title": "_ActualizarBody",
+    "type": "object"
+   },
    "_AltaBody": {
     "properties": {
      "codigo": {
@@ -5564,6 +5585,107 @@
      }
     },
     "summary": "Get System Time"
+   }
+  },
+  "/system/update": {
+   "get": {
+    "operationId": "get_actualizacion_system_update_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Actualizacion"
+   },
+   "post": {
+    "description": "Prepara la actualización y cierra el software para abrir el Setup.",
+    "operationId": "post_actualizacion_system_update_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/_ActualizarBody",
+        "default": {
+         "archivo": "",
+         "clave": "",
+         "unidad": ""
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Actualizacion"
    }
   },
   "/system_params": {

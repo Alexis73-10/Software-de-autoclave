@@ -282,6 +282,8 @@ _CLAVES_INICIO_CICLO = {
     # falta; 422 si no cumple las reglas (sin ciclo en los dos casos)
     "carga_requerida": "registro_carga.err_requerida",
     "carga_invalida": "registro_carga.err_invalida",
+    # ACT, SAF-A1: el instalador de una actualización sigue abierto
+    "actualizacion_pendiente": "actualizacion.err_actualizacion_pendiente",
 }
 # Tanda 31 (ENT-03): 409 de POST /cycle/acknowledge sin la cámara entregada.
 # El motivo vigente (valor y límite, como NO ABRIR) viene en el cuerpo
@@ -299,7 +301,17 @@ _CLAVES_CIERRE_FABRICA = {
     "usb_no_escribible": "cierre_fabrica.err_usb_no_escribible",
     "usb_sin_espacio": "cierre_fabrica.err_usb_sin_espacio",
 }
+# ACT (2-dic): POST /system/update (ActualizacionController, que da el texto
+# con `actualizacion.err_<código>`). Los 403 de reautenticación, el 409 de
+# estado y los de reinicio ya son globales.
+_CLAVES_ACTUALIZACION = {c: f"actualizacion.err_{c}" for c in (
+    "sin_suma", "version_anterior", "suma_no_coincide", "sin_espacio", "copia_fallida",
+    "archivo_no_encontrado", "archivo_invalido", "demasiado_grande",
+    "actualizacion_en_curso", "solo_equipo_instalado", "usb_no_detectada",
+    "reinicio_no_disponible", "confirmacion_pendiente", "modo_prueba_activo",
+    "estado_seguro_activo", "camara_no_segura", "sin_firma", "firma_invalida", "sin_clave")}
 _CLAVES_POR_RUTA = (("/io/test", _CLAVES_IO_TEST),
+                    ("/system/update", _CLAVES_ACTUALIZACION),
                     ("/fabrica/cierre", _CLAVES_CIERRE_FABRICA),
                     ("/cycle/start", _CLAVES_INICIO_CICLO),
                     ("/cycle/acknowledge", _CLAVES_CONFIRMAR_CICLO),

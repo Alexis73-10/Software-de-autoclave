@@ -1,0 +1,171 @@
+# autoclave/backend/rutas/actualizacion.py
+#
+# Actualización del software desde una USB (ACT, 2-dic). Solo el ingeniero.
+#
+#   GET  /system/update  versión instalada, si se puede actualizar desde aquí
+#                        y los Setups de la raíz de cada USB con su estado.
+#   POST /system/update  {unidad, archivo, clave}: reautenticación, Setup
+#                        verificado y copiado al disco local, pedido para el
+#                        lanzador y cierre ordenado de «Reiniciar software»
+#                        con CODIGO_ACTUALIZAR (rechazado en CICLO, en modo
+#                        prueba, con la confirmación del paro pendiente o con
+#                        un apagado o reinicio en marcha).
+#
+# La lógica de archivos vive en core/runtime/actualizacion.py; el lanzador
+# (exe_unico.lanzar_actualizacion) abre el Setup. Solo en el ejecutable
+# compilado (o con AUTOCLAVE_ACTUALIZACION_REAL=1): desde las pruebas o en
+# desarrollo el pedido nunca llega a un Setup.
+
+import logging
+import os
+import sys
+import threading
+from pathlib import Path
+
+from fastapi import APIRouter, Body, Depends
+from pydantic import BaseModel
+
+from autoclave import _version as ver
+from autoclave.auth.roles import ROL_INGENIERO
+from autoclave.backend import reinicio
+from autoclave.backend.autenticacion import Sesion
+from autoclave.backend.dependencias import (DISTINTO_DE_CICLO, _rechazar, context,
+                                            guard_estado, reautenticar, requiere_rol)
+from autoclave.backend.rutas import apagado
+# mismo descubrimiento de unidades que el respaldo (las pruebas lo parchean)
+from autoclave.backend.rutas import respaldo as _respaldo
+from autoclave.core.runtime import actualizacion as act
+from autoclave.core.runtime import camara_segura
+from autoclave.utils.paths import app_root
+
+logger = logging.getLogger("autoclave.backend.server")
+
+router = APIRouter()
+
+ENTIDAD = "/system/update"
+VARIABLE_REAL = "AUTOCLAVE_ACTUALIZACION_REAL"
+
+# Una sola preparación a la vez (la copia puede tardar decenas de segundos)
+_lock_preparacion = threading.Lock()
+
+
+def carpeta_datos() -> Path:
+    return app_root() / "data"
+
+
+def actualizacion_habilitada() -> bool:
+    """El Setup solo se abre en el ejecutable compilado (o a propósito con la
+    variable): nunca desde las pruebas ni en desarrollo."""
+    return bool(getattr(sys, "frozen", False)) or os.environ.get(VARIABLE_REAL) == "1"
+
+
+def motivo_camara() -> tuple[str, str] | None:
+    """SAF-01 (revisión de seguridad): con el software cerrado nada vigila la
+    cámara ni muestra NO ABRIR, y el Setup puede tardar minutos; por eso solo
+    se actualiza con la cámara segura (mismo criterio que el botón CONFIRMAR
+    y «NO ABRIR») y datos vigentes. Falla cerrada: cualquier error cuenta como
+    no segura."""
+    try:
+        loop = context.control_loop
+        vigentes = getattr(loop, "datos_vigentes", False) is True
+        if not vigentes:
+            return "camara_no_segura", "Sin lecturas vigentes de la cámara"
+        segura, motivo = camara_segura.evaluar(
+            context.estado, context.config_manager, context.programas_para_seguridad(),
+            getattr(context, "profile", None), datos_vigentes=vigentes,
+            temp_max_ciclo=context.temp_max_tras_ciclo())
+    except Exception:
+        logger.exception("Actualización: no se pudo evaluar la cámara; se asume no segura")
+        return "camara_no_segura", "No se pudo evaluar la cámara"
+    if segura is not True:
+        return "camara_no_segura", str(motivo or "Cámara no segura")
+    return None
+
+
+def _motivo_no_disponible() -> str | None:
+    if not actualizacion_habilitada():
+        return "solo_equipo_instalado"
+    if not reinicio.disponible():
+        return "reinicio_no_disponible"
+    return None
+
+
+class _ActualizarBody(BaseModel):
+    unidad: str = ""
+    archivo: str = ""
+    clave: str = ""
+
+
+@router.get("/system/update")
+def get_actualizacion(sesion: Sesion = Depends(requiere_rol(ROL_INGENIERO))):
+    instalada = ver.VERSION_SEMVER
+    unidades = []
+    for u in _respaldo._unidades_usb():
+        unidades.append({"ruta": u["ruta"],
+                         "candidatos": act.candidatos_en(Path(u["ruta"]), instalada)})
+    camara = motivo_camara()
+    return {"instalada": instalada, "version_completa": ver.version_completa(),
+            "motivo_no_disponible": _motivo_no_disponible(),
+            "camara_no_segura": camara[1] if camara else None, "unidades": unidades}
+
+
+@router.post("/system/update", status_code=202)
+def post_actualizacion(body: _ActualizarBody = Body(default=_ActualizarBody()),
+                       sesion: Sesion = Depends(requiere_rol(ROL_INGENIERO))):
+    """Prepara la actualización y cierra el software para abrir el Setup."""
+    reautenticar(body.clave or "", sesion, ENTIDAD, origen="actualizacion")
+    motivo = _motivo_no_disponible()
+    if motivo is not None:
+        _rechazar(503, motivo, "La actualización solo se hace desde el equipo instalado",
+                  ENTIDAD, sesion)
+    # rechazos baratos ANTES de copiar (bloquear_para_reinicio los repite bajo el lock)
+    apagado.comprobar_reinicio_disponible(ENTIDAD, sesion)
+    with guard_estado(DISTINTO_DE_CICLO, ENTIDAD, sesion):
+        pass
+    camara = motivo_camara()
+    if camara is not None:
+        _rechazar(409, camara[0], camara[1], ENTIDAD, sesion)
+    if body.unidad not in {u["ruta"] for u in _respaldo._unidades_usb()}:
+        _rechazar(404, "usb_no_detectada", "Unidad USB no detectada", ENTIDAD, sesion)
+    if not _lock_preparacion.acquire(blocking=False):
+        _rechazar(409, "actualizacion_en_curso", "Ya se está preparando una actualización",
+                  ENTIDAD, sesion)
+    datos = carpeta_datos()
+    try:
+        instalada = ver.VERSION_SEMVER
+        try:
+            origen, version, suma = act.validar_candidato(Path(body.unidad), body.archivo,
+                                                           instalada)
+            copia = act.preparar_copia(origen, suma)
+        except act.ErrorActualizacion as e:
+            estado_http = 422 if e.codigo in ("archivo_invalido",) else 409
+            _rechazar(estado_http, e.codigo, e.detalle or e.codigo, ENTIDAD, sesion)
+        try:
+            act.escribir_pedido(datos, copia, suma, version, instalada, sesion.usuario)
+        except OSError as e:
+            _borrar(copia)
+            _rechazar(409, "copia_fallida", f"No se pudo escribir el pedido: {e}", ENTIDAD, sesion)
+
+        def deshacer():
+            act.borrar_pedido(datos)
+            _borrar(copia)
+
+        estado = apagado.bloquear_para_reinicio(ENTIDAD, sesion, deshacer=deshacer,
+                                                comprobar=motivo_camara)
+        logger.warning("Actualización a %s pedida por %s desde %s", version, sesion.usuario,
+                       origen)
+        apagado.lanzar_reinicio(
+            f"actualización a {version}", estado, sesion, entidad=ENTIDAD,
+            detalle={"version_anterior": instalada, "version_nueva": version,
+                     "archivo": origen.name, "sha256": suma},
+            evento="actualizacion_iniciada", codigo=reinicio.CODIGO_ACTUALIZAR)
+        return {"ok": True, "version": version}
+    finally:
+        _lock_preparacion.release()
+
+
+def _borrar(ruta: Path) -> None:
+    try:
+        Path(ruta).unlink()
+    except OSError:
+        pass

@@ -258,12 +258,15 @@ def comprobar_reinicio_disponible(entidad: str, sesion: Sesion | None = None) ->
                   entidad, sesion)
 
 
-def bloquear_para_reinicio(entidad: str, sesion: Sesion | None = None, deshacer=None):
+def bloquear_para_reinicio(entidad: str, sesion: Sesion | None = None, deshacer=None,
+                           comprobar=None):
     """Vuelve a comprobar el estado bajo _sm_lock y, en ese mismo bloque,
     detiene el lazo y apaga las salidas (iniciar_apagado, como "Apagar
     equipo": ningún tick posterior puede pasar a CICLO). Ante un rechazo o
     error llama a `deshacer` (p. ej. devolver la bandera ya guardada) y lo
-    propaga. Devuelve el estado observado."""
+    propaga. Devuelve el estado observado. `comprobar()` (ACT, SAF-01):
+    condición extra bajo el mismo lock; devuelve (código, motivo) para
+    rechazar con 409 o None."""
     try:
         comprobar_reinicio_disponible(entidad, sesion)
         with guard_estado(DISTINTO_DE_CICLO, entidad, sesion) as estado:
@@ -271,6 +274,8 @@ def bloquear_para_reinicio(entidad: str, sesion: Sesion | None = None, deshacer=
                 raise _Rechazo(409, "apagado_en_curso",
                                "El equipo ya se está apagando o reiniciando")
             motivo = _motivo_no_reiniciable()
+            if motivo is None and comprobar is not None:
+                motivo = comprobar()
             if motivo is not None:
                 raise _Rechazo(409, motivo[0], motivo[1])
             context.control_loop.iniciar_apagado()
@@ -284,28 +289,32 @@ def bloquear_para_reinicio(entidad: str, sesion: Sesion | None = None, deshacer=
         raise
 
 
-def _secuencia_reinicio(motivo: str) -> None:
+def _secuencia_reinicio(motivo: str, codigo: int = reinicio.CODIGO_REINICIO_SOFTWARE) -> None:
     _secuencia_apagado(apagar_windows=False)
     _cierre_ordenado_hecho.set()
     if not reinicio.solicitar(f"reinicio del software: {motivo}", retraso_s=0.5,
-                              codigo=reinicio.CODIGO_REINICIO_SOFTWARE):
+                              codigo=codigo):
         # disponible() se comprobó antes; aquí solo si se perdió el registro
         logger.error("Reinicio del software: no se pudo detener el backend para relanzarlo")
 
 
 def lanzar_reinicio(motivo: str, estado, sesion: Sesion | None = None,
-                    entidad: str = "", detalle: dict | None = None) -> None:
-    """Audita `software_reiniciado` (con la base aún abierta) y lanza el
-    cierre ordenado en su hilo (la respuesta HTTP sale antes de cortar)."""
-    _auditar("software_reiniciado", sesion, entidad=entidad,
+                    entidad: str = "", detalle: dict | None = None, *,
+                    evento: str = "software_reiniciado",
+                    codigo: int = reinicio.CODIGO_REINICIO_SOFTWARE) -> None:
+    """Audita `evento` (por defecto `software_reiniciado`; ACT:
+    `actualizacion_iniciada`) con la base aún abierta y lanza el cierre
+    ordenado en su hilo (la respuesta HTTP sale antes de cortar). `codigo`:
+    CODIGO_REINICIO_SOFTWARE (R11) o CODIGO_ACTUALIZAR (ACT)."""
+    _auditar(evento, sesion, entidad=entidad,
              detalle={"motivo": motivo, "estado": getattr(estado, "name", str(estado)),
                       **(detalle or {})})
     try:
-        threading.Thread(target=_secuencia_reinicio, args=(motivo,), name="ReiniciarSoftware",
-                         daemon=False).start()
+        threading.Thread(target=_secuencia_reinicio, args=(motivo, codigo),
+                         name="ReiniciarSoftware", daemon=False).start()
     except Exception:
         logger.exception("Reinicio del software: no se pudo lanzar el hilo; se cierra en línea")
-        _secuencia_reinicio(motivo)
+        _secuencia_reinicio(motivo, codigo)
 
 
 def reiniciar_software(motivo: str, sesion: Sesion | None = None, *, entidad: str = "",

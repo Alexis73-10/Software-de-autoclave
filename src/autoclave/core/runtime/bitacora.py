@@ -78,6 +78,9 @@ EVENTOS = (
     # RCB-08.5 (registro de la carga, 19-nov): catálogo de carga
     "catalogo_carga_alta", "catalogo_carga_editado", "catalogo_carga_baja",
     "catalogo_carga_reactivado", "catalogo_carga_importado",
+    # ACT (2-dic): actualización del software desde la USB (pedido del
+    # ingeniero y, en el arranque siguiente, la versión que quedó)
+    "actualizacion_iniciada", "software_actualizado",
 )
 
 # BIT-01/03/04 (tanda 17): eventos que ya no van a audit_log sino al log de
@@ -155,6 +158,7 @@ _CATEGORIA = {
     "sistema": (
         "correo_enviado", "respaldo_exportado", "respaldo_rechazado", "respaldo_restaurado",
         "reinicio_control", "software_reiniciado", "equipo_instalado",
+        "actualizacion_iniciada", "software_actualizado",
         "equipo_liberado_fabrica",
         "ciclo_reimportado", "ciclo_completado_desde_respaldo", "tarjeta_conectada",
     ),

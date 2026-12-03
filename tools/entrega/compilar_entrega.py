@@ -48,6 +48,7 @@ RAIZ = AQUI.parents[1]
 sys.path.insert(0, str(AQUI))
 sys.path.insert(0, str(RAIZ / "src"))
 import info_compilacion as ic  # noqa: E402
+import firma_actualizacion as firma_act  # noqa: E402
 from autoclave import _version as ver  # noqa: E402
 
 RAMA = "dev"
@@ -365,6 +366,11 @@ def paso_carpeta(ctx: Contexto) -> None:
     usb.mkdir()
     shutil.copy2(c / setup, usb / setup)
     _escribir_lf(usb / "SHA256SUMS.txt", f"{ctx.sumas[setup]} *{setup}\n")
+    # ACT: firma de Especifika (el programa no actualiza desde la USB sin ella)
+    try:
+        firma_act.firmar(usb)
+    except firma_act.ErrorFirma as e:
+        raise FalloPaso(f"ACT: no se pudo firmar usb/SHA256SUMS.txt: {e}")
     shutil.copy2(c / "LEEME_INSTALACION.md", usb / "LEEME_INSTALACION.md")
     drivers = ctx.raiz / "entrega" / "drivers"
     if drivers.is_dir():
@@ -502,6 +508,15 @@ def main(argv=None) -> int:
         print("Entrega no iniciada: no se tocó nada.", file=sys.stderr)
         return 2
     print(f"Entrega {semver} (AppVerNum {num})")
+    # ACT: antes de compilar (tarda), la clave de firma debe existir y
+    # corresponder a la pública del programa
+    try:
+        firma_act.comprobar_par(firma_act.leer_privada(),
+                                firma_act.firma_actualizacion.clave_publica())
+    except (firma_act.ErrorFirma, ImportError) as e:
+        print(f"BLOQUEA: ACT: firma de la entrega: {e}", file=sys.stderr)
+        print("Entrega no iniciada: no se tocó nada.", file=sys.stderr)
+        return 2
     print("Verificaciones previas ...")
     if args.sin_suite:
         print("AVISO: --sin-suite: la suite de pruebas NO se corre en esta entrega")

@@ -190,21 +190,25 @@ class BackendContext:
         self.cycle_manager.load_all_cycles()
         logger.info(f"Ciclos cargados: {list(self.cycle_manager.cycles.keys())}")
         degradado = None
-        try:
+        # 2-dic (Cristian Cubides): un equipo puede no llevar Bowie & Dick (o
+        # tenerlo deshabilitado). Es una configuración normal: se preselecciona
+        # el primer programa habilitado, sin degradar el arranque. Un JSON
+        # ilegible ya degrada la etapa con ARR_CICLO_CORRUPTO (errores_carga);
+        # solo sin ningún programa disponible el fallo es bloqueante.
+        defecto = getattr(self.cycle_manager, "cycles", {}).get("bowe_dick")
+        if (defecto is not None and getattr(defecto, "habilitado", True) is not False
+                and not getattr(defecto, "danado", False)):
             self.cycle_manager.set_default_cycle("bowe_dick")
-        except Exception as e:
-            # Ajuste 27-nov: sin Bowie & Dick (p. ej. borrado en modo fábrica o
-            # su JSON ilegible) el equipo arranca con el primer programa
-            # habilitado preseleccionado y la etapa degradada; solo sin ningún
-            # programa el fallo es bloqueante
+        else:
             buscar = getattr(self.cycle_manager, "primer_programa_disponible", None)
             alterno = buscar() if callable(buscar) else None
             if alterno is None:
-                raise ErrorArranque(secuencia.ARR_CICLO_DEFECTO, str(e)) from e
+                raise ErrorArranque(secuencia.ARR_CICLO_DEFECTO,
+                                    "sin Bowie & Dick ni otro programa habilitado")
             self.cycle_manager.selected_cycle = alterno
-            logger.error("Programa por defecto 'bowe_dick' no disponible (%s): se preselecciona "
-                         "'%s'", e, alterno.id)
-            degradado = secuencia.ARR_CICLO_DEFECTO
+            logger.info("Bowie & Dick %s: se preselecciona '%s'",
+                        "no instalado" if defecto is None else "deshabilitado o dañado",
+                        alterno.id)
 
         self._avisar_migraciones_correctivas()
         motivo = self._validar_configuracion()
@@ -415,6 +419,18 @@ class BackendContext:
             self.verificacion_asignacion = {"estado": "pendiente",
                                             "funciones": {f: "pendiente" for f in self.asignacion_pendiente}}
             self.alarma_asignacion_sin_verificar()
+
+    def registrar_resultado_actualizacion(self) -> None:
+        """ACT (2-dic): fila `software_actualizado` por la actualización pedida
+        en el arranque anterior (backend/rutas/actualizacion.py). Nunca lanza."""
+        db = getattr(self, "db", None)
+        if db is None or getattr(self, "sin_base_de_datos", False):
+            return
+        try:
+            from autoclave.core.runtime.actualizacion import registrar_resultado
+            registrar_resultado(db, app_root() / "data")
+        except Exception:
+            logger.exception("No se pudo registrar el resultado de la actualización")
 
     def registrar_migracion_asignacion(self) -> None:
         """AIN-05 (tanda 23): con la base abierta, UNA fila
@@ -708,6 +724,7 @@ class BackendContext:
                     self.auditar_migraciones_correctivas()     # C-04.4 (tanda 12)
                 self.revisar_contrasenas_semilla()             # LIC-02 (licencia L0)
                 self.registrar_migracion_asignacion()          # AIN-05 (tanda 23)
+                self.registrar_resultado_actualizacion()       # ACT (2-dic)
                 return None
             except BdBloqueadaError as e:
                 logger.critical("%s", e)

@@ -11,7 +11,8 @@ import Autoclave.I18n
 //     (`puedeReasignar`); el técnico no ve el selector ni la reasignación;
 //   - Cierre de fabricación (modo fábrica, Etapa 5): solo con el equipo en
 //     FÁBRICA y sesión de ingeniero (`cierreFabrica`, lo calcula Opciones.qml
-//     con UiBridge.modoFabrica).
+//     con UiBridge.modoFabrica);
+//   - Actualizar software (ACT, 2-dic): solo el ingeniero, desde la USB.
 // `segmento` entra en el historial de OPCIONES (D8-4.1, _propiedadesSubnivel).
 // DISEÑO PROVISIONAL sin mockup.
 Item {
@@ -23,11 +24,12 @@ Item {
     property string motivoManejo: ""
     property bool borrarFabrica: false            // modo fábrica: FÁBRICA + ingeniero
     property bool cierreFabrica: false            // modo fábrica, Etapa 5: FÁBRICA + ingeniero
-    property string segmento: "manejo"            // "manejo" | "reasignacion" | "cierre"
+    property string segmento: "manejo"            // "manejo" | "reasignacion" | "actualizacion" | "cierre"
     readonly property string segmentoVisible: !puedeReasignar ? "manejo"
                                               : (segmento === "cierre" && !cierreFabrica ? "manejo" : segmento)
     readonly property var _segmentos: [{ valor: "manejo", texto: "manejo_ciclos.segmento_manejo" },
-                                       { valor: "reasignacion", texto: "manejo_ciclos.segmento_reasignacion" }]
+                                       { valor: "reasignacion", texto: "manejo_ciclos.segmento_reasignacion" },
+                                       { valor: "actualizacion", texto: "manejo_ciclos.segmento_actualizacion" }]
                                       .concat(cierreFabrica ? [{ valor: "cierre", texto: "manejo_ciclos.segmento_cierre_fabrica" }] : [])
     readonly property bool cambiosPendientes: reasignacion.item?.cambiosPendientes ?? false
 
@@ -113,6 +115,17 @@ Item {
             active: raiz.puedeReasignar && raiz.segmentoVisible === "reasignacion"
             anchors.fill: parent
             sourceComponent: OpcionesReasignacion {
+                teclado: raiz.teclado
+            }
+        }
+
+        // ACT (2-dic): solo el ingeniero
+        Loader {
+            id: actualizacion
+            objectName: "cargadorActualizacion"
+            active: raiz.puedeReasignar && raiz.segmentoVisible === "actualizacion"
+            anchors.fill: parent
+            sourceComponent: OpcionesActualizacion {
                 teclado: raiz.teclado
             }
         }

@@ -29,6 +29,10 @@ logger = logging.getLogger(__name__)
 CODIGO_REINICIO = 75
 # R11: reinicio del software completo (backend y pantallas)
 CODIGO_REINICIO_SOFTWARE = 76
+# ACT (2-dic): cierre ordenado para instalar una actualización desde la USB;
+# el lanzador cierra las pantallas y deja abrir el Setup (exe_unico,
+# core/runtime/actualizacion.py) en lugar de relanzar
+CODIGO_ACTUALIZAR = 77
 # El lanzador la pone en "1" al backend cuyo código de salida vigila
 VARIABLE_RELANZABLE = "AUTOCLAVE_RELANZABLE"
 
@@ -88,8 +92,9 @@ def solicitar(motivo: str, retraso_s: float = 1.0, dormir=time.sleep,
 def vigilar_reinicios(obtener_proceso, relanzar, detener: threading.Event,
                       pausa_s: float = 0.5, log=logger, al_reiniciar_software=None) -> None:
     """Lanzador: relanza el backend cada vez que termina con CODIGO_REINICIO.
-    Con CODIGO_REINICIO_SOFTWARE (R11) llama a `al_reiniciar_software` (el
-    lanzador cierra las pantallas y se relanza entero) y sale. Sale también
+    Con CODIGO_REINICIO_SOFTWARE (R11) o CODIGO_ACTUALIZAR (ACT) llama a
+    `al_reiniciar_software` (el lanzador cierra las pantallas y se relanza
+    entero o abre el Setup) y sale. Sale también
     si termina con otro código o al activarse `detener`."""
     while not detener.is_set():
         proc = obtener_proceso()
@@ -97,9 +102,10 @@ def vigilar_reinicios(obtener_proceso, relanzar, detener: threading.Event,
         if codigo == CODIGO_REINICIO:
             log.warning("El backend pidió reiniciarse: se relanza")
             relanzar()
-        elif codigo == CODIGO_REINICIO_SOFTWARE:
-            log.warning("El backend pidió reiniciar el software: se cierran las pantallas "
-                        "y se vuelve a abrir Autoclave")
+        elif codigo in (CODIGO_REINICIO_SOFTWARE, CODIGO_ACTUALIZAR):
+            log.warning("El backend pidió %s: se cierran las pantallas",
+                        "instalar una actualización" if codigo == CODIGO_ACTUALIZAR
+                        else "reiniciar el software")
             if al_reiniciar_software is not None:
                 al_reiniciar_software()
             return

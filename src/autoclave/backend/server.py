@@ -20,8 +20,8 @@ from autoclave.backend.arranque.secuencia import ejecutar_arranque
 from autoclave.backend.arranque.sin_bd import BdNoDisponibleError
 from autoclave.backend.dependencias import (RechazoApi, _cierre_ordenado_hecho,
     _contexto_operable, _detener_arranque, context, registro_arranque)
-from autoclave.backend.rutas import (alarmas, apagado, carga, ciclo, fabrica, historial,
-    mantenimiento, parametros_ciclo, programas, puertas, reportes, respaldo, sistema, usuarios)
+from autoclave.backend.rutas import (actualizacion, alarmas, apagado, carga, ciclo, fabrica,
+    historial, mantenimiento, parametros_ciclo, programas, puertas, reportes, respaldo, sistema, usuarios)
 from autoclave.backend.rutas import arranque as rutas_arranque
 from autoclave.backend.rutas import io as rutas_io
 from autoclave.backend.rutas._comun import _reasignacion
@@ -192,6 +192,7 @@ app.include_router(parametros_ciclo.router)
 app.include_router(programas.router)
 app.include_router(carga.router)       # RCB-08: catálogo de carga
 app.include_router(fabrica.router)     # modo fábrica, Etapa 5: cierre de fabricación
+app.include_router(actualizacion.router)   # ACT (2-dic): actualización desde la USB
 
 # ── R8 (tanda 8, D8-5.12): Opciones avanzadas = reasignación de E/S ───────────
 # Sus rutas viven en server_reasignacion.py; se registran aquí, al final, con

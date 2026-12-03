@@ -25,6 +25,11 @@
 #                                       procesos terminen y el puerto del backend
 #                                       quede libre (relanzamiento tras reiniciar_software)
 #
+# ACT (2-dic): cuando el backend termina con CODIGO_ACTUALIZAR (Opciones ›
+# Opciones avanzadas › Actualizar software, POST /system/update), el lanzador
+# cierra las pantallas y `lanzar_actualizacion` deja el proceso que abre el
+# Setup de la USB (copiado al disco local) y vuelve a abrir Autoclave al final.
+#
 # Instalado con el Setup (tanda 17, INS-02) corre desde
 # X:\Especifika\Autoclave\programa (RutaPrograma del registro) y sus datos van
 # en X:\Especifika\Autoclave\datos (RutaDatos; utils/resources.raiz_datos_exe,
@@ -67,6 +72,7 @@ import socket
 import subprocess
 import sys
 import time
+from pathlib import Path
 from urllib.parse import urlparse
 
 # Misma URL que autoclave.ui_qml.app.BACKEND_URL; aquí como constante para no
@@ -345,6 +351,113 @@ def esperar_reinicio_pc(tope_s: float = TOPE_ESPERA_REINICIO_PC_S, reloj=time.mo
         dormir(pausa_s)
 
 
+# ── ACT (2-dic): actualización desde la USB ────────────────────────────────
+
+TOPE_VIVO_ESPERA_S = 15.0
+
+
+def _version_instalada() -> str:
+    from autoclave import _version
+    return _version.VERSION_SEMVER
+
+
+def lanzar_actualizacion(argv, pids, datos=None, popen=None, log=None, sha256=None,
+                         carpeta=None, tope_vivo_s: float = TOPE_VIVO_ESPERA_S,
+                         dormir=time.sleep, reloj=time.monotonic, clave=None) -> bool:
+    """El backend terminó con CODIGO_ACTUALIZAR tras el cierre ordenado: toma
+    el pedido (core/runtime/actualizacion.py), vuelve a comprobar la suma de la
+    copia del Setup y deja un proceso de PowerShell, desligado y FUERA de la
+    carpeta del programa, que espera a que este lanzador y el backend
+    terminen, abre el Setup con su asistente (Windows pide la confirmación de
+    administrador) y, al cerrarse, vuelve a abrir Autoclave con el mismo
+    comando. Si algo falla antes de lanzarlo, o el proceso no da señal de vida
+    en `tope_vivo_s` (SAF-03: antivirus, política de PowerShell), relanza
+    Autoclave como R11. True si quedó lanzado el proceso de espera."""
+    from autoclave.core.runtime import actualizacion as act
+    popen = popen or subprocess.Popen
+    log = log or logging.getLogger("autoclave.exe_unico")
+    sha256 = sha256 or act.sha256_archivo
+    carpeta = Path(carpeta) if carpeta is not None else act.carpeta_copia()
+    if datos is None:
+        from autoclave.utils.paths import app_root
+        datos = app_root() / "data"
+    pedido = act.tomar_pedido(datos)
+    relanzar = _cmd_propio(*_sin_esperar_pid(argv))
+    motivo = ""
+    if pedido is None:
+        motivo = "sin pedido válido"
+    elif Path(pedido["setup"]).parent.resolve() != carpeta.resolve():
+        # SAF-02: el pedido está en datos\ (escribible): solo la carpeta propia
+        motivo = "el Setup del pedido no está en la carpeta de la copia"
+    elif act.relacion(pedido["version_nueva"], _version_instalada()) == "anterior":
+        # SAF-B1: datos\ es escribible; nunca volver a una versión anterior
+        motivo = "versión anterior a la instalada"
+    elif not all(act.ruta_apta(r) for r in (pedido["setup"], relanzar[0], os.getcwd())):
+        motivo = "ruta con corchetes"
+    else:
+        # SAF-02: la suma sale del SHA256SUMS.txt FIRMADO junto a la copia, no
+        # del pedido (datos\ es escribible por Usuarios)
+        suma, motivo_firma = act.suma_firmada_de_copia(carpeta, Path(pedido["setup"]).name, clave)
+        if suma is None:
+            motivo = f"sin firma válida de Especifika ({motivo_firma})"
+        elif suma != pedido["sha256"]:
+            motivo = "el pedido no coincide con la suma firmada"
+    if not motivo:
+        try:
+            if sha256(pedido["setup"]) != pedido["sha256"]:
+                motivo = "la copia del Setup no coincide con su suma"
+        except OSError as e:
+            motivo = f"copia del Setup ilegible ({type(e).__name__}: {e})"
+
+    def sin_actualizar(texto):
+        log.error("Actualización: %s; se vuelve a abrir Autoclave sin actualizar", texto)
+        if pedido is not None:
+            act.marcar_lanzado(datos, pedido, False, texto)
+        relanzar_software(argv, pids, popen=popen, log=log)
+        return False
+
+    if motivo:
+        return sin_actualizar(motivo)
+    vivo = carpeta / act.NOMBRE_VIVO
+    try:
+        vivo.unlink()
+    except OSError:
+        pass
+    entorno = {**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
+    entorno.pop("_MEIPASS2", None)
+    entorno.pop("AUTOCLAVE_EXE_UNICO", None)
+    entorno.update(act.entorno_espera(pedido["setup"], pedido["sha256"], relanzar, os.getcwd(),
+                                      pids, carpeta / act.NOMBRE_LOG_ESPERA, vivo,
+                                      marca=act.marca_setup(datos)))
+    banderas = 0
+    if sys.platform == "win32":
+        banderas = (getattr(subprocess, "DETACHED_PROCESS", 0)
+                    | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+    try:
+        # cwd fuera de la carpeta del programa: el Setup la reemplaza
+        proc = popen(act.comando_espera(entorno), cwd=str(carpeta), env=entorno,
+                     creationflags=banderas, close_fds=True)
+    except Exception as e:
+        log.exception("Actualización: no se pudo lanzar el proceso que abre el Setup")
+        return sin_actualizar(f"{type(e).__name__}: {e}")
+    # SAF-03: señal de vida del script (lo primero que hace)
+    limite = reloj() + tope_vivo_s
+    while not vivo.exists():
+        if reloj() >= limite or (proc is not None and proc.poll() is not None):
+            try:
+                if proc is not None and proc.poll() is None:
+                    proc.kill()
+            except Exception:
+                pass
+            return sin_actualizar("el proceso que abre el Setup no arrancó")
+        dormir(0.25)
+    act.marcar_lanzado(datos, pedido, True)
+    log.warning("Actualización a %s: se abre el Setup %s; al cerrarse se vuelve a abrir "
+                "Autoclave (registro en %s)", pedido["version_nueva"], pedido["setup"],
+                carpeta / act.NOMBRE_LOG_ESPERA)
+    return True
+
+
 def _tomar_instancia(args):
     """V17-s2-01: mutex con nombre de la sesión (estacion/instancia_unica.py).
     Devuelve la Instancia o None si la protección no está activa (desarrollo).
@@ -528,13 +641,23 @@ def _lanzador_principal(args, instancia=None) -> int:
         # SAF-04 (revisión R11): las pantallas pueden haberse cerrado por su
         # cuenta justo cuando el backend salió con el código de software,
         # antes de que el vigilante lo viera: también es un reinicio
-        if reinicio_software.is_set() or (
-                proc is not None and proc.poll() == reinicio.CODIGO_REINICIO_SOFTWARE):
+        codigo_backend = proc.poll() if proc is not None else None
+        argv = getattr(args, "argv_original", None)
+        argv = sys.argv[1:] if argv is None else argv
+        if codigo_backend == reinicio.CODIGO_ACTUALIZAR:
+            # ACT (2-dic): cierre ordenado hecho; se abre el Setup y, al
+            # cerrarse, Autoclave vuelve a abrir
+            pids = [os.getpid(), getattr(proc, "pid", None)]
+            try:
+                lanzar_actualizacion(argv, pids, log=logger)
+            except Exception:
+                # SAF-05: nunca quedar sin software
+                logger.exception("Actualización: error inesperado; se vuelve a abrir Autoclave")
+                relanzar_software(argv, pids, log=logger)
+        elif reinicio_software.is_set() or codigo_backend == reinicio.CODIGO_REINICIO_SOFTWARE:
             # guardar → cerrar → relanzar: el backend ya terminó su cierre
             # ordenado; la instancia nueva espera además a este proceso
-            argv = getattr(args, "argv_original", None)
-            relanzar_software(sys.argv[1:] if argv is None else argv,
-                              [os.getpid(), getattr(proc, "pid", None)], log=logger)
+            relanzar_software(argv, [os.getpid(), getattr(proc, "pid", None)], log=logger)
     return 0
 
 

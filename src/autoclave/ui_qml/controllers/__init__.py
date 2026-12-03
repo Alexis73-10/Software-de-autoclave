@@ -35,3 +35,5 @@ from autoclave.ui_qml.controllers import reasignacion_controller  # noqa: F401
 from autoclave.ui_qml.controllers import manejo_ciclos_controller  # noqa: F401
 # OPCIONES > Opciones avanzadas > Cierre de fabricación (modo fábrica, Etapa 5).
 from autoclave.ui_qml.controllers import cierre_fabrica_controller  # noqa: F401
+# ACT (2-dic): Opciones avanzadas › Actualizar software
+from autoclave.ui_qml.controllers import actualizacion_controller  # noqa: F401

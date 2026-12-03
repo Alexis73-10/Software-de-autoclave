@@ -261,6 +261,14 @@ def start_cycle(body: dict | None = Body(default=None),
                       "iniciar un ciclo", "/cycle/start")
     if getattr(context.control_loop, "apagando", False) is True:
         _rechazar(409, "apagado_en_curso", "El equipo se está apagando", "/cycle/start")
+    # ACT, SAF-A1: con el Setup de una actualización aún abierto (tope
+    # vencido) o un instalador abierto a mano no se inicia: al instalar
+    # cerraría el software a mitad del ciclo (el Setup, a su vez, se niega
+    # con un ciclo en curso: tools/instalador/act_ciclo.iss)
+    if _setup_de_actualizacion_abierto():
+        _rechazar(409, "actualizacion_pendiente",
+                  "El instalador de una actualización sigue abierto: ciérrelo o termine "
+                  "la instalación antes de iniciar un ciclo", "/cycle/start")
     # T30-01: sin sesión válida y con operadores activos, el operador elegido
     # (operador_id) es obligatorio; falla cerrada
     operador_lista = None
@@ -418,6 +426,17 @@ def _rechazo_principal_sin_lectura(estado) -> tuple | None:
         return None
     from autoclave import i18n
     return PRINCIPAL_SIN_LECTURA, i18n.t("ciclo.principal_sin_lectura")
+
+
+def _setup_de_actualizacion_abierto() -> bool:
+    try:
+        from autoclave.core.runtime import actualizacion as act
+        from autoclave.utils.paths import app_root
+        # marca del tope de la actualización o un instalador abierto a mano
+        return act.setup_pendiente(app_root() / "data") or act.setup_en_ejecucion()
+    except Exception:
+        logger.exception("/cycle/start: no se pudo comprobar la actualización pendiente")
+        return True
 
 
 def _validar_inicio(estado) -> tuple | None:
