@@ -43,9 +43,11 @@ def _valores_escritos(texto: str) -> set[str]:
 def test_lista_blanca_cubre_todo_lo_que_escriben_los_pasos():
     escritos = set()
     for paso in ("01_cuenta_autologon.ps1", "02_arranque_silencioso.ps1",
-                 "04_notificaciones_actualizaciones_gestos.ps1", "05_plan_energia.ps1"):
+                 "04_notificaciones_actualizaciones_gestos.ps1", "05_plan_energia.ps1",
+                 "10_sin_reproduccion_automatica.ps1"):
         escritos |= _valores_escritos(_ps(paso))
-    assert len(escritos) == 26   # 20-nov: + Dsh|AllowNewsAndInterests (widgets)
+    # 20-nov: + Dsh|AllowNewsAndInterests (widgets); COR 3-dic: + 3 del paso 10
+    assert len(escritos) == 29
     assert escritos == _gestionados()
 
 

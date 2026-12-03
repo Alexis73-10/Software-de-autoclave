@@ -70,6 +70,11 @@ Cambios deliberados de la línea base (nada más cambia sin tocar este archivo):
   agregadas al final de ``rutas.json`` sin reordenar las demás;
   ``openapi.json`` se regeneró con ``openapi_ordenado`` (solo esos paths y el
   esquema ``_VerificarLaboratorioBody``).
+- Correo por Brevo (COR, 3-dic): rutas nuevas ``PUT /email/key`` y
+  ``POST /email/key/delete`` (router ``rutas/reportes.py``, solo ingeniero),
+  insertadas en ``rutas.json`` tras ``PUT /email/config`` sin reordenar las
+  demás; ``openapi.json`` se regeneró con ``openapi_ordenado`` (esos paths y
+  la descripción de ``POST /email/test``).
 """
 import json
 from pathlib import Path

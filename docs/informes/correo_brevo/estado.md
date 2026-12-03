@@ -16,4 +16,4 @@ Ejecutado en sesión directa (no con el lanzador), 3-dic-2026.
 | CB-10 Pruebas | Hecho |
 | CB-11 Documentación | Hecho |
 | Paso 10 USB sin reproducción automática | Hecho |
-| Unión a `dev` y compilación | Pendiente |
+| Unión a `dev` | Hecho (4529319a) |

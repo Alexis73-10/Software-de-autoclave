@@ -3042,6 +3042,118 @@
     "summary": "Put Email Config"
    }
   },
+  "/email/key": {
+   "put": {
+    "operationId": "put_email_key_email_key_put",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Email Key"
+   }
+  },
+  "/email/key/delete": {
+   "post": {
+    "operationId": "delete_email_key_email_key_delete_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Email Key"
+   }
+  },
   "/email/sent": {
    "post": {
     "operationId": "post_email_sent_email_sent_post",
@@ -3100,7 +3212,7 @@
   },
   "/email/test": {
    "post": {
-    "description": "Correo de prueba a cada destinatario GUARDADO (nunca a uno escrito a mano).",
+    "description": "Correo de prueba a los destinatarios GUARDADOS (nunca a uno escrito a\nmano), en un solo envío por Brevo; mismos códigos que la UI (CB-07).",
     "operationId": "post_email_test_email_test_post",
     "parameters": [
      {

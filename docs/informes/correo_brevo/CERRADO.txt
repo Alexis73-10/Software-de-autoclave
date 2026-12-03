@@ -1,0 +1,6 @@
+BLOQUEADO: no. Cerrado el 3-dic-2026.
+Rama correo-brevo (76c906d4) unida a dev (4529319a), con ajustes de pruebas posteriores en dev.
+Suite completa (pytest -n 4): 31 fallidas y 6 errores. Cinco archivos eran de COR y se corrigieron
+(t15 base de rutas, t16_s5, t20_s3, t9_e9_setup, c1a).
+Previas (fallan igual en d32b9514): t12_v12 (3), t28_a14_m3 (2), u10b (12) y hor_b (6 errores).
+En paralelo nada más: revision_tanda4, p1 y t26 (pasan en serie).

@@ -164,8 +164,10 @@ def test_pdf_y_correo_de_un_ciclo_no_conforme():
     assert "NO CONFORME" not in campos13["Resultado"]
     assert "*** NO CONFORME ***" in e.pdfs[0]["ticket"]
     m = e.enviados[0]
-    assert m["Subject"].startswith("[NO CONFORME] ")
-    cuerpo = m.get_body(preferencelist=("plain",)).get_content()
+    # COR (D6, DR-H01): el asunto ya no lleva «NO CONFORME»; el aviso va en el cuerpo
+    assert m.asunto.startswith("Ciclos 000012 referencia sin verificar, 000013 Completado")
+    assert "CONFORME" not in m.asunto
+    cuerpo = m.texto
     assert "000012" in cuerpo.split("ATENCIÓN")[1] and "000013" not in cuerpo.split("ATENCIÓN")[1]
 
 
@@ -186,8 +188,8 @@ def test_correo_de_ciclos_conformes_no_cambia():
     e.a.enviarCorreo([12], "mant@x.com")
     e.resultado()
     m = e.enviados[0]
-    assert "CONFORME" not in m["Subject"]
-    assert "CONFORME" not in m.get_body(preferencelist=("plain",)).get_content()
+    assert "CONFORME" not in m.asunto
+    assert "CONFORME" not in m.texto
     assert "CONFORME" not in dict(e.pdfs[0]["datos"]["campos"])["Resultado"]
 
 
@@ -197,7 +199,7 @@ def test_correo_en_ingles(textos_s5):
         e = _Entorno(get=_get_con_no_conforme({12}))
         e.a.enviarCorreo([12], "mant@x.com")
         e.resultado()
-        assert e.enviados[0]["Subject"].startswith("[NONCONFORMING] ")
+        assert e.enviados[0].asunto.startswith("Cycle 000012 reference not verified")
         assert dict(e.pdfs[0]["datos"]["campos"])["Result"].startswith("NONCONFORMING — ")
     finally:
         i18n.fijar_idioma("es")
