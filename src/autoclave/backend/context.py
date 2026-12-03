@@ -195,19 +195,28 @@ class BackendContext:
         # el primer programa habilitado, sin degradar el arranque. Un JSON
         # ilegible ya degrada la etapa con ARR_CICLO_CORRUPTO (errores_carga);
         # solo sin ningún programa disponible el fallo es bloqueante.
+        # 2-dic (prueba en el equipo): solo se preselecciona un programa que el
+        # operador puede elegir en Preciclo (es_seleccionable, la misma regla
+        # de /programas/seleccionables). Antes bastaba con que existiera
+        # cycles["bowe_dick"]: una copia de fábrica sin copia de usuario, o un
+        # Bowie & Dick sin número, salía preseleccionado sin estar en el listado.
+        from autoclave.core.managers.cycle_manager import es_seleccionable
         defecto = getattr(self.cycle_manager, "cycles", {}).get("bowe_dick")
-        if (defecto is not None and getattr(defecto, "habilitado", True) is not False
-                and not getattr(defecto, "danado", False)):
+        if defecto is not None and es_seleccionable(defecto, self.cap):
             self.cycle_manager.set_default_cycle("bowe_dick")
         else:
             buscar = getattr(self.cycle_manager, "primer_programa_disponible", None)
-            alterno = buscar() if callable(buscar) else None
+            alterno = buscar(self.cap) if callable(buscar) else None
             if alterno is None:
                 raise ErrorArranque(secuencia.ARR_CICLO_DEFECTO,
                                     "sin Bowie & Dick ni otro programa habilitado")
             self.cycle_manager.selected_cycle = alterno
             logger.info("Bowie & Dick %s: se preselecciona '%s'",
-                        "no instalado" if defecto is None else "deshabilitado o dañado",
+                        "no instalado" if defecto is None else
+                        "no seleccionable (origen %s, número %s, habilitado %s, dañado %s)" % (
+                            getattr(defecto, "source", None), getattr(defecto, "number", None),
+                            getattr(defecto, "habilitado", None),
+                            bool(getattr(defecto, "danado", None))),
                         alterno.id)
 
         self._avisar_migraciones_correctivas()

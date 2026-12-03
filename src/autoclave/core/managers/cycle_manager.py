@@ -28,6 +28,30 @@ def _numero_de_ciclo(valor) -> int | None:
     return valor
 
 
+def es_seleccionable(cycle, cap=None) -> bool:
+    """El operador puede elegir este programa en Preciclo: de usuario, con
+    número, habilitado, no dañado y, si es de líquidos, en un equipo con esa
+    capacidad (`cap.has_liquids` distinto de False). Es la regla de
+    /programas/seleccionables; el arranque la usa para preseleccionar (2-dic:
+    un Bowie & Dick sin copia de usuario o sin número salía preseleccionado
+    sin estar en el listado). Nunca lanza: ante un error, False."""
+    try:
+        if getattr(cycle, "number", None) is None or getattr(cycle, "source", "user") != "user":
+            return False
+        if getattr(cycle, "danado", None) or getattr(cycle, "habilitado", True) is False:
+            return False
+        if getattr(cap, "has_liquids", None) is False:
+            try:
+                liquido = cycle.get_param("globals", "tipo_carga", default="solido") == "liquido"
+            except Exception:
+                liquido = False
+            if liquido:
+                return False
+        return True
+    except Exception:
+        return False
+
+
 # Parámetros vinculados (T-17, decisión de Cristian Cubides 2026-10-10): deben valer
 # siempre lo mismo; editar uno ajusta el otro en la misma operación, tanto en
 # el programa almacenado como en la copia del ciclo en curso.
@@ -1322,16 +1346,14 @@ class CycleManager:
                     self.errores_carga.append(ruta)
         return danados
 
-    def primer_programa_disponible(self):
+    def primer_programa_disponible(self, cap=None):
         """Ajuste 27-nov: programa para preseleccionar si falta el de defecto:
-        el habilitado y no dañado de menor número (los sin número al final).
-        None si no hay ninguno."""
-        candidatos = [c for c in self.cycles.values()
-                      if getattr(c, "habilitado", True) is not False
-                      and not getattr(c, "danado", False)]
+        el seleccionable (es_seleccionable, la regla de Preciclo) de menor
+        número. None si no hay ninguno."""
+        candidatos = [c for c in self.cycles.values() if es_seleccionable(c, cap)]
         if not candidatos:
             return None
-        return min(candidatos, key=lambda c: (c.number is None, c.number or 0, str(c.id)))
+        return min(candidatos, key=lambda c: (c.number, str(c.id)))
 
     def set_default_cycle(self, cycle_id: str):
         if cycle_id in self.cycles:
