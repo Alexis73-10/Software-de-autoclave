@@ -327,7 +327,7 @@ def test_migracion_al_cargar_con_auditoria_sin_sis06_y_bak(tmp_path):
     assert c.get_param("prevacio", "presion_inicio_vacio") == 10.0
     assert c.get_param("prevacio", "timeout_descompresion") == 5
     assert {m["parametro"] for _, m in ctx.cycle_manager.migraciones_agregadas()} == {
-        "presion_inicio_vacio", "timeout_descompresion", "brecha_segura_presion"}   # + CRI-04
+        "presion_inicio_vacio", "timeout_descompresion"}   # CRI-04 ya marcado en el JSON (3-dic)
     assert ctx.cycle_manager.migraciones_correctivas() == []
     # sin aviso SIS-06
     ctx._avisar_migraciones_correctivas()

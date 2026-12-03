@@ -7,7 +7,11 @@ from tests.helpers import planta_vapor as pv
 
 
 def _parametros(**valores):
-    return pv.programa_liquidos(**valores).parameters
+    """Programa como era antes de CRI: los JSON del repositorio ya traen la
+    marca (3-dic), así que se le quita para ejercitar la migración."""
+    parametros = pv.programa_liquidos(**valores).parameters
+    parametros["esterilizacion"]["brecha_segura_presion"].pop(cp.MARCA_MIGRACION_CRI, None)
+    return parametros
 
 
 def _cargar(parametros):
