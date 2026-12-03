@@ -1,0 +1,4 @@
+Fecha: 2026-11-23
+Rama: composicion-modulos (sin unir a dev), último commit 4777758d
+Suite completa (da452621): 32 failed / 13189 passed / 6 errors; 20 fallos y 6 errores de base sin cambio; los 12 nuevos corregidos en 4777758d (201 pruebas relacionadas en verde).
+Pendiente: decisiones de Cristian (R_informe.md) y banco BCO/CMP.

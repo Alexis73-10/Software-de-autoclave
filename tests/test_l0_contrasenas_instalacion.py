@@ -37,7 +37,9 @@ def _datos(**cambios):
     d = {"serial_number": "ab-123", "equipment_class": "piso_lab",
          "door_count": 2, "door_type": "advanced", "door_id": 2, "cooling_level": 2,
          "vapor_source": "generator", "supply_inputs": {}, "temperature_probes": {},
-         "capacidad_litros": 45, "tipo_carga": "V"}
+         "capacidad_litros": 45, "tipo_carga": "V",
+         # CMP-11 (composición de módulos): el asistente exige confirmar el cableado
+         "cableado_confirmado": True}
     d.update(cambios)
     return d
 
@@ -179,7 +181,7 @@ def test_reinstalacion_tambien_exige_y_fija(entorno):
 
 def test_el_paso_esta_en_el_asistente_antes_del_resumen():
     qml = (RAIZ / "src/autoclave/ui_qml/qml/Pantallas/Instalacion.qml").read_text(encoding="utf-8")
-    assert 'p.push("vapor", "datos", "contrasenas", "resumen")' in qml
+    assert 'p.push("vapor", "datos", "contrasenas", "cableado", "resumen")' in qml
     assert 'paso === "contrasenas"' in qml and "puente.validarContrasenas(" in qml
     assert "contrasenas: { clave_admin:" in qml
 

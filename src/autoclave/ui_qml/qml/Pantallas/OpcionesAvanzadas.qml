@@ -9,6 +9,7 @@ import Autoclave.I18n
 //   - Manejo de ciclos (técnico e ingeniero, solo fuera de ciclo);
 //   - Reasignación de entradas y salidas (R8 de la tanda 8): solo el ingeniero
 //     (`puedeReasignar`); el técnico no ve el selector ni la reasignación;
+//   - Composición de módulos E/S (CMP-13): solo el ingeniero, junto a la reasignación;
 //   - Cierre de fabricación (modo fábrica, Etapa 5): solo con el equipo en
 //     FÁBRICA y sesión de ingeniero (`cierreFabrica`, lo calcula Opciones.qml
 //     con UiBridge.modoFabrica);
@@ -24,11 +25,12 @@ Item {
     property string motivoManejo: ""
     property bool borrarFabrica: false            // modo fábrica: FÁBRICA + ingeniero
     property bool cierreFabrica: false            // modo fábrica, Etapa 5: FÁBRICA + ingeniero
-    property string segmento: "manejo"            // "manejo" | "reasignacion" | "actualizacion" | "cierre"
+    property string segmento: "manejo"            // "manejo" | "reasignacion" | "composicion" | "actualizacion" | "cierre"
     readonly property string segmentoVisible: !puedeReasignar ? "manejo"
                                               : (segmento === "cierre" && !cierreFabrica ? "manejo" : segmento)
     readonly property var _segmentos: [{ valor: "manejo", texto: "manejo_ciclos.segmento_manejo" },
                                        { valor: "reasignacion", texto: "manejo_ciclos.segmento_reasignacion" },
+                                       { valor: "composicion", texto: "manejo_ciclos.segmento_composicion" },
                                        { valor: "actualizacion", texto: "manejo_ciclos.segmento_actualizacion" }]
                                       .concat(cierreFabrica ? [{ valor: "cierre", texto: "manejo_ciclos.segmento_cierre_fabrica" }] : [])
     readonly property bool cambiosPendientes: reasignacion.item?.cambiosPendientes ?? false
@@ -115,6 +117,18 @@ Item {
             active: raiz.puedeReasignar && raiz.segmentoVisible === "reasignacion"
             anchors.fill: parent
             sourceComponent: OpcionesReasignacion {
+                teclado: raiz.teclado
+            }
+        }
+
+        // CMP-13: Composición de módulos; mismo control de visibilidad que la
+        // reasignación (solo el ingeniero: el Loader no se activa para el técnico)
+        Loader {
+            id: composicion
+            objectName: "cargadorComposicion"
+            active: raiz.puedeReasignar && raiz.segmentoVisible === "composicion"
+            anchors.fill: parent
+            sourceComponent: OpcionesComposicion {
                 teclado: raiz.teclado
             }
         }

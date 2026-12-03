@@ -50,6 +50,18 @@ Window {
             if (texto.length > 0) return ""
             return campo === "serie" ? "instalacion.error_serie_original" : "instalacion.error_modelo_original"
         }
+        // Paso Cableado (CMP-09/11): plan y exportación de EJEMPLO
+        function planIO(perfil) {
+            const filas = []
+            for (let i = 1; i <= 10; i++)
+                filas.push({ grupo: "DO", etiqueta: "DO " + (i < 10 ? "0" : "") + i, funcion: "f" + i, nombre: "Función de ejemplo " + i })
+            filas.push({ grupo: "DI", etiqueta: "DI 01", funcion: "di1", nombre: "Paro de emergencia" })
+            filas.push({ grupo: "AI_TEMP", etiqueta: "RTD 01", funcion: "t1", nombre: "Temperatura de cámara" })
+            return { ok: true, error: "", compactada: true, pendientes: 10, salidas: 10, filas: filas }
+        }
+        function exportarListado(perfil) {
+            return { ok: true, rutas: ["C:/ejemplo/listado_cableado.txt"], usb: false, error: "" }
+        }
         function instalar(perfil) {
             console.log("PRUEBA instalar():", JSON.stringify(perfil))
             return { ok: true }

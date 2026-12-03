@@ -3674,3 +3674,35 @@ Impresora SUPERRISC S31 (papel de 58 mm), cola `Impresora_Termica`. Referencia v
 - **Criterio:** Aprobado si la reimpresión es idéntica a la tirilla en vivo (mismas columnas, valores y separadores) y el ticket impreso después sale con la interlínea normal (renglones no encimados ni separados de más).
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+## Bloque CMP. Composición de módulos y asignación compactada (23-nov)
+
+Precondiciones: compilado de la rama `composicion-modulos` (Setup); un código de instalación v2 `INS` y uno `REI` para la serie del equipo de pruebas; el riel completo de 5 esclavos (composición base) y, para CMP-B2, un módulo `GXXAX00A0` que se pueda retirar; sin cargas conectadas a los relés en CMP-B2. Riesgos HAZ-CMP-01..07; trazabilidad REQ-124..REQ-129, REQ-132, REQ-133. Hasta las verificaciones BCO-01..07 de la planeación solo se admite la composición base: una composición distinta debe quedar rechazada.
+
+### CMP-B1 — Instalación con compactación, listado y prueba de salidas
+- **Modo:** Sin vapor  ·  **Origen:** CMP-09..11, CMP-14, D4, D6; HAZ-CMP-02, HAZ-CMP-05
+- **Pasos:** instalación limpia con el código `INS` y un perfil de una puerta simple. En el paso «Cableado», revisar el listado (DO, DI, RTD, AI), exportarlo con una USB conectada e intentar seguir sin marcar la casilla; marcarla e instalar. Tras el reinicio, intentar iniciar un ciclo; en Opciones › Opciones avanzadas › Reasignación de E/S, verificar las salidas una por una en modo prueba (el relé que enciende debe ser el del listado). Reinstalar con el código `REI`.
+- **Criterio:** Aprobado si el listado lista las funciones habilitadas en puertos consecutivos desde 01 por grupo, el archivo queda en la USB y en `datos\`, el asistente no avanza sin la casilla, ningún ciclo inicia hasta verificar todas las salidas, cada salida acciona el relé del listado, y la reinstalación `REI` conserva la asignación (no compacta).
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### CMP-B2 — Composición desde Opciones: retirar un módulo de DO y volverlo a poner
+- **Modo:** Sin vapor, sin cargas en los relés  ·  **Origen:** CMP-13, D8, compuerta del 23-nov; HAZ-CMP-01, HAZ-CMP-03
+- **Pasos:** con sesión de ingeniero, abrir Opciones › Opciones avanzadas › Composición de módulos con el riel completo (vigente = detectada). Apagar, retirar un `GXXAX00A0`, encender sin autonegociar y pulsar Actualizar; luego autonegociar (doble pulsación de Reload) y Actualizar. Apagar, volver a poner el módulo, autonegociar, Actualizar y confirmar la composición con la contraseña.
+- **Criterio:** Aprobado si sin autonegociar se muestra la negociación pendiente, con un solo DO se muestra «composición no admitida hasta el banco» y no se puede confirmar, y con el riel completo la confirmación reinicia el control, deja todas las salidas sin verificar y queda `composicion_modulos_cambiada` en la bitácora.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### CMP-B3 — Composición dañada
+- **Modo:** Sin vapor  ·  **Origen:** CMP-R06; HAZ-CMP-06
+- **Pasos:** con el software cerrado, editar `datos\composicion_modulos.json` y poner un modelo que no existe; arrancar. Restaurar el archivo (`.bak` con fecha) y arrancar.
+- **Criterio:** Aprobado si con el archivo dañado aparece CONFIGURACION_INVALIDA y no se puede iniciar ciclos, y con el restaurado el equipo arranca normal.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### CMP-B4 — La calibración viaja con el sensor reasignado
+- **Modo:** Sin vapor  ·  **Origen:** P-5 (a), CMP-16; HAZ-CMP-07
+- **Pasos:** calibrar `pres_camara` con dos puntos contra un patrón; reasignarla de AI 01 a AI 13 (moviendo el transmisor) y aplicar; tras el reinicio, comparar la lectura con el patrón. Volver a la asignación por defecto.
+- **Criterio:** Aprobado si la lectura en AI 13 coincide con el patrón con la misma corrección que tenía en AI 01, el diálogo y la bitácora recomiendan calibrar, y al volver la calibración vuelve con ella.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________

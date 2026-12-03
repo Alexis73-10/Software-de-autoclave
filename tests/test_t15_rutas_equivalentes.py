@@ -60,6 +60,11 @@ Cambios deliberados de la línea base (nada más cambia sin tocar este archivo):
   agregadas al final de ``rutas.json`` sin reordenar las demás;
   ``openapi.json`` se regeneró con ``openapi_ordenado`` (solo ese path y el
   esquema ``_ActualizarBody``).
+- Composición de módulos (CMP-13, 23-nov): rutas nuevas ``GET``/``POST
+  /io/composition`` (registradas por ``server_reasignacion.registrar``),
+  insertadas en ``rutas.json`` tras las de ``/io/assignment`` sin reordenar las
+  demás; ``openapi.json`` se regeneró con ``openapi_ordenado`` (solo ese path
+  y el esquema ``_ComposicionBody``).
 """
 import json
 from pathlib import Path

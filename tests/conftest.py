@@ -34,6 +34,19 @@ if sys.platform == "win32":
 # el único enlace es Modbus y no hay fixture de enlace autouse.
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _calibracion_versionada_intacta():
+    """Composición de módulos (P-5 a): ninguna prueba debe reescribir el YAML
+    de calibración versionado (la reasignación mueve la calibración). Si
+    cambió, se restaura y la sesión falla."""
+    ruta = Path(__file__).resolve().parents[1] / "src" / "autoclave" / "config" / "calibration_modbus.yaml"
+    antes = ruta.read_bytes() if ruta.exists() else None
+    yield
+    if antes is not None and ruta.read_bytes() != antes:
+        ruta.write_bytes(antes)
+        pytest.fail(f"Una prueba modificó {ruta.name} versionado (restaurado)")
+
+
 @pytest.fixture
 def enlace_doble():
     """Tanda 20 (F1): doble en memoria de EnlaceES (tests/helpers/enlace_doble.py),

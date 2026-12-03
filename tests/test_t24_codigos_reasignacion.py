@@ -41,6 +41,11 @@ _RECHAZOS = {"RechazoApi", "_rechazar", "_Rechazo"}
 # funciones de server_reasignacion.py que sirven al respaldo (/backup/*), no a
 # las rutas de la reasignación
 _SOLO_RESPALDO = {"contenido_respaldo", "validar_respaldo", "restaurar_respaldo"}
+# Composición de módulos (CMP-13): GET/POST /io/composition viven en el mismo
+# archivo pero no son rutas de la reasignación; sus códigos tienen su propia
+# regla en tests/test_cmp_composicion_ui.py
+_SOLO_COMPOSICION = {"_registrar_composicion", "_guardar_composicion_y_reiniciar",
+                     "_evaluar_composicion"}
 
 
 def _constantes(nodo) -> set:
@@ -90,7 +95,8 @@ def codigos_emitidos() -> set:
     reasig = (_BACKEND / "server_reasignacion.py").read_text(encoding="utf-8")
     aio = (RAIZ / "src/autoclave/core/runtime/asignacion_io.py").read_text(encoding="utf-8")
     dep = (_BACKEND / "dependencias.py").read_text(encoding="utf-8")
-    codigos = _codigos_de_rechazos(reasig, _SOLO_RESPALDO) | _codigos_de_rechazos(dep, _NO_REASIGNACION_DEP)
+    codigos = (_codigos_de_rechazos(reasig, _SOLO_RESPALDO | _SOLO_COMPOSICION)
+               | _codigos_de_rechazos(dep, _NO_REASIGNACION_DEP))
     codigos |= set(_CODIGO_DICT.findall(aio)) | set(_CODIGO_DICT.findall(reasig))
     codigos |= _devoluciones(reasig, "_evidencia_que_falta")
     # el 429 del bloqueo por reautenticación (_bloquear_por_cambio_clave)

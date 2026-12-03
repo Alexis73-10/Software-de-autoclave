@@ -367,7 +367,8 @@ def zona_horaria_windows() -> str:
 
 def registrar_equipo_instalado(perfil: InstallationProfile, abrir_bd=_abrir_bd,
                                zona=zona_horaria_windows,
-                               primera_instalacion: bool = False) -> str:
+                               primera_instalacion: bool = False, *,
+                               detalle_io: dict | None = None) -> str:
     """BIT-02 (tanda 17): la única fila de la instalación en audit_log, al
     terminarla, con serie, modelo, versión y zona horaria de Windows. Un error
     no deshace la instalación (el perfil ya está escrito): queda en el log.
@@ -402,7 +403,7 @@ def registrar_equipo_instalado(perfil: InstallationProfile, abrir_bd=_abrir_bd,
                 entidad=perfil.serial_number,
                 detalle={"serie": perfil.serial_number, "modelo": perfil.model_id,
                          "version": version_completa(), "zona_horaria": zona(),
-                         **extra})
+                         **extra, **(detalle_io or {})})
         finally:
             db.close()
     except Exception:
@@ -410,6 +411,101 @@ def registrar_equipo_instalado(perfil: InstallationProfile, abrir_bd=_abrir_bd,
         return "ENTREGADO"
     logger.info("Estado del equipo al terminar la instalación: %s", estado)
     return estado
+
+
+# ── E/S de la instalación (composición de módulos, CMP-09/10/11/14) ─────────
+
+def carpeta_datos() -> Path:
+    """Carpeta de datos de la asignación de E/S: app_root()/data, junto al
+    perfil (storage.INSTALLATION_FILE = app_root()/installation_profile.json),
+    la misma que usa el backend (asignacion_io.ruta_por_defecto)."""
+    return storage.INSTALLATION_FILE.parent / "data"
+
+
+def es_reinstalacion(resultado: ResultadoCodigo | None) -> bool:
+    """D6 con SAF-01 de la revisión: solo un código v2 de primera instalación
+    (INS/INSA) puede compactar; REI/REIA, v1 (no distingue instalación de
+    reinstalación) o sin resultado cuentan como reinstalación (falla segura,
+    como es_primera_instalacion)."""
+    return not es_primera_instalacion(resultado)
+
+
+def uso_previo(carpeta: Path, abrir_bd=None) -> bool:
+    """SAF-01: el equipo ya estuvo instalado: hay un perfil (aunque sea
+    inválido) o una copia apartada, evidencia de un cierre de fábrica, o la
+    base tiene ciclos o `equipo_instalado`. Ante un error, True."""
+    try:
+        perfil = storage.INSTALLATION_FILE
+        if perfil.exists() or any(perfil.parent.glob(perfil.name + ".*")):
+            return True
+        if hay_evidencia_entregado(carpeta):
+            return True
+        if abrir_bd is not None:
+            db = abrir_bd()
+            try:
+                usada = getattr(db, "base_usada", None)
+                return usada() is not False if callable(usada) else True
+            finally:
+                db.close()
+        return False
+    except Exception:
+        logger.exception("Instalación: no se pudo comprobar el uso previo del equipo")
+        return True
+
+
+def planear_io(perfil: InstallationProfile, resultado: ResultadoCodigo | None,
+               carpeta: Path | None = None, abrir_bd=None):
+    from autoclave.core.runtime import instalacion_io
+    from autoclave.core.runtime.io_names import leer_io_enabled
+    carpeta = carpeta or carpeta_datos()
+    return instalacion_io.planear(leer_io_enabled(profile=perfil), carpeta,
+                                  es_reinstalacion(resultado),
+                                  uso_previo=lambda: uso_previo(carpeta, abrir_bd))
+
+
+def texto_faltantes(faltantes: dict) -> str:
+    """CMP-09: «El equipo necesita 24 DO y los módulos dan 16. Agregue un
+    módulo de 16 relés.» por cada grupo que no alcanza."""
+    partes = []
+    for g, (necesidad, capacidad) in faltantes.items():
+        partes.append(i18n.t("instalacion.error_capacidad_modulos",
+                             tipo=i18n.t(f"instalacion.io_grupo_{g}"),
+                             necesidad=necesidad, capacidad=capacidad,
+                             modulo=i18n.t(f"instalacion.io_modulo_{g}")))
+    return " ".join(partes)
+
+
+def _nombre_funcion(fila: dict) -> str:
+    clave = fila.get("clave_i18n") or ""
+    return i18n.t(clave) if clave and i18n.existe(clave) else fila.get("funcion", "")
+
+
+def texto_listado(plan, perfil: InstallationProfile, ahora: datetime | None = None) -> str:
+    from autoclave.core.runtime import compactacion_io as cio
+    from autoclave.core.runtime import composicion_modulos as cm
+    encabezado = "\r\n".join([
+        i18n.t("instalacion.cableado_titulo"),
+        f"{perfil.serial_number} · {perfil.model_id} · "
+        f"{(ahora or ahora_local()).strftime('%Y-%m-%d %H:%M')}",
+        i18n.t("instalacion.cableado_composicion", composicion=cm.texto(plan.composicion))])
+    return cio.texto_listado(plan.listado, nombre=_nombre_funcion, encabezado=encabezado)
+
+
+def plan_ui(plan) -> dict:
+    """Plan para la pantalla del paso Cableado."""
+    if plan.faltantes:
+        error = texto_faltantes(plan.faltantes)
+    elif plan.error:
+        error = i18n.t("instalacion.error_plan_io", codigo=plan.error)
+    else:
+        error = ""
+    from autoclave.core.runtime import asignacion_io as aio
+    tipos = aio.funciones()
+    return {"ok": plan.ok, "error": error, "compactada": plan.compactar,
+            "pendientes": len(plan.pendientes),
+            "salidas": sum(1 for f in plan.pendientes if tipos.get(f) == "DO"),
+            "filas": [{"grupo": f["grupo"], "etiqueta": f["etiqueta"], "funcion": f["funcion"],
+                       "nombre": _nombre_funcion(f)} for f in plan.listado]}
 
 
 def _ruta_base_por_defecto() -> Path:
@@ -444,8 +540,14 @@ class PuenteInstalacion(QObject):
     instalado = Signal()
 
     def __init__(self, parent=None, verificar_codigo=verificar_codigo_instalacion,
-                 abrir_bd=_abrir_bd, es_semilla=es_clave_semilla, sellar=sellar_identidad):
+                 abrir_bd=_abrir_bd, es_semilla=es_clave_semilla, sellar=sellar_identidad,
+                 carpeta=None, unidades_usb=None):
         super().__init__(parent)
+        # CMP-10/11: carpeta de datos de la E/S y memorias USB (pruebas)
+        self._carpeta_explicita = Path(carpeta) if carpeta is not None else None
+        if unidades_usb is None:
+            from autoclave.core.runtime.respaldo import unidades_usb
+        self._unidades_usb = unidades_usb
         self._verificar_codigo = verificar_codigo
         self._sellar = sellar
         self._abrir_bd = abrir_bd
@@ -528,11 +630,67 @@ class PuenteInstalacion(QObject):
             es_semilla=self._es_semilla)
         return {campo: error_ui("clave", codigo) for campo, codigo in errores.items()}
 
+    @property
+    def _carpeta_datos(self) -> Path:
+        return self._carpeta_explicita if self._carpeta_explicita is not None else carpeta_datos()
+
+    def _plan(self, datos: dict):
+        datos = dict(datos or {})
+        datos.pop("contrasenas", None)
+        datos.pop("cableado_confirmado", None)
+        perfil, resultado = construir_perfil_y_codigo(
+            datos, self._codigo, verificar_codigo=self._verificar_codigo, sellar=self._sellar)
+        return perfil, resultado, planear_io(perfil, resultado, self._carpeta_datos, self._abrir_bd)
+
+    @Slot("QVariantMap", result="QVariantMap")
+    def planIO(self, datos) -> dict:
+        """CMP-09/11: capacidad de los módulos frente al perfil y listado de
+        cableado (paso Cableado). {ok, error, compactada, pendientes, filas}."""
+        try:
+            _perfil, _r, plan = self._plan(datos)
+        except Exception as e:
+            if not isinstance(e, (ValueError, OSError)):
+                logger.exception("Instalación: no se pudo planear la asignación de E/S")
+            return {"ok": False, "error": str(e), "compactada": False, "pendientes": 0, "salidas": 0,
+                    "filas": []}
+        return plan_ui(plan)
+
+    @Slot("QVariantMap", result="QVariantMap")
+    def exportarListado(self, datos) -> dict:
+        """CMP-11: listado de cableado en texto plano, en la carpeta de datos y
+        en la raíz de la primera memoria USB. {ok, rutas, usb, error}."""
+        try:
+            perfil, _r, plan = self._plan(datos)
+            if not plan.ok:
+                return {"ok": False, "rutas": [], "usb": False, "error": plan_ui(plan)["error"]}
+            texto = texto_listado(plan, perfil)
+            local = self._carpeta_datos / f"listado_cableado_{perfil.serial_number}.txt"
+            local.parent.mkdir(parents=True, exist_ok=True)
+            local.write_text(texto, encoding="utf-8-sig")
+            rutas, usb = [str(local)], False
+            for u in self._unidades_usb():
+                destino = Path(u["ruta"]) / local.name
+                try:
+                    destino.write_text(texto, encoding="utf-8-sig")
+                    rutas.append(str(destino))
+                    usb = True
+                    break
+                except OSError:
+                    logger.exception("Instalación: no se pudo escribir el listado en %s", u["ruta"])
+            return {"ok": True, "rutas": rutas, "usb": usb, "error": ""}
+        except Exception as e:
+            logger.exception("Instalación: no se pudo exportar el listado de cableado")
+            return {"ok": False, "rutas": [], "usb": False, "error": str(e)}
+
     @Slot("QVariantMap", result="QVariantMap")
     def instalar(self, datos) -> dict:
+        from autoclave.core.runtime import composicion_modulos as cm
+        from autoclave.core.runtime import instalacion_io
         datos = dict(datos or {})
         claves = datos.pop("contrasenas", None)
         claves = dict(claves) if hasattr(claves, "keys") else {}
+        cableado_confirmado = datos.pop("cableado_confirmado", None) is True
+        detalle_io = {}
         try:
             self._resultado_codigo = None
             perfil, self._resultado_codigo = construir_perfil_y_codigo(
@@ -541,10 +699,28 @@ class PuenteInstalacion(QObject):
                 raise ValueError(i18n.t("instalacion.error_contrasenas"))
             if _hay_perfil_valido():
                 raise RuntimeError("El equipo ya tiene un perfil de instalación válido")
+            # CMP-09/11 (D5): sin capacidad o sin el cableado confirmado no se instala
+            plan = planear_io(perfil, self._resultado_codigo, self._carpeta_datos, self._abrir_bd)
+            if plan.faltantes:
+                raise ValueError(texto_faltantes(plan.faltantes))
+            if not plan.ok:
+                raise ValueError(i18n.t("instalacion.error_plan_io", codigo=plan.error))
+            if not cableado_confirmado:
+                raise ValueError(i18n.t("instalacion.error_cableado_sin_confirmar"))
             # LIC-02: primero las contraseñas; sin ellas no hay perfil
             usuarios = fijar_contrasenas(claves, abrir_bd=self._abrir_bd)
             logger.info("Contraseñas fijadas en la instalación: %s", ", ".join(usuarios))
-            escribir_perfil(perfil)
+            # CMP-10/14: la compactación se escribe antes del perfil y se borra
+            # si el perfil no se puede escribir (nada a medias)
+            creadas = instalacion_io.aplicar(plan, self._carpeta_datos)
+            try:
+                escribir_perfil(perfil)
+            except BaseException:
+                instalacion_io.deshacer(creadas)
+                raise
+            detalle_io = {"composicion": cm.texto(plan.composicion),
+                          "asignacion_io": "compactada" if plan.compactar else "existente",
+                          "funciones_sin_verificar": len(plan.pendientes)}
         except (ValueError, RuntimeError, OSError) as e:
             logger.error("Instalación rechazada: %s", e)
             return {"ok": False, "error": str(e)}
@@ -555,6 +731,7 @@ class PuenteInstalacion(QObject):
         logger.info("Instalación completada para la serie '%s'", perfil.serial_number)
         registrar_equipo_instalado(
             perfil, abrir_bd=self._abrir_bd,
-            primera_instalacion=es_primera_instalacion(self._resultado_codigo))
+            primera_instalacion=es_primera_instalacion(self._resultado_codigo),
+            detalle_io=detalle_io)
         self.instalado.emit()
         return {"ok": True, "error": ""}

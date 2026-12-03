@@ -69,6 +69,11 @@ TIPOS = ("DI", "DO", "AI")
 # y control bloqueado (bloquear_por_configuracion) hasta corregirla.
 _PUERTOS_MODBUS = {"DI": range(1, 17), "DO": range(1, 33),
                    "AI_TEMP": range(1, 7), "AI_PRES": range(1, 17)}
+# CMP-05 (composición de módulos): los puertos vigentes salen de la composición
+# persistida (core/runtime/composicion_modulos.capacidad). Los fija el backend
+# al arrancar (fijar_capacidad) ANTES de cargar la asignación; sin fijar, la
+# capacidad de la composición base (_PUERTOS_MODBUS).
+_puertos_vigentes = dict(_PUERTOS_MODBUS)
 # Canal crudo de la lista "ai" del enlace: RTD n -> ai[n-1], AI n -> ai[8+n-1]
 # (tanda 23, AIN-03). Ya NO se suma al número de puerto (AIN-02).
 OFFSET_RAW_PRESION = 8
@@ -86,8 +91,26 @@ def enlace() -> str:
 
 
 def puertos() -> dict:
-    """{"DI", "DO", "AI_TEMP", "AI_PRES": range} de los módulos M31-U."""
-    return dict(_PUERTOS_MODBUS)
+    """{"DI", "DO", "AI_TEMP", "AI_PRES": range} de los módulos M31-U de la
+    composición vigente (CMP-05)."""
+    return dict(_puertos_vigentes)
+
+
+def fijar_capacidad(capacidad: dict | None) -> None:
+    """CMP-05: puertos 1..n por grupo según la composición ({grupo: n}).
+    None vuelve a la composición base (pruebas). Una capacidad sin algún
+    grupo o con un valor no entero se rechaza (ValueError)."""
+    global _puertos_vigentes
+    if capacidad is None:
+        _puertos_vigentes = dict(_PUERTOS_MODBUS)
+        return
+    nuevos = {}
+    for g in GRUPOS:
+        n = capacidad.get(g)
+        if not _es_entero(n) or n < 0:
+            raise ValueError(f"capacidad inválida para {g}: {n!r}")
+        nuevos[g] = range(1, n + 1)
+    _puertos_vigentes = nuevos
 
 # Fábrica del código: copia de las posiciones de EstadoAutoclave tomada UNA
 # vez por proceso, antes de que nada las cambie (solo este módulo las cambia).

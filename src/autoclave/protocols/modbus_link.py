@@ -843,6 +843,12 @@ class ModbusLink:
             self._conexion_pendiente = False
             self._modulo_es = {"version": None, "protocolo": None, "id": None}
             origen_config = "operacion" if self._reconexion_en_operacion else "handshake"
+            # SAF-11 de la revisión de la composición: la composición detectada
+            # y el diagnóstico de un intento anterior no se publican como de
+            # este intento (Opciones confirmaría una composición vieja)
+            self._modulos["modelos"] = None
+            self._modulos["codigo_error"] = None
+            self._modulos["mascara_expansores"] = None
 
         # 1. Socket TCP. Sin socket no hay evento: puerto_presente() False da
         # "desconectada" (sin socket abierto).
@@ -994,7 +1000,8 @@ class ModbusLink:
             crudos_esclavos.append(r)
             esclavos.append(_registros_a_texto(r))
         with self.data_lock:
-            self._modulos["modelos"] = {"principal": principal, "expansiones": list(esclavos[:n])}
+            self._modulos["modelos"] = {"principal": principal, "expansiones": list(esclavos[:n]),
+                                        "detectada": list(esclavos)}
 
         problemas = []
         if principal is None:
@@ -1019,6 +1026,10 @@ class ModbusLink:
             elif norm != esperado:
                 problemas.append(f"esclavo ID {i} {texto} (se espera {esperado})")
         if problemas:
+            # CMP-13 (composición de módulos): para que Opciones muestre lo que
+            # hay conectado, se siguen leyendo (solo lectura) los esclavos
+            # hasta el primer NONE; no cambia el resultado de la conexión.
+            self._completar_detectada(fin, esclavos)
             raise FalloConexion("TARJETA_VERSION_INCOMPATIBLE",
                                 "Composición de módulos distinta de la esperada: "
                                 + "; ".join(problemas) + ".", "composicion")
@@ -1064,6 +1075,28 @@ class ModbusLink:
             self._modulos["mac"] = mac
         return {"modelo": principal, "composicion": [str(e) for e in esclavos[:n]],
                 "n_modulos": n, "firmware": version, "mac": mac}
+
+    def _completar_detectada(self, fin: float, esclavos: list) -> None:
+        detectada = list(esclavos)
+        try:
+            # SAF-12: corta también con stop() (no alarga la parada)
+            while (detectada and detectada[-1] is not None
+                   and normalizar_modelo(detectada[-1]) != "NONE"
+                   and len(detectada) < MAX_EXPANSIONES and time.monotonic() < fin
+                   and not self._parar.is_set()):
+                i = len(detectada)
+                r = self._leer_holding(REG_MODELO_ESCLAVOS + N_MODELO_ESCLAVO * i, N_MODELO_ESCLAVO)
+                detectada.append(_registros_a_texto(r))
+        except Exception as e:
+            logger.info("ModbusLink: no se pudo completar la composición detectada (%s)", e)
+        with self.data_lock:
+            if isinstance(self._modulos.get("modelos"), dict):
+                self._modulos["modelos"]["detectada"] = detectada
+
+    def reinicio_modulo_pendiente(self) -> bool:
+        """CMP-13: True si se escribió configuración de seguridad sin reinicio
+        verificado del módulo (ADB-04, V20-s1-02)."""
+        return bool(self._reinicio_pendiente)
 
     # ---------------------------------------------------------------------
     # Pasos de la conexión verificada

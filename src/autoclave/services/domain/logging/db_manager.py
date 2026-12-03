@@ -930,6 +930,17 @@ class DbManager:
     # Modo fábrica (DF-01, DF-02): tabla estado_fabrica
     # ------------------------------------------------------------------
 
+    def base_usada(self) -> bool:
+        """Composición de módulos (SAF-01 de la revisión): True si la base
+        tiene ciclos o una fila `equipo_instalado` (equipo ya instalado). Ante
+        cualquier error, True (falla segura: no se compacta). Nunca lanza."""
+        try:
+            with self._lock:
+                return bool(self._conn.execute(_SQL_BASE_USADA).fetchone()[0])
+        except Exception:
+            logger.exception("No se pudo saber si la base ya se usó: se toma como usada")
+            return True
+
     def estado_fabrica(self) -> str:
         """'FABRICA' o 'ENTREGADO'. Sin fila, con un valor desconocido o ante
         cualquier error, 'ENTREGADO' (la dirección segura frente a FAB-01).

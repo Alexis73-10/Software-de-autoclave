@@ -58,10 +58,34 @@ def build_modbus(units, al_conectar=None):
         raise RuntimeError(
             "enlace de E/S: el enlace Modbus no está disponible en esta "
             f"compilación (autoclave.protocols.modbus_link: {e})") from e
-    enlace = ModbusLink(on_update=lambda data: units.update_from_serial(data))
+    enlace = ModbusLink(on_update=lambda data: units.update_from_serial(data),
+                        config=_config_enlace())
     enlace.al_conectar = al_conectar
     enlace.start()
     return enlace
+
+
+def _config_enlace():
+    """CMP-03 (composición de módulos): la conexión verificada compara contra
+    la composición persistida del equipo (data/composicion_modulos.json, ya
+    cargada por el backend), no contra `composicion_esperada` de
+    modbus_link.json, que viaja con el paquete y se ignora (aviso si
+    difiere)."""
+    import dataclasses
+    from autoclave.core.runtime import composicion_modulos as cm
+    # el mismo punto de carga que usa ModbusLink cuando no recibe config
+    # (modbus_link.cargar_config), para no cambiar de dónde sale la
+    # configuración del enlace (IP, puerto, tiempos)
+    from autoclave.protocols import modbus_link
+    from autoclave.utils.logging import logger
+    config = modbus_link.cargar_config()
+    esperada = cm.para_enlace(cm.vigente())
+    if not cm.iguales({"principal": config.composicion_esperada["principal"],
+                       "esclavos": config.composicion_esperada["expansiones"]},
+                      {"principal": esperada["principal"], "esclavos": esperada["expansiones"]}):
+        logger.warning("modbus_link.json trae una composicion_esperada distinta de la del equipo "
+                       "(data/composicion_modulos.json); rige la del equipo")
+    return dataclasses.replace(config, composicion_esperada=esperada)
 
 
 def build_enlace(units, al_conectar=None):

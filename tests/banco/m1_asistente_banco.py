@@ -60,8 +60,12 @@ _SCRIPT = textwrap.dedent(r'''
             pass
 
     from autoclave.installation.activacion_v2 import ResultadoCodigo
+    # CMP (composición de módulos): la E/S del asistente va a una carpeta
+    # temporal, nunca a la carpeta de datos del repositorio
+    import tempfile
     puente = Puente(verificar_codigo=lambda *_a, **_k: ResultadoCodigo(ok=True, formato="v2"),
-                    abrir_bd=BdFalsa, es_semilla=lambda c: False)
+                    abrir_bd=BdFalsa, es_semilla=lambda c: False,
+                    carpeta=tempfile.mkdtemp(prefix="m1_asistente_"), unidades_usb=lambda: [])
     # instalar() no escribe el perfil del equipo: se captura lo que mandaría la QML
     import autoclave.ui_qml.bridge.puente_instalacion as pi
     pi.escribir_perfil = lambda perfil, ahora=None: instalados.append(perfil)
@@ -194,7 +198,13 @@ _SCRIPT = textwrap.dedent(r'''
         a.setProperty(campo, valor)
     capturar(n, "contrasenas"); n += 1
     siguiente()
-    # 9. Resumen
+    # 9. Cableado (CMP-11): sin confirmar no avanza
+    esperar()
+    anotar("cableado")
+    a.setProperty("cableadoConfirmado", True)
+    capturar(n, "cableado"); n += 1
+    siguiente()
+    # 10. Resumen
     anotar("resumen")
     filas = [f["clave"] for f in a.property("filasResumen").toVariant()]
     obs["filasResumen"] = filas
@@ -207,6 +217,7 @@ _SCRIPT = textwrap.dedent(r'''
                          "tipo_carga": p.tipo_carga, "equipment_class": p.equipment_class.value}
                         for p in instalados]
     obs["terminado"] = a.property("terminado")
+    obs["errorGeneral"] = a.property("errorGeneral")
     obs["clavesFijadas"] = claves_fijadas
     capturar(n, "listo")
     obs["avisos"] = avisos[:20]
