@@ -9,6 +9,16 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.12 — 2026-12-03
+
+- Etiqueta: `v1.0.0-beta.12` (commit `chore(ver): 1.0.0-beta.12`, sobre `1c79a0d`)
+- AppVerNum: `1.0.0.2012`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.12_2026-12-03/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.11`:
+  - aeb7d9d0 fix(ciclo,reportes): no iniciar un programa no seleccionable; «faltó» solo con Bowie & Dick activo
+  - f7091b30 fix(arranque): preseleccionar solo un programa seleccionable
+
+
 ## 1.0.0-beta.11 — 2026-12-02
 
 - Etiqueta: `v1.0.0-beta.11` (commit `chore(ver): 1.0.0-beta.11`, sobre `76022e7`)
