@@ -516,7 +516,8 @@
     "principal_sin_lectura": "Main probe without reading: call service",
     "presion_camara_sin_lectura": "Chamber pressure sensor without reading: call service",
     "presion_chaqueta_sin_lectura": "Jacket pressure sensor without reading: call service",
-    "presion_no_verificable": "The pressure reading could not be checked: call service"
+    "presion_no_verificable": "The pressure reading could not be checked: call service",
+    "err_programa_no_seleccionable": "The selected program is not available: choose a program from the list"
   },
   "unidades": {
     "temperatura": "°C",

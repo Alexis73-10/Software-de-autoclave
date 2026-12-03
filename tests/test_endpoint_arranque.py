@@ -110,6 +110,11 @@ def test_sin_bd_con_confirmacion_inicia(servidor, monkeypatch):
     ctx.control_loop.bloqueo_configuracion = None
     ctx.control_loop.apagando = False
     ctx.estado.get_flag.return_value = True
+    # programa seleccionable (es_seleccionable, 2-dic)
+    ctx.control_loop.cycle.source = "user"
+    ctx.control_loop.cycle.number = 1
+    ctx.control_loop.cycle.habilitado = True
+    ctx.control_loop.cycle.danado = []
     monkeypatch.setattr(modulo_backend("rutas.ciclo").sc, "verificar_inicio", lambda *a: None)
     ctx.respaldo_ciclos.probar_escritura.return_value = "disco lleno"
     r = client.post("/cycle/start", json={"confirmar_sin_registro": True})

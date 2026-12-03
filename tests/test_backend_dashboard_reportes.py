@@ -19,7 +19,7 @@ _HOY = "2026-10-15T00:00:00"          # jueves
 _NO_CONFORME = json.dumps({"avisos": [{"clave": "ticket_ciclo.no_conforme_referencia"}]})
 
 
-def _ciclo(db, inicio, fin=None, resultado="COMPLETADO", tipo="bd", nombre="Bowie & Dick",
+def _ciclo(db, inicio, fin=None, resultado="COMPLETADO", tipo="bowe_dick", nombre="Bowie & Dick",
            numero=1, operador="", avisos=""):
     cid = db.crear_ciclo(numero=db.siguiente_numero_ciclo(), tipo=tipo, nombre=nombre,
                          temp_ester=134, tiempo_ester=4, modelo="", serie="", version_sw="",
@@ -87,7 +87,7 @@ def cliente(db, datos, activo):
     ctx = MagicMock()
     ctx.db = db
     ctx.cycle_manager.cycles = {
-        "bd": SimpleNamespace(number=1, name="Bowie & Dick"),
+        "bowe_dick": SimpleNamespace(number=1, name="Bowie & Dick"),
         "inst": SimpleNamespace(number=2, name="Instrumental"),
         "sin_numero": SimpleNamespace(number=None, name="Sin número"),
     }
@@ -241,7 +241,7 @@ def test_calendario_programa_01_por_defecto(cliente, activo, datos):
     r = cliente.get("/report/calendar", params={"periodo": "mes", "fecha": "2026-10-20"}).json()
     assert r["programa"] == 1 and (r["desde"], r["hasta"]) == ("2026-10-01", "2026-10-31")
     assert r["programas"] == [
-        {"numero": 1, "programa_id": "bd", "nombre": "Bowie & Dick"},
+        {"numero": 1, "programa_id": "bowe_dick", "nombre": "Bowie & Dick"},
         {"numero": 2, "programa_id": "inst", "nombre": "Instrumental"}]   # sin el huérfano
     d = _dias(r)
     assert len(r["dias"]) == 31
@@ -318,7 +318,7 @@ def test_dia_con_fallo_previo_en_orden_de_inicio(cliente, datos):
     assert [c["id"] for c in r["ciclos"]] == [datos["d02_f"], datos["d02_c"]]
     c = r["ciclos"][0]
     assert c["resultado"] == "FALLO_ESTERILIZACION" and c["operador"] == "ana"
-    assert c["programa_id"] == "bd" and c["programa_numero"] == 1
+    assert c["programa_id"] == "bowe_dick" and c["programa_numero"] == 1
     assert set(c) >= {"id", "numero_ciclo", "fecha_inicio", "fecha_fin", "programa_nombre"}
 
 
@@ -391,3 +391,33 @@ def test_las_consultas_nuevas_son_de_solo_lectura_en_el_codigo():
 import pytest as _pytest  # noqa: E402
 
 pytestmark = [_pytest.mark.req("REQ-39"), _pytest.mark.req("REQ-41"), _pytest.mark.req("REQ-42"), _pytest.mark.req("REQ-43"), _pytest.mark.req("REQ-44"), _pytest.mark.req("REQ-46"), _pytest.mark.req("REQ-47")]
+
+
+# ── 2-dic: «faltó» solo con Bowie & Dick activo como prueba diaria ──────────
+
+@pytest.mark.parametrize("programa_01", [
+    SimpleNamespace(number=1, name="Bowie & Dick", habilitado=False),     # deshabilitado
+    SimpleNamespace(number=1, name="Bowie & Dick", source="factory"),     # sin copia de usuario
+], ids=["deshabilitado", "solo_fabrica"])
+def test_calendario_bowie_no_activo_sin_falto(cliente, programa_01):
+    ctx = sys.modules["autoclave.backend.dependencias"].context
+    ctx.cycle_manager.cycles["bowe_dick"] = programa_01
+    r = cliente.get("/report/calendar", params={"periodo": "mes", "fecha": "2026-10-20",
+                                                "programa": 1}).json()
+    d = _dias(r)
+    assert d["2026-10-03"]["estado"] == "no_ejecutado"         # antes «falto»
+    assert d["2026-10-01"]["estado"] == "exito"                # el historial no cambia
+    dia = cliente.get("/report/day-cycles", params={"programa": 1, "fecha": "2026-10-03"}).json()
+    assert dia["estado"] == "no_ejecutado"
+
+
+def test_calendario_otro_programa_en_el_01_no_es_prueba_diaria(cliente):
+    # p. ej. un programa creado en modo fábrica que tomó el número 1
+    ctx = sys.modules["autoclave.backend.dependencias"].context
+    ctx.cycle_manager.cycles = {"propio": SimpleNamespace(number=1, name="Propio"),
+                                "inst": SimpleNamespace(number=2, name="Instrumental")}
+    # solo corrió «inst» ese día: el 01 no se agrega solo ni se prefiere
+    r = cliente.get("/report/calendar", params={"periodo": "dia", "fecha": "2026-10-03"}).json()
+    assert [p["numero"] for p in r["programas"]] == [2] and r["programa"] == 2
+    r = cliente.get("/report/calendar", params={"fecha": "2026-10-20", "programa": 1}).json()
+    assert _dias(r)["2026-10-03"]["estado"] == "no_ejecutado"

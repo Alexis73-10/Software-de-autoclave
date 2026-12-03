@@ -516,7 +516,8 @@
     "principal_sin_lectura": "Sonda principal sin lectura: llame a servicio",
     "presion_camara_sin_lectura": "Sensor de presión de cámara sin lectura: llame a servicio",
     "presion_chaqueta_sin_lectura": "Sensor de presión de chaqueta sin lectura: llame a servicio",
-    "presion_no_verificable": "No se pudo verificar la lectura de presión: llame a servicio"
+    "presion_no_verificable": "No se pudo verificar la lectura de presión: llame a servicio",
+    "err_programa_no_seleccionable": "El programa seleccionado no está disponible: elija un programa de la lista"
   },
   "unidades": {
     "temperatura": "°C",

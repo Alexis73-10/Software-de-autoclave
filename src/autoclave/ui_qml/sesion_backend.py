@@ -284,6 +284,8 @@ _CLAVES_INICIO_CICLO = {
     "carga_invalida": "registro_carga.err_invalida",
     # ACT, SAF-A1: el instalador de una actualización sigue abierto
     "actualizacion_pendiente": "actualizacion.err_actualizacion_pendiente",
+    # 2-dic: el programa seleccionado no cumple es_seleccionable
+    "programa_no_seleccionable": "ciclo.err_programa_no_seleccionable",
 }
 # Tanda 31 (ENT-03): 409 de POST /cycle/acknowledge sin la cámara entregada.
 # El motivo vigente (valor y límite, como NO ABRIR) viene en el cuerpo

@@ -51,12 +51,52 @@ En el log del backend del arranque:
 - Si no aparece ninguno, revisar si existe `cycles\user\bowe_dick.json` en la
   carpeta de datos.
 
-## Pendiente / recomendación (sin implementar)
+## Segundo seguro al iniciar (aprobado por Cristian Cubides, 3-dic)
 
-- **Defensa en `/cycle/start`**: rechazar un programa que no cumpla
-  `es_seleccionable` (hoy solo rechaza dañado). Toca la ruta de inicio del
-  ciclo; espera la decisión de Cristian Cubides.
-- La regla de `/cycle/select` sigue con sus códigos propios (no se cambió).
-- Riesgo y trazabilidad sin actualizar.
-- `test_c2_programas_persistentes.py::test_usuario_con_valores_fuera_de_catalogo_no_es_ejecutable`
-  falla también en `dev` sin estos cambios (previa).
+`_validar_inicio` (`rutas/ciclo.py`) rechaza con 409 `programa_no_seleccionable`
+un programa que no cumple `es_seleccionable` (o sin programa seleccionado),
+después de las revisiones de dañado y de líquidos (que conservan sus códigos).
+Texto `ciclo.err_programa_no_seleccionable` (es/en) vía
+`sesion_backend._CLAVES_INICIO_CICLO`; log con id, origen, número y habilitado.
+Los dobles `MagicMock` de 6 archivos de pruebas del inicio ahora declaran un
+programa real (`source="user"`, `number=1`, `habilitado=True`).
+
+## Reportes: «faltó» solo con Bowie & Dick activo
+
+Antes el calendario marcaba «Faltó» (y el texto «No se ejecutó Bowie & Dick»)
+en todo día con operación sin ciclos del programa **número 01**, sin importar
+qué programa fuera. Con Bowie & Dick deshabilitado, o con otro programa en el
+01 (en modo fábrica un programa nuevo toma el 1 libre tras borrar Bowie &
+Dick), el calendario mostraba «Faltó» todos los días.
+
+Ahora (`rutas/reportes._prueba_diaria_activa`): el 01 es la prueba diaria solo
+si `cycles["bowe_dick"]` tiene el número 1 y es seleccionable. Si no, sin
+«faltó» (queda «no ejecutado»), el 01 no se agrega solo a la lista ni se
+prefiere. `armar_calendario`/`armar_dia` reciben `prueba_diaria` (por defecto
+True: el simulador no cambia). La fixture de
+`test_backend_dashboard_reportes.py` usa ahora el id real `bowe_dick`.
+
+**DECISIÓN SIN CONFIRMAR:** si se deshabilita Bowie & Dick, los días pasados que
+decían «Faltó» pasan a «No ejecutado» (el estado se calcula con la
+configuración de hoy, no se guarda). Los días con ciclos de Bowie & Dick no
+cambian.
+
+## Cómo quitar Bowie & Dick (verificado con los archivos reales)
+
+- **Equipo nuevo sin Bowie & Dick:** en modo fábrica, borrar el programa de
+  fábrica (`DELETE /fabrica/programas/bowe_dick`). No vuelve desde `factory/`
+  ni con una actualización; el arranque elige el primer programa seleccionable.
+- **Equipo entregado:** Bowie & Dick no se puede borrar (solo se borran los
+  personalizados); se **deshabilita** en Opciones › Programas. Antes hay que
+  elegir otro programa en Preciclo (no se deshabilita el seleccionado).
+- Pruebas: `test_real_*` en `tests/test_preseleccion_programa_arranque.py`
+  (normal, JSON de usuario ilegible, deshabilitado, borrado en fábrica).
+
+## Pendiente
+
+- Riesgo y trazabilidad sin actualizar; banco en el equipo.
+- Fallas previas (también en `dev` sin estos cambios):
+  `test_c2_programas_persistentes::test_usuario_con_valores_fuera_de_catalogo_no_es_ejecutable`,
+  `test_s1_sen01_fuera_de_ciclo::test_camara_sin_lectura_run_no_queda_lista[preparado_state]`,
+  `test_t16_s4_programas::test_cargar_configuracion_fija_el_config_antes_de_cargar`
+  y las que dependen de los JSON de `cycles/user` reescritos por la suite.

@@ -282,6 +282,10 @@ def test_t11_liquidos_solo_en_equipos_con_liquidos(monkeypatch):
     ctx.control_loop.bloqueo_configuracion = None
     ctx.control_loop.apagando = False
     ctx.control_loop.cycle.danado = []
+    # programa seleccionable (es_seleccionable, 2-dic)
+    ctx.control_loop.cycle.source = "user"
+    ctx.control_loop.cycle.number = 1
+    ctx.control_loop.cycle.habilitado = True
     ctx.control_loop.cycle.get_param.side_effect = lambda *a, default=None: (
         "liquido" if a == ("globals", "tipo_carga") else default)
     ctx.estado.get_flag.return_value = True

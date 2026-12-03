@@ -94,3 +94,116 @@ def test_arranque_preselecciona_bowie_seleccionable(monkeypatch):
     monkeypatch.setattr(ctx, "cargar_asignacion_io", lambda: None, raising=False)
     assert ctx.cargar_configuracion() is None
     assert ciclos.selected_cycle.id == "bowe_dick"
+
+
+# ── Segundo seguro (2-dic, aprobado por Cristian Cubides): /cycle/start
+# rechaza un programa que no se podría elegir en Preciclo ──────────────────
+
+def _validar_con(monkeypatch, programa, cap=None):
+    from unittest.mock import MagicMock
+    from autoclave.core.runtime import presion_sin_lectura
+    from tests.helpers.backend_doble import cargar_servidor, modulo_backend
+    cargar_servidor(MagicMock())
+    ciclo = modulo_backend("rutas.ciclo")
+    monkeypatch.setattr(ciclo, "context", N(control_loop=N(cycle=programa), cap=cap,
+                                            profile=None))
+    monkeypatch.setattr(ciclo, "_rechazo_principal_sin_lectura", lambda e: None)
+    monkeypatch.setattr(presion_sin_lectura, "rechazo_inicio", lambda e: None)
+    monkeypatch.setattr(ciclo.sc, "verificar_inicio", lambda *a: None)
+    return ciclo._validar_inicio(N(get_flag=lambda f: True))
+
+
+@pytest.mark.parametrize("programa", [
+    _prog("bowe_dick", 1, source="factory"),
+    _prog("bowe_dick", None),
+    _prog("bowe_dick", 1, habilitado=False),
+    None,
+])
+def test_inicio_rechaza_programa_no_seleccionable(monkeypatch, programa):
+    rechazo = _validar_con(monkeypatch, programa)
+    assert rechazo is not None and rechazo[0] == "programa_no_seleccionable"
+
+
+def test_inicio_acepta_programa_seleccionable(monkeypatch):
+    assert _validar_con(monkeypatch, _prog("bowe_dick", 1)) is None
+
+
+def test_inicio_liquidos_sin_capacidad_conserva_su_codigo(monkeypatch):
+    rechazo = _validar_con(monkeypatch, _prog("liquidos", 4, tipo="liquido"),
+                           cap=N(has_liquids=False))
+    assert rechazo[0] == "carga_liquida_no_disponible"
+
+
+def test_codigo_nuevo_con_texto_en_la_pantalla():
+    import json
+    from pathlib import Path
+    from autoclave.ui_qml import sesion_backend
+    clave = sesion_backend._CLAVES_INICIO_CICLO["programa_no_seleccionable"]
+    seccion, nombre = clave.split(".")
+    raiz = Path(__file__).resolve().parents[1] / "src" / "autoclave" / "i18n"
+    for idioma in ("es", "en"):
+        textos = json.loads((raiz / f"{idioma}.json").read_text(encoding="utf-8"))
+        assert textos[seccion][nombre]
+
+
+# ── Con los archivos reales de programas (copia temporal de cycles/) ─────────
+
+def _cm_real(tmp_path, preparar=None):
+    import shutil
+    from pathlib import Path
+    ciclos = Path(__file__).resolve().parents[1] / "src" / "autoclave" / "cycles"
+    raiz = tmp_path / "cycles"
+    shutil.copytree(ciclos / "factory", raiz / "factory")
+    (raiz / "user").mkdir(parents=True)
+    for f in (ciclos / "user").glob("*.json"):
+        shutil.copy2(f, raiz / "user" / f.name)
+    if preparar:
+        preparar(raiz / "user")
+    m = CycleManager()
+    m.raiz = str(tmp_path)
+    m.load_all_cycles()
+    return m
+
+
+def _preseleccion(cm):
+    bowie = cm.cycles.get("bowe_dick")
+    if bowie is not None and es_seleccionable(bowie):
+        return bowie
+    return cm.primer_programa_disponible()
+
+
+def test_real_normal_preselecciona_bowie(tmp_path):
+    assert _preseleccion(_cm_real(tmp_path)).id == "bowe_dick"
+
+
+def test_real_json_de_usuario_ilegible_no_preselecciona_la_copia_de_fabrica(tmp_path):
+    # lo más probable en el equipo del 2-dic
+    def romper(usuario):
+        (usuario / "bowe_dick.json").write_text("{ no es json", encoding="utf-8")
+    cm = _cm_real(tmp_path, romper)
+    assert cm.cycles["bowe_dick"].source == "factory"        # queda la de fábrica
+    elegido = _preseleccion(cm)
+    assert elegido.id != "bowe_dick" and es_seleccionable(elegido)
+
+
+def test_real_bowie_deshabilitado(tmp_path):
+    import json
+
+    def deshabilitar(usuario):
+        ruta = usuario / "bowe_dick.json"
+        d = json.loads(ruta.read_text(encoding="utf-8"))
+        d["habilitado"] = False
+        ruta.write_text(json.dumps(d), encoding="utf-8")
+    elegido = _preseleccion(_cm_real(tmp_path, deshabilitar))
+    assert elegido.id != "bowe_dick" and es_seleccionable(elegido)
+
+
+def test_real_bowie_borrado_en_modo_fabrica(tmp_path):
+    from autoclave.core.managers import gestion_programas as gp
+    cm = _cm_real(tmp_path)
+    c = gp.borrar_fabrica(cm, "bowe_dick", activo_id=None)
+    gp.confirmar_borrado(c)
+    cm.load_all_cycles()                                    # «siguiente arranque»
+    assert "bowe_dick" not in cm.cycles
+    elegido = _preseleccion(cm)
+    assert elegido is not None and es_seleccionable(elegido)

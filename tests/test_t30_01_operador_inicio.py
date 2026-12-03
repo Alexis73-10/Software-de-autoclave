@@ -44,6 +44,10 @@ def api(monkeypatch, tmp_path):
     ctx.control_loop.test_mode_active = False
     ctx.control_loop.salidas_sin_confirmar_pendiente = False
     ctx.control_loop.cycle.danado = []
+    # programa seleccionable (es_seleccionable, 2-dic)
+    ctx.control_loop.cycle.source = "user"
+    ctx.control_loop.cycle.number = 1
+    ctx.control_loop.cycle.habilitado = True
     ctx.control_loop.cycle.id = "prog1"
     ctx.control_loop.cycle.get_param.side_effect = lambda *a, default=None: default
     ctx.estado = SimpleNamespace(
