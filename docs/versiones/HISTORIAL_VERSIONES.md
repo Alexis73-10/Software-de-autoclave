@@ -9,6 +9,15 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.14 — 2026-12-03
+
+- Etiqueta: `v1.0.0-beta.14` (commit `chore(ver): 1.0.0-beta.14`, sobre `1cc19ed`)
+- AppVerNum: `1.0.0.2014`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.14_2026-12-03/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.13`:
+  - 62cdf6d9 fix(act): en modo fábrica la actualización desde USB no exige la cámara segura
+
+
 ## 1.0.0-beta.13 — 2026-12-03
 
 - Etiqueta: `v1.0.0-beta.13` (commit `chore(ver): 1.0.0-beta.13`, sobre `aebf30d`)
