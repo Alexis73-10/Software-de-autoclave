@@ -9,6 +9,15 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.11 — 2026-12-02
+
+- Etiqueta: `v1.0.0-beta.11` (commit `chore(ver): 1.0.0-beta.11`, sobre `76022e7`)
+- AppVerNum: `1.0.0.2011`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.11_2026-12-02/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.10`:
+  - 76022e73 feat(act): actualizar el software desde USB (solo ingeniero) con firma Ed25519
+
+
 ## 1.0.0-beta.10 — 2026-12-02
 
 - Etiqueta: `v1.0.0-beta.10` (commit `chore(ver): 1.0.0-beta.10`, sobre `bd469b6`)
