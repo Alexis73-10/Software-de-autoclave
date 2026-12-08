@@ -9,6 +9,16 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.16 — 2026-12-08
+
+- Etiqueta: `v1.0.0-beta.16` (commit `chore(ver): 1.0.0-beta.16`, sobre `d71b17c`)
+- AppVerNum: `1.0.0.2016`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.16_2026-12-08/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.15`:
+  - af305578 Revisión visual de los avisos PUE-06/PUE-07 y del cierre desde ERROR
+  - 1397209a Puertas: avisos PUE-06/PUE-07 y cierre desde ERROR
+
+
 ## 1.0.0-beta.15 — 2026-12-03
 
 - Etiqueta: `v1.0.0-beta.15` (commit `chore(ver): 1.0.0-beta.15`, sobre `58a4c82`)
