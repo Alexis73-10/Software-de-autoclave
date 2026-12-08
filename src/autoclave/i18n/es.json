@@ -1170,6 +1170,16 @@
       "plantilla": "{puerta} se está cerrando sin bomba de vacío por falla eléctrica.",
       "accion": "Ninguna, el cierre continúa."
     },
+    "PUE-06": {
+      "titulo": "Puerta atrapada",
+      "plantilla": "{puerta} detectó atrapamiento u obstrucción al cerrar y se volvió a abrir.",
+      "accion": "Retire la obstrucción. Si no hay ninguna, revise el sensor de atrapamiento (contacto NC), su cableado y su alimentación."
+    },
+    "PUE-07": {
+      "titulo": "Puerta sin posición confirmada",
+      "plantilla": "{puerta} está en error: los sensores de abierta y cerrada no coinciden o se agotó el tiempo de movimiento. Solo acepta la orden de cerrar.",
+      "accion": "Cierre la puerta. Si el aviso sigue, revise los finales de carrera de abierta y cerrada, su cableado y su alimentación."
+    },
     "SEN-01": {
       "titulo": "Lectura inválida de sensor",
       "plantilla": "{sensor} entrega una lectura inválida ({valor}).",

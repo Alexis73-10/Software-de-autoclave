@@ -157,7 +157,7 @@
 
 from autoclave.devices.puertas.enum_doors import DoorState
 from autoclave.devices.puertas.base_puertas import Door
-from autoclave.state_machine.alarms.catalogo import PUE_04, PUE_05
+from autoclave.state_machine.alarms.catalogo import PUE_04, PUE_05, PUE_06, PUE_07
 from autoclave.core.runtime.motivos import Motivo
 import logging
 import time
@@ -184,6 +184,9 @@ class AdvancedDoor(Door):
         self._estabilizacion_start = None
         self._pulso_bloqueo_enviado = False
         self._pulso_desbloqueo_enviado = False
+        # avisos PUE-06/PUE-07 activos (para resolverlos una sola vez)
+        self._aviso_atrapada = False
+        self._aviso_error = False
     #============================
     #LECTURA DE ENTRADAS
     #============================
@@ -302,6 +305,10 @@ class AdvancedDoor(Door):
     
     
     def update(self):
+        self._actualizar_estado()
+        self._vigilar_avisos()
+
+    def _actualizar_estado(self):
         #Lógica de transición de estados basada en entradas y eventos
         if self.get_state() is None:
             logger.error("Error: Estado de puerta no definido.")
@@ -574,6 +581,32 @@ class AdvancedDoor(Door):
     #HELPERS DE ALARMAS
     #============================
 
+    def _vigilar_avisos(self):
+        """8-dic: avisos en pantalla de lo que antes solo iba al log. Solo
+        avisan (no bloquean) y se despejan solos.
+        - PUE-06: activo en ATRAPADA; se despeja cuando la puerta ya no se
+          mueve ni está atrapada y el sensor de atrapamiento lee normal (un
+          sensor que sigue en 0, p. ej. cable suelto, lo mantiene).
+        - PUE-07: activo mientras la puerta esté en ERROR."""
+        estado = self.get_state()
+        if estado == DoorState.ATRAPADA:
+            if not self._aviso_atrapada:
+                self._alarma_activar(PUE_06)
+                self._aviso_atrapada = True
+        elif (self._aviso_atrapada
+              and estado not in (DoorState.CERRANDO, DoorState.ABRIENDO)
+              and not self.atrapamiento()):
+            self._alarma_resolver(PUE_06)
+            self._aviso_atrapada = False
+
+        if estado == DoorState.ERROR:
+            if not self._aviso_error:
+                self._alarma_activar(PUE_07)
+                self._aviso_error = True
+        elif self._aviso_error:
+            self._alarma_resolver(PUE_07)
+            self._aviso_error = False
+
     def _alarma_activar(self, codigo):
         if self.alarm_manager is not None:
             self.alarm_manager.activar(codigo, origen=self.name, puerta=self.name)
@@ -610,9 +643,20 @@ class AdvancedDoor(Door):
         self.set_state(DoorState.ABRIENDO)
         return True, ""
 
+    # 8-dic (Cristian Cubides): también desde ERROR, para no dejar el equipo
+    # sin ninguna orden posible (p. ej. sensores inconsistentes con la otra
+    # puerta abierta, que impide abrir). El cierre conserva sus protecciones:
+    # el atrapamiento lo corta (ATRAPADA → reapertura) y, si no confirma
+    # cerrada en timeout_puerta, vuelve a ERROR.
+    _CERRAR_DESDE = frozenset({DoorState.ABIERTO, DoorState.ERROR})
+
     def cmd_cerrar(self):
-        """Devuelve (ok, motivo): solo se cierra desde ABIERTO (T-18)."""
-        if self.get_state() == DoorState.ABIERTO:
+        """Devuelve (ok, motivo): se cierra desde ABIERTO o ERROR (T-18)."""
+        if self.get_state() in self._CERRAR_DESDE:
+            # arranque limpio: _from_cerrando fija un plazo nuevo
+            self.timer_start = None
+            self._pulso_bloqueo_enviado = False
+            self._pulso_desbloqueo_enviado = False
             self.set_state(DoorState.CERRANDO)
             return True, ""
         estado = self.get_state().name

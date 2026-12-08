@@ -60,6 +60,8 @@ SUM_01, SUM_02, SUM_03, SUM_04, SUM_05, SUM_06 = (
 PRE_01, PRE_02, PRE_03, PRE_04, PRE_05, PRE_06 = (
     "PRE-01", "PRE-02", "PRE-03", "PRE-04", "PRE-05", "PRE-06")
 PUE_01, PUE_02, PUE_03, PUE_04, PUE_05 = "PUE-01", "PUE-02", "PUE-03", "PUE-04", "PUE-05"
+# 8-dic (pedido de Cristian Cubides): avisos de puerta que antes solo iban al log
+PUE_06, PUE_07 = "PUE-06", "PUE-07"
 SEN_01, SEN_02, SEN_03 = "SEN-01", "SEN-02", "SEN-03"
 # S1 (tanda 8, D8-1): transductor de presión sin lectura. En ciclo, FALLO
 # con código propio; fuera de ciclo, bloquea el inicio ("llame a servicio").
@@ -266,6 +268,17 @@ DEFINICIONES: tuple[DefinicionAlarma, ...] = (
     _d(PUE_05, _AV, False, _A, "Cierre en modo seguro",
        "{puerta} se está cerrando sin bomba de vacío por falla eléctrica.",
        "Ninguna, el cierre continúa."),
+    # 8-dic: solo avisan (la puerta atrapada ya tiene su protocolo: se reabre
+    # sola) y se despejan solos (AdvancedDoor._vigilar_avisos).
+    _d(PUE_06, _AV, False, _A, "Puerta atrapada",
+       "{puerta} detectó atrapamiento u obstrucción al cerrar y se volvió a abrir.",
+       "Retire la obstrucción. Si no hay ninguna, revise el sensor de atrapamiento "
+       "(contacto NC), su cableado y su alimentación."),
+    _d(PUE_07, _AV, False, _A, "Puerta sin posición confirmada",
+       "{puerta} está en error: los sensores de abierta y cerrada no coinciden "
+       "o se agotó el tiempo de movimiento. Solo acepta la orden de cerrar.",
+       "Cierre la puerta. Si el aviso sigue, revise los finales de carrera de "
+       "abierta y cerrada, su cableado y su alimentación."),
     # D9-2 (tanda 9): ALARMA (antes AVISO), mismo bloqueo y despeje
     _d(SEN_01, _AL, True, _A, "Lectura inválida de sensor",
        "{sensor} entrega una lectura inválida ({valor}).",

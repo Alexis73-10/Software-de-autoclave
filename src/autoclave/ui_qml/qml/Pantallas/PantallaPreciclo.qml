@@ -88,7 +88,7 @@ Item {
     // Cristian Cubides, 2026-10-01); "!" naranja en los demás estados.
     readonly property bool estadoListo: (puente?.estadoEquipo ?? "") === "listo"
     property int puerta: puente?.door ?? 1
-    // ABIERTO/ABRIENDO -> "abierta" (acción: cerrar); regla en UiBridge.doorOpen,
+    // ABIERTO/ABRIENDO/ERROR -> "abierta" (acción: cerrar); regla en UiBridge.doorOpen,
     // la misma que usa ComandosPuerta para decidir qué comando enviar.
     property bool puertaAbierta: puente?.doorOpen ?? false
     // FC-11 (tanda 21): con actuador, botón ABRIR/CERRAR PUERTA; sin actuador
