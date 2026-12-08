@@ -292,7 +292,7 @@ def test_ciclo_activo_es_el_numero_del_ciclo(ciclo, esperado):
 @pytest.mark.parametrize("estado, abierta", [
     ("ABIERTO", True), ("ABRIENDO", True),
     ("CERRADO", False), ("CERRANDO", False), ("ATRAPADA", False),
-    ("ERROR", False), ("DESCONOCIDO", False),
+    ("ERROR", True), ("DESCONOCIDO", False),
 ])
 def test_door_open_sigue_la_regla_del_boton(estado, abierta):
     puente = UiBridge(_servicio(puertas={"Puerta 1": estado}), door=1, iniciar=False)

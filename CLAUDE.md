@@ -321,6 +321,13 @@ Ver `docs/mis_plans/prompt_claude_code_modo_oscuro.md`, `docs/informes/modo_oscu
 - **Persistencia:** `core/runtime/config_tema.py` guarda `data/tema.json` (ausente o inválido = claro); `GET /theme` sin rol y `PUT /theme` solo admin/ingeniero, sin bitácora (`rutas/sistema.py`, `context.config_tema`). Selector en Opciones › Parámetros del equipo (`ParametrosEquipoController.fijarTema`, cambio local inmediato).
 - **Por defecto claro.** Ticket, PDF y correo salen siempre claros (los colores de `exportacion/` en Python no cambian). Las alarmas IEC (`alarmaAlta/Media/Baja`) valen lo mismo en ambos temas.
 
+## Avisos de puerta y cierre desde ERROR (8-dic)
+
+Pedido de Cristian Cubides tras la prueba en el equipo del 8-dic; riesgos HAZ-PUE-ERR-01/02 (borrador), sin banco ni revisión de seguridad.
+
+- **Avisos (`AdvancedDoor._vigilar_avisos`, llamado al final de `update()`):** PUE-06 «Puerta atrapada» (activo al entrar en ATRAPADA; se despeja fuera de CERRANDO/ABRIENDO/ATRAPADA con el sensor de atrapamiento normal) y PUE-07 «Puerta sin posición confirmada» (activo mientras la puerta esté en ERROR). Nivel aviso, no bloquean, despeje automático; textos es/en en `alarmas.PUE-06/07`.
+- **Cerrar desde ERROR:** `cmd_cerrar` acepta ABIERTO y ERROR (`_CERRAR_DESDE`, plazo nuevo); el cierre conserva atrapamiento, `_can_close_physical` y `timeout_puerta`. `UiBridge.doorOpen` es True también en ERROR, así que Preciclo ofrece «Cerrar». Antes, con una puerta en ERROR y la otra abierta no había ninguna orden posible (abrir exige la otra CERRADO).
+
 ## Máquina de estados del ciclo
 
 El ciclo de esterilización se ejecuta como una secuencia de "fases", cada una en su propio módulo bajo `src/autoclave/state_machine/cycle_phases/`. Todas heredan de `BaseFase` (`base_fase.py`) y devuelven un `FaseResult` (`EN_CURSO` / `COMPLETADO` / `FALLO`) desde `update()`, llamado una vez por tick del loop de control.

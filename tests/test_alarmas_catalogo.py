@@ -30,6 +30,8 @@ _EJEMPLOS = {
     "PUE-03": {"puerta": "Puerta 2", "pres": 150.0, "minimo": 180.0, "fase": "Secado"},
     "PUE-04": {"puerta": "Puerta 1"},
     "PUE-05": {"puerta": "Puerta 1"},
+    "PUE-06": {"puerta": "Puerta 1"},
+    "PUE-07": {"puerta": "Puerta 2"},
     "SEN-01": {"sensor": "Temperatura de cámara", "valor": 0},
     "SEN-02": {"sensores": "Temperatura de cámara", "fase": "Calentamiento"},
     "CIC-01": {"motivo": "x"}, "CIC-02": {"motivo": "x"}, "CIC-03": {"motivo": "x"},

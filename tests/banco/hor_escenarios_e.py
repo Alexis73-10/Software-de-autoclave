@@ -195,3 +195,42 @@ _qe("e_cambio_clave_teclado",
 _qe("e_nuevo_usuario_teclado",
     "NuevoUsuario { anchors.fill: parent; teclado: tec }\nPanelTeclado { id: tec; objectName: 'tec' }",
     accion="teclado_alfa")
+
+# 8-dic (PR 36): avisos PUE-06/PUE-07 en la campana y en la ventana de detalle.
+def _pue_e(codigo, puerta):
+    return {"titulo": i18n.t("alarmas.%s.titulo" % codigo),
+            "description": i18n.t("alarmas.%s.plantilla" % codigo).replace("{puerta}", puerta),
+            "accion": i18n.t("alarmas.%s.accion" % codigo)}
+
+
+def _fila_pue(codigo, puerta):
+    t = _pue_e(codigo, puerta)
+    return ('append({ id: "%s", codigo: "%s", level: "ALERTA", titulo: "%s", description: "%s", '
+            'accion: "%s", source_state: "PREPARACION", priority: "baja" })'
+            % (codigo, codigo, t["titulo"].replace('"', '\\"'), t["description"].replace('"', '\\"'),
+               t["accion"].replace('"', '\\"')))
+
+
+_qe("e_notificaciones_pue", """
+PanelNotificaciones {
+    id: pn; objectName: "pn"
+    titulo: "@@notificaciones.titulo@@"; textoCerrar: "@@acciones.cerrar@@"
+    puente: puenteFalso
+    alarmas: ListModel { Component.onCompleted: { %s } }
+    visible: true
+}
+""" % (_fila_pue("PUE-07", "Puerta 1") + ";" + _fila_pue("PUE-06", "Puerta 2")),
+    accion="py:e_expandir_grupos")
+
+for _cod, _pta in (("PUE-06", "Puerta 1"), ("PUE-07", "Puerta 2")):
+    _det = dict(_pue_e(_cod, _pta), id=_cod, codigo=_cod, codigoVisible=_cod, level="ALERTA",
+                priority="baja", aparecida="2026-12-08T17:12:19", estado="activa")
+
+    def _abrir(win, h, _d=_det):
+        for o in h.por_nombre("va"):
+            h.QMetaObject.invokeMethod(o, "abrir", h.Q_ARG("QVariant", _d))
+
+    ACCIONES["e_abrir_detalle_" + _cod] = _abrir
+    _qe("e_detalle_" + _cod.replace("-", "").lower(), """
+VentanaDetalleAlarma { id: va; objectName: "va" }
+""", accion="py:e_abrir_detalle_" + _cod)
