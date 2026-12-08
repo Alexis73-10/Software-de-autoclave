@@ -1,0 +1,42 @@
+{
+ "b_preciclo_puerta1_error": {
+  "problemas": [],
+  "fuera": [],
+  "solapes": [],
+  "avisos": []
+ },
+ "b_preciclo_puerta2_error": {
+  "problemas": [],
+  "fuera": [],
+  "solapes": [],
+  "avisos": []
+ },
+ "b_preciclo_puerta2": {
+  "problemas": [],
+  "fuera": [],
+  "solapes": [],
+  "avisos": []
+ },
+ "e_notificaciones_pue": {
+  "problemas": [],
+  "fuera": [],
+  "solapes": [],
+  "avisos": []
+ },
+ "e_detalle_pue06": {
+  "problemas": [],
+  "fuera": [],
+  "solapes": [],
+  "avisos": []
+ },
+ "e_detalle_pue07": {
+  "problemas": [],
+  "fuera": [],
+  "solapes": [],
+  "avisos": []
+ },
+ "fuentes_faltantes": [
+  "Tahoma",
+  "Consolas"
+ ]
+}

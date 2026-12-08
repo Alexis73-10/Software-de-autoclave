@@ -33,8 +33,10 @@ _CAUSAS_ESTADO_SEGURO = ("paro_liberado", "ciclo_interrumpido", "fallo", "cancel
 
 
 # Estados de puerta que la pantalla presenta como "abierta" (acción disponible:
-# cerrar). CERRADO, CERRANDO, ATRAPADA, ERROR y DESCONOCIDO -> acción abrir.
-_PUERTA_ABIERTA = {"ABIERTO", "ABRIENDO"}
+# cerrar). ERROR también ofrece cerrar (8-dic): abrir desde ERROR se rechaza
+# con la otra puerta abierta y el equipo quedaba sin ninguna orden posible.
+# CERRADO, CERRANDO, ATRAPADA y DESCONOCIDO -> acción abrir.
+_PUERTA_ABIERTA = {"ABIERTO", "ABRIENDO", "ERROR"}
 
 
 def puerta_abierta(estado_puerta) -> bool:

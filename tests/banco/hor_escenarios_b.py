@@ -203,3 +203,23 @@ _CICLO_ESPERA = """PantallaCicloEnCurso {
 }""" % str(_COMPLETAS).replace("'", '"')
 qml("b_ciclo_espera_entrega_ingeniero", _CICLO_ESPERA, _PUENTE_CICLO % {"ingeniero": "true"})
 qml("b_ciclo_espera_entrega", _CICLO_ESPERA, _PUENTE_CICLO % {"ingeniero": "false"})
+
+# 8-dic (PR 36): puerta en ERROR → botón «Cerrar» y avisos PUE-06/PUE-07 en la
+# tarjeta de alarmas. Los textos salen del catálogo i18n del idioma de la corrida.
+def _aviso_pue(codigo, puerta):
+    titulo = i18n.t("alarmas.%s.titulo" % codigo).replace('"', '\\"')
+    desc = i18n.t("alarmas.%s.plantilla" % codigo).replace("{puerta}", puerta).replace('"', '\\"')
+    return ('append({ id: "%s", codigo: "%s", level: "ALERTA", titulo: "%s", description: "%s", '
+            'source_state: "PREPARACION", priority: "baja" })' % (codigo, codigo, titulo, desc))
+
+
+_PUE_P1 = _aviso_pue("PUE-07", "Puerta 1") + ";" + _aviso_pue("PUE-06", "Puerta 1")
+_PUE_P2 = _aviso_pue("PUE-07", "Puerta 2") + ";" + _aviso_pue("PUE-06", "Puerta 2")
+qml("b_preciclo_puerta1_error", _PRECICLO,
+    _puente_b(estado_puerta='"ERROR"', listo="false", inicio="false",
+              estado='"no_preparado"', maquina='"PREPARACION"', alarmas=_PUE_P1)
+    .replace('doorState === "ABIERTO"', 'doorState === "ABIERTO" || doorState === "ERROR"'))
+qml("b_preciclo_puerta2_error", _PRECICLO,
+    _puente_b(puerta="2", estado_puerta='"ERROR"', listo="false", inicio="false",
+              estado='"no_preparado"', maquina='"PREPARACION"', alarmas=_PUE_P2)
+    .replace('doorState === "ABIERTO"', 'doorState === "ABIERTO" || doorState === "ERROR"'))

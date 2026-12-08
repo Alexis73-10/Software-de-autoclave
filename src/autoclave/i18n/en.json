@@ -1170,6 +1170,16 @@
       "plantilla": "{puerta} is closing without vacuum pump due to an electrical fault.",
       "accion": "None, the closing continues."
     },
+    "PUE-06": {
+      "titulo": "Door trapped",
+      "plantilla": "{puerta} detected entrapment or an obstruction while closing and opened again.",
+      "accion": "Remove the obstruction. If there is none, check the entrapment sensor (NC contact), its wiring and its power supply."
+    },
+    "PUE-07": {
+      "titulo": "Door position not confirmed",
+      "plantilla": "{puerta} is in error: the open and closed sensors do not agree or the movement time ran out. It only accepts the close command.",
+      "accion": "Close the door. If the warning remains, check the open and closed limit switches, their wiring and their power supply."
+    },
     "SEN-01": {
       "titulo": "Invalid sensor reading",
       "plantilla": "{sensor} gives an invalid reading ({valor}).",
