@@ -33,6 +33,8 @@ Item {
     property QtObject puente: null      // UiBridge: estado de la máquina y campana
     property QtObject comandosSistema: null   // confirmar estado seguro desde la campana (U1)
     property QtObject teclado: null     // PanelTeclado de la ventana (T12: ajuste de parámetros)
+    property QtObject acciones: null    // AccionesCiclos (RAC-03: bitácora por correo)
+    property bool sesionActiva: false
     // Cambios sin guardar de la sección activa (U-13, U-19): roles de sensor
     // sin guardar en Parámetros del ciclo (T12)
     property bool cambiosPendientes: (parametrosCiclo.itemActivo?.cambiosPendientes ?? false)
@@ -552,7 +554,7 @@ Item {
             objectName: "cargadorBitacora"
             seleccionada: raiz.seccionActiva === "bitacora"
             anchors.fill: parent
-            sourceComponent: OpcionesBitacora { teclado: raiz.teclado }
+            sourceComponent: OpcionesBitacora { teclado: raiz.teclado; acciones: raiz.acciones; sesionActiva: raiz.sesionActiva }
         }
 
         // Mantenimiento (M1, tanda 3): próximo vencimiento y registro

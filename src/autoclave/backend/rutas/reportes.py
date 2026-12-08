@@ -161,12 +161,16 @@ _CODIGOS_RESULTADO_CORREO = ("enviado", "sin_red", "clave_invalida", "rechazado"
 
 class _CorreoEnviadoBody(BaseModel):
     model_config = {"extra": "forbid"}
-    tipo: Literal["ciclos", "resumen", "consolidado"]
+    # RAC-03/RAC-04 (8-dic): también la bitácora y el informe de fallos
+    tipo: Literal["ciclos", "resumen", "consolidado", "bitacora", "informe_fallos"]
     destinatarios: list[str] = Field(default_factory=list, max_length=_MAX_DIRECCIONES_REGISTRO)
     manuales: list[str] = Field(default_factory=list, max_length=_MAX_DIRECCIONES_REGISTRO)
     ciclos: list[StrictInt] = Field(default_factory=list, max_length=500)
     resultado: Literal[_CODIGOS_RESULTADO_CORREO]
     message_id: str | None = Field(default=None, max_length=200)
+    # RAC-03/RAC-04: periodo o filtros del documento enviado y sus filas
+    alcance: str | None = Field(default=None, max_length=200)
+    filas: StrictInt | None = Field(default=None, ge=0, le=100000)
 
 
 @router.post("/email/sent")
@@ -184,7 +188,9 @@ def post_email_sent(body: dict, authorization: str | None = Header(None)):
     # valor_nuevo: lo que la pantalla de Bitácora muestra ({nuevo}); el resto, en detalle
     _auditar(evento, sesion, entidad=entidad,
              valor_nuevo={"resultado": datos.resultado, "destinatarios": datos.destinatarios},
-             detalle=datos.model_dump())
+             # RAC-03/04: alcance y filas solo si vienen (los envíos de ciclos, igual que antes)
+             detalle=datos.model_dump(exclude={k for k in ("alcance", "filas")
+                                               if getattr(datos, k) is None}))
     return {"ok": True}
 
 

@@ -51,4 +51,5 @@ version = {attr = "autoclave._version.__version__"}
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--ignore=tests/test_rutas.py --ignore=tests/test_config.py"
-markers = ["req(id): requisito trazado (IEC 62304 7.3.3)"]
+markers = ["req(id): requisito trazado (IEC 62304 7.3.3)",
+           "captura_real: lanza el subproceso real de captura de la vista del ciclo (RAC-01)"]

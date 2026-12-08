@@ -19,8 +19,8 @@ import math
 from pathlib import Path
 
 from PySide6.QtCore import QIODevice, QMarginsF, QPointF, QRectF, Qt
-from PySide6.QtGui import (QColor, QFont, QFontDatabase, QFontMetricsF, QPageLayout, QPageSize,
-                           QPainter, QPainterPath, QPdfWriter, QPen)
+from PySide6.QtGui import (QColor, QFont, QFontDatabase, QFontMetricsF, QImage, QPageLayout,
+                           QPageSize, QPainter, QPainterPath, QPdfWriter, QPen)
 
 _DPI = 150
 _MARGEN_MM = 12
@@ -403,12 +403,130 @@ def _seccion_carga(doc: Documento, y: float, carga: dict) -> float:
     return y
 
 
+def _envolver_palabras(l: _Lienzo, texto: str, ancho: float) -> list[str]:
+    """Parte `texto` (fuente actual) en líneas por palabras que caben en
+    `ancho`; una palabra que no cabe sola se parte por caracteres. Sin recortar."""
+    fm = QFontMetricsF(l.p.font(), l.p.device())
+    lineas: list[str] = []
+    actual = ""
+    for palabra in str(texto or "").split():
+        prueba = palabra if not actual else actual + " " + palabra
+        if fm.horizontalAdvance(prueba) <= ancho:
+            actual = prueba
+            continue
+        if actual:
+            lineas.append(actual)
+        actual = ""
+        while fm.horizontalAdvance(palabra) > ancho and len(palabra) > 1:
+            n = len(palabra)
+            while n > 1 and fm.horizontalAdvance(palabra[:n]) > ancho:
+                n -= 1
+            lineas.append(palabra[:n])
+            palabra = palabra[n:]
+        actual = palabra
+    if actual:
+        lineas.append(actual)
+    return lineas or [""]
+
+
+# RAC-02: columnas de «Alarmas del ciclo»: aparición, código, alarma, resuelta
+_PROPORCIONES_ALARMAS = (0.0, 0.13, 0.42, 0.86)
+
+
+def dibujar_tabla(doc: Documento, y: float, titulo: str, columnas: list, filas: list,
+                  proporciones, mono: frozenset = frozenset(), vacio: str = "") -> float:
+    """RAC (8-dic): tabla con título, encabezado en negrita y filas partidas
+    por palabras sin recortar (`proporciones`: x de cada columna como
+    fracción del ancho; `mono`: índices de columna en letra de ancho fijo;
+    `vacio`: texto si no hay filas). Pasa de página si hace falta; devuelve
+    la y donde termina. La usan las alarmas del ciclo, la bitácora y el
+    informe de fallos."""
+    l = doc.l
+
+    def espacio(alto):
+        nonlocal y
+        if y + alto > l.alto:
+            doc.nueva_pagina()
+            y = 0.0
+
+    fm = l.fuente(10, negrita=True)
+    espacio(fm.height() * 3)
+    l.texto(0, y + fm.ascent(), titulo or "")
+    y += fm.height() + _mm(2)
+    xs = [l.ancho * f for f in proporciones]
+    anchos = [xs[i + 1] - xs[i] - _mm(2) for i in range(len(xs) - 1)] + [l.ancho - xs[-1]]
+
+    def familia(i, negrita):
+        return _MONO if (i in mono and not negrita) else _FUENTE
+
+    def fila(valores, negrita=False):
+        nonlocal y
+        partes = []
+        for i in range(len(xs)):
+            l.fuente(8, negrita=negrita, familia=familia(i, negrita))
+            v = valores[i] if i < len(valores) else ""
+            partes.append(_envolver_palabras(l, "" if v is None else str(v), anchos[i]))
+        fm_f = l.fuente(8, negrita=negrita)
+        alto = fm_f.height() * max(len(x) for x in partes) + _mm(1)
+        espacio(alto)
+        for i, lineas in enumerate(partes):
+            fm_c = l.fuente(8, negrita=negrita, familia=familia(i, negrita))
+            for k, linea in enumerate(lineas):
+                l.texto(xs[i], y + fm_c.ascent() + k * fm_f.height(), linea)
+        y += alto
+
+    def raya():
+        nonlocal y
+        l.p.setPen(QPen(_CUADRICULA, _mm(0.3)))
+        l.p.drawLine(QPointF(0, y), QPointF(l.ancho, y))
+        y += _mm(1)
+
+    fila(columnas or [""] * len(xs), negrita=True)
+    raya()
+    if not filas and vacio:
+        fm = l.fuente(8)
+        espacio(fm.height())
+        l.texto(0, y + fm.ascent(), vacio, _SECUNDARIO)
+        y += fm.height() + _mm(1)
+    for valores in filas or []:
+        fila(valores)
+    raya()
+    return y
+
+
+def _seccion_alarmas(doc: Documento, y: float, seccion: dict) -> float:
+    """RAC-02 (8-dic): sección «Alarmas del ciclo» (domain/alarmas_ciclo.
+    seccion_alarmas): hora de aparición, código visible, título y hora de
+    resolución de cada alarma del ciclo, completa (el ticket térmico la
+    recorta)."""
+    return dibujar_tabla(doc, y, seccion.get("titulo", ""), seccion.get("columnas") or [],
+                         seccion.get("filas") or [], _PROPORCIONES_ALARMAS, mono=frozenset({1}))
+
+
+def _pagina_captura(doc: Documento, ruta) -> bool:
+    """RAC-01 (8-dic): primera página con la imagen de la vista del ciclo del
+    Historial (exportacion/captura_detalle.py), a lo ancho y centrada, sin
+    deformar; True si se dibujó (y se pasó a la página siguiente). Una imagen
+    ilegible no dibuja nada: el PDF sigue como antes."""
+    imagen = QImage(str(ruta)) if ruta else QImage()
+    if imagen.isNull() or imagen.width() <= 0 or imagen.height() <= 0:
+        return False
+    l = doc.l
+    factor = min(l.ancho / imagen.width(), l.alto / imagen.height())
+    ancho, alto = imagen.width() * factor, imagen.height() * factor
+    l.p.drawImage(QRectF((l.ancho - ancho) / 2, 0, ancho, alto), imagen)
+    doc.nueva_pagina()
+    return True
+
+
 def dibujar_ciclo(doc: Documento, datos: dict, ticket: str, grafica: dict, fases: list,
                   textos: dict, consigna: dict | None = None) -> None:
     """Pinta las páginas de un ciclo desde el inicio de la página en curso.
 
     datos: {"empresa", "titulo", "campos": [(rótulo, valor)], "carga" (opcional,
-    RCB-07.1: ui_qml/domain/registro_carga.seccion_carga)} ya formateados.
+    RCB-07.1: ui_qml/domain/registro_carga.seccion_carga), "alarmas" (opcional,
+    RAC-02: domain/alarmas_ciclo.seccion_alarmas), "captura" (opcional, RAC-01:
+    ruta de la imagen de la vista del ciclo, primera página)} ya formateados.
     ticket: texto del ticket (format_ticket). grafica: {t_min, temp_camara,
     temp_ref, pres_camara} (AcumuladorGrafica.datos); fases: inicios_de_fase.
     consigna: {"temp" °C, "pres" kPa, "desde_min", "hasta_min"} o None
@@ -417,6 +535,9 @@ def dibujar_ciclo(doc: Documento, datos: dict, ticket: str, grafica: dict, fases
     "eje_pres", "sin_grafica", "ticket"}.
     """
     l = doc.l
+    # RAC-01: copia de la vista del ciclo en pantalla como primera página
+    if datos.get("captura"):
+        _pagina_captura(doc, datos["captura"])
     y = _encabezado(l, datos) + _mm(6)
     marco = QRectF(0, y, l.ancho, _mm(_ALTO_GRAFICA_MM))
     _grafica(l, marco, grafica, fases, textos, consigna)
@@ -426,6 +547,13 @@ def dibujar_ciclo(doc: Documento, datos: dict, ticket: str, grafica: dict, fases
     # RCB-07.1: la carga del ciclo antes del ticket (solo si la tiene)
     if isinstance(datos.get("carga"), dict):
         y = _seccion_carga(doc, y, datos["carga"]) + _mm(6)
+        if y + _mm(20) > l.alto:
+            doc.nueva_pagina()
+            y = 0.0
+
+    # RAC-02: alarmas del ciclo antes del ticket (solo si las tuvo)
+    if isinstance(datos.get("alarmas"), dict) and datos["alarmas"].get("filas"):
+        y = _seccion_alarmas(doc, y, datos["alarmas"]) + _mm(6)
         if y + _mm(20) > l.alto:
             doc.nueva_pagina()
             y = 0.0

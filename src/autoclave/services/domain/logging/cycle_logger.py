@@ -804,6 +804,7 @@ class CycleLogger:
                     operador=self._operador_ticket or None,
                     p=getattr(self, "_presentacion", None),
                     sin_datos_s=sin_datos_s,     # T2-a (tanda 7)
+                    alarmas=self._alarmas_para_ticket(),   # RAC-02
                 )))
 
             logger.info(
@@ -824,6 +825,22 @@ class CycleLogger:
             numero_cerrado = self._numero_en_curso
             self._numero_en_curso = None
             self._respaldar(lambda: self._limpiar_marca(numero_cerrado))
+
+    def _alarmas_para_ticket(self) -> list:
+        """RAC-02 (8-dic): alarmas del ciclo para el pie impreso en vivo, leídas
+        de alarmas_historial sin esperar el candado de la base más de
+        ESPERA_BD_EN_TICK_S (corre en el tick, TMG-02). Sin id del ciclo, con
+        la base ocupada o ante un error: [] (el pie sale sin el bloque; la
+        reimpresión, el PDF y el correo lo traen completo). Nunca lanza."""
+        reg = self._reg_cerrado if self._reg_cerrado is not None else self._reg
+        if reg is None or reg.id is None or self.db is None:
+            return []
+        try:
+            return self.db.get_alarmas_de_ciclo(reg.id, espera_s=ESPERA_BD_EN_TICK_S)
+        except Exception as exc:
+            logger.warning("CycleLogger: pie sin alarmas del ciclo %s (%s)", reg.id,
+                           type(exc).__name__)
+            return []
 
     def _on_fin(self, resultado: str):
         """Compatibilidad: resultado y cierre en el mismo instante."""

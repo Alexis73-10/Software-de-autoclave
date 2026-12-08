@@ -1948,15 +1948,24 @@ class DbManager:
             ).fetchall()
         return [dict(f) for f in filas]
 
-    def get_alarmas_de_ciclo(self, ciclo_id: int, limite: int = 500) -> list[dict]:
+    def get_alarmas_de_ciclo(self, ciclo_id: int, limite: int = 500,
+                             espera_s: float | None = None) -> list[dict]:
         """FC-03/FC-13 (tanda 21): filas de alarmas_historial de un ciclo, en
         orden cronológico (aparecida ascendente; a igual hora, por id),
-        incluidas las resueltas."""
-        with self._lock:
+        incluidas las resueltas. Con `espera_s` (RAC-02: llamada desde el
+        tick, como TMG-02) no espera el candado más de ese tiempo: lanza
+        TimeoutError."""
+        if espera_s is None:
+            self._lock.acquire()
+        elif not self._lock.acquire(timeout=espera_s):
+            raise TimeoutError("base ocupada")
+        try:
             filas = self._conn.execute(
                 "SELECT * FROM alarmas_historial WHERE ciclo_id = ? "
                 "ORDER BY aparecida ASC, id ASC LIMIT ?", (int(ciclo_id), int(limite)),
             ).fetchall()
+        finally:
+            self._lock.release()
         return [dict(f) for f in filas]
 
     # ------------------------------------------------------------------

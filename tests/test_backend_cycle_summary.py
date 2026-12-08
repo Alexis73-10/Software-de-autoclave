@@ -419,3 +419,28 @@ def test_imprimir_resumen_con_la_impresora_desconectada(cliente, estado_maquina)
 import pytest as _pytest  # noqa: E402
 
 pytestmark = [_pytest.mark.req("REQ-38")]
+
+
+# ── RAC-02 (8-dic): alarmas del ciclo en la reimpresión y en el ticket ──
+def _alarma(db, ciclo_id):
+    db.insertar_alarma("CIC-04", "alta", "Fallo en esterilización", "operacion", "",
+                       "{}", "2026-10-02T08:10:00", None, ciclo_id=ciclo_id)
+
+
+def test_reimpresion_con_alarmas_del_ciclo(cliente, db, estado_maquina):
+    a = _crear(db); b = _crear(db)
+    _alarma(db, a)
+    assert cliente.post("/cycle/history/print", json={"ids": [a, b]}).status_code == 200
+    tickets = [c.args[0] for c in estado_maquina.realtime_printer.enqueue.call_args_list]
+    assert "ALARMAS DEL CICLO" in tickets[0] and "CIC-04" in tickets[0]
+    # sin alarmas, sin bloque
+    assert "ALARMAS DEL CICLO" not in tickets[1]
+
+
+def test_ticket_publica_alarmas_y_numero_de_programa(cliente, db):
+    a = _crear(db); b = _crear(db)
+    _alarma(db, a)
+    ciclo = cliente.get(f"/cycle/history/{a}/ticket").json()["ciclo"]
+    assert [x["codigo"] for x in ciclo["alarmas"]] == ["CIC-04"]
+    assert ciclo["programa_numero"] == 2
+    assert "alarmas" not in cliente.get(f"/cycle/history/{b}/ticket").json()["ciclo"]
