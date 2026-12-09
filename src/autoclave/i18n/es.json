@@ -1178,7 +1178,15 @@
     "PUE-07": {
       "titulo": "Puerta sin posición confirmada",
       "plantilla": "{puerta} está en error: los sensores de abierta y cerrada no coinciden o se agotó el tiempo de movimiento. Solo acepta la orden de cerrar.",
-      "accion": "Cierre la puerta. Si el aviso sigue, revise los finales de carrera de abierta y cerrada, su cableado y su alimentación."
+      "plantilla_ninguno": "{puerta} está en error: no está ni en abierta ni en cerrada (ningún final de carrera activo). Solo acepta la orden de cerrar.",
+      "plantilla_ambos": "{puerta} está en error: marca abierta y cerrada a la vez. Solo acepta la orden de cerrar.",
+      "plantilla_sin_empaque": "{puerta} está en error: marca cerrada, pero el empaque no llegó a la presión de cierre. Solo acepta la orden de cerrar.",
+      "accion": "Cierre la puerta. Si la alarma sigue, revise los finales de carrera de abierta y cerrada, su cableado y su alimentación."
+    },
+    "PUE-08": {
+      "titulo": "Las dos puertas están abiertas",
+      "plantilla": "Ninguna de las dos puertas está confirmada cerrada. Las dos puertas no deben estar abiertas a la vez.",
+      "accion": "Cierre una de las puertas. Si alguna ya está cerrada, revise su sensor de puerta cerrada, su cableado y su alimentación."
     },
     "SEN-01": {
       "titulo": "Lectura inválida de sensor",

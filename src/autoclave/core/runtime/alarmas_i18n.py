@@ -163,6 +163,11 @@ def textos(definicion, valores: dict, idioma: str) -> dict:
         if isinstance(entrada.get(origen), str):
             salida[campo] = entrada[origen]
     plantilla = entrada.get("plantilla")
+    # 9-dic: plantilla variante por la lectura (PUE-07: qué leen los finales
+    # de carrera); sin esa entrada, la general
+    variante = (valores or {}).get("lectura_codigo")
+    if isinstance(variante, str) and isinstance(entrada.get(f"plantilla_{variante}"), str):
+        plantilla = entrada[f"plantilla_{variante}"]
     if isinstance(plantilla, str):
         try:
             salida["descripcion"] = plantilla.format(**_valores_en_idioma(visibles, idioma))

@@ -1178,7 +1178,15 @@
     "PUE-07": {
       "titulo": "Door position not confirmed",
       "plantilla": "{puerta} is in error: the open and closed sensors do not agree or the movement time ran out. It only accepts the close command.",
-      "accion": "Close the door. If the warning remains, check the open and closed limit switches, their wiring and their power supply."
+      "plantilla_ninguno": "{puerta} is in error: it is neither open nor closed (no limit switch active). It only accepts the close command.",
+      "plantilla_ambos": "{puerta} is in error: it reads open and closed at the same time. It only accepts the close command.",
+      "plantilla_sin_empaque": "{puerta} is in error: it reads closed, but the gasket did not reach the closing pressure. It only accepts the close command.",
+      "accion": "Close the door. If the alarm remains, check the open and closed limit switches, their wiring and their power supply."
+    },
+    "PUE-08": {
+      "titulo": "Both doors are open",
+      "plantilla": "Neither door is confirmed closed. Both doors must not be open at the same time.",
+      "accion": "Close one of the doors. If one is already closed, check its door-closed sensor, its wiring and its power supply."
     },
     "SEN-01": {
       "titulo": "Invalid sensor reading",

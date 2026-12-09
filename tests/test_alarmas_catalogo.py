@@ -32,6 +32,7 @@ _EJEMPLOS = {
     "PUE-05": {"puerta": "Puerta 1"},
     "PUE-06": {"puerta": "Puerta 1"},
     "PUE-07": {"puerta": "Puerta 2"},
+    "PUE-08": {},
     "SEN-01": {"sensor": "Temperatura de cámara", "valor": 0},
     "SEN-02": {"sensores": "Temperatura de cámara", "fase": "Calentamiento"},
     "CIC-01": {"motivo": "x"}, "CIC-02": {"motivo": "x"}, "CIC-03": {"motivo": "x"},
@@ -138,6 +139,8 @@ def test_niveles_migrados_iguales_a_hoy():
         "SEN-04": Nivel.FALLO_CRITICO, "SEN-05": Nivel.FALLO_CRITICO,
         "SEN-08": Nivel.FALLO_CRITICO,
         "PUE-02": Nivel.ALARMA, "PUE-03": Nivel.ALARMA, "COM-01": Nivel.ALARMA,
+        # 9-dic (Cristian Cubides): puerta sin posición y las dos puertas abiertas
+        "PUE-07": Nivel.ALARMA, "PUE-08": Nivel.ALARMA,
         # D8-2.11 (tanda 8): alarma nueva, FALLA bloqueante como COM-01
         "COM-04": Nivel.ALARMA,
         # E6 decisión 9 y arranque: FALLA fuera de ciclo, EMERGENCIA en ciclo

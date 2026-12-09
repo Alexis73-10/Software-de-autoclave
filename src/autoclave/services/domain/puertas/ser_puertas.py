@@ -34,6 +34,8 @@ from autoclave.state_machine.machine.parametros_globales import ParametrosGlobal
 from autoclave.core.runtime.sensores_ciclo import temp_seguridad
 from autoclave.core.runtime import camara_segura
 from autoclave.core.runtime.motivos import Motivo
+from autoclave.installation.profile import numero_puertas
+from autoclave.state_machine.alarms.catalogo import PUE_08
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +64,7 @@ class ServicioPuertas:
 
     def __init__(self, doors, estado, profile, config, logger=logger, programas=None,
                  temp_max_ciclo=None, estado_seguro_activo=None, presion_vigente=None,
-                 paro_sin_confirmar=None):
+                 paro_sin_confirmar=None, alarm_manager=None):
         self.config = config
         # Callable -> lista de programas cuyos sensores Principales deciden la
         # temperatura de apertura (tanda §1.1; SAF-01 de T3: el seleccionado y,
@@ -84,6 +86,10 @@ class ServicioPuertas:
         self.profile = profile
         self.logger = logger
         self._last_states = {name: None for name in self.doors}
+        # 9-dic: PUE-08 (las dos puertas sin confirmar cerradas). Sin gestor de
+        # alarmas no se vigila.
+        self.alarm_manager = alarm_manager
+        self._dos_abiertas = False
 
     # ── configuración en vivo (OPC-11) ───────────────────────────────────────
     @property
@@ -367,6 +373,32 @@ class ServicioPuertas:
 
             self._on_state_change(name, last, current)
             self._last_states[name] = current
+
+        self._vigilar_dos_abiertas()
+
+    def _vigilar_dos_abiertas(self):
+        """9-dic (Cristian Cubides): PUE-08 cuando ninguna de las dos puertas
+        tiene el sensor de cerrada activo (abierta, a medio camino o en
+        ERROR). Solo en equipos de dos puertas. Una DI sin dato no decide: no
+        activa ni despeja (evita la alarma al arrancar sin trama). Un error
+        aquí no corta el tick."""
+        if self.alarm_manager is None:
+            return
+        try:
+            if numero_puertas(self.profile) != 2:
+                return
+            lecturas = [self.estado.sensores_di.get(f"puerta_{n}_cerrada") for n in (1, 2)]
+            if any(v is None for v in lecturas):
+                return
+            abiertas = not any(bool(v) for v in lecturas)
+            if abiertas and not self._dos_abiertas:
+                self.alarm_manager.activar(PUE_08)
+                self._dos_abiertas = True
+            elif not abiertas and self._dos_abiertas:
+                self.alarm_manager.resolver(PUE_08)
+                self._dos_abiertas = False
+        except Exception:
+            self.logger.exception("ServicioPuertas: vigilancia de las dos puertas abiertas")
 
     def _on_state_change(self, door_name, prev, current):
         self.logger.info(

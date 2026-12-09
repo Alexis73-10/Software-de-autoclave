@@ -186,7 +186,7 @@ class AdvancedDoor(Door):
         self._pulso_desbloqueo_enviado = False
         # avisos PUE-06/PUE-07 activos (para resolverlos una sola vez)
         self._aviso_atrapada = False
-        self._aviso_error = False
+        self._aviso_error = False   # False o el código de lectura de PUE-07 activo
     #============================
     #LECTURA DE ENTRADAS
     #============================
@@ -582,12 +582,13 @@ class AdvancedDoor(Door):
     #============================
 
     def _vigilar_avisos(self):
-        """8-dic: avisos en pantalla de lo que antes solo iba al log. Solo
-        avisan (no bloquean) y se despejan solos.
+        """8-dic: avisos en pantalla de lo que antes solo iba al log; se
+        despejan solos.
         - PUE-06: activo en ATRAPADA; se despeja cuando la puerta ya no se
           mueve ni está atrapada y el sensor de atrapamiento lee normal (un
           sensor que sigue en 0, p. ej. cable suelto, lo mantiene).
-        - PUE-07: activo mientras la puerta esté en ERROR."""
+        - PUE-07 (ALARMA desde el 9-dic): activo mientras la puerta esté en
+          ERROR, con la lectura de los finales de carrera."""
         estado = self.get_state()
         if estado == DoorState.ATRAPADA:
             if not self._aviso_atrapada:
@@ -600,16 +601,41 @@ class AdvancedDoor(Door):
             self._aviso_atrapada = False
 
         if estado == DoorState.ERROR:
-            if not self._aviso_error:
-                self._alarma_activar(PUE_07)
-                self._aviso_error = True
+            # Se reactiva solo si cambia la lectura: activar() sobre la misma
+            # instancia actualiza el texto sin crear una ocurrencia nueva.
+            lectura = self._lectura_error()
+            if self._aviso_error != lectura[0]:
+                self._alarma_activar(PUE_07, lectura=lectura[1], lectura_codigo=lectura[0])
+                self._aviso_error = lectura[0]
         elif self._aviso_error:
             self._alarma_resolver(PUE_07)
             self._aviso_error = False
 
-    def _alarma_activar(self, codigo):
+    # 9-dic (Cristian Cubides): PUE-07 dice qué leen los finales de carrera.
+    _LECTURAS_ERROR = {
+        "ninguno": "no está ni en abierta ni en cerrada (ningún final de carrera activo)",
+        "ambos": "marca abierta y cerrada a la vez",
+        "sin_empaque": "marca cerrada, pero el empaque no llegó a la presión de cierre",
+        "general": "los sensores de abierta y cerrada no coinciden o se agotó el "
+                   "tiempo de movimiento",
+    }
+
+    def _lectura_error(self):
+        """(código, texto en español) de la lectura de una puerta en ERROR."""
+        abierta, cerrada = bool(self.puerta_abierta()), bool(self.puerta_cerrada())
+        if not abierta and not cerrada:
+            codigo = "ninguno"
+        elif abierta and cerrada:
+            codigo = "ambos"
+        elif cerrada:
+            codigo = "sin_empaque"   # _from_error no la da por CERRADO sin presión
+        else:
+            codigo = "general"       # solo abierta: transitorio, se recupera sola
+        return codigo, self._LECTURAS_ERROR[codigo]
+
+    def _alarma_activar(self, codigo, **extra):
         if self.alarm_manager is not None:
-            self.alarm_manager.activar(codigo, origen=self.name, puerta=self.name)
+            self.alarm_manager.activar(codigo, origen=self.name, puerta=self.name, **extra)
 
     def _alarma_resolver(self, codigo):
         if self.alarm_manager is not None:

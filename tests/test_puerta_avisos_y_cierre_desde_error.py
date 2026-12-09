@@ -4,8 +4,11 @@ Antes, una puerta atrapada o con sensores inconsistentes solo dejaba líneas en
 el log y la pantalla no decía nada; y con una puerta en ERROR y la otra
 abierta no había ninguna orden posible (abrir exige la otra cerrada; cerrar
 solo desde ABIERTO). Aquí:
-  - PUE-06 (atrapada) y PUE-07 (puerta en ERROR): avisos no bloqueantes que se
-    despejan solos;
+  - PUE-06 (atrapada): aviso no bloqueante que se despeja solo;
+  - PUE-07 (puerta en ERROR): desde el 9-dic ALARMA que bloquea el inicio, con
+    la lectura de los finales de carrera, y se despeja sola;
+  - PUE-08 (9-dic): las dos puertas sin confirmar cerradas, ALARMA que bloquea
+    el inicio y se despeja sola;
   - cerrar se acepta también desde ERROR, con el atrapamiento y el tope de
     tiempo del cierre normal.
 """
@@ -16,7 +19,10 @@ import pytest
 
 from autoclave.devices.puertas.advanced_door import AdvancedDoor
 from autoclave.devices.puertas.enum_doors import DoorState
-from autoclave.state_machine.alarms.catalogo import CATALOGO, PUE_06, PUE_07, Despeje, Nivel
+from autoclave.core.runtime import alarmas_i18n
+from autoclave.services.domain.puertas.ser_puertas import ServicioPuertas
+from autoclave.state_machine.alarms.catalogo import (
+    CATALOGO, PUE_06, PUE_07, PUE_08, Despeje, Nivel)
 from tests.helpers.alarmas_helpers import activaciones, codigos_activados, codigos_resueltos
 
 
@@ -59,22 +65,33 @@ def _puerta(estado_puerta):
 
 # ─── catálogo ────────────────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("codigo", [PUE_06, PUE_07])
-def test_avisos_no_bloquean_y_se_despejan_solos(codigo):
-    d = CATALOGO[codigo]
+def test_pue06_aviso_no_bloquea_y_se_despeja_solo():
+    d = CATALOGO[PUE_06]
     assert d.nivel is Nivel.AVISO
     assert d.bloquea_inicio is False
     assert d.despeje is Despeje.AUTOMATICO
 
 
+@pytest.mark.parametrize("codigo", [PUE_07, PUE_08])
+def test_pue07_y_pue08_son_alarma_bloqueante_con_despeje_automatico(codigo):
+    d = CATALOGO[codigo]
+    assert d.nivel is Nivel.ALARMA
+    assert d.bloquea_inicio is True
+    assert d.despeje is Despeje.AUTOMATICO
+
+
 # ─── PUE-07: puerta en ERROR ─────────────────────────────────────────────────
 
-def test_sensores_abierta_y_cerrada_a_la_vez_avisan_pue07():
+_AMBOS = {"puerta": "Puerta 1", "lectura": "marca abierta y cerrada a la vez",
+          "lectura_codigo": "ambos"}
+
+
+def test_sensores_abierta_y_cerrada_a_la_vez_activan_pue07_con_la_lectura():
     door, estado, alarmas = _puerta(DoorState.ABIERTO)
     estado.sensores_di["p1_cerrada"] = 1            # abierta y cerrada a la vez
     door.update()
     assert estado.get_door_state("Puerta 1") == DoorState.ERROR
-    assert activaciones(alarmas) == [(PUE_07, "Puerta 1", {"puerta": "Puerta 1"})]
+    assert activaciones(alarmas) == [(PUE_07, "Puerta 1", _AMBOS)]
 
 
 def test_pue07_se_activa_una_vez_y_se_despeja_al_salir_de_error():
@@ -89,6 +106,99 @@ def test_pue07_se_activa_una_vez_y_se_despeja_al_salir_de_error():
     assert codigos_resueltos(alarmas) == [PUE_07]
     door.update()
     assert codigos_resueltos(alarmas) == [PUE_07]   # sin resolver de más
+
+
+@pytest.mark.parametrize("abierta, cerrada, codigo", [
+    (0, 0, "ninguno"), (1, 1, "ambos"), (0, 1, "sin_empaque"),
+])
+def test_pue07_dice_que_leen_los_finales_de_carrera(abierta, cerrada, codigo):
+    door, estado, alarmas = _puerta(DoorState.ERROR)
+    estado.sensores_di.update(p1_abierta=abierta, p1_cerrada=cerrada)
+    door.update()
+    _, _, valores = activaciones(alarmas)[0]
+    assert valores["lectura_codigo"] == codigo
+    assert valores["lectura"] == door._LECTURAS_ERROR[codigo]
+    # la descripción del catálogo (la que se registra) se arma sin error
+    assert CATALOGO[PUE_07].renderizar(valores).startswith("Puerta 1 está en error")
+
+
+def test_pue07_actualiza_la_lectura_sin_una_ocurrencia_nueva():
+    door, estado, alarmas = _puerta(DoorState.ERROR)
+    estado.sensores_di.update(p1_abierta=1, p1_cerrada=1)
+    door.update()
+    door.update()
+    estado.sensores_di.update(p1_abierta=0, p1_cerrada=0)   # pasa a medio camino
+    door.update()
+    assert [v["lectura_codigo"] for _, _, v in activaciones(alarmas)] == ["ambos", "ninguno"]
+    assert codigos_resueltos(alarmas) == []
+
+
+@pytest.mark.parametrize("idioma, codigo, fragmento", [
+    ("es", "ninguno", "ni en abierta ni en cerrada"),
+    ("en", "ninguno", "neither open nor closed"),
+    ("en", "ambos", "open and closed at the same time"),
+    ("en", "sin_empaque", "gasket did not reach"),
+])
+def test_pue07_plantilla_traducida_por_lectura(idioma, codigo, fragmento):
+    valores = {"puerta": "Puerta 1", "lectura": "x", "lectura_codigo": codigo}
+    assert fragmento in alarmas_i18n.textos(CATALOGO[PUE_07], valores, idioma)["descripcion"]
+
+
+def test_pue07_registro_viejo_sin_lectura_usa_la_plantilla_general():
+    texto = alarmas_i18n.textos(CATALOGO[PUE_07], {"puerta": "Puerta 1"}, "en")["descripcion"]
+    assert texto.startswith("Puerta 1 is in error: the open and closed sensors")
+
+
+# ─── PUE-08: las dos puertas abiertas ────────────────────────────────────────
+
+class _EstadoServicio:
+    def __init__(self, di):
+        self.sensores_di = di
+
+    def get_door_state(self, _):
+        return DoorState.ABIERTO
+
+
+def _servicio(di, puertas=2):
+    alarmas = MagicMock()
+    perfil = MagicMock(door_count=puertas)
+    srv = ServicioPuertas([], _EstadoServicio(di), perfil, {}, alarm_manager=alarmas)
+    return srv, alarmas
+
+
+def test_pue08_con_las_dos_sin_confirmar_cerradas_y_se_despeja_sola():
+    di = {"puerta_1_cerrada": 0, "puerta_2_cerrada": 0}
+    srv, alarmas = _servicio(di)
+    srv.update()
+    srv.update()
+    assert codigos_activados(alarmas) == [PUE_08]   # una sola activación
+    di["puerta_2_cerrada"] = 1
+    srv.update()
+    srv.update()
+    assert codigos_resueltos(alarmas) == [PUE_08]
+
+
+@pytest.mark.parametrize("di", [
+    {"puerta_1_cerrada": 1, "puerta_2_cerrada": 0},
+    {"puerta_1_cerrada": 0},                        # sin dato de una: no decide
+    {},
+])
+def test_pue08_no_se_activa_con_una_cerrada_o_sin_dato(di):
+    srv, alarmas = _servicio(di)
+    srv.update()
+    assert codigos_activados(alarmas) == []
+
+
+def test_pue08_no_aplica_en_equipos_de_una_puerta():
+    srv, alarmas = _servicio({"puerta_1_cerrada": 0, "puerta_2_cerrada": 0}, puertas=1)
+    srv.update()
+    assert codigos_activados(alarmas) == []
+
+
+def test_pue08_sin_gestor_de_alarmas_no_falla():
+    srv = ServicioPuertas([], _EstadoServicio({"puerta_1_cerrada": 0, "puerta_2_cerrada": 0}),
+                          MagicMock(door_count=2), {})
+    srv.update()
 
 
 # ─── PUE-06: puerta atrapada ─────────────────────────────────────────────────

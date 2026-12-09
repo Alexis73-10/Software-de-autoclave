@@ -61,7 +61,7 @@ PRE_01, PRE_02, PRE_03, PRE_04, PRE_05, PRE_06 = (
     "PRE-01", "PRE-02", "PRE-03", "PRE-04", "PRE-05", "PRE-06")
 PUE_01, PUE_02, PUE_03, PUE_04, PUE_05 = "PUE-01", "PUE-02", "PUE-03", "PUE-04", "PUE-05"
 # 8-dic (pedido de Cristian Cubides): avisos de puerta que antes solo iban al log
-PUE_06, PUE_07 = "PUE-06", "PUE-07"
+PUE_06, PUE_07, PUE_08 = "PUE-06", "PUE-07", "PUE-08"
 SEN_01, SEN_02, SEN_03 = "SEN-01", "SEN-02", "SEN-03"
 # S1 (tanda 8, D8-1): transductor de presión sin lectura. En ciclo, FALLO
 # con código propio; fuera de ciclo, bloquea el inicio ("llame a servicio").
@@ -274,11 +274,24 @@ DEFINICIONES: tuple[DefinicionAlarma, ...] = (
        "{puerta} detectó atrapamiento u obstrucción al cerrar y se volvió a abrir.",
        "Retire la obstrucción. Si no hay ninguna, revise el sensor de atrapamiento "
        "(contacto NC), su cableado y su alimentación."),
-    _d(PUE_07, _AV, False, _A, "Puerta sin posición confirmada",
+    # 9-dic (Cristian Cubides): ALARMA (antes AVISO), bloquea el inicio y se
+    # despeja sola al salir de ERROR. La pantalla dice qué leen los finales de
+    # carrera: los valores traen lectura_codigo (AdvancedDoor._lectura_error),
+    # que elige la plantilla alarmas.PUE-07.plantilla_<código>; esta es la
+    # general (registros viejos y lectura transitoria).
+    _d(PUE_07, _AL, True, _A, "Puerta sin posición confirmada",
        "{puerta} está en error: los sensores de abierta y cerrada no coinciden "
        "o se agotó el tiempo de movimiento. Solo acepta la orden de cerrar.",
-       "Cierre la puerta. Si el aviso sigue, revise los finales de carrera de "
+       "Cierre la puerta. Si la alarma sigue, revise los finales de carrera de "
        "abierta y cerrada, su cableado y su alimentación."),
+    # 9-dic (Cristian Cubides): las dos puertas sin confirmar cerradas a la vez
+    # (equipos de dos puertas; ServicioPuertas._vigilar_dos_abiertas). ALARMA,
+    # bloquea el inicio, despeje automático al confirmarse una cerrada.
+    _d(PUE_08, _AL, True, _A, "Las dos puertas están abiertas",
+       "Ninguna de las dos puertas está confirmada cerrada. Las dos puertas no "
+       "deben estar abiertas a la vez.",
+       "Cierre una de las puertas. Si alguna ya está cerrada, revise su sensor "
+       "de puerta cerrada, su cableado y su alimentación."),
     # D9-2 (tanda 9): ALARMA (antes AVISO), mismo bloqueo y despeje
     _d(SEN_01, _AL, True, _A, "Lectura inválida de sensor",
        "{sensor} entrega una lectura inválida ({valor}).",
