@@ -16,6 +16,8 @@
   de control) o con otro tactil: tras desinstalar hay que volver a asociar.
   Cada valor se revierte por separado; si alguno falla, el respaldo se
   conserva y el script termina con error (el desinstalador lo avisa).
+  TAC-01 (9-dic): primero quita la tarea "Especifika Autoclave - Fijar
+  tactiles" y asociacion_tactiles.json (sin ellos la tarea no reaplica nada).
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param()
@@ -24,6 +26,22 @@ Assert-Administrador
 $Paso = '06_asociar_tactiles'
 $RutaDigimon = 'SOFTWARE\Microsoft\Wisp\Pen\Digimon'
 Write-Log "== Inicio revertir $Paso (WhatIf=$WhatIfPreference) =="
+
+# TAC-01: tarea y asociacion guardada, antes que los valores de Digimon
+$NombreTareaTactiles = 'Especifika Autoclave - Fijar tactiles'
+if (Get-ScheduledTask -TaskName $NombreTareaTactiles -ErrorAction SilentlyContinue) {
+    if ($PSCmdlet.ShouldProcess($NombreTareaTactiles, 'Eliminar tarea programada')) {
+        Unregister-ScheduledTask -TaskName $NombreTareaTactiles -Confirm:$false
+        Write-Log "Tarea '$NombreTareaTactiles' eliminada."
+    }
+}
+$RutaAsociacion = Join-Path $script:DirEstacion 'asociacion_tactiles.json'
+if (Test-Path -LiteralPath $RutaAsociacion) {
+    if ($PSCmdlet.ShouldProcess($RutaAsociacion, 'Borrar asociacion guardada')) {
+        Remove-Item -LiteralPath $RutaAsociacion -Force
+        Write-Log "Borrada $RutaAsociacion."
+    }
+}
 
 $resp = Read-Respaldo $Paso
 if (-not $resp.ContainsKey('DigimonAntes')) {
@@ -105,7 +123,7 @@ if ($errores -gt 0) {
     throw "No se pudieron revertir $errores asociaciones (detalle arriba en el log)."
 }
 if (-not $WhatIfPreference) {
-    foreach ($k in 'DigimonAntes', 'DigimonExistia') { $resp.Remove($k) }
+    foreach ($k in 'DigimonAntes', 'DigimonExistia', 'TareaTactiles') { $resp.Remove($k) }
     if ($resp.Count -eq 0) { Remove-Item -LiteralPath (Get-RutaRespaldo $Paso) -Force -ErrorAction SilentlyContinue }
     else { Save-Respaldo $Paso $resp }
 }

@@ -172,10 +172,22 @@ def ejecutar(*, es_admin, listar_monitores, pedir_toque, escritor, ruta_respaldo
                 avisar_fin()
             except Exception:
                 logger.exception("No se pudo mostrar el aviso final")
+    completo = not errores and escritos == len(monitores) and not saltados and not armado.rechazos
+    if completo:
+        # TAC-01: la asociación completa queda guardada para que la tarea de
+        # inicio de sesión la reaplique (Windows la cruza al arrancar). Una
+        # incompleta no reemplaza la guardada.
+        ruta_asoc = os.path.join(os.path.dirname(os.path.abspath(ruta_respaldo)), digimon.NOMBRE_ASOCIACION)
+        try:
+            n = digimon.guardar_asociacion(ruta_asoc, armado.valores, "asociar-tactiles",
+                                           datetime.now().isoformat(timespec="seconds"))
+            log(f"Asociación guardada en {ruta_asoc} ({n} pantallas) para la tarea de inicio de sesión.")
+        except Exception as e:
+            log(f"No se pudo guardar la asociación en {ruta_asoc} ({e}).", "WARN")
     log(f"== Fin asociar-tactiles: {escritos} asociaciones escritas de {len(monitores)} pantallas ==")
     if errores:
         return ERROR
-    if escritos < len(monitores) or saltados or armado.rechazos:
+    if not completo:
         return INCOMPLETO
     return COMPLETO
 

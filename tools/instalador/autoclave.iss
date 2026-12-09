@@ -538,6 +538,9 @@ Source: "..\estacion\05_plan_energia.ps1"; DestDir: "{app}\estacion"; Flags: ign
 Source: "..\estacion\05_revertir_plan_energia.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
 Source: "..\estacion\06_asociar_tactiles.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
 Source: "..\estacion\06_revertir_asociar_tactiles.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
+; TAC-01 (9-dic): tarea que reaplica la asociación táctil en cada inicio de sesión
+Source: "..\estacion\_fijar_tactiles_puras.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
+Source: "..\estacion\fijar_tactiles.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
 ; EST-09 (tanda 18): paso 07, escritorio de la estación. La imagen es la del
 ; fondo de la intro (una sola fuente en el repositorio), con otro nombre.
 Source: "..\estacion\07_escritorio_estacion.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
@@ -3144,6 +3147,17 @@ begin
   end;
 end;
 
+// TAC-01 (9-dic): si el paso 06 ya se aplicó antes y no se volvió a correr
+// en esta instalación, renueva la tarea "Especifika Autoclave - Fijar
+// tactiles" sin abrir la herramienta (-SoloTarea; sin asociación guardada no
+// instala nada). Un fallo solo queda en el log.
+procedure RenovarTareaTactiles;
+begin
+  if (AsociacionesTactiles < 0) and RegValueExists(HKLM64, '{#ClaveEstacion}', 'Paso06') then
+    if not EjecutarPaso('06', 'Aplicar', ' -SoloTarea') then
+      Log('Estación: no se pudo renovar la tarea de táctiles (detalle en estacion.log).');
+end;
+
 procedure RepararEstacion;
 var
   Fallas, Usuario, Dominio: String;
@@ -3203,6 +3217,7 @@ begin
     if (Modo = ModoReparar) or (Modo = ModoMantenimiento) then
     begin
       RepararEstacion;
+      RenovarTareaTactiles;
       exit;
     end;
     if Modo = ModoLimpia then
@@ -3211,6 +3226,7 @@ begin
       AplicarEstacion(Usuario, Dominio);
     if WizardIsTaskSelected('autoarranque') then
       CrearTareaArranque(Usuario, Dominio);
+    RenovarTareaTactiles;
     // D11-5: aviso al final, sin fallar la instalación
     if (AsociacionesTactiles >= 0) and (AsociacionesTactiles < 2) then
       // EST-06 (tanda 17): remite a "Autoclave.exe --rol asociar-tactiles" o al script 06

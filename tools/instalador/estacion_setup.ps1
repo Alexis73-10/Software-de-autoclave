@@ -29,6 +29,8 @@
   - Paso 09 (impresora termica, 27-nov): sin parametros; el script nunca
     falla por el codigo del rol reparar-impresora (lo deja en
     resultado_09_impresora.txt para la pagina final del Setup).
+  - Paso 06 con -SoloTarea (TAC-01, 9-dic): Reparar/actualizar renueva la
+    tarea de tactiles sin abrir la herramienta de asociacion.
   - Paso 10 (COR, 3-dic): sin reproduccion automatica al conectar una USB;
     sin parametros.
 #>
@@ -37,7 +39,8 @@ param(
     [Parameter(Mandatory)][ValidateSet('Aplicar', 'Revertir')][string]$Accion,
     [string]$Usuario,
     [string]$Dominio,
-    [string]$Adaptador
+    [string]$Adaptador,
+    [switch]$SoloTarea
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\_comun.ps1"
@@ -73,6 +76,9 @@ try {
         if (-not $Adaptador) { throw 'Paso 08 sin -Adaptador.' }
         Write-Log "Setup: paso 08 con el adaptador $Adaptador."
         & $ruta -Adaptador $Adaptador
+    } elseif ($Paso -eq '06' -and $Accion -eq 'Aplicar' -and $SoloTarea) {
+        # TAC-01: sin interaccion, solo la tarea de tactiles
+        & $ruta -SoloTarea
     } else {
         & $ruta
     }
