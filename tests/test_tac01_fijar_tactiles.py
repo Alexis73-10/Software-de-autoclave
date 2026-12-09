@@ -115,9 +115,11 @@ def _lit(texto):
 
 @CON_POWERSHELL
 def test_puras_instancia_pnp_desde_el_nombre_del_valor():
-    r = _puras(f"@((ConvertTo-InstanciaPnp {_lit('20-' + HID_A)}), "
+    # -InputObject: por la tubería, Windows PowerShell 5.1 descarta los $null y
+    # un arreglo con un solo valor queda como valor suelto (pwsh no).
+    r = _puras(f"ConvertTo-Json -Compress -InputObject @((ConvertTo-InstanciaPnp {_lit('20-' + HID_A)}), "
                f"(ConvertTo-InstanciaPnp {_lit(HID_A)}), "
-               f"(ConvertTo-InstanciaPnp 'x')) | ConvertTo-Json -Compress")
+               f"(ConvertTo-InstanciaPnp 'x'))")
     assert r == ["HID\\VID_27C0&PID_0859&MI_00&COL01\\8&2EB0752&0&0000", None, None]
 
 
