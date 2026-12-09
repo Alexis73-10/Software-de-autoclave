@@ -9,6 +9,17 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.17 — 2026-12-08
+
+- Etiqueta: `v1.0.0-beta.17` (commit `chore(ver): 1.0.0-beta.17`, sobre `93aff80`)
+- AppVerNum: `1.0.0.2017`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.17_2026-12-08/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.16`:
+  - b324ff3e Puertas: PUE-09 reapertura al agotarse el cierre, PUE-10 empaque sin presión
+  - 22b2e3be PUE-08 (las dos puertas abiertas) y PUE-07 como alarma con la lectura de los sensores
+  - 83a9897b feat(correo): vista en el PDF, alarmas del ciclo, bitácora e informe de fallos (RAC)
+
+
 ## 1.0.0-beta.16 — 2026-12-08
 
 - Etiqueta: `v1.0.0-beta.16` (commit `chore(ver): 1.0.0-beta.16`, sobre `d71b17c`)
