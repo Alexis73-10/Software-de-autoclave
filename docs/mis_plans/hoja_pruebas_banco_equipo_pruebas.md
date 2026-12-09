@@ -3766,3 +3766,106 @@ Necesita internet en el PC del autoclave y la clave API del equipo (la entrega s
 - **Criterio:** Aprobado si no se abre el Explorador ni ninguna ventana de reproducción automática, y el programa sigue viendo la USB (Respaldo o Actualizar software).
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+## Bloque BETA. Cierre de la beta: puertas, calibración forzada, actualización y táctiles (9-dic)
+
+Pruebas que piden las entradas revisadas del registro de riesgos (sección «Cierre de la beta») y la revisión `docs/informes/cierre_beta/S_revision_seguridad.md`. Equipo de pruebas con puertas con actuador y empaque, versión 1.0.0-beta.20 o posterior. Anotar la versión en cada prueba.
+
+### PUE-B1 — Cerrar desde ERROR, con y sin obstáculo
+- **Modo:** Sin vapor  ·  **Origen:** REQ-140, REQ-141; HAZ-PUE-ERR-01/02
+- **Pasos:** llevar la puerta 1 a ERROR (p. ej. desconectar el final de carrera de abierta con la puerta a medio camino); comprobar PUE-07 en la campana con la lectura «ningún final de carrera activo»; pulsar «Cerrar» en Preciclo; repetir con un obstáculo blando (espuma) en el recorrido.
+- **Criterio:** Aprobado si en ERROR la pantalla solo ofrece «Cerrar», PUE-07 dice lo que leen los finales de carrera, sin obstáculo la puerta cierra y PUE-07 se despeja sola, y con obstáculo el cierre se corta (ATRAPADA), aparece PUE-06 y la puerta se reabre. Es Fallo si el cierre no se corta con el obstáculo.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### PUE-B2 — Atrapamiento con la otra puerta abierta
+- **Modo:** Sin vapor  ·  **Origen:** REQ-141; HAZ-PUE-ERR-06 (SAF-B01)
+- **Pasos:** con la puerta 2 abierta, cerrar la puerta 1 con el obstáculo blando.
+- **Criterio:** Aprobado si la puerta 1 se reabre (prioridad al atrapamiento), quedan las dos abiertas y aparece PUE-08 bloqueando el inicio. Anotar el tiempo hasta la reapertura.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### PUE-B3 — Las dos puertas abiertas y sensor de cerrada puenteado
+- **Modo:** Sin vapor  ·  **Origen:** REQ-142; HAZ-PUE-ERR-03 (SAF-B02)
+- **Pasos:** (1) abrir las dos puertas e intentar iniciar un ciclo; cerrar una. (2) Con las dos abiertas, puentear el sensor de cerrada de la puerta 2 (simula sensor pegado) y observar; quitar el puente.
+- **Criterio:** Aprobado si en (1) PUE-08 aparece, el inicio se rechaza y la alarma se despeja sola al cerrar una puerta; en (2) se anota qué muestra el equipo (residual esperado: PUE-08 se despeja aunque la puerta siga abierta; la puerta 2 queda en ERROR «ambos» si también lee abierta).
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### PUE-B4 — Tiempo de cierre agotado: reabierta y no reabierta
+- **Modo:** Sin vapor  ·  **Origen:** REQ-140, REQ-143; HAZ-PUE-ERR-04
+- **Pasos:** (1) bloquear el cierre de la puerta 1 sin activar el sensor de atrapamiento (tope rígido fuera del borde sensible) hasta agotar `timeout_puerta`. (2) Repetir con la puerta 2 abierta.
+- **Criterio:** Aprobado si en (1) aparece PUE-09 «se volvió a abrir» y la puerta se reabre; en (2) PUE-09 «no se volvió a abrir», la puerta queda en ERROR y no se mueve. PUE-09 se despeja al cerrar bien.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### PUE-B5 — Empaque sin presión
+- **Modo:** Sin vapor  ·  **Origen:** REQ-144; HAZ-PUE-ERR-05
+- **Pasos:** cerrar la puerta 1 con el suministro de aire comprimido cerrado; esperar `timeout_puerta`; abrir el aire.
+- **Criterio:** Aprobado si aparece PUE-10 con la presión leída y el mínimo, el inicio se rechaza, la válvula de inflado queda activa (y nunca junto con desbloquear) y, al abrir el aire, la puerta pasa a CERRADO y PUE-10 se despeja sola.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### CALF-B1 — Calibración forzada por el ingeniero y rechazo al técnico
+- **Modo:** Sin vapor  ·  **Origen:** REQ-145; HAZ-CAL-F-01
+- **Pasos:** con sesión de técnico, intentar en `temp_drenaje` 20/20 y 118 mostrado / 132 patrón; repetir con sesión de ingeniero, leer el motivo del diálogo y confirmar; revisar la bitácora; restaurar la calibración.
+- **Criterio:** Aprobado si el técnico recibe el rechazo con el motivo, el ingeniero ve el diálogo con el motivo antes de aplicar, la bitácora dice `calibracion_cambio` con `plausibilidad.nivel = forzado` y Restaurar devuelve la calibración anterior.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### CALF-B2 — Calibración con un ciclo en curso (SAF-B03)
+- **Modo:** Con vapor  ·  **Origen:** REQ-145; HAZ-CAL-F-03
+- **Pasos:** en el primer minuto de un ciclo, con sesión de ingeniero, intentar forzar la calibración de una sonda que NO participe en el control (p. ej. `temp_drenaje`); cancelar el ciclo y restaurar la calibración.
+- **Criterio:** Hasta la corrección de SAF-B03: anotar si se acepta (comportamiento actual esperado: se acepta). Después de la corrección: Aprobado si se rechaza con el texto propio y no cambia nada.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### CALF-B3 — Cámara segura con la presión forzada (SAF-B04)
+- **Modo:** Con vapor, al final de un ciclo  ·  **Origen:** REQ-145; HAZ-CAL-F-04
+- **Pasos:** terminado un ciclo de 134 °C, con la cámara ya a presión atmosférica pero sobre `temp_max_apertura`, forzar en `pres_camara` una corrección que la haga leer 20 kPa menos; intentar abrir; restaurar la calibración de inmediato.
+- **Criterio:** Aprobado si la puerta no abre y «NO ABRIR» sigue por temperatura. Es Fallo si abre.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### ACT-B1..ACT-B9 y ASI-B1..ASI-B7
+Los pasos están en `docs/informes/actualizacion_usb/R_informe.md` (ACT) y `docs/informes/actualizacion_silenciosa/R_informe.md` (ASI). Anotar aquí el resultado de cada uno:
+
+| Prueba | Resultado | Fecha / firma |
+|---|---|---|
+| ACT-B1 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ACT-B2 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ACT-B3 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ACT-B4 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ACT-B5 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ACT-B6 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ACT-B7 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ACT-B8 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ACT-B9 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ASI-B1 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ASI-B2 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ASI-B3 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ASI-B4 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ASI-B5 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ASI-B6 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+| ASI-B7 | ☐ Aprobado ☐ Fallo ☐ No ejecutada | |
+
+### ASI-B8 — La vuelta atrás no interrumpe un ciclo (SAF-B05)
+- **Modo:** Sin vapor  ·  **Origen:** REQ-150; HAZ-ASI-04
+- **Pasos:** solo después de la corrección de SAF-B05: actualizar con una versión de prueba que no pueda escribir `arranque_ok.json` (la entrega la prepara Claude) e intentar iniciar un ciclo dentro de los 10 min.
+- **Criterio:** Con la opción (a): Aprobado si el arranque se detiene con su código, no se puede iniciar ningún ciclo y a los 10 min vuelve la versión anterior con `revertida`. Con la opción (b): Aprobado si un ciclo iniciado no se interrumpe y la vuelta atrás espera a su fin.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### TAC-B1 — Táctiles tras 3 reinicios
+- **Modo:** Sin vapor  ·  **Origen:** REQ-151; HAZ-TAC-01
+- **Pasos:** reiniciar Windows 3 veces; en cada uno, a los 3 min de iniciar sesión, tocar un botón en cada pantalla.
+- **Criterio:** Aprobado si cada toque actúa en su pantalla en los 3 reinicios y el log de la tarea dice que terminó.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### TAC-B2 — Táctiles tras un corte de energía
+- **Modo:** Sin vapor  ·  **Origen:** REQ-151; HAZ-TAC-01
+- **Pasos:** cortar la energía del PC durante el primer minuto tras iniciar sesión; volver a encender.
+- **Criterio:** Aprobado si tras el siguiente inicio de sesión los dos táctiles funcionan (ninguno queda deshabilitado) y cada uno actúa en su pantalla.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
