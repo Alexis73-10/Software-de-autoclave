@@ -349,6 +349,14 @@ def _margen_atm(config) -> float:
     return v if v is not None and v > 0 else 20.0
 
 
+def _sensor_principal(cycle) -> str:
+    """9-dic: la barra de progreso lee el mismo sensor con el que la fase
+    controla (Principal del programa, BaseFase._temp_principal), no siempre
+    temp_camara."""
+    from autoclave.core.runtime.sensores_ciclo import sensor_principal
+    return sensor_principal(cycle)
+
+
 def detalle_fase(fase_activa, estado, cycle, cap=None, config=None) -> dict | None:
     """`detalle_fase` de GET /cycle/current/progress: avance crudo de la fase
     activa, o None sin fase activa o ante cualquier error (nunca tumba el
@@ -374,7 +382,7 @@ def detalle_fase(fase_activa, estado, cycle, cap=None, config=None) -> dict | No
             est_s, est_t = _finito(getattr(estado, "estabilizacion_s", None)),                 _finito(getattr(estado, "estabilizacion_total_s", None))
             if getattr(estado, "fase_en_sostenimiento", False) is True and est_s is not None                     and est_t is not None and est_t > 0:
                 return {"tipo": "estabilizando", "transcurrido_s": est_s, "total_s": est_t}
-            return {"tipo": "temperatura", "actual": _finito(temp.get("temp_camara")),
+            return {"tipo": "temperatura", "actual": _finito(temp.get(_sensor_principal(cycle))),
                     "objetivo": _finito(_param(cycle, "calentamiento", "temperatura_calentamiento"))}
         if fase_activa == "esterilizacion":
             total = _finito(getattr(estado, "exposicion_total_s", None))
@@ -391,7 +399,7 @@ def detalle_fase(fase_activa, estado, cycle, cap=None, config=None) -> dict | No
         if fase_activa == "descompresion":
             modo = _param(cycle, "descompresion", "modo", default=0)
             if modo in (4, 5) and getattr(estado, "descompresion_enfriando", False) is True:
-                return {"tipo": "temperatura", "actual": _finito(temp.get("temp_camara")),
+                return {"tipo": "temperatura", "actual": _finito(temp.get(_sensor_principal(cycle))),
                         "objetivo": _finito(_param(cycle, "descompresion", f"modo_{modo}",
                                                    "temperatura_enfriamiento", default=80.0))}
             atm = _finito(config.get("presion_admosferica")) if config is not None else None

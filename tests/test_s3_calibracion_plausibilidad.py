@@ -61,8 +61,7 @@ def test_hay_limites_para_cada_tipo_de_canal():
 
 # ── Endpoint ─────────────────────────────────────────────────────────────────
 
-@pytest.fixture
-def cliente(tmp_path):
+def _armar_cliente(tmp_path, rol):
     yaml_path = tmp_path / "calibration.yaml"
     yaml_path.write_text(textwrap.dedent("""
         calibration:
@@ -86,11 +85,23 @@ def cliente(tmp_path):
     srv, _ = cargar_servidor(ctx)
     fijar_en_backend("CALIBRATION_PATH", yaml_path)
     from fastapi.testclient import TestClient
-    return TestClient(srv.app, headers=cabecera(srv, "ingeniero")), ctx, yaml_path
+    return TestClient(srv.app, headers=cabecera(srv, rol)), ctx, yaml_path
 
 
-def test_endpoint_rechaza_implausible_sin_tocar_el_archivo(cliente):
-    client, ctx, yaml_path = cliente
+@pytest.fixture
+def cliente(tmp_path):
+    return _armar_cliente(tmp_path, "ingeniero")
+
+
+@pytest.fixture
+def cliente_tecnico(tmp_path):
+    """CAL-F (9-dic): los límites de plausibilidad siguen siendo rechazo duro
+    para el técnico; el ingeniero puede forzarlos con confirmación."""
+    return _armar_cliente(tmp_path, "tecnico")
+
+
+def test_endpoint_rechaza_implausible_sin_tocar_el_archivo(cliente_tecnico):
+    client, ctx, yaml_path = cliente_tecnico
     antes = yaml_path.read_text(encoding="utf-8")
     r = client.patch("/calibration/temperature/temp_camara", json=_p(60.0, 80.0, 134.0, 134.0))
     assert r.status_code == 422 and r.json()["codigo"] == "CALIBRACION_IMPLAUSIBLE"
@@ -117,8 +128,8 @@ def test_endpoint_aplica_la_correccion_grande_confirmada_y_lo_audita(cliente):
     assert llamada.kwargs["detalle"]["plausibilidad"]["confirmado"] is True
 
 
-def test_endpoint_confirmar_no_salva_un_rechazo(cliente):
-    client, _, _ = cliente
+def test_endpoint_confirmar_no_salva_un_rechazo(cliente_tecnico):
+    client, _, _ = cliente_tecnico
     r = client.patch("/calibration/temperature/temp_camara",
                      json={**_p(60.0, 80.0, 134.0, 134.0), "confirmar_fuera_de_rango": True})
     assert r.status_code == 422
@@ -171,8 +182,8 @@ def test_las_calibraciones_reales_del_yaml_no_se_rechazan():
         assert evaluar_calibracion(tipo, puntos, sensor)[0] in (None, "aviso"), (sensor, puntos)
 
 
-def test_el_endpoint_usa_los_limites_del_canal(cliente):
-    client, _, _ = cliente
+def test_el_endpoint_usa_los_limites_del_canal(cliente_tecnico):
+    client, _, _ = cliente_tecnico
     r = client.patch("/calibration/pressure/pres_camara", json=_p(100.0, 45.0, 300.0, 245.0))
     assert r.status_code == 422
     r = client.patch("/calibration/pressure/pres_chaqueta", json=_p(100.0, 45.0, 300.0, 245.0))
@@ -198,10 +209,10 @@ def test_desviacion_acumulada(tipo, sensor, ganancia, offset, esperado):
     assert evaluar_desviacion_acumulada(tipo, ganancia, offset, sensor)[0] == esperado
 
 
-def test_pasos_pequenos_repetidos_no_suman_una_deriva_ilimitada(cliente):
+def test_pasos_pequenos_repetidos_no_suman_una_deriva_ilimitada(cliente_tecnico):
     """Cada paso corrige 2,9 °C (< aviso de 3 °C), pero la suma pide confirmación
     y luego se rechaza."""
-    client, _, yaml_path = cliente
+    client, _, yaml_path = cliente_tecnico
     niveles = []
     for _ in range(14):
         r = client.patch("/calibration/temperature/temp_camara",
@@ -246,3 +257,75 @@ def test_canal_con_polinomio_pide_confirmar(tmp_path):
     client = TestClient(srv.app, headers=cabecera(srv, "ingeniero"))
     r = client.patch("/calibration/temperature/temp_camara", json=_p(30.0, 30.0, 130.0, 131.0))
     assert r.status_code == 409 and "polinomio" in r.json()["detail"]
+
+
+# ── CAL-F (9-dic): el ingeniero fuerza los límites con confirmación ─────────
+
+@pytest.mark.parametrize("sensor, puntos", [
+    ("temperature/temp_camara", _p(60.0, 80.0, 134.0, 134.0)),     # corrección y ganancia
+    ("pressure/pres_camara", _p(100.0, 45.0, 300.0, 245.0)),        # corrección de cámara
+    ("temperature/temp_camara", _p(100.0, 101.0, 110.0, 111.0)),    # separación mínima
+    ("pressure/pres_camara", _p(-20.0, 0.0, 300.0, 310.0)),         # fuera del rango físico
+])
+def test_ingeniero_pide_confirmar_y_aplica_fuera_de_limites(cliente, sensor, puntos):
+    client, ctx, yaml_path = cliente
+    antes = yaml_path.read_text(encoding="utf-8")
+    r = client.patch(f"/calibration/{sensor}", json=puntos)
+    assert r.status_code == 409 and r.json()["codigo"] == "CALIBRACION_REQUIERE_CONFIRMACION"
+    assert "plausibilidad" in r.json()["detail"]
+    assert yaml_path.read_text(encoding="utf-8") == antes
+    r = client.patch(f"/calibration/{sensor}", json={**puntos, "confirmar_fuera_de_rango": True})
+    assert r.status_code == 200
+    (llamada,) = [c for c in ctx.db.registrar_auditoria.call_args_list
+                  if c.args[0] == "calibracion_cambio"]
+    plaus = llamada.kwargs["detalle"]["plausibilidad"]
+    assert plaus["nivel"] == "forzado" and plaus["confirmado"] is True
+    assert "plausibilidad" in plaus["motivo"]
+
+
+@pytest.mark.parametrize("puntos", [
+    _p(20.0, 35.0, 40.0, 25.0),           # pendiente invertida
+    _p(100.0, 100.0, 100.0, 120.0),       # puntos mostrados iguales
+    _p(100.0, 110.0, 130.0, 110.0),       # puntos del patrón iguales
+])
+def test_ingeniero_no_puede_forzar_lo_imposible(cliente, puntos):
+    client, _, yaml_path = cliente
+    antes = yaml_path.read_text(encoding="utf-8")
+    r = client.patch("/calibration/temperature/temp_camara",
+                     json={**puntos, "confirmar_fuera_de_rango": True})
+    assert r.status_code == 422 and r.json()["codigo"] == "CALIBRACION_IMPLAUSIBLE"
+    assert yaml_path.read_text(encoding="utf-8") == antes
+
+
+def test_ingeniero_fuerza_la_desviacion_acumulada(cliente):
+    client, ctx, _ = cliente
+    for _ in range(30):
+        r = client.patch("/calibration/temperature/temp_camara",
+                         json={**_p(30.0, 32.9, 130.0, 132.9), "confirmar_fuera_de_rango": True})
+        assert r.status_code == 200
+    niveles = [c.kwargs["detalle"].get("plausibilidad", {}).get("nivel")
+               for c in ctx.db.registrar_auditoria.call_args_list if c.args[0] == "calibracion_cambio"]
+    assert niveles[-1] == "forzado"
+
+
+def test_forzar_no_cambia_el_resultado_sin_permiso():
+    puntos = _p(60.0, 80.0, 134.0, 134.0)
+    assert evaluar_calibracion("temperature", puntos, "temp_camara")[0] == "rechazo"
+    nivel, motivo = evaluar_calibracion("temperature", puntos, "temp_camara", permitir_forzar=True)
+    assert nivel == "forzable" and "corrección" in motivo
+    assert evaluar_desviacion_acumulada("temperature", 1.0, 30.0, "temp_camara",
+                                        permitir_forzar=True)[0] == "forzable"
+    assert evaluar_desviacion_acumulada("temperature", float("nan"), 0.0, "temp_camara",
+                                        permitir_forzar=True)[0] == "rechazo"
+
+
+def test_caso_de_banco_9_dic(cliente):
+    """Puntos que Cristian no pudo aplicar en el banco (beta.17): 20/20 y
+    118 mostrado / 132 patrón (pendiente 1,14; +18,6 °C a 150 °C)."""
+    client, _, _ = cliente
+    sensor = "temp_camara"            # el canal más estricto (corrección máx. 10 °C)
+    puntos = _p(20.0, 20.0, 118.0, 132.0)
+    assert client.patch(f"/calibration/temperature/{sensor}", json=puntos).status_code == 409
+    r = client.patch(f"/calibration/temperature/{sensor}",
+                     json={**puntos, "confirmar_fuera_de_rango": True})
+    assert r.status_code == 200

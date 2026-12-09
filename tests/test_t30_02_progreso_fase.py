@@ -245,3 +245,28 @@ def test_pantalla_ya_no_muestra_tiempo_restante():
     fuente = (RAIZ_QML / "Pantallas" / "PantallaCicloEnCurso.qml").read_text(encoding="utf-8")
     assert "tiempo_restante" not in fuente and "formatoReloj(raiz.restanteS)" not in fuente
     assert "textoProgresoFase" in fuente
+
+
+# 9-dic: la barra de progreso usa el sensor Principal del programa, el mismo
+# con el que controla la fase, no siempre temp_camara.
+def _ciclo_con_principal(sensor):
+    c = _Ciclo({**_PARAMS, "descompresion": {"modo": 4, "modo_4": {"temperatura_enfriamiento": 80.0}}})
+    c.sensores = {s: ("principal" if s == sensor else "no_en_uso")
+                  for s in ("temp_camara", "temp_2_camara", "temp_ref")}
+    return c
+
+
+@pytest.mark.parametrize("fase,kw", [
+    ("calentamiento", {}),
+    ("descompresion", {"descompresion_enfriando": True}),
+])
+def test_progreso_temperatura_usa_el_principal(fase, kw):
+    estado = _estado(sensores_temp={"temp_camara": 128.0, "temp_ref": 121.5}, **kw)
+    det = pc.detalle_fase(fase, estado, _ciclo_con_principal("temp_ref"), _CAP, _CFG)
+    assert det["tipo"] == "temperatura" and det["actual"] == 121.5
+
+
+def test_progreso_sin_lectura_del_principal_no_cae_a_camara():
+    estado = _estado(sensores_temp={"temp_camara": 128.0})
+    det = pc.detalle_fase("calentamiento", estado, _ciclo_con_principal("temp_ref"), _CAP, _CFG)
+    assert det["actual"] is None
