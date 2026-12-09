@@ -29,6 +29,7 @@
 
 import logging
 import tempfile
+from datetime import date, timedelta
 import threading
 from pathlib import Path
 
@@ -36,6 +37,7 @@ import requests
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from autoclave import i18n
+from autoclave.cliente.backend_client import BackendClient
 from autoclave.cliente.session_manager import SessionManager
 from autoclave.core.runtime.progreso_ciclo import FASES_UI
 from autoclave.core.runtime import alarmas_i18n
@@ -45,6 +47,9 @@ from autoclave.services.domain.correo import brevo
 from autoclave.services.domain.logging import ticket_formatter
 from autoclave.services.domain.logging.ticket_formatter import format_ticket
 from autoclave.ui_qml.domain import registro_carga as dominio_carga
+from autoclave.ui_qml.domain.alarmas_ciclo import seccion_alarmas
+from autoclave.ui_qml.domain import informes_correo
+from autoclave.utils import periodos
 from autoclave.ui_qml.domain import reporte_resumen
 from autoclave.ui_qml.domain.consignas import consigna_esterilizacion
 from autoclave.ui_qml.domain import resumen_sistema as dominio
@@ -216,6 +221,17 @@ def _generar_pdf(*args) -> None:
     generar_pdf(*args)
 
 
+def _capturar_detalle(datos, ruta, idioma) -> bool:
+    # RAC-01: perezoso, como los PDF (no importa el módulo hasta usarlo)
+    from autoclave.ui_qml.exportacion.captura_detalle import capturar
+    return capturar(datos, ruta, idioma)
+
+
+def _generar_pdf_listado(*args) -> None:
+    from autoclave.ui_qml.exportacion.pdf_listado import generar_pdf_listado
+    generar_pdf_listado(*args)
+
+
 def _generar_pdf_resumen(*args) -> None:
     from autoclave.ui_qml.exportacion.pdf_resumen import generar_pdf_resumen
     generar_pdf_resumen(*args)
@@ -243,8 +259,19 @@ class AccionesCiclos(QObject):
                  generar_pdf_resumen=_generar_pdf_resumen,
                  generar_pdf_consolidado=_generar_pdf_consolidado,
                  presentacion=_presentacion_vigente,
-                 sesion_activa=lambda: SessionManager.is_authenticated()):
+                 sesion_activa=lambda: SessionManager.is_authenticated(),
+                 capturar_detalle=_capturar_detalle, generar_pdf_listado=_generar_pdf_listado,
+                 backend_sesion=None, rol_actual=lambda: SessionManager.current_role()):
         super().__init__(parent)
+        # RAC-03/RAC-04: bitácora e informe de fallos, solo ingeniero o admin;
+        # sus lecturas y su registro van con el token de la sesión
+        self._generar_pdf_listado = generar_pdf_listado
+        self._rol_actual = rol_actual
+        self._backend_sesion = backend_sesion or BackendClient(
+            getattr(backend_client, "base_url", "http://127.0.0.1:8000"),
+            token_provider=SessionManager.token)
+        # RAC-01: imagen de la vista del ciclo (primera página del PDF del correo)
+        self._capturar_detalle = capturar_detalle
         self._presentacion = presentacion
         # REP-13 (DR-H08): sin sesión solo se envía a los guardados
         self._sesion_activa = sesion_activa
@@ -496,6 +523,158 @@ class AccionesCiclos(QObject):
 
         self._empezar(tarea)
 
+    # ── RAC-03/RAC-04: bitácora e informe de fallos (solo guardados) ─────
+    @Slot(bool, result=bool)
+    def puedeEnviarInformes(self, sesion_activa: bool = True) -> bool:
+        """Ingeniero o admin con sesión iniciada. `sesion_activa` solo obliga
+        a QML a reevaluar el enlace al iniciar o cerrar sesión."""
+        if not sesion_activa:
+            return False
+        try:
+            return informes_correo.rol_permite_informes(self._rol_actual())
+        except Exception:
+            return False
+
+    def _destinos_guardados(self, config) -> list[str]:
+        """Solo los destinatarios guardados (RAC-03/04: no se escribe a mano)."""
+        destinos = [str(d.get("correo", "")).strip() for d in (config.destinos or [])
+                    if isinstance(d, dict) and d.get("correo")]
+        if not config.configurado:
+            raise _ErrorConMensaje(i18n.t("exportacion.correo_no_configurado"))
+        if not destinos:
+            raise _ErrorConMensaje(i18n.t("reportes.destino_sin_guardados"))
+        return destinos[:MAX_DESTINOS_ENVIO]
+
+    def _exigir_rol(self) -> None:
+        if not self.puedeEnviarInformes(self._hay_sesion()):
+            raise _ErrorConMensaje(i18n.t("informes_correo.sin_permiso"))
+
+    def _identidad_equipo(self) -> dict:
+        """Modelo, serie y serial Especifika del equipo (GET /report/summary)
+        para la línea de empresa; {} si no responde (el PDF sale sin ellos)."""
+        try:
+            r = self._backend.get("/report/summary", params={"periodo": "dia"})
+            return r if isinstance(r, dict) else {}
+        except Exception:
+            return {}
+
+    @Slot(str, str, str, str, str, str)
+    def enviarBitacora(self, desde: str, hasta: str, usuario: str, categoria: str,
+                       texto_usuario: str, texto_categoria: str) -> None:
+        """RAC-03: PDF de la bitácora con los filtros de la pantalla (fechas
+        AAAA-MM-DD; hasta inclusivo), a los destinatarios guardados, solo
+        ingeniero o admin; el envío queda en la bitácora (correo_enviado o
+        correo_fallido con tipo «bitacora»)."""
+        config = self._config
+
+        def tarea():
+            self._exigir_rol()
+            destinos = self._destinos_guardados(config)
+            filas, truncado = self._filas_bitacora(desde, hasta, usuario, categoria)
+            ident = self._identidad_equipo()
+            serie = ident.get("serie") or ""
+            filtros = {"desde": dominio.formatear_fecha(desde) if desde else "",
+                       "hasta": dominio.formatear_fecha(hasta) if hasta else "",
+                       "usuario": texto_usuario if usuario else "",
+                       "categoria": texto_categoria if categoria else ""}
+            documento = informes_correo.documento_bitacora(
+                filas, filtros, texto_empresa(ident.get("modelo"), serie,
+                                              serial_especifika=ident.get("serial_especifika")),
+                truncado, i18n.t)
+            nombre = f"bitacora_{desde or 'inicio'}_{hasta or 'hoy'}.pdf"
+            contenido = self._pdf_listado(nombre, documento)
+            alcance = f"{desde or '-'}..{hasta or '-'} usuario={usuario or '*'} tipo={categoria or '*'}"
+            r = self._enviar_mensaje(config, destinos,
+                                     i18n.t("informes_correo.asunto_bitacora", serie=serie or "-"),
+                                     i18n.t("informes_correo.cuerpo_bitacora", n=len(filas)),
+                                     (nombre, contenido, "pdf"), tipo="bitacora", serie=serie,
+                                     alcance=alcance, filas=len(filas))
+            return self._resultado(r, "informes_correo.enviado_bitacora", destinos)
+
+        self._empezar(tarea)
+
+    def _filas_bitacora(self, desde: str, hasta: str, usuario: str, categoria: str):
+        """Todas las filas de GET /audit_log con esos filtros (páginas de 100)
+        hasta MAX_FILAS_BITACORA; (filas, truncado)."""
+        filas: list = []
+        pagina, paginas = 1, 1
+        tope = informes_correo.MAX_FILAS_BITACORA
+        while pagina <= paginas and len(filas) < tope:
+            params = {"pagina": pagina, "por_pagina": 100}
+            for clave, valor in (("desde", desde), ("hasta", hasta), ("usuario", usuario),
+                                 ("categoria", categoria)):
+                if valor:
+                    params[clave] = valor
+            try:
+                r = self._backend_sesion.get("/audit_log", params=params)
+            except Exception as e:
+                logger.debug("bitácora no disponible: %s", type(e).__name__)
+                raise _ErrorConMensaje(i18n.t("exportacion.error_datos"))
+            if not isinstance(r, dict) or not isinstance(r.get("filas"), list):
+                raise _ErrorConMensaje(i18n.t("exportacion.error_datos"))
+            filas += [f for f in r["filas"] if isinstance(f, dict)]
+            paginas = max(1, int(r.get("paginas") or 1))
+            pagina += 1
+        truncado = len(filas) > tope or pagina <= paginas
+        return filas[:tope], truncado
+
+    @Slot(str, str)
+    def enviarInformeFallos(self, periodo: str, fecha: str) -> None:
+        """RAC-04: informe de fallos del equipo del periodo de Reportes (alarmas
+        y fallos del periodo y ciclos que no terminaron COMPLETADO), en PDF, a
+        los destinatarios guardados, solo ingeniero o admin; el envío queda en
+        la bitácora (tipo «informe_fallos»)."""
+        config = self._config
+
+        def tarea():
+            self._exigir_rol()
+            destinos = self._destinos_guardados(config)
+            try:
+                dia = date.fromisoformat(fecha)
+                inicio, fin = periodos.rango(periodo, dia)
+                alarmas = self._backend_sesion.get("/alarms/history", params={
+                    "desde": inicio.isoformat(), "hasta": fin.isoformat(),
+                    "limite": informes_correo.MAX_ALARMAS_INFORME}).get("alarmas")
+                lista = self._backend_sesion.get("/cycle/list", params={
+                    "periodo": periodo, "fecha": fecha, "limite": 2000})
+            except Exception as e:
+                logger.debug("datos del informe de fallos no disponibles: %s", type(e).__name__)
+                raise _ErrorConMensaje(i18n.t("exportacion.error_datos"))
+            alarmas = alarmas if isinstance(alarmas, list) else []
+            # aparecida < fin: el límite superior de la ruta es inclusivo
+            alarmas = [a for a in alarmas if isinstance(a, dict)
+                       and str(a.get("aparecida") or "") < fin.isoformat()]
+            ciclos = lista.get("ciclos") if isinstance(lista, dict) else []
+            ultimo = fin - timedelta(days=1)
+            rotulo = i18n.t("exportacion.periodo_resumen", desde=dominio.formatear_fecha(
+                inicio.isoformat()), hasta=dominio.formatear_fecha(ultimo.isoformat()))
+            ident = self._identidad_equipo()
+            serie = ident.get("serie") or ""
+            documento = informes_correo.documento_fallos(
+                alarmas, ciclos, rotulo,
+                texto_empresa(ident.get("modelo"), serie,
+                              serial_especifika=ident.get("serial_especifika")),
+                len(alarmas) >= informes_correo.MAX_ALARMAS_INFORME, i18n.idioma(), i18n.t)
+            nombre = f"informe_fallos_{inicio.isoformat()}_{ultimo.isoformat()}.pdf"
+            contenido = self._pdf_listado(nombre, documento)
+            r = self._enviar_mensaje(config, destinos,
+                                     i18n.t("informes_correo.asunto_fallos", serie=serie or "-",
+                                            periodo=rotulo),
+                                     i18n.t("informes_correo.cuerpo_fallos", periodo=rotulo,
+                                            n=len(alarmas)),
+                                     (nombre, contenido, "pdf"), tipo="informe_fallos",
+                                     serie=serie, alcance=f"{periodo} {inicio}..{ultimo}",
+                                     filas=len(alarmas))
+            return self._resultado(r, "informes_correo.enviado_fallos", destinos)
+
+        self._empezar(tarea)
+
+    def _pdf_listado(self, nombre: str, documento: dict) -> bytes:
+        with tempfile.TemporaryDirectory() as carpeta:
+            ruta = Path(carpeta) / nombre
+            self._generar_pdf_listado(ruta, documento)
+            return ruta.read_bytes()
+
     def _validar_envio(self, config, destino) -> list[str]:
         """Direcciones del envío ("a@x.com,b@y.com" o lista), todas con formato
         válido; si una no lo tiene, no se envía a ninguna y el aviso la nombra."""
@@ -521,7 +700,8 @@ class AccionesCiclos(QObject):
         return destinos
 
     def _enviar_mensaje(self, config, destinos: list, asunto: str, cuerpo: str, archivo,
-                        tipo: str, ciclos=None, serie: str = "") -> "brevo.Resultado":
+                        tipo: str, ciclos=None, serie: str = "", alcance: str | None = None,
+                        filas: int | None = None) -> "brevo.Resultado":
         """Envía por Brevo (COR) y registra el intento. «Enviado» solo con
         201 y messageId; cualquier otro código lanza su aviso (CB-07)."""
         cuerpo = correo.con_aviso(cuerpo, i18n.t("exportacion.aviso_automatico",
@@ -529,6 +709,10 @@ class AccionesCiclos(QObject):
         mensaje = correo.armar_mensaje(destinos, asunto, cuerpo, archivo)
         registro = {"tipo": tipo, "destinatarios": list(destinos),
                     "manuales": self._manuales(config, destinos), "ciclos": list(ciclos or [])}
+        if alcance is not None:
+            registro["alcance"] = str(alcance)[:200]
+        if filas is not None:
+            registro["filas"] = int(filas)
         if correo.adjunto_excede(mensaje):
             r = brevo.Resultado(brevo.ADJUNTO_GRANDE)
         else:
@@ -567,9 +751,13 @@ class AccionesCiclos(QObject):
 
     def _auditar_envio(self, registro: dict) -> None:
         """Bitácora del intento en el backend. Si el backend no responde, el
-        resultado del envío no cambia (queda en el log de texto)."""
+        resultado del envío no cambia (queda en el log de texto). RAC-03/04:
+        la bitácora y el informe de fallos se registran con el token de la
+        sesión (quién lo envió)."""
+        cliente = (self._backend_sesion if registro.get("tipo") in ("bitacora", "informe_fallos")
+                   else self._backend)
         try:
-            self._backend.post("/email/sent", registro)
+            cliente.post("/email/sent", registro)
         except Exception as e:
             logger.warning("Envío de correo sin registro en la bitácora (%s): %s -> %s",
                            type(e).__name__, registro.get("destinatarios"),
@@ -583,11 +771,32 @@ class AccionesCiclos(QObject):
                 c = self._datos_ciclo(ciclo_id)
                 nombre = f"ciclo_{c['ciclo']['numero_ciclo']:06d}.pdf"
                 ruta = Path(carpeta) / nombre
+                # RAC-01: primera página con la vista del ciclo como en
+                # pantalla; si la captura falla, el PDF sale como antes
+                captura = Path(carpeta) / f"vista_{c['ciclo']['numero_ciclo']:06d}.png"
+                if self._capturar_vista(c, captura):
+                    c["datos"]["captura"] = str(captura)
                 self._generar_pdf(ruta, c["datos"], c["ticket"], c["grafica"], c["fases"],
                                   self._textos_pdf(c), c["consigna"])
                 pdfs.append((nombre, ruta.read_bytes()))
                 ciclos.append(c["ciclo"])
         return pdfs, ciclos
+
+    def _capturar_vista(self, c: dict, ruta: Path) -> bool:
+        """RAC-01: imagen de la vista del ciclo del Historial (mismos textos,
+        curva sin convertir y carga que DetalleCiclo); nunca lanza."""
+        try:
+            from autoclave.ui_qml.exportacion.captura_detalle import datos_captura
+            ciclo = c["ciclo"]
+            carga = dominio_carga.seccion_carga(ciclo.get("carga"), ciclo.get("resultado"),
+                                                ciclo.get("operador"))
+            datos = datos_captura(ciclo, c.get("grafica_vista"), c.get("fases"), carga)
+            p = c.get("presentacion")
+            return bool(self._capturar_detalle(datos, ruta, getattr(p, "idioma", None)
+                                               or i18n.idioma()))
+        except Exception:
+            logger.exception("No se pudo capturar la vista del ciclo")
+            return False
 
     def _datos_ciclo(self, ciclo_id: int) -> dict:
         """Lo que necesitan las páginas de un ciclo: {ciclo, datos, ticket,
@@ -617,6 +826,8 @@ class AccionesCiclos(QObject):
             # I4 (tanda 6): gráfica y consigna en las unidades vigentes
             "grafica": unidades_pdf.grafica(datos_grafica, p.temperatura, p.presion, p.p_atm),
             "fases": fases,
+            # RAC-01: la curva tal como la dibuja el Historial (sin convertir)
+            "grafica_vista": datos_grafica,
             "consigna": unidades_pdf.consigna(consigna, p.temperatura, p.presion, p.p_atm),
             "presentacion": p,
         }
@@ -660,6 +871,8 @@ class AccionesCiclos(QObject):
             # RCB-07.1: sección «Carga del ciclo» (None sin carga)
             "carga": dominio_carga.seccion_carga(ciclo.get("carga"), ciclo.get("resultado"),
                                                  ciclo.get("operador"), i18n.t),
+            # RAC-02: sección «Alarmas del ciclo» (None sin alarmas)
+            "alarmas": seccion_alarmas(ciclo.get("alarmas"), p.idioma, i18n.t),
         }
 
     @staticmethod

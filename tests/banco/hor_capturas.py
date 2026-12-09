@@ -203,6 +203,11 @@ _SCRIPT = textwrap.dedent(r'''
     # reportes
     arnes("reportes", "PruebaReportes.qml", py="reportes")
     arnes("reportes_abajo", "PruebaReportes.qml", py="reportes", accion="flick_fin:contenidoReportes")
+    # RAC-04: botón «Informe de fallos» (ingeniero con sesión) y su confirmación
+    arnes("reportes_informe_fallos", "PruebaReportes.qml", {"sesionActiva": True}, py="reportes_ing",
+          accion="flick_fin:contenidoReportes")
+    arnes("reportes_informe_fallos_modal", "PruebaReportes.qml", {"sesionActiva": True}, py="reportes_ing",
+          accion="py:reportes_informe_fallos_modal")
     # opciones (cada sección sola)
     qml("opciones", "Opciones { anchors.fill: parent; puente: puenteFalso }")
     for s in ["OpcionesParametrosCiclo", "OpcionesParametrosEquipo", "OpcionesUsuarios",
@@ -328,7 +333,7 @@ _SCRIPT = textwrap.dedent(r'''
         guardar = []
         if e.get("py") == "menu":
             props.update(_menu_py())
-        if e.get("py") == "reportes":
+        if e.get("py") in ("reportes", "reportes_ing"):
             from autoclave.ui_qml import historial_ejemplo as ejemplo
             from autoclave.ui_qml.bridge.acciones_ciclos import AccionesCiclos
             from autoclave.ui_qml.bridge.ciclos_historial import CiclosHistorial
@@ -338,8 +343,13 @@ _SCRIPT = textwrap.dedent(r'''
             guardar.append(cli)
             props.update({"reporteDashboard": ReporteDashboard(cli, ejecutar=lambda t: t(), hoy=lambda: HOY),
                           "historial": CiclosHistorial(cli, ejecutar=lambda t: t(), hoy=lambda: HOY),
-                          "acciones": AccionesCiclos(cli, cargar_config=ejemplo.config_correo_ejemplo,
-                                                     enviar=ejemplo.enviar_ejemplo, ejecutar=lambda t: t())})
+                          "acciones": AccionesCiclos(cli, cargar_config=(_config_con_guardados
+                                                                         if e.get("py") == "reportes_ing"
+                                                                         else ejemplo.config_correo_ejemplo),
+                                                     enviar=ejemplo.enviar_ejemplo, ejecutar=lambda t: t(),
+                                                     # RAC-04: con «reportes_ing», ingeniero con sesión
+                                                     rol_actual=(lambda: "ingeniero") if e.get("py") == "reportes_ing"
+                                                     else (lambda: None))})
         if e["tipo"] == "qml":
             ruta_tmp = f"{QML_DIR}/_hor_{os.getpid()}.qml"
             open(ruta_tmp, "w", encoding="utf-8").write(envolver(e["cuerpo"], e["extra"]))

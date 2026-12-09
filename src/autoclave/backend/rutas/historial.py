@@ -75,7 +75,8 @@ def print_cycle_history(body: _ImprimirCiclosBody):
             raise HTTPException(status_code=404, detail=f"Ciclo {ciclo_id} no encontrado")
         lecturas = [dict(r) for r in context.db.get_lecturas_para_imprimir(ciclo_id)]
         # TIR-02/08: la interlínea de la tabla solo en lo que va a la impresora
-        tickets.append(para_impresora(format_ticket(_con_carga(dict(ciclo), ciclo_id), lecturas)))
+        tickets.append(para_impresora(format_ticket(
+            _con_alarmas(_con_carga(dict(ciclo), ciclo_id), ciclo_id), lecturas)))
     _encolar_en_impresora(tickets)
     return {"ok": True, "impresos": len(tickets)}
 
@@ -165,6 +166,21 @@ def _con_carga(ciclo: dict, ciclo_id: int) -> dict:
     return ciclo
 
 
+def _con_alarmas(ciclo: dict, ciclo_id: int) -> dict:
+    """RAC-02 (8-dic): agrega `alarmas`, las filas de alarmas_historial del
+    ciclo en orden cronológico (FC-03), para el ticket reimpreso, el PDF y el
+    correo. Sin alarmas o ante un error, el ciclo sale sin la clave (el
+    ticket queda como antes)."""
+    try:
+        alarmas = context.db.get_alarmas_de_ciclo(ciclo_id)
+    except Exception:
+        logger.exception("No se pudieron leer las alarmas del ciclo %s", ciclo_id)
+        alarmas = []
+    if alarmas:
+        ciclo["alarmas"] = [dict(a) for a in alarmas]
+    return ciclo
+
+
 def _sin_originales_nulos(ciclo: dict) -> dict:
     """Un ciclo de fabricación sale igual que antes: sin las columnas de originales vacías."""
     return {k: v for k, v in ciclo.items()
@@ -179,8 +195,17 @@ def get_cycle_ticket(ciclo_id: int):
         raise HTTPException(status_code=404, detail="Ciclo no encontrado")
 
     rows = context.db.get_lecturas_para_imprimir(ciclo_id)
-    return {
-        "ciclo":    _con_carga({**_sin_originales_nulos(dict(ciclo)),
-                                **_no_conforme_json(ciclo)}, ciclo_id),   # P4 (D-14.4), RCB-07
+    respuesta = {
+        # P4 (D-14.4), RCB-07, RAC-02 (alarmas del ciclo)
+        "ciclo":    _con_alarmas(_con_carga({**_sin_originales_nulos(dict(ciclo)),
+                                             **_no_conforme_json(ciclo)}, ciclo_id), ciclo_id),
         "lecturas": [dict(r) for r in rows],
     }
+    # RAC-01: número actual del programa, como en el listado (_ciclo_json),
+    # para la vista del ciclo del PDF del correo
+    try:
+        programa = context.cycle_manager.cycles.get(ciclo["tipo_ciclo"])
+        respuesta["ciclo"]["programa_numero"] = getattr(programa, "number", None)
+    except Exception:
+        respuesta["ciclo"]["programa_numero"] = None
+    return respuesta

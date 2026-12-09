@@ -446,6 +446,96 @@ def lineas_carga(carga, p: Presentacion | None = None, ancho: int = ANCHO_TICKET
         return []
 
 
+# RAC-02 (8-dic, pedido de Cristian Cubides): historial de alarmas del ciclo en
+# el ticket. Tope en la tirilla de 58 mm; el PDF lleva la lista completa.
+MAX_ALARMAS_TICKET = 20
+
+
+def titulo_alarma(fila, idioma: str = "es") -> str:
+    """Título de una fila de alarmas_historial en `idioma`: el del catálogo
+    (traducido si hay texto en ese idioma) o, si el código no está en el
+    catálogo, el título guardado. Nunca lanza."""
+    codigo = str(_campo(fila, "codigo") or "")
+    guardado = str(_campo(fila, "titulo") or "")
+    definicion = CATALOGO.get(codigo)
+    if definicion is None:
+        return guardado
+    titulo = definicion.titulo
+    if idioma != "es":
+        try:
+            from autoclave.core.runtime import alarmas_i18n
+            titulo = alarmas_i18n.textos(definicion, {}, idioma)["titulo"]
+        except Exception:
+            pass
+    return titulo or guardado
+
+
+def hora_alarma(valor) -> str:
+    """HH:MM:SS de un sello ISO; "--:--:--" si no se puede leer."""
+    try:
+        return datetime.fromisoformat(str(valor)).strftime("%H:%M:%S")
+    except (ValueError, TypeError):
+        return "--:--:--"
+
+
+def alarmas_validas(alarmas) -> list[dict]:
+    """Las filas de alarmas_historial utilizables (dict con código), en el
+    orden recibido; cualquier otra cosa se descarta. Nunca lanza."""
+    if not isinstance(alarmas, (list, tuple)):
+        return []
+    return [a for a in alarmas if isinstance(a, dict) and _campo(a, "codigo")]
+
+
+def _partir_codigo(codigo: str, ancho: int) -> list[str]:
+    """Parte un código largo (p. ej. MODULO_ES_CONFIG_SEGURIDAD) tras un «_»
+    para que se lea; un tramo sin «_» más largo que la línea, por caracteres."""
+    tramos = [t + "_" for t in codigo.split("_")]
+    tramos[-1] = tramos[-1][:-1]
+    lineas, actual = [], ""
+    for t in tramos:
+        if actual and len(actual) + len(t) > ancho:
+            lineas.append(actual)
+            actual = ""
+        actual += t
+        while len(actual) > ancho:
+            lineas.append(actual[:ancho])
+            actual = actual[ancho:]
+    if actual:
+        lineas.append(actual)
+    return lineas
+
+
+def lineas_alarmas(alarmas, p: Presentacion | None = None, ancho: int = ANCHO_TICKET) -> list[str]:
+    """RAC-02: bloque «ALARMAS DEL CICLO» del pie, solo si el ciclo tuvo
+    alarmas: por alarma, «HH:MM:SS CÓDIGO» (código visible, MES-04) y el
+    título partido al ancho con sangría 2, sin recortar; hasta
+    MAX_ALARMAS_TICKET y luego «... y N más (ver reporte)». Nunca lanza."""
+    p = p or presentacion_actual()
+    try:
+        filas = alarmas_validas(alarmas)
+        if not filas:
+            return []
+        lineas = [_SEPARADOR, _t(p, "alarmas_ciclo")]
+        for a in filas[:MAX_ALARMAS_TICKET]:
+            hora = hora_alarma(_campo(a, "aparecida"))
+            codigo = codigo_visible(str(_campo(a, "codigo")))
+            if len(hora) + 1 + len(codigo) <= ancho:
+                lineas.append(f"{hora} {codigo}")
+            else:
+                # código largo: en su propia línea (partido solo si no cabe)
+                lineas.append(hora)
+                lineas += ["  " + l for l in _partir_codigo(codigo, ancho - 2)]
+            titulo = titulo_alarma(a, p.idioma)
+            if titulo:
+                lineas += ["  " + l for l in _partir(titulo, ancho - 2, 0)]
+        resto = len(filas) - MAX_ALARMAS_TICKET
+        if resto > 0:
+            lineas += _partir(_t(p, "carga_mas", n=resto), ancho, 2)
+        return lineas
+    except Exception:
+        return []
+
+
 def _lineas_identidad(meta: dict, p: Presentacion) -> list[str]:
     """Serie y modelo del encabezado. Fabricación: las líneas de siempre.
     Automatización (meta con `serie_original` y `modelo_original`): serie y
@@ -766,8 +856,10 @@ def temp_final_de(lecturas, columnas):
 def format_footer(resultado: str, fecha_fin: str, temp_final=None, motivo: str | None = None,
                    f0_total: float | None = None, avisos: list | None = None,
                    operador: str | None = None, p: Presentacion | None = None,
-                   sin_datos_s: float | None = None) -> str:
+                   sin_datos_s: float | None = None, alarmas=None) -> str:
     """Pie del ticket (todo lo posterior a las filas de lecturas).
+    `alarmas` (RAC-02): filas de alarmas_historial del ciclo; el bloque
+    «ALARMAS DEL CICLO» sale solo si hay alguna.
     `sin_datos_s` (T2-a, tanda 7): segundos del ciclo sin datos del módulo E/S
     (tolerancia por DI vencida); se anota solo si hubo alguno."""
     p = p or presentacion_actual()
@@ -804,6 +896,9 @@ def format_footer(resultado: str, fecha_fin: str, temp_final=None, motivo: str |
         lines.append(f"{_t(p, 'sin_datos')}: {sin_datos_s:.0f} s")
     for aviso in avisos or []:
         lines.append(_linea_aviso(aviso, p))
+    bloque_alarmas = lineas_alarmas(alarmas, p)
+    if bloque_alarmas:
+        lines += bloque_alarmas + [_SEPARADOR]
     lines += [
         f"{_t(p, 'hora_fin')}: {hora_fin}",
         # O1 (tanda 3): el operador del ciclo; sin él queda la línea para firmar
@@ -968,5 +1063,6 @@ def format_ticket(ciclo, lecturas, p: Presentacion | None = None) -> str:
         avisos=avisos or None,
         operador=_campo(ciclo, "operador") or None, p=p,
         sin_datos_s=sin_datos_s,
+        alarmas=_campo(ciclo, "alarmas"),     # RAC-02
     ))
     return "\n".join(parts)

@@ -648,6 +648,8 @@ Window {
         id: opcionesComp
         Opciones {
             puente: ventana.puente
+            acciones: ventana.acciones          // RAC-03: bitácora por correo
+            sesionActiva: ventana.sesion?.sesionActiva ?? false
             teclado: panelTeclado
             comandosSistema: ventana.comandosSistema
             onAtrasPulsado: ventana.atras()

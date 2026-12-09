@@ -88,6 +88,10 @@ a = Analysis(
         'autoclave.protocols.modbus_link_config',
         'pymodbus.client',
         'autoclave.ui_qml.app',
+        # RAC-01/03 (8-dic): rol captura-detalle y PDF de listados, importados
+        # dentro de funciones; se fijan por si el análisis no los sigue
+        'autoclave.ui_qml.exportacion.captura_detalle',
+        'autoclave.ui_qml.exportacion.pdf_listado',
         'autoclave.ui_pyside.app',
         # EST-06 (tanda 17): se importan dentro de funciones del lanzador y
         # del rol asociar-tactiles; se fijan por si el análisis no los sigue

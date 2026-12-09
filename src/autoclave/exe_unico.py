@@ -15,6 +15,8 @@
 #                                       ver estacion/asociar_tactiles.py)
 #   Autoclave.exe --rol reparar-impresora   (27-nov) crea o reasocia la cola de la
 #                                       impresora térmica (administrador; tarea del paso 09)
+#   Autoclave.exe --rol captura-detalle --entrada E --salida S   (RAC-01) imagen de la
+#                                       vista del ciclo para el PDF del correo (offscreen)
 #   Autoclave.exe --rol configurar-modulo --resultado R [--clave-archivo C]
 #                                       (T20-04, tanda 20) prueba la conexión con los
 #                                       módulos M31-U y, con C, cambia la contraseña
@@ -120,7 +122,7 @@ def _parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Autoclave — ejecutable único")
     parser.add_argument("--rol", choices=("lanzador", "backend", "ui", "ajustes", "instalar",
                                           "asociar-tactiles", "configurar-modulo",
-                                          "reparar-impresora"),
+                                          "reparar-impresora", "captura-detalle"),
                         default="lanzador")
     parser.add_argument("--door", type=int, choices=(1, 2), default=1)
     parser.add_argument("--screen", type=int, default=0)
@@ -135,7 +137,8 @@ def _parse_args(argv=None):
     # --tope-s) pasan a su módulo; T20-04: igual las de --rol configurar-modulo
     # (--resultado, --clave-archivo, --ip, --puerto, --idioma); con cualquier
     # otro rol, error como antes
-    if sobrantes and args.rol not in ("asociar-tactiles", "configurar-modulo"):
+    if sobrantes and args.rol not in ("asociar-tactiles", "configurar-modulo",
+                                      "captura-detalle"):
         parser.error("argumentos no reconocidos: " + " ".join(sobrantes))
     args.sobrantes = sobrantes
     args.esperar_pid = list(args.esperar_pid or [])
@@ -713,6 +716,15 @@ def main(argv=None) -> int:
             pass
         from autoclave.estacion.configurar_modulo import main as configurar_main
         return configurar_main(args.sobrantes)
+    if args.rol == "captura-detalle":
+        # RAC-01 (8-dic): imagen de la vista del ciclo para el PDF del correo;
+        # Qt offscreen, sin backend, red ni salidas (exportacion/captura_detalle.py)
+        try:
+            _log_a_archivo("captura_detalle.log")
+        except Exception:
+            pass
+        from autoclave.ui_qml.exportacion.captura_detalle import main as captura_main
+        return captura_main(args.sobrantes)
     if getattr(sys, "frozen", False) and not args.portable:
         from autoclave.instalador_exe import esta_instalado_aqui, ofrecer_instalacion
         if not esta_instalado_aqui():

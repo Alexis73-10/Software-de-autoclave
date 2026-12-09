@@ -13,6 +13,14 @@ Item {
     id: raiz
     objectName: "opcionesBitacora"
     property QtObject teclado: null
+    property QtObject acciones: null           // AccionesCiclos (RAC-03)
+    property bool sesionActiva: false
+    // RAC-03: enviar la bitácora filtrada en PDF, solo ingeniero o admin y
+    // solo a los destinatarios guardados; el envío queda en la bitácora
+    readonly property bool puedeEnviar: raiz.acciones ? raiz.acciones.puedeEnviarInformes(raiz.sesionActiva) : false
+    property bool enviando: false
+    property string mensajeEnvio: ""
+    property bool envioExitoso: true
     readonly property bool cambiosPendientes: false
 
     BitacoraController {
@@ -91,7 +99,8 @@ Item {
 
     Row {
         id: filtros
-        width: parent.width
+        // RAC-03: con permiso, el botón de envío va al final de la fila de filtros
+        width: parent.width - (raiz.puedeEnviar ? botonEnviar.width + spacing : 0)
         spacing: Escala.px(10)
         z: 10                                  // los desplegables abiertos, encima de la lista
         readonly property real ancho: (width - 3 * spacing) / 4
@@ -145,10 +154,64 @@ Item {
         onCancelada: raiz._campoFecha = ""
     }
 
+    // RAC-03: botón de envío por correo (solo ingeniero/admin) a la derecha de
+    // los filtros; el estado o el resultado del envío, en una línea debajo
+    readonly property bool listoEnvio: raiz.acciones !== null && raiz.acciones.correoConfigurado
+                                       && raiz.acciones.destinos.length > 0
+    BotonFormulario {
+        id: botonEnviar
+        objectName: "botonEnviarBitacora"
+        visible: raiz.puedeEnviar
+        anchors.right: parent.right
+        anchors.top: filtros.top
+        height: Escala.px(96)
+        texto: I18n.t("informes_correo.boton_bitacora", I18n.lang)
+        habilitado: raiz.listoEnvio && !raiz.enviando && !(raiz.acciones && raiz.acciones.ocupado)
+        onPulsado: { if (habilitado) { raiz.mensajeEnvio = ""; modalEnviar.abrir() } }
+    }
+    Text {
+        id: estadoEnvio
+        objectName: "estadoEnvioBitacora"
+        anchors.top: filtros.bottom; anchors.topMargin: visible ? Escala.px(8) : 0
+        width: parent.width
+        visible: raiz.puedeEnviar && text !== ""
+        height: visible ? contentHeight : 0
+        wrapMode: Text.WordWrap
+        text: raiz.enviando ? ((raiz.acciones && raiz.acciones.progreso !== "") ? raiz.acciones.progreso
+                               : I18n.t("informes_correo.enviando", I18n.lang))
+              : raiz.mensajeEnvio !== "" ? raiz.mensajeEnvio
+              : !raiz.listoEnvio ? I18n.t((raiz.acciones && raiz.acciones.correoConfigurado)
+                                          ? "reportes.destino_sin_guardados"
+                                          : "menu.correo_no_configurado", I18n.lang)
+              : ""
+        color: (!raiz.enviando && raiz.mensajeEnvio !== "" && !raiz.envioExitoso) ? Colores.peligroTexto
+               : Colores.textoSecundario
+        font.family: Tipografia.familia
+        font.pixelSize: Escala.fuente(22)
+    }
+    Connections {
+        target: raiz.acciones
+        ignoreUnknownSignals: true
+        function onAccionTerminada(exito, texto) {
+            if (!raiz.enviando)
+                return                           // otra pantalla inició la acción
+            raiz.enviando = false
+            raiz.envioExitoso = exito
+            raiz.mensajeEnvio = texto
+        }
+    }
+    function enviarBitacora() {
+        const textoUsuario = control.usuario !== "" ? control.usuario : ""
+        const textoCategoria = control.categoria !== "" ? raiz.nombreCategoria(control.categoria) : ""
+        raiz.enviando = true
+        raiz.acciones.enviarBitacora(control.desde, control.hasta, control.usuario, control.categoria,
+                                     textoUsuario, textoCategoria)
+    }
+
     Text {
         id: error
         objectName: "errorBitacora"
-        anchors.top: filtros.bottom; anchors.topMargin: Escala.px(8)
+        anchors.top: estadoEnvio.bottom; anchors.topMargin: Escala.px(8)
         // «Cargando…» sin tapar las filas ya mostradas (fase 5)
         visible: control.mensaje !== "" || control.cargando
         width: parent.width
@@ -256,5 +319,15 @@ Item {
             MouseArea { anchors.fill: parent; anchors.margins: -(Escala.px(20) + Escala.margenTactil(Math.min(parent.width, parent.height) + 2 * Escala.px(20))); enabled: parent.habilitado
                         onClicked: control.paginaSiguiente() }
         }
+    }
+
+    ModalConfirmacion {
+        id: modalEnviar
+        objectName: "modalEnviarBitacora"
+        titulo: I18n.t("informes_correo.bitacora_titulo", I18n.lang)
+        cuerpo: I18n.t("informes_correo.confirmar_bitacora", I18n.lang)
+        textoVolver: I18n.t("acciones.cancelar", I18n.lang)
+        textoAccion: I18n.t("menu.enviar_correo", I18n.lang)
+        onAceptado: raiz.enviarBitacora()
     }
 }

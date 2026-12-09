@@ -77,6 +77,9 @@ Item {
     }
     readonly property bool ocupado: raiz.acciones ? raiz.acciones.ocupado : false
     readonly property bool correoListo: raiz.acciones ? raiz.acciones.correoConfigurado : false
+    // RAC-04: ingeniero o admin con sesión; el informe va solo a los guardados
+    readonly property bool puedeInformes: raiz.acciones ? raiz.acciones.puedeEnviarInformes(raiz.sesionActiva) : false
+    readonly property bool hayGuardados: (raiz.acciones ? raiz.acciones.destinos.length : 0) > 0
     readonly property bool hayDestinoCorreo: sesionActiva || (raiz.acciones ? raiz.acciones.destinos.length : 0) > 0
 
     // estado de las acciones
@@ -735,6 +738,16 @@ Item {
                                         && raiz.valido && raiz.totalCiclos > 0
                             onPulsado: raiz.pedirEnvio("consolidado")
                         }
+                        // RAC-04: informe de fallos del periodo, solo ingeniero o admin,
+                        // solo a los destinatarios guardados (sin elegir destino)
+                        BotonPildora {
+                            objectName: "botonEnviarInformeFallos"
+                            visible: raiz.puedeInformes
+                            escala: raiz.escala
+                            texto: I18n.t("informes_correo.boton_fallos", I18n.lang)
+                            habilitado: !raiz.ocupado && raiz.correoListo && raiz.hayGuardados && raiz.valido
+                            onPulsado: { raiz.mensaje = ""; confirmarInformeFallos.abrir() }
+                        }
                     }
                     // por qué no se puede enviar (correo sin configurar o sin destinatarios guardados)
                     Text {
@@ -982,6 +995,19 @@ Item {
                 .replace("{mb}", String(Math.max(1, Math.round(raiz.totalCiclos * raiz.mbPorCiclo))))
         textoAccion: I18n.t("reportes.accion_enviar_consolidado", I18n.lang)
         onAceptado: raiz.eligiendoDestino = true
+    }
+
+    ModalConfirmacion {
+        id: confirmarInformeFallos
+        objectName: "confirmarInformeFallos"
+        z: 40
+        titulo: I18n.t("informes_correo.fallos_titulo", I18n.lang)
+        cuerpo: I18n.t("informes_correo.confirmar_fallos", I18n.lang)
+        textoAccion: I18n.t("menu.enviar_correo", I18n.lang)
+        onAceptado: {
+            raiz.accionEnCurso = "enviar"
+            raiz.acciones.enviarInformeFallos(raiz.rd.periodo, raiz.rd.fecha)
+        }
     }
 
     // ======================= paneles =======================

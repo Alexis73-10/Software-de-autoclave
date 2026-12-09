@@ -105,6 +105,20 @@ def _sin_dialogo_de_login_modal(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _sin_captura_de_la_vista(request, monkeypatch):
+    """RAC-01: el PDF del correo lanza un subproceso QML para capturar la vista
+    del ciclo (~1 s por ciclo). Las pruebas no lo lanzan salvo las marcadas
+    `captura_real`; sin captura el PDF sale como antes, sin esa página."""
+    if request.node.get_closest_marker("captura_real"):
+        return
+    try:
+        from autoclave.ui_qml.exportacion import captura_detalle
+    except Exception:
+        return
+    monkeypatch.setattr(captura_detalle, "capturar", lambda *a, **k: False)
+
+
+@pytest.fixture(autouse=True)
 def _ticket_sin_proveedor_global():
     """I3 (tanda 5): el arranque real del backend registra un proveedor global
     de idioma/unidades para el ticket; no debe filtrarse a otras pruebas."""
