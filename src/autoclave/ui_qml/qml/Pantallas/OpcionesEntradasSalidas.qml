@@ -47,6 +47,17 @@ Item {
         else control.salirModoPrueba(causa)
     }
     function marcarActividad() { ultimaActividad = Date.now() }
+    // 9-dic: salir del modo prueba por una acción del usuario (botón, otro
+    // segmento, otra sección, Atrás, Inicio, Menú) pide confirmación. La
+    // inactividad, el cierre de sesión y las pantallas que se imponen (ciclo,
+    // falla) siguen cerrándolo sin preguntar.
+    property bool modoPruebaActivo: control.modoPrueba === true   // escribible solo para las pruebas
+    property var _accionTrasSalirPrueba: null
+    function confirmarSalidaPrueba(accion) {
+        if (!modoPruebaActivo) { if (accion) accion(); return }
+        _accionTrasSalirPrueba = accion
+        dialogoSalirPrueba.abrir()
+    }
     // Corte de 5 min por inactividad de la interfaz: solo aplica si no hay
     // salidas ON. Estado desconocido (sin lista, o sin ninguna salida confirmada
     // ON, p. ej. todas null por enlace caído): el corte aplica (falla cerrada).
@@ -345,7 +356,12 @@ Item {
             { valor: 3, etiqueta: I18n.t("io.ui.seg_presion", I18n.lang) }
         ]
         valor: ["entradas", "salidas", "temperatura", "presion"].indexOf(raiz.segmento)
-        onElegido: (v) => raiz.segmento = ["entradas", "salidas", "temperatura", "presion"][v]
+        onElegido: (v) => {
+            const nuevo = ["entradas", "salidas", "temperatura", "presion"][v]
+            if (nuevo === raiz.segmento) return
+            if (raiz.segmento === "salidas") raiz.confirmarSalidaPrueba(() => raiz.segmento = nuevo)
+            else raiz.segmento = nuevo
+        }
     }
 
     // ------------------------------------------------------- zona de contenido
@@ -509,7 +525,7 @@ Item {
                         // tras una salida sin confirmar, para reintentar)
                         habilitado: !control.operacionEnCurso || control.estadoDe("modo_prueba") === "inactiva"
                         texto: raiz.textoOperacion("modo_prueba", I18n.t("io.ui.salir_prueba", I18n.lang))
-                        onPulsado: dialogoSalirPrueba.abrir()   // 9-dic: confirmación antes de salir
+                        onPulsado: raiz.confirmarSalidaPrueba(null)   // 9-dic: confirmación antes de salir
                     }
                 }
                 // Tanda 17 (MPR-01 / ESG-02): salidas que el modo prueba apagó por
@@ -735,8 +751,9 @@ Item {
     }
 
     // 9-dic (pedido de Cristian Cubides): confirmación antes de salir del modo
-    // prueba con el botón. Las salidas automáticas (abandono de la sección,
-    // inactividad, cierre de sesión) siguen sin preguntar: son de seguridad.
+    // prueba por una acción del usuario (ver confirmarSalidaPrueba). Confirmar
+    // ordena la salida y luego hace la acción pendiente (cambiar de segmento,
+    // de sección o de pantalla); cancelar no hace nada.
     DialogoConfirmacion {
         id: dialogoSalirPrueba
         objectName: "dialogoSalirModoPrueba"
@@ -744,7 +761,13 @@ Item {
         textoConfirmar: I18n.t("io.ui.salir_prueba", I18n.lang)
         textoCancelar: I18n.t("acciones.cancelar", I18n.lang)
         colorConfirmar: Colores.peligroTexto
-        onConfirmado: { cerrar(); raiz.marcarActividad(); control.salirModoPrueba("salida solicitada") }
+        onConfirmado: {
+            cerrar(); raiz.marcarActividad()
+            const accion = raiz._accionTrasSalirPrueba; raiz._accionTrasSalirPrueba = null
+            control.salirModoPrueba("salida solicitada")
+            if (accion) accion()
+        }
+        onDescartado: raiz._accionTrasSalirPrueba = null
     }
 
     // Atras desde la barra inferior: sube un nivel (Calibracion -> segmento)
