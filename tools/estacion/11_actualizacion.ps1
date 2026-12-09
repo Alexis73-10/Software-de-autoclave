@@ -23,7 +23,7 @@ Assert-Administrador
 $Paso = '11_actualizacion'
 Write-Log "== Inicio $Paso (script=$Script, WhatIf=$WhatIfPreference) =="
 if (-not (Test-Path -LiteralPath $Script)) {
-    Write-Log "No existe $Script: no se registra la tarea." 'ERROR'
+    Write-Log "No existe ${Script}: no se registra la tarea." 'ERROR'
     exit 1
 }
 # Un Setup (instalacion manual) reemplaza el programa: una actualizacion
