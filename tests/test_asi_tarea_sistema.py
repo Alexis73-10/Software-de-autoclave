@@ -91,11 +91,10 @@ def test_ps1_sin_variable_seguida_de_dos_puntos_en_cadenas():
     from pathlib import Path
     raiz = Path(__file__).resolve().parents[1] / "tools"
     malas = []
-    permitidos = {"env", "script", "global", "using", "private", "local", "variable", "function"}
     for ps1 in raiz.rglob("*.ps1"):
         for n, linea in enumerate(ps1.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             for cadena in re.findall(r'"([^"]*)"', linea):
-                for m in re.finditer(r"(?<![`{])\$([A-Za-z_]\w*):(?!:)", cadena):
-                    if m.group(1).lower() not in permitidos:
-                        malas.append(f"{ps1.relative_to(raiz)}:{n}")
+                # $env:X o $script:X siguen con un nombre; "$Script: " no
+                if re.search(r"(?<![`{])\$[A-Za-z_]\w*:(?![\w:{])", cadena):
+                    malas.append(f"{ps1.relative_to(raiz)}:{n}")
     assert not malas, malas
