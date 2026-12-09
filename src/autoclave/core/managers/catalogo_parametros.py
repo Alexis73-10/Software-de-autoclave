@@ -917,10 +917,12 @@ CALIBRACION_PLAUSIBLE_CANAL = {
 
 
 def evaluar_desviacion_acumulada(tipo: str, ganancia: float, offset: float,
-                                 sensor: str | None = None) -> tuple[str | None, str]:
-    """Nivel (None | "aviso" | "rechazo") y motivo según cuánto se aparta la
-    calibración de usuario resultante (ganancia, offset) de la neutra, en los
-    extremos del rango operativo."""
+                                 sensor: str | None = None, *,
+                                 permitir_forzar: bool = False) -> tuple[str | None, str]:
+    """Nivel (None | "aviso" | "rechazo" | "forzable") y motivo según cuánto se
+    aparta la calibración de usuario resultante (ganancia, offset) de la
+    neutra, en los extremos del rango operativo. Con `permitir_forzar` (CAL-F,
+    9-dic), pasar la desviación máxima da "forzable" en vez de "rechazo"."""
     lim = limites_calibracion(tipo, sensor)
     if lim is None:
         return "rechazo", f"tipo de canal sin límites de calibración: {tipo!r}"
@@ -929,7 +931,7 @@ def evaluar_desviacion_acumulada(tipo: str, ganancia: float, offset: float,
     u = lim["unidad"]
     desvio = max(abs(ganancia * x + offset - x) for x in lim["operativo"])
     if desvio > lim["desviacion_max"]:
-        return "rechazo", (f"la calibración acumulada se aparta {desvio:.1f} {u} de la neutra, más que "
+        return ("forzable" if permitir_forzar else "rechazo"), (f"la calibración acumulada se aparta {desvio:.1f} {u} de la neutra, más que "
                            f"el máximo ({lim['desviacion_max']:g} {u}): revise el sensor")
     if desvio > lim["desviacion_aviso"]:
         return "aviso", (f"la calibración acumulada se aparta {desvio:.1f} {u} de la neutra "
@@ -979,7 +981,7 @@ def evaluar_desviacion_polinomio(tipo: str, poly, sensor: str | None = None
         return "rechazo", "el polinomio no es creciente en el rango operativo"
     desvio = max(abs(y - x) for x, y in zip(xs, ys))
     if desvio > lim["desviacion_max"]:
-        return "rechazo", (f"el polinomio se aparta {desvio:.1f} {u} de la neutra, más que el "
+        return ("forzable" if permitir_forzar else "rechazo"), (f"el polinomio se aparta {desvio:.1f} {u} de la neutra, más que el "
                            f"máximo ({lim['desviacion_max']:g} {u}): revise el sensor")
     if desvio > lim["desviacion_aviso"]:
         return "aviso", (f"el polinomio se aparta {desvio:.1f} {u} de la neutra "
@@ -994,10 +996,17 @@ def limites_calibracion(tipo: str, sensor: str | None = None) -> dict | None:
     return {**base, **CALIBRACION_PLAUSIBLE_CANAL.get((tipo, sensor), {})}
 
 
-def evaluar_calibracion(tipo: str, puntos: dict, sensor: str | None = None) -> tuple[str | None, str]:
+def evaluar_calibracion(tipo: str, puntos: dict, sensor: str | None = None, *,
+                        permitir_forzar: bool = False) -> tuple[str | None, str]:
     """(None, "") si es plausible; ("aviso", motivo) si pide confirmación;
     ("rechazo", motivo) si no se puede aplicar. `puntos`: shown_low, real_low,
-    shown_high, real_high."""
+    shown_high, real_high.
+    CAL-F (9-dic): con `permitir_forzar` los límites de plausibilidad (rango
+    físico, separación mínima, ganancia relativa y corrección máxima) dan
+    ("forzable", motivo del primero que se pasa): se aplican con confirmación
+    explícita. Lo que no tiene sentido matemático (puntos incompletos o no
+    finitos, puntos iguales, pendiente invertida, tipo sin límites) sigue
+    siendo "rechazo" aunque se permita forzar."""
     lim = limites_calibracion(tipo, sensor)
     if lim is None:
         return "rechazo", f"tipo de canal sin límites de calibración: {tipo!r}"
@@ -1008,23 +1017,40 @@ def evaluar_calibracion(tipo: str, puntos: dict, sensor: str | None = None) -> t
         return "rechazo", "puntos de calibración incompletos o no numéricos"
     if not all(math.isfinite(x) for x in v.values()):
         return "rechazo", "puntos de calibración no finitos"
+    forzados = []          # límites pasados que el ingeniero puede forzar
+
+    def limite(motivo):
+        """True = cortar con rechazo; si se puede forzar, se anota y sigue."""
+        if not permitir_forzar:
+            return True
+        forzados.append(motivo)
+        return False
+
     bajo, alto = lim["rango"]
     fuera = [k for k, x in v.items() if not bajo <= x <= alto]
     if fuera:
-        return "rechazo", (f"valores fuera del rango físico del canal ({bajo:g} a {alto:g} {u}): "
-                           + ", ".join(fuera))
+        motivo = (f"valores fuera del rango físico del canal ({bajo:g} a {alto:g} {u}): "
+                  + ", ".join(fuera))
+        if limite(motivo):
+            return "rechazo", motivo
     span_mostrado = v["shown_high"] - v["shown_low"]
     span_real = v["real_high"] - v["real_low"]
+    if permitir_forzar and (span_mostrado == 0 or span_real == 0):
+        return "rechazo", "los dos puntos no pueden ser iguales, ni en lo mostrado ni en el patrón"
     if abs(span_mostrado) < lim["separacion_min"] or abs(span_real) < lim["separacion_min"]:
-        return "rechazo", (f"los dos puntos deben estar separados al menos "
-                           f"{lim['separacion_min']:g} {u}, tanto en lo mostrado como en el patrón")
+        motivo = (f"los dos puntos deben estar separados al menos "
+                  f"{lim['separacion_min']:g} {u}, tanto en lo mostrado como en el patrón")
+        if limite(motivo):
+            return "rechazo", motivo
     pendiente = span_real / span_mostrado
     if pendiente <= 0:
         return "rechazo", "pendiente invertida: el patrón y el equipo deben subir en el mismo sentido"
     p_min, p_max = lim["pendiente_max"]
     if not p_min <= pendiente <= p_max:
-        return "rechazo", (f"ganancia relativa {pendiente:.2f} fuera de {p_min:g} a {p_max:g}: "
-                           "revise el sensor o el patrón")
+        motivo = (f"ganancia relativa {pendiente:.2f} fuera de {p_min:g} a {p_max:g}: "
+                  "revise el sensor o el patrón")
+        if limite(motivo):
+            return "rechazo", motivo
     # corrección en los dos puntos y en los extremos operativos de la recta
     op_bajo, op_alto = lim["operativo"]
     def recta(x):
@@ -1032,8 +1058,12 @@ def evaluar_calibracion(tipo: str, puntos: dict, sensor: str | None = None) -> t
     correccion = max([abs(v["real_low"] - v["shown_low"]), abs(v["real_high"] - v["shown_high"])]
                      + [abs(recta(x) - x) for x in (op_bajo, op_alto)])
     if correccion > lim["correccion_max"]:
-        return "rechazo", (f"corrección de {correccion:.1f} {u}, mayor que la máxima "
-                           f"({lim['correccion_max']:g} {u}): revise el sensor o el patrón")
+        motivo = (f"corrección de {correccion:.1f} {u}, mayor que la máxima "
+                  f"({lim['correccion_max']:g} {u}): revise el sensor o el patrón")
+        if limite(motivo):
+            return "rechazo", motivo
+    if forzados:
+        return "forzable", "; ".join(forzados)
     a_min, a_max = lim["pendiente_aviso"]
     if correccion > lim["correccion_aviso"]:
         return "aviso", (f"corrección de {correccion:.1f} {u}, mayor que "
