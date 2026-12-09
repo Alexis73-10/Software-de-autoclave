@@ -1241,7 +1241,7 @@
       "accion": "Call technical service to check the jacket pressure sensor."
     },
     "SEN-09": {
-      "titulo": "Input and output reassignment not verified",
+      "titulo": "I/O reassignment not verified",
       "plantilla": "Functions on a new port not verified: {funciones}. Cycles cannot be started.",
       "accion": "The engineer must verify each function in OPTIONS › Advanced options."
     },
@@ -1548,6 +1548,8 @@
       "enlace_perdido": "No link with the I/O module",
       "habilitar_prueba": "Enable test mode",
       "salir_prueba": "Exit test mode",
+      "confirmar_salir_titulo": "Exit test mode?",
+      "confirmar_salir_texto": "All outputs will be switched off and the unit returns to automatic control.",
       "banner_prueba": "TEST MODE ACTIVE",
       "banner_regla": "Outputs turn off when leaving the section, logging out or after 5 minutes without activity.",
       "dialogo_titulo": "TEST MODE — CAUTION",
@@ -2078,7 +2080,7 @@
       "param_ciclo_no_aplicado_en_curso": "the change of {entidad} did not reach the cycle in progress (its phase had already started): it applies from the next cycle",
       "reasignacion_io": "reassigned {entidad}: {anterior} → {nuevo}",
       "reasignacion_io_fabrica": "restored the factory port of {entidad}: {anterior} → {nuevo}",
-      "reasignacion_io_rechazada": "input and output reassignment rejected",
+      "reasignacion_io_rechazada": "I/O reassignment rejected",
       "reasignacion_io_verificada": "checked {entidad} on its port {nuevo}",
       "asignacion_io_migrada": "migrated the I/O assignment to the RTD 01-06 / AI 01-16 numbering: {anterior} → {nuevo}",
       "composicion_modulos_cambiada": "changed the I/O module composition: {anterior} → {nuevo}",
@@ -2154,7 +2156,7 @@
       "respaldo_restaurado": "Backup restored",
       "param_ciclo_cambio": "Cycle parameters",
       "param_ciclo_no_aplicado_en_curso": "Cycle parameters",
-      "reasignacion_io": "Input and output reassignment",
+      "reasignacion_io": "I/O reassignment",
       "reasignacion_io_fabrica": "Factory assignment restored",
       "reasignacion_io_rechazada": "Reassignment rejected",
       "reasignacion_io_verificada": "Reassignment check",
@@ -2497,7 +2499,7 @@
   },
   "manejo_ciclos": {
     "segmento_manejo": "Cycle management",
-    "segmento_reasignacion": "Input and output reassignment",
+    "segmento_reasignacion": "I/O reassignment",
     "segmento_cierre_fabrica": "Factory close-out",
     "segmento_actualizacion": "Software update",
     "segmento_composicion": "Module composition",
@@ -2556,7 +2558,7 @@
     "capacidad_titulo": "Capacity by port type (DI, DO, RTD, AI)",
     "vigente_por": "Current composition confirmed by {quien}",
     "vigente_migrada": "Current composition migrated automatically ({quien})",
-    "puertos_inexistentes": "These functions are assigned to a port that the detected composition does not have: {funciones}. If you confirm, the equipment will be locked (CONFIGURACION_INVALIDA) until you reassign them by hand in Input and output reassignment.",
+    "puertos_inexistentes": "These functions are assigned to a port that the detected composition does not have: {funciones}. If you confirm, the equipment will be locked (CONFIGURACION_INVALIDA) until you reassign them by hand in I/O reassignment.",
     "actualizar": "Refresh",
     "confirmar": "Confirm composition",
     "modal_titulo": "Confirm the detected composition?",
@@ -2591,12 +2593,12 @@
     "err_bloqueado": "User locked after failed attempts: wait 5 minutes.",
     "err_rol": "Only the engineer can change the module composition.",
     "err_guardar": "The composition could not be saved.",
-    "err_asignacion_invalida": "The saved I/O assignment is damaged: restore it first in Input and output reassignment.",
+    "err_asignacion_invalida": "The saved I/O assignment is damaged: restore it first in I/O reassignment.",
     "err_sin_respuesta": "The control is not responding.",
     "err_generico": "The operation could not be completed."
   },
   "reasignacion": {
-    "subtitulo": "Input and output reassignment",
+    "subtitulo": "I/O reassignment",
     "aviso": "Use this function only if an I/O module port is damaged. Each change is applied by restarting the control and is recorded in the audit log.",
     "col_funcion": "Function",
     "col_actual": "Current port",

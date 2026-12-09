@@ -214,7 +214,7 @@ def flujo_reasignacion(h, status):
     despertar(h)
     login(h)
     _seccion(h, "opciones_avanzadas")
-    seg = h.buscar(texto="Reasignación de entradas y salidas") or h.buscar(texto="I/O reassignment")
+    seg = h.buscar(texto="Reasignación E\u2060/\u2060S") or h.buscar(texto="Reasignación E/S") or h.buscar(texto="I/O reassignment")
     if seg is None:
         for it in h.items():
             t = it.property("text")
@@ -255,6 +255,9 @@ def flujo_entradas_salidas(h, status):
             QTestWait(h, 2000)
             h.captura("salida_off", esperado=f"{nombre} apagada", ok=True)
         h.tocar(h.buscar(nombre="botonSalirModoPrueba"))
+        if h.esperar(lambda: _hay(h, "dialogoSalirModoPrueba"), 3):
+            h.captura("confirmar_salida_prueba", esperado="pide confirmar la salida", ok=True)
+            _confirmar_dialogo(h, "dialogoSalirModoPrueba")
         ok = h.esperar(lambda: not _hay(h, "bannerModoPrueba"), 5)
         h.captura("sale_modo_prueba", esperado="sale del modo prueba", ok=ok)
     volver_principal(h)
