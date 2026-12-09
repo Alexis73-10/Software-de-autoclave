@@ -235,6 +235,50 @@ function Set-RegValor {
     }
 }
 
+function Format-ErrorDetalle($Registro) {
+    <# Texto de un ErrorRecord para el log: tipo de excepcion, mensaje, HRESULT
+       y linea del script. Nunca lanza. #>
+    try {
+        $ex = $Registro.Exception
+        $hr = ''
+        try { $hr = ' HRESULT=0x{0:X8}' -f $ex.HResult } catch { }
+        $linea = ''
+        try {
+            if ($Registro.InvocationInfo) {
+                $linea = ' en {0}:{1}' -f (Split-Path -Leaf $Registro.InvocationInfo.ScriptName), $Registro.InvocationInfo.ScriptLineNumber
+            }
+        } catch { }
+        return '{0}: {1}{2}{3}' -f $ex.GetType().FullName, $ex.Message, $hr, $linea
+    } catch {
+        return "$Registro"
+    }
+}
+
+function Set-RegValorOpcional {
+    <# Como Set-RegValor, pero un ajuste de comodidad que Windows no deja
+       escribir (clave protegida, directiva de la organizacion, edicion Home)
+       no detiene el paso: queda como WARN con el detalle en estacion.log y
+       devuelve $false. Un valor no gestionado sigue lanzando (error de
+       programacion, no del equipo). #>
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)][string]$Paso,
+        [Parameter(Mandatory)][string]$Ruta,
+        [Parameter(Mandatory)][string]$Nombre,
+        [Parameter(Mandatory)]$Valor,
+        [ValidateSet('DWord','String','QWord')][string]$Tipo = 'DWord'
+    )
+    $clave = "$Ruta|$Nombre"
+    if ($script:ValoresGestionados -notcontains $clave) { throw "Valor de registro no gestionado: $clave (agregarlo a ValoresGestionados en _comun.ps1)." }
+    try {
+        $null = Set-RegValor -Paso $Paso -Ruta $Ruta -Nombre $Nombre -Valor $Valor -Tipo $Tipo -ErrorAction Stop
+        return $true
+    } catch {
+        Write-Log "No se pudo fijar $clave = '$(Format-ValorLog $Nombre $Valor)'; se sigue sin este ajuste. $(Format-ErrorDetalle $_)" 'WARN'
+        return $false
+    }
+}
+
 function Restore-RegValores {
     <# Restaura todos los valores de registro respaldados por un paso. #>
     [CmdletBinding(SupportsShouldProcess)]

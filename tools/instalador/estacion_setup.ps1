@@ -84,6 +84,11 @@ try {
 } catch {
     # la contrasena nunca queda en el entorno, aunque el paso falle antes de leerla
     Remove-Item Env:AUTOCLAVE_CLAVE_AUTOLOGON -ErrorAction SilentlyContinue
-    try { Write-Log "Setup: paso $Paso ($Accion) FALLO: $($_.Exception.Message)" 'ERROR' } catch { }
+    # 9-dic: el log lleva el tipo de excepcion, el HRESULT, el archivo y la
+    # linea donde fallo y la pila, para diagnosticar sin reproducir en sitio.
+    try {
+        Write-Log "Setup: paso $Paso ($Accion) FALLO: $(Format-ErrorDetalle $_)" 'ERROR'
+        if ($_.ScriptStackTrace) { Write-Log "Setup: pila del fallo del paso ${Paso}: $($_.ScriptStackTrace -replace '\r?\n', ' | ')" 'ERROR' }
+    } catch { }
     exit 1
 }

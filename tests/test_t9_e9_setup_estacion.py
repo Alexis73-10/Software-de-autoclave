@@ -24,13 +24,15 @@ def _gestionados() -> set[str]:
 
 
 def _valores_escritos(texto: str) -> set[str]:
-    """(Ruta|Nombre) de cada Set-RegValor, resolviendo $variables simples."""
+    """(Ruta|Nombre) de cada Set-RegValor o Set-RegValorOpcional (9-dic),
+    resolviendo $variables simples."""
     variables = {}
     for var, valor in re.findall(r"^\$(\w+)\s*=\s*['\"]([^'\"]+)['\"]", texto, re.M):
         variables[var] = re.sub(r"\$(\w+)", lambda m: variables.get(m.group(1), m.group(0)), valor)
     texto = texto.replace("`\r\n", " ").replace("`\n", " ")
     pares = set()
     for linea in texto.splitlines():
+        linea = re.sub(r"^\s*if \(-not \((Set-RegValorOpcional)", r"\1", linea)
         if not linea.lstrip().startswith("Set-RegValor"):
             continue
         ruta = re.search(r"-Ruta\s+('([^']+)'|\$(\w+))", linea)
@@ -152,3 +154,21 @@ def test_mensajes_en_los_dos_idiomas():
     usados = set(re.findall(r"CustomMessage\('(\w+)'\)", ISS)) | set(re.findall(r"\{cm:(\w+)\}", ISS))
     usados |= {"Paso01", "Paso02", "Paso04", "Paso05"}
     assert usados <= es
+
+
+# 9-dic: el paso 4 fallaba en un equipo real sin log disponible. Sus valores
+# son ajustes de comodidad: uno que Windows no deje escribir no detiene el paso
+# y queda como WARN con el detalle; el puente del Setup registra tipo, HRESULT,
+# linea y pila de cualquier fallo.
+def test_paso04_no_se_detiene_por_un_ajuste():
+    raiz = Path(__file__).resolve().parents[1] / "tools"
+    p04 = (raiz / "estacion" / "04_notificaciones_actualizaciones_gestos.ps1").read_text(encoding="utf-8")
+    comun = (raiz / "estacion" / "_comun.ps1").read_text(encoding="utf-8")
+    puente = (raiz / "instalador" / "estacion_setup.ps1").read_text(encoding="utf-8")
+    assert not re.search(r"(?m)^\s*Set-RegValor\s", p04)
+    assert len(re.findall(r"(?m)^if \(-not \(Set-RegValorOpcional ", p04)) == 17
+    assert "function Set-RegValorOpcional" in comun
+    cuerpo = comun.split("function Set-RegValorOpcional", 1)[1].split("\nfunction ", 1)[0]
+    assert "catch" in cuerpo and "'WARN'" in cuerpo and "Format-ErrorDetalle" in cuerpo
+    assert "ValoresGestionados -notcontains" in cuerpo   # un valor no gestionado sigue lanzando
+    assert "Format-ErrorDetalle $_" in puente and "ScriptStackTrace" in puente
