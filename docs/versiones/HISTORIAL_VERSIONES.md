@@ -9,6 +9,15 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.21 — 2026-12-09
+
+- Etiqueta: `v1.0.0-beta.21` (commit `chore(ver): 1.0.0-beta.21`, sobre `fca8ec4`)
+- AppVerNum: `1.0.0.2021`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.21_2026-12-09/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.20`:
+  - 6d486a5a fix(ticket): el encabezado del ticket en vivo no se pierde (IMP-ENC)
+
+
 ## 1.0.0-beta.20 — 2026-12-08
 
 - Etiqueta: `v1.0.0-beta.20` (commit `chore(ver): 1.0.0-beta.20`, sobre `4042e84`)
