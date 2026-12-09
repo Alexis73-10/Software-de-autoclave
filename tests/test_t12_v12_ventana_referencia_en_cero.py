@@ -7,6 +7,11 @@ import pytest
 
 from autoclave.state_machine.cycle_phases.base_fase import FaseResult
 from tests.test_t12_c13_7b_ventana_referencia_sin_lectura import _UNA_REF, _ventana
+# PAM (9-nov): _ventana supone el enclave de t_obj inmediato; la fixture autouse
+# que lo fija vive en el módulo de origen y no se hereda al importar _ventana.
+from tests.test_t12_c13_7b_ventana_referencia_sin_lectura import (  # noqa: F401
+    _enclave_inmediato_pam,
+)
 
 
 @pytest.mark.parametrize("valor", [0, 0.0, math.nan])

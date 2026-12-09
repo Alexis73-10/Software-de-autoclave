@@ -47,6 +47,9 @@ def _instalar(tmp_path, brecha, nombre="user/instrumental_134.json", marca=False
     datos = _datos(nombre)
     hoja = datos["parameters"]["esterilizacion"][CLAVE]
     hoja["value"] = brecha
+    # el programa de origen puede traer ya la marca (lo reescribe la carga):
+    # la prueba fija el estado de la marca explícitamente.
+    hoja.pop(MARCA, None)
     if marca:
         hoja[MARCA] = True
     ruta = destino / "user" / Path(nombre).name
