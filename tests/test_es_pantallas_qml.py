@@ -135,7 +135,7 @@ def test_salir_de_la_seccion_en_modo_prueba_pide_confirmacion():
     cerrar sesión no."""
     qml = (Path(__file__).resolve().parents[1] / "src/autoclave/ui_qml/qml/Pantallas"
            / "Opciones.qml").read_text(encoding="utf-8")
-    assert "_conConfirmacionPrueba(() => raiz.elegirSeccion(clave, true))" in qml
+    assert "_conConfirmacionPrueba(() => raiz._elegirSeccion(clave, true))" in qml
     assert "_conConfirmacionPrueba(() => raiz._salirCon(senal, true))" in qml
     assert "raiz._conConfirmacionPrueba(() => raiz.menuPulsado())" in qml
     assert "function cerrarSesion() { _salirCon(cerrarSesionPulsado, true) }" in qml
