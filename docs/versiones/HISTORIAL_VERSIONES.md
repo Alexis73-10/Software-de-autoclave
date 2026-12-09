@@ -9,6 +9,20 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.19 — 2026-12-08
+
+- Etiqueta: `v1.0.0-beta.19` (commit `chore(ver): 1.0.0-beta.19`, sobre `d8ec46d`)
+- AppVerNum: `1.0.0.2019`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.19_2026-12-08/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.18`:
+  - 6c0b3a15 fix(arranque): PowerShell y taskkill del guardián del backend sin ventana de consola
+  - 0eb97399 feat(asi): actualización silenciosa desde la USB con paquete firmado y cambio al reiniciar
+  - bc9fd715 Modo prueba: confirmar también al salir de la sección
+  - 66420458 Modo prueba: confirmación antes de salir con el botón
+  - 3c4791bf Texto: «Reasignación de entradas y salidas» pasa a «Reasignación E/S»
+  - 47c2660e fix(act): abrir el PowerShell de la actualización sin DETACHED_PROCESS
+
+
 ## 1.0.0-beta.18 — 2026-12-08
 
 - Etiqueta: `v1.0.0-beta.18` (commit `chore(ver): 1.0.0-beta.18`, sobre `75f7e59`)
