@@ -1548,6 +1548,8 @@
       "enlace_perdido": "No link with the I/O module",
       "habilitar_prueba": "Enable test mode",
       "salir_prueba": "Exit test mode",
+      "confirmar_salir_titulo": "Exit test mode?",
+      "confirmar_salir_texto": "All outputs will be switched off and the unit returns to automatic control.",
       "banner_prueba": "TEST MODE ACTIVE",
       "banner_regla": "Outputs turn off when leaving the section, logging out or after 5 minutes without activity.",
       "dialogo_titulo": "TEST MODE — CAUTION",

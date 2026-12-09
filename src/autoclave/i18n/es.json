@@ -1548,6 +1548,8 @@
       "enlace_perdido": "Sin enlace con el módulo E/S",
       "habilitar_prueba": "Habilitar modo prueba",
       "salir_prueba": "Salir del modo prueba",
+      "confirmar_salir_titulo": "¿Salir del modo prueba?",
+      "confirmar_salir_texto": "Se apagarán todas las salidas y el equipo vuelve al control automático.",
       "banner_prueba": "MODO PRUEBA ACTIVO",
       "banner_regla": "Las salidas se apagan al salir de la sección, al cerrar sesión o tras 5 minutos sin actividad.",
       "dialogo_titulo": "MODO PRUEBA — PRECAUCIÓN",

@@ -255,6 +255,9 @@ def flujo_entradas_salidas(h, status):
             QTestWait(h, 2000)
             h.captura("salida_off", esperado=f"{nombre} apagada", ok=True)
         h.tocar(h.buscar(nombre="botonSalirModoPrueba"))
+        if h.esperar(lambda: _hay(h, "dialogoSalirModoPrueba"), 3):
+            h.captura("confirmar_salida_prueba", esperado="pide confirmar la salida", ok=True)
+            _confirmar_dialogo(h, "dialogoSalirModoPrueba")
         ok = h.esperar(lambda: not _hay(h, "bannerModoPrueba"), 5)
         h.captura("sale_modo_prueba", esperado="sale del modo prueba", ok=ok)
     volver_principal(h)

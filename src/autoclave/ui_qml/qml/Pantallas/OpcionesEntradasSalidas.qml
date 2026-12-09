@@ -509,7 +509,7 @@ Item {
                         // tras una salida sin confirmar, para reintentar)
                         habilitado: !control.operacionEnCurso || control.estadoDe("modo_prueba") === "inactiva"
                         texto: raiz.textoOperacion("modo_prueba", I18n.t("io.ui.salir_prueba", I18n.lang))
-                        onPulsado: control.salirModoPrueba("salida solicitada")
+                        onPulsado: dialogoSalirPrueba.abrir()   // 9-dic: confirmación antes de salir
                     }
                 }
                 // Tanda 17 (MPR-01 / ESG-02): salidas que el modo prueba apagó por
@@ -732,6 +732,19 @@ Item {
         textoCancelar: I18n.t("acciones.cancelar", I18n.lang)
         colorConfirmar: Colores.advertencia
         onConfirmado: { cerrar(); raiz.marcarActividad(); control.entrarModoPrueba() }
+    }
+
+    // 9-dic (pedido de Cristian Cubides): confirmación antes de salir del modo
+    // prueba con el botón. Las salidas automáticas (abandono de la sección,
+    // inactividad, cierre de sesión) siguen sin preguntar: son de seguridad.
+    DialogoConfirmacion {
+        id: dialogoSalirPrueba
+        objectName: "dialogoSalirModoPrueba"
+        mensaje: I18n.t("io.ui.confirmar_salir_titulo", I18n.lang) + "\n\n" + I18n.t("io.ui.confirmar_salir_texto", I18n.lang)
+        textoConfirmar: I18n.t("io.ui.salir_prueba", I18n.lang)
+        textoCancelar: I18n.t("acciones.cancelar", I18n.lang)
+        colorConfirmar: Colores.peligroTexto
+        onConfirmado: { cerrar(); raiz.marcarActividad(); control.salirModoPrueba("salida solicitada") }
     }
 
     // Atras desde la barra inferior: sube un nivel (Calibracion -> segmento)
