@@ -9,6 +9,20 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.20 — 2026-12-08
+
+- Etiqueta: `v1.0.0-beta.20` (commit `chore(ver): 1.0.0-beta.20`, sobre `4042e84`)
+- AppVerNum: `1.0.0.2020`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.20_2026-12-08/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.19`:
+  - 6cc3dde4 test(tac01): ConvertTo-Json con -InputObject para que 5.1 conserve los null
+  - f295de74 fix: fallas nuevas de la suite antes de la beta.20
+  - 87c8ac79 test(asi): la prueba de "$Var:" en cadenas detecta también $Script: y $Env: sin nombre
+  - 3bbe33bd fix(asi): el paso 11 no cargaba por "$Script:" en una cadena
+  - c54bcf7a feat(estacion): TAC-01 reaplicar la asociacion tactil en cada inicio de sesion
+  - 71836c30 fix(estacion): el paso 4 no se detiene por un ajuste que Windows no deja escribir
+
+
 ## 1.0.0-beta.19 — 2026-12-08
 
 - Etiqueta: `v1.0.0-beta.19` (commit `chore(ver): 1.0.0-beta.19`, sobre `d8ec46d`)
