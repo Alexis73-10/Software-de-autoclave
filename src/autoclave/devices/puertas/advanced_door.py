@@ -157,7 +157,7 @@
 
 from autoclave.devices.puertas.enum_doors import DoorState
 from autoclave.devices.puertas.base_puertas import Door
-from autoclave.state_machine.alarms.catalogo import PUE_04, PUE_05, PUE_06, PUE_07
+from autoclave.state_machine.alarms.catalogo import PUE_04, PUE_05, PUE_06, PUE_07, PUE_09, PUE_10
 from autoclave.core.runtime.motivos import Motivo
 import logging
 import time
@@ -186,7 +186,14 @@ class AdvancedDoor(Door):
         self._pulso_desbloqueo_enviado = False
         # avisos PUE-06/PUE-07 activos (para resolverlos una sola vez)
         self._aviso_atrapada = False
-        self._aviso_error = False
+        self._aviso_error = False   # False o el código de lectura de PUE-07 activo
+        self._aviso_cierre = False  # PUE-09 activo (tiempo de cierre agotado)
+        self._aviso_empaque = None  # PUE-10: última presión publicada (None = inactiva)
+        # 9-dic: callable -> True si se puede reabrir tras un tiempo de cierre
+        # agotado (ServicioPuertas._can_open_physical: paro, cámara segura con
+        # datos vigentes y las demás puertas CERRADO). Sin él no se reabre
+        # (falla cerrada).
+        self.puede_reabrir = None
     #============================
     #LECTURA DE ENTRADAS
     #============================
@@ -472,6 +479,9 @@ class AdvancedDoor(Door):
             self.timer_start = time.monotonic() + self.config.get("timeout_puerta")
             self._pulso_bloqueo_enviado = False
             self._pulso_desbloqueo_enviado = False
+            # 9-dic (revisión SAF-02): la válvula de inflado pudo quedar activa
+            # en ERROR; nunca junto con desbloquear
+            self.bloquear_off()
             if safe_mode:
                 self._alarma_activar(PUE_05)
             else:
@@ -519,12 +529,47 @@ class AdvancedDoor(Door):
             self.cerrar_off()
             self.vacio_off()
             self.desbloquear_off()
-            self.bloquear_off()
             self._alarma_resolver(PUE_05)
             self._pulso_bloqueo_enviado = False
             self.timer_start = None
-            self.set_state(DoorState.ERROR)
-            logger.error("Error: Tiempo de cierre agotado.")
+            if self.puerta_cerrada() and not self.puerta_abierta():
+                # 9-dic: cerrada pero el empaque no llegó a la presión: la
+                # válvula de inflado sigue activa (también en ERROR) hasta
+                # confirmar la presión; PUE-10 lo dice (_vigilar_avisos).
+                self.bloquear_on()
+                self.set_state(DoorState.ERROR)
+                logger.error("Puerta %s cerrada sin presión de empaque (%.0f kPa); "
+                             "válvula de inflado activa.", self.name, self.presion_empaque())
+                return
+            # 9-dic: no llegó a cerrada. Se reabre solo si se cumplen las
+            # condiciones de una apertura manual (revisión SAF-01: cámara segura,
+            # paro, las demás puertas cerradas, bloqueo mecánico); PUE-09 avisa.
+            self.bloquear_off()
+            segundos = self.config.get("timeout_puerta")
+            if self._se_puede_reabrir():
+                self._alarma_activar(PUE_09, segundos=segundos, lectura_codigo="reabierta")
+                self._aviso_cierre = True
+                self.set_state(DoorState.ABRIENDO)
+                logger.error("Tiempo de cierre agotado en %s: se vuelve a abrir.", self.name)
+            else:
+                self._alarma_activar(PUE_09, segundos=segundos, lectura_codigo="no_reabierta")
+                self._aviso_cierre = True
+                self.set_state(DoorState.ERROR)
+                logger.error("Tiempo de cierre agotado en %s: no se reabre (no se cumplen "
+                             "las condiciones de apertura).", self.name)
+
+    def _se_puede_reabrir(self) -> bool:
+        """True solo si el servicio lo permite y no hay bloqueo mecánico. Sin
+        el callable o ante un error, False (no se reabre)."""
+        if "bloqueo" in self.di and self.estado.sensores_di.get(self.di["bloqueo"]):
+            return False
+        if self.puede_reabrir is None:
+            return False
+        try:
+            return self.puede_reabrir() is True
+        except Exception:
+            logger.exception("Puerta %s: no se pudo consultar si puede reabrir", self.name)
+            return False
             
 
     def _from_atrapada(self):
@@ -569,10 +614,13 @@ class AdvancedDoor(Door):
                 return
             
             else:
-                #self.state = DoorState.CERRANDO
-                #logger.warning("Recuperación de error: Estado inconsistente, iniciando cierre.")
+                # 9-dic: cerrada sin presión de empaque: la válvula de inflado
+                # queda activa hasta confirmar la presión (PUE-10 lo dice)
+                self.bloquear_on()
                 return
             
+        # 9-dic (revisión SAF-02): sin cerrada no se infla el empaque
+        self.bloquear_off()
         self.set_state(DoorState.ERROR)
         logger.error("Error persistente: Estado de puerta inconsistente.")
         
@@ -582,12 +630,13 @@ class AdvancedDoor(Door):
     #============================
 
     def _vigilar_avisos(self):
-        """8-dic: avisos en pantalla de lo que antes solo iba al log. Solo
-        avisan (no bloquean) y se despejan solos.
+        """8-dic: avisos en pantalla de lo que antes solo iba al log; se
+        despejan solos.
         - PUE-06: activo en ATRAPADA; se despeja cuando la puerta ya no se
           mueve ni está atrapada y el sensor de atrapamiento lee normal (un
           sensor que sigue en 0, p. ej. cable suelto, lo mantiene).
-        - PUE-07: activo mientras la puerta esté en ERROR."""
+        - PUE-07 (ALARMA desde el 9-dic): activo mientras la puerta esté en
+          ERROR, con la lectura de los finales de carrera."""
         estado = self.get_state()
         if estado == DoorState.ATRAPADA:
             if not self._aviso_atrapada:
@@ -599,17 +648,71 @@ class AdvancedDoor(Door):
             self._alarma_resolver(PUE_06)
             self._aviso_atrapada = False
 
-        if estado == DoorState.ERROR:
-            if not self._aviso_error:
-                self._alarma_activar(PUE_07)
-                self._aviso_error = True
+        # PUE-10 (9-dic): en ERROR, cerrada y con el empaque bajo la presión de
+        # cierre. Se despeja sola al salir de esa condición (p. ej. CERRADO).
+        sin_empaque = (estado == DoorState.ERROR and bool(self.puerta_cerrada())
+                       and not bool(self.puerta_abierta())
+                       and self.presion_empaque() < (self.config.get("presion_empaque") or 0))
+        if sin_empaque:
+            pres = round(float(self.presion_empaque()))
+            if self._aviso_empaque != pres:   # actualiza el valor sin ocurrencia nueva
+                self._alarma_activar(PUE_10, pres=pres,
+                                     minimo=float(self.config.get("presion_empaque") or 0),
+                                     lectura_codigo=self._codigo_empaque())
+                self._aviso_empaque = pres
+        elif self._aviso_empaque is not None:
+            self._alarma_resolver(PUE_10)
+            self._aviso_empaque = None
+
+        # PUE-09 (9-dic): se despeja cuando esa puerta queda CERRADO
+        if self._aviso_cierre and estado == DoorState.CERRADO:
+            self._alarma_resolver(PUE_09)
+            self._aviso_cierre = False
+
+        # PUE-07: la lectura «cerrada sin empaque» la cubre PUE-10, más precisa
+        if estado == DoorState.ERROR and not sin_empaque:
+            # Se reactiva solo si cambia la lectura: activar() sobre la misma
+            # instancia actualiza el texto sin crear una ocurrencia nueva.
+            lectura = self._lectura_error()
+            if self._aviso_error != lectura[0]:
+                self._alarma_activar(PUE_07, lectura=lectura[1], lectura_codigo=lectura[0])
+                self._aviso_error = lectura[0]
         elif self._aviso_error:
             self._alarma_resolver(PUE_07)
             self._aviso_error = False
 
-    def _alarma_activar(self, codigo):
+    def _codigo_empaque(self) -> str:
+        """'sin_lectura' si el sensor del empaque no da dato; si no, 'baja'."""
+        if "presion_empaque" not in self.ai:
+            return "sin_lectura"
+        return ("sin_lectura" if self.estado.sensores_pres.get(self.ai["presion_empaque"]) is None
+                else "baja")
+
+    # 9-dic (Cristian Cubides): PUE-07 dice qué leen los finales de carrera.
+    _LECTURAS_ERROR = {
+        "ninguno": "no está ni en abierta ni en cerrada (ningún final de carrera activo)",
+        "ambos": "marca abierta y cerrada a la vez",
+        "sin_empaque": "marca cerrada, pero el empaque no llegó a la presión de cierre",
+        "general": "los sensores de abierta y cerrada no coinciden o se agotó el "
+                   "tiempo de movimiento",
+    }
+
+    def _lectura_error(self):
+        """(código, texto en español) de la lectura de una puerta en ERROR."""
+        abierta, cerrada = bool(self.puerta_abierta()), bool(self.puerta_cerrada())
+        if not abierta and not cerrada:
+            codigo = "ninguno"
+        elif abierta and cerrada:
+            codigo = "ambos"
+        elif cerrada:
+            codigo = "sin_empaque"   # _from_error no la da por CERRADO sin presión
+        else:
+            codigo = "general"       # solo abierta: transitorio, se recupera sola
+        return codigo, self._LECTURAS_ERROR[codigo]
+
+    def _alarma_activar(self, codigo, **extra):
         if self.alarm_manager is not None:
-            self.alarm_manager.activar(codigo, origen=self.name, puerta=self.name)
+            self.alarm_manager.activar(codigo, origen=self.name, puerta=self.name, **extra)
 
     def _alarma_resolver(self, codigo):
         if self.alarm_manager is not None:

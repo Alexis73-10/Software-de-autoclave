@@ -328,6 +328,15 @@ Pedido de Cristian Cubides tras la prueba en el equipo del 8-dic; riesgos HAZ-PU
 - **Avisos (`AdvancedDoor._vigilar_avisos`, llamado al final de `update()`):** PUE-06 «Puerta atrapada» (activo al entrar en ATRAPADA; se despeja fuera de CERRANDO/ABRIENDO/ATRAPADA con el sensor de atrapamiento normal) y PUE-07 «Puerta sin posición confirmada» (activo mientras la puerta esté en ERROR). Nivel aviso, no bloquean, despeje automático; textos es/en en `alarmas.PUE-06/07`.
 - **Cerrar desde ERROR:** `cmd_cerrar` acepta ABIERTO y ERROR (`_CERRAR_DESDE`, plazo nuevo); el cierre conserva atrapamiento, `_can_close_physical` y `timeout_puerta`. `UiBridge.doorOpen` es True también en ERROR, así que Preciclo ofrece «Cerrar». Antes, con una puerta en ERROR y la otra abierta no había ninguna orden posible (abrir exige la otra CERRADO).
 
+## Puertas abiertas, tiempo de cierre y empaque (9-dic)
+
+Pedido de Cristian Cubides tras probar la beta.16; riesgos HAZ-PUE-ERR-03..05 (borrador), revisión de seguridad SAF-01..03 aplicada, sin banco.
+
+- **PUE-07** pasa a ALARMA (bloquea el inicio, despeje automático) y dice qué leen los finales de carrera: valores con `lectura_codigo` (`ninguno`, `ambos`, `general`; `AdvancedDoor._lectura_error`) y plantillas `alarmas.PUE-07.plantilla_<código>` (gancho genérico en `alarmas_i18n.textos`; la descripción del catálogo queda general). La lectura «cerrada sin empaque» no da PUE-07: la cubre PUE-10.
+- **PUE-08 «Las dos puertas están abiertas»** (ALARMA, bloquea, despeje automático; `ServicioPuertas._vigilar_dos_abiertas`, recibe `alarm_manager`): equipos de dos puertas, ninguna con `puerta_N_cerrada` activa; una DI sin dato no decide.
+- **PUE-09 «Tiempo de cierre agotado»** (aviso): al vencer `timeout_puerta` en CERRANDO sin llegar a cerrada, la puerta pasa a ABRIENDO solo si `puede_reabrir` (lo fija `ServicioPuertas`: `_can_open_physical`, con paro, cámara segura con datos vigentes y demás puertas CERRADO) y sin bloqueo mecánico; si no, ERROR. Variantes `reabierta`/`no_reabierta`; se despeja al quedar CERRADO.
+- **PUE-10 «Empaque sin presión»** (ALARMA, bloquea, despeje automático; decisión: válvula abierta hasta que suba): si la puerta llegó a cerrada y el empaque no alcanza `presion_empaque`, al vencer el plazo no se reabre, queda en ERROR con `bloquear` activa y `_from_error` la mantiene mientras lea cerrada; con la presión pasa a CERRADO. Texto con presión y mínimo, o `sin_lectura`. `bloquear` se apaga al iniciar un cierre y en ERROR sin cerrada (nunca junto con `desbloquear`).
+
 ## Máquina de estados del ciclo
 
 El ciclo de esterilización se ejecuta como una secuencia de "fases", cada una en su propio módulo bajo `src/autoclave/state_machine/cycle_phases/`. Todas heredan de `BaseFase` (`base_fase.py`) y devuelven un `FaseResult` (`EN_CURSO` / `COMPLETADO` / `FALLO`) desde `update()`, llamado una vez por tick del loop de control.

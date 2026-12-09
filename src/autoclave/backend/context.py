@@ -909,6 +909,8 @@ class BackendContext:
             # Hotfix ES (revisión, ALTA): sin puertas tras soltar un paro real
             # hasta "Confirmar"
             paro_sin_confirmar=self.paro_sin_confirmar,
+            # 9-dic: PUE-08, las dos puertas abiertas a la vez
+            alarm_manager=self.alarm_manager,
         )
 
         # Data logger (SQLite) + impresión en tiempo real
