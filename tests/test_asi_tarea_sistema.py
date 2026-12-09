@@ -82,3 +82,20 @@ def test_scripts_ascii():
     for nombre in ("11_actualizacion.ps1", "11_revertir_actualizacion.ps1",
                    "aplicar_actualizacion.ps1"):
         (RAIZ / "estacion" / nombre).read_bytes().decode("ascii")
+
+
+def test_ps1_sin_variable_seguida_de_dos_puntos_en_cadenas():
+    """"$Script: ..." en una cadena se lee como variable con ambito y el script
+    entero no carga (paso 11, 9-dic). Debe escribirse ${Script}:."""
+    import re
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parents[1] / "tools"
+    malas = []
+    permitidos = {"env", "script", "global", "using", "private", "local", "variable", "function"}
+    for ps1 in raiz.rglob("*.ps1"):
+        for n, linea in enumerate(ps1.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            for cadena in re.findall(r'"([^"]*)"', linea):
+                for m in re.finditer(r"(?<![`{])\$([A-Za-z_]\w*):(?!:)", cadena):
+                    if m.group(1).lower() not in permitidos:
+                        malas.append(f"{ps1.relative_to(raiz)}:{n}")
+    assert not malas, malas
