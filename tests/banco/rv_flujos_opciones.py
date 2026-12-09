@@ -214,7 +214,7 @@ def flujo_reasignacion(h, status):
     despertar(h)
     login(h)
     _seccion(h, "opciones_avanzadas")
-    seg = h.buscar(texto="Reasignación de entradas y salidas") or h.buscar(texto="I/O reassignment")
+    seg = h.buscar(texto="Reasignación E\u2060/\u2060S") or h.buscar(texto="Reasignación E/S") or h.buscar(texto="I/O reassignment")
     if seg is None:
         for it in h.items():
             t = it.property("text")

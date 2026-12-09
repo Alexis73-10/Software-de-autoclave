@@ -217,7 +217,7 @@ SEN-08 Sensor de presión de empaque sin lectura (en ciclo). Fallo crítico.
   Pantalla dice: No abra la puerta. Llame a servicio técnico para revisar el sensor de presión de empaque.
   Se quita: B.
 
-SEN-09 Reasignación de entradas y salidas sin verificar. Aviso, impide iniciar.
+SEN-09 Reasignación E/S sin verificar. Aviso, impide iniciar.
   Se activa: se movió una función a otro puerto del módulo E/S y el ingeniero no la ha verificado.
   Pantalla dice: El ingeniero debe verificar cada función en OPCIONES › Opciones avanzadas.
   Se quita: A, al verificar todas las funciones.

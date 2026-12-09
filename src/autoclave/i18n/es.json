@@ -1241,7 +1241,7 @@
       "accion": "Llame a servicio técnico para revisar el sensor de presión de chaqueta."
     },
     "SEN-09": {
-      "titulo": "Reasignación de entradas y salidas sin verificar",
+      "titulo": "Reasignación E/S sin verificar",
       "plantilla": "Funciones en un puerto nuevo sin verificar: {funciones}. No se pueden iniciar ciclos.",
       "accion": "El ingeniero debe verificar cada función en OPCIONES › Opciones avanzadas."
     },
@@ -2078,7 +2078,7 @@
       "param_ciclo_no_aplicado_en_curso": "el cambio de {entidad} no llegó al ciclo en curso (su fase ya había iniciado): rige desde el siguiente ciclo",
       "reasignacion_io": "reasignó {entidad}: {anterior} → {nuevo}",
       "reasignacion_io_fabrica": "restauró el puerto de fábrica de {entidad}: {anterior} → {nuevo}",
-      "reasignacion_io_rechazada": "reasignación de entradas y salidas rechazada",
+      "reasignacion_io_rechazada": "reasignación E/S rechazada",
       "reasignacion_io_verificada": "verificó {entidad} en su puerto {nuevo}",
       "asignacion_io_migrada": "migró la asignación de E/S a la numeración RTD 01-06 / AI 01-16: {anterior} → {nuevo}",
       "composicion_modulos_cambiada": "cambió la composición de módulos E/S: {anterior} → {nuevo}",
@@ -2154,7 +2154,7 @@
       "respaldo_restaurado": "Respaldo restaurado",
       "param_ciclo_cambio": "Parámetros del ciclo",
       "param_ciclo_no_aplicado_en_curso": "Parámetros del ciclo",
-      "reasignacion_io": "Reasignación de entradas y salidas",
+      "reasignacion_io": "Reasignación E/S",
       "reasignacion_io_fabrica": "Asignación de fábrica restaurada",
       "reasignacion_io_rechazada": "Reasignación rechazada",
       "reasignacion_io_verificada": "Verificación de reasignación",
@@ -2497,7 +2497,7 @@
   },
   "manejo_ciclos": {
     "segmento_manejo": "Manejo de ciclos",
-    "segmento_reasignacion": "Reasignación de entradas y salidas",
+    "segmento_reasignacion": "Reasignación E\u2060/\u2060S",
     "segmento_cierre_fabrica": "Cierre de fabricación",
     "segmento_actualizacion": "Actualizar software",
     "segmento_composicion": "Composición de módulos",
@@ -2556,7 +2556,7 @@
     "capacidad_titulo": "Capacidad por tipo de puerto (DI, DO, RTD, AI)",
     "vigente_por": "Composición vigente confirmada por {quien}",
     "vigente_migrada": "Composición vigente migrada automáticamente ({quien})",
-    "puertos_inexistentes": "Estas funciones están asignadas a un puerto que la composición detectada no tiene: {funciones}. Si confirma, el equipo quedará bloqueado (CONFIGURACION_INVALIDA) hasta que las reasigne a mano en Reasignación de entradas y salidas.",
+    "puertos_inexistentes": "Estas funciones están asignadas a un puerto que la composición detectada no tiene: {funciones}. Si confirma, el equipo quedará bloqueado (CONFIGURACION_INVALIDA) hasta que las reasigne a mano en Reasignación E/S.",
     "actualizar": "Actualizar",
     "confirmar": "Confirmar composición",
     "modal_titulo": "¿Confirmar la composición detectada?",
@@ -2591,12 +2591,12 @@
     "err_bloqueado": "Usuario bloqueado por intentos fallidos: espere 5 minutos.",
     "err_rol": "Solo el ingeniero puede cambiar la composición de módulos.",
     "err_guardar": "No se pudo guardar la composición.",
-    "err_asignacion_invalida": "La asignación de E/S guardada está dañada: restáurela primero en Reasignación de entradas y salidas.",
+    "err_asignacion_invalida": "La asignación de E/S guardada está dañada: restáurela primero en Reasignación E/S.",
     "err_sin_respuesta": "El control no responde.",
     "err_generico": "No se pudo completar la operación."
   },
   "reasignacion": {
-    "subtitulo": "Reasignación de entradas y salidas",
+    "subtitulo": "Reasignación E/S",
     "aviso": "Use esta función solo si un puerto del módulo E/S está dañado. Cada cambio se aplica reiniciando el control y queda en la bitácora.",
     "col_funcion": "Función",
     "col_actual": "Puerto actual",
