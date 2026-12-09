@@ -363,6 +363,43 @@ def test_lanzador_sin_senal_de_vida_mata_y_relanza(tmp_path, monkeypatch):
     assert act.resultado_pendiente(tmp_path / "data")["lanzado"] is False
 
 
+def test_lanzador_no_usa_detached_process_y_cierra_stdio(tmp_path, monkeypatch):
+    """ACT-FIX 9-dic: con DETACHED_PROCESS powershell.exe sale con 0 sin ejecutar
+    el comando (verificado en Windows). Debe ir con CREATE_NO_WINDOW y stdio en
+    DEVNULL."""
+    import subprocess
+    from autoclave import exe_unico
+    monkeypatch.setattr(exe_unico.sys, "platform", "win32")
+    monkeypatch.setattr(subprocess, "DETACHED_PROCESS", 0x08, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200, raising=False)
+    _preparar_pedido_real(tmp_path)
+    ok, _rel, llamadas = _lanzar(tmp_path, monkeypatch)
+    assert ok is True
+    [(_cmd, k, _proc)] = llamadas
+    assert k["creationflags"] & 0x08 == 0
+    assert k["creationflags"] & 0x08000000 and k["creationflags"] & 0x200
+    for flujo in ("stdin", "stdout", "stderr"):
+        assert k[flujo] is subprocess.DEVNULL
+
+
+def test_lanzador_anota_el_codigo_de_salida_de_powershell(tmp_path, monkeypatch):
+    class _Salio(_ProcEspera):
+        def poll(self):
+            return 0
+    from autoclave import exe_unico
+    monkeypatch.setattr(exe_unico, "relanzar_software", lambda argv, pids, **k: True)
+    _preparar_pedido_real(tmp_path)
+    reloj = iter(range(0, 10_000))
+    ok = exe_unico.lanzar_actualizacion(
+        ["--una-pantalla", "--esperar-pid", "5"], [11], datos=tmp_path / "data",
+        popen=lambda cmd, **k: _Salio(k["env"], vive=False), log=MagicMock(),
+        carpeta=tmp_path / "copia", dormir=lambda s: None, reloj=lambda: next(reloj))
+    assert ok is False
+    motivo = act.resultado_pendiente(tmp_path / "data")["motivo"]
+    assert "código 0" in motivo
+
+
 def test_lanzador_rechaza_un_setup_fuera_de_la_carpeta_de_copia(tmp_path, monkeypatch):
     _preparar_pedido_real(tmp_path)
     ok, relanzados, llamadas = _lanzar(tmp_path, monkeypatch, carpeta=tmp_path / "otra")

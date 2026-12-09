@@ -434,12 +434,19 @@ def lanzar_actualizacion(argv, pids, datos=None, popen=None, log=None, sha256=No
                                       marca=act.marca_setup(datos)))
     banderas = 0
     if sys.platform == "win32":
-        banderas = (getattr(subprocess, "DETACHED_PROCESS", 0)
+        # ACT-FIX (9-dic): NO usar DETACHED_PROCESS. Con esa bandera powershell.exe
+        # sale con código 0 sin ejecutar -EncodedCommand (verificado en Windows con
+        # python y pythonw), y el lanzador relanzaba Autoclave sin abrir el Setup.
+        # CREATE_NO_WINDOW da consola oculta propia; CREATE_NEW_PROCESS_GROUP lo
+        # separa del grupo del lanzador; stdio en DEVNULL evita heredar handles.
+        banderas = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
                     | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     try:
         # cwd fuera de la carpeta del programa: el Setup la reemplaza
         proc = popen(act.comando_espera(entorno), cwd=str(carpeta), env=entorno,
-                     creationflags=banderas, close_fds=True)
+                     creationflags=banderas, close_fds=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL)
     except Exception as e:
         log.exception("Actualización: no se pudo lanzar el proceso que abre el Setup")
         return sin_actualizar(f"{type(e).__name__}: {e}")
@@ -447,12 +454,17 @@ def lanzar_actualizacion(argv, pids, datos=None, popen=None, log=None, sha256=No
     limite = reloj() + tope_vivo_s
     while not vivo.exists():
         if reloj() >= limite or (proc is not None and proc.poll() is not None):
+            codigo = None
             try:
-                if proc is not None and proc.poll() is None:
-                    proc.kill()
+                if proc is not None:
+                    codigo = proc.poll()
+                    if codigo is None:
+                        proc.kill()
             except Exception:
                 pass
-            return sin_actualizar("el proceso que abre el Setup no arrancó")
+            detalle = ("sin señal de vida en %.0f s" % tope_vivo_s if codigo is None
+                       else "PowerShell salió con código %s" % codigo)
+            return sin_actualizar("el proceso que abre el Setup no arrancó (%s)" % detalle)
         dormir(0.25)
     act.marcar_lanzado(datos, pedido, True)
     log.warning("Actualización a %s: se abre el Setup %s; al cerrarse se vuelve a abrir "
