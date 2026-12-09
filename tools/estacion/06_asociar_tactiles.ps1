@@ -38,12 +38,24 @@
   termina igual con 0 (EST-06.4: el 06 no interrumpe los demas pasos; el
   Setup cuenta las asociaciones y avisa TactilesRepetir).
   Inverso: 06_revertir_asociar_tactiles.ps1 (igual para las dos herramientas).
+  TAC-01 (9-dic): con dos pantallas tactiles iguales Windows cruza la
+  asociacion al arrancar. Al terminar, si quedaron 2 o mas asociaciones de
+  tactiles presentes, se guardan en <datos>\estacion\asociacion_tactiles.json
+  y se instala la tarea "Especifika Autoclave - Fijar tactiles" (SYSTEM, al
+  iniciar sesion + 15 s, una sola instancia, tope 20 min), que ejecuta
+  {app}\estacion\fijar_tactiles.ps1 y la reaplica en cada inicio de sesion.
+  Quita la tarea manual anterior "Autoclave - Fijar tactil" si existe.
+  -SoloTarea (Reparar/actualizar, sin interaccion): no abre ninguna
+  herramienta ni guarda asociacion; solo instala o renueva la tarea si ya hay
+  asociacion guardada.
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [int]$MinutosEspera = 10
+    [int]$MinutosEspera = 10,
+    [switch]$SoloTarea
 )
 . "$PSScriptRoot\_comun.ps1"
+. "$PSScriptRoot\_fijar_tactiles_puras.ps1"
 Assert-Administrador
 $Paso = '06_asociar_tactiles'
 $RutaDigimon = 'SOFTWARE\Microsoft\Wisp\Pen\Digimon'
@@ -77,6 +89,80 @@ function Test-ExisteDigimon {
         $clave.Close()
         return $true
     } finally { $base.Close() }
+}
+
+# TAC-01: tarea que reaplica la asociacion en cada inicio de sesion
+$NombreTareaTactiles = 'Especifika Autoclave - Fijar tactiles'
+$NombreTareaManual = 'Autoclave - Fijar tactil'
+$RutaAsociacion = Join-Path $script:DirEstacion 'asociacion_tactiles.json'
+
+function Save-AsociacionTactiles {
+    <# Guarda las asociaciones de Digimon de tactiles presentes (2 o mas). #>
+    $valores = @{}
+    foreach ($e in (Get-ValoresDigimon).GetEnumerator()) { $valores[$e.Key] = $e.Value.Valor }
+    $validas = Select-AsociacionValida $valores
+    $presentes = @{}
+    foreach ($n in @($validas.Keys)) {
+        $inst = ConvertTo-InstanciaPnp $n
+        $d = $null
+        try { $d = Get-PnpDevice -InstanceId $inst -PresentOnly -ErrorAction Stop } catch { }
+        if ($null -ne $d) { $presentes[$n] = $validas[$n] }
+    }
+    if ($presentes.Count -lt 2) {
+        Write-Log "Asociacion de tactiles presentes: $($presentes.Count); no se guarda (se necesitan 2)." 'WARN'
+        return $false
+    }
+    if ($PSCmdlet.ShouldProcess($RutaAsociacion, "Guardar $($presentes.Count) asociaciones tactiles")) {
+        $json = ConvertTo-AsociacionJson $presentes '06_asociar_tactiles' (Get-Date -Format 's')
+        $tmp = $RutaAsociacion + '.tmp'
+        Set-Content -LiteralPath $tmp -Value $json -Encoding UTF8
+        Move-Item -LiteralPath $tmp -Destination $RutaAsociacion -Force
+        Write-Log "Asociacion guardada en $RutaAsociacion ($($presentes.Count) tactiles)."
+    }
+    return $true
+}
+
+function Install-TareaFijarTactiles {
+    <# Tarea SYSTEM al iniciar sesion: un solo disparador, IgnoreNew, tope 20 min. #>
+    $script = Join-Path $PSScriptRoot 'fijar_tactiles.ps1'
+    $ps = Join-Path $env:windir 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $accion = New-ScheduledTaskAction -Execute $ps `
+        -Argument ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}"' -f $script)
+    $disparo = New-ScheduledTaskTrigger -AtLogOn
+    $disparo.Delay = 'PT15S'
+    $ajustes = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 20) `
+        -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+    $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+    if ($PSCmdlet.ShouldProcess($NombreTareaTactiles, 'Registrar tarea al iniciar sesion')) {
+        Register-ScheduledTask -TaskName $NombreTareaTactiles -Action $accion -Trigger $disparo -Settings $ajustes `
+            -Principal $principal -Description 'Reaplica la asociacion de pantallas tactiles del paso 06 (TAC-01).' -Force | Out-Null
+        Write-Log "Tarea '$NombreTareaTactiles' registrada (SYSTEM, al iniciar sesion + 15 s, IgnoreNew, tope 20 min)."
+        $resp = Read-Respaldo $Paso
+        $resp['TareaTactiles'] = $NombreTareaTactiles
+        Save-Respaldo $Paso $resp
+    }
+    if (Get-ScheduledTask -TaskName $NombreTareaManual -ErrorAction SilentlyContinue) {
+        if ($PSCmdlet.ShouldProcess($NombreTareaManual, 'Eliminar la tarea manual anterior')) {
+            Unregister-ScheduledTask -TaskName $NombreTareaManual -Confirm:$false
+            Write-Log "Tarea manual anterior '$NombreTareaManual' eliminada (la reemplaza '$NombreTareaTactiles')."
+        }
+    }
+}
+
+function Update-TareaFijarTactiles {
+    <# Instala la tarea si hay asociacion guardada; un fallo no detiene el paso. #>
+    try {
+        if (Test-Path -LiteralPath $RutaAsociacion) { Install-TareaFijarTactiles }
+        else { Write-Log "Sin $RutaAsociacion`: no se instala la tarea de tactiles." 'WARN' }
+    } catch {
+        Write-Log "No se pudo instalar la tarea de tactiles: $($_.Exception.Message)" 'WARN'
+    }
+}
+
+if ($SoloTarea) {
+    Update-TareaFijarTactiles
+    Write-Log "== Fin $Paso (solo tarea) =="
+    return
 }
 
 # Monitores conectados
@@ -185,4 +271,9 @@ $escribio = ($codigoPropio -eq 0) -or (($codigoPropio -eq 3) -and $masValores)
 if ($propia -and $escribio) {
     Write-Log 'Reinicie el equipo: Windows aplica la asociacion de pantallas tactiles al iniciar sesion.' 'WARN'
 }
+# TAC-01: guardar la asociacion y la tarea que la reaplica en cada inicio de sesion
+if ($despues.Count -ge 2) {
+    try { [void](Save-AsociacionTactiles) } catch { Write-Log "No se pudo guardar la asociacion: $($_.Exception.Message)" 'WARN' }
+}
+Update-TareaFijarTactiles
 Write-Log "== Fin $Paso =="

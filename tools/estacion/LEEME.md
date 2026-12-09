@@ -142,11 +142,22 @@ En orden inverso (9 → 1), como administrador, también con `-WhatIf` primero:
 - [ ] Corte de energía (hojas C-03 y F-03): el equipo vuelve solo (ajuste de BIOS) y el software pide el estado seguro si corresponde.
 - [ ] Dos monitores con la barra de tareas oculta en ambos.
 - [ ] Pantallas táctiles asociadas (paso 6): tocar cada pantalla responde en esa misma pantalla; `estacion.log` dice `Asociaciones tactiles en ...: 2` (o más). **Puertos USB marcados** (ver abajo).
-- [ ] Tras reiniciar el PC, cada táctil sigue respondiendo en su pantalla.
+- [ ] Tras reiniciar el PC, cada táctil sigue respondiendo en su pantalla (TAC-01: `fijar_tactiles.log` termina en `fin: correcto`; probar también un corte de energía).
 - [ ] AnyDesk instalado sin acceso desatendido; una sesión remota exige aceptación en sitio.
 - [ ] Escritorio de la estación (paso 7, I-07b): tras iniciar sesión solo se ve el fondo de Especifika (Rellenar, en los dos monitores), sin íconos y con la barra de tareas oculta; Configuración › Personalización › Fondo dice «Imagen».
 - [ ] Red del módulo E/S (paso 8, M-7): `Get-NetIPAddress -AddressFamily IPv4` muestra `192.168.3.10/24` en el adaptador dedicado, sin puerta de enlace (`Get-NetRoute -DestinationPrefix 0.0.0.0/0`), y `ping 192.168.3.7` responde.
 - [ ] Reversión probada al menos una vez en una máquina de prueba (los 8 inversos), con el log revisado (I-15: `Revertir paso 07 ... terminado`; fondo, barra e íconos originales).
+
+## Pantallas táctiles: asociación que se reaplica en cada inicio de sesión (TAC-01, 9-dic)
+
+Con dos paneles iguales, Windows reescribe `Digimon` con una asociación cruzada en los primeros segundos del arranque y usa la que cargó en memoria (diagnóstico en el PC del autoclave, 8-dic). Corregir solo el registro no basta: hay que reiniciar los táctiles cuando Windows ya dejó de escribir la clave.
+
+- Al terminar el paso 6 con 2 o más asociaciones de táctiles presentes (y al terminar `Autoclave.exe --rol asociar-tactiles` con todas las pantallas), la asociación queda en `datos\estacion\asociacion_tactiles.json`.
+- El paso 6 instala la tarea **«Especifika Autoclave - Fijar tactiles»**: SYSTEM, un solo disparador al iniciar sesión (+15 s), una sola instancia (`IgnoreNew`), tope de 20 min. Ejecuta `{app}\estacion\fijar_tactiles.ps1`: habilita un táctil que haya quedado deshabilitado, espera 20 s sin cambios en `Digimon` (tope 3 min), escribe solo los valores de la asociación, reinicia los táctiles (el Enable en `finally`) y vigila 60 s; hasta 3 ciclos. Log: `datos\estacion\fijar_tactiles.log`.
+- Si existe la tarea manual anterior «Autoclave - Fijar tactil», el paso 6 la quita.
+- Reparar y actualizar renuevan la tarea sin abrir la herramienta (`-SoloTarea`), si el paso 6 se aplicó antes. Revertir el 6 (y desinstalar) quita la tarea y la asociación guardada.
+- **Equipo ya instalado:** como administrador, `Autoclave.exe --rol asociar-tactiles` (tocar cada pantalla) y luego `06_asociar_tactiles.ps1 -SoloTarea`; o simplemente `06_asociar_tactiles.ps1`.
+- Si se reasocia a mano (Panel de control), la tarea vuelve a la asociación guardada: repetir el paso 6 o el rol para actualizarla.
 
 ## Pantallas táctiles: marcar los puertos USB (paso 6)
 
