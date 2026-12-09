@@ -337,6 +337,10 @@ Pedido de Cristian Cubides tras probar la beta.16; riesgos HAZ-PUE-ERR-03..05 (b
 - **PUE-09 «Tiempo de cierre agotado»** (aviso): al vencer `timeout_puerta` en CERRANDO sin llegar a cerrada, la puerta pasa a ABRIENDO solo si `puede_reabrir` (lo fija `ServicioPuertas`: `_can_open_physical`, con paro, cámara segura con datos vigentes y demás puertas CERRADO) y sin bloqueo mecánico; si no, ERROR. Variantes `reabierta`/`no_reabierta`; se despeja al quedar CERRADO.
 - **PUE-10 «Empaque sin presión»** (ALARMA, bloquea, despeje automático; decisión: válvula abierta hasta que suba): si la puerta llegó a cerrada y el empaque no alcanza `presion_empaque`, al vencer el plazo no se reabre, queda en ERROR con `bloquear` activa y `_from_error` la mantiene mientras lea cerrada; con la presión pasa a CERRADO. Texto con presión y mínimo, o `sin_lectura`. `bloquear` se apaga al iniciar un cierre y en ERROR sin cerrada (nunca junto con `desbloquear`).
 
+## Cierre de la beta: revisión de riesgos 62304 (9-dic)
+
+Revisión de seguridad independiente de PUE-06..10, CAL-F, ACT/ASI y TAC-01 en `docs/informes/cierre_beta/S_revision_seguridad.md` (SAF-B01..B08); estimación ISO 14971 y restricciones de uso al final de `docs/riesgos/registro_riesgos.md` («Cierre de la beta»); trazabilidad REQ-140..REQ-151; banco: bloque BETA de la hoja; `docs/versiones/anomalias_conocidas_1.0.0-beta.20.md` y `liberacion_1.0.0-beta.20.md` (§5.8, sin firmar). Abiertos con residual ALTO hasta decisión de Cristian Cubides: SAF-B03 (calibración forzada en CICLO) y SAF-B05 (la vuelta atrás de ASI detiene Autoclave sin mirar si hay ciclo cuando `arranque_ok.json` no se pudo escribir).
+
 ## Máquina de estados del ciclo
 
 El ciclo de esterilización se ejecuta como una secuencia de "fases", cada una en su propio módulo bajo `src/autoclave/state_machine/cycle_phases/`. Todas heredan de `BaseFase` (`base_fase.py`) y devuelven un `FaseResult` (`EN_CURSO` / `COMPLETADO` / `FALLO`) desde `update()`, llamado una vez por tick del loop de control.
