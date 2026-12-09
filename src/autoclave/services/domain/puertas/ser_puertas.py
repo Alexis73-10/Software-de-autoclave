@@ -90,6 +90,12 @@ class ServicioPuertas:
         # alarmas no se vigila.
         self.alarm_manager = alarm_manager
         self._dos_abiertas = False
+        # 9-dic: cada puerta pregunta aquí si puede reabrirse tras un tiempo
+        # de cierre agotado: las mismas condiciones que una apertura manual
+        # (revisión SAF-01)
+        for name, door in self.doors.items():
+            if hasattr(door, "puede_reabrir"):
+                door.puede_reabrir = (lambda n=name: self._can_open_physical(n)[0] is True)
 
     # ── configuración en vivo (OPC-11) ───────────────────────────────────────
     @property

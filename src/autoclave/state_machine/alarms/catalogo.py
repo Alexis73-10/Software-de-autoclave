@@ -61,7 +61,8 @@ PRE_01, PRE_02, PRE_03, PRE_04, PRE_05, PRE_06 = (
     "PRE-01", "PRE-02", "PRE-03", "PRE-04", "PRE-05", "PRE-06")
 PUE_01, PUE_02, PUE_03, PUE_04, PUE_05 = "PUE-01", "PUE-02", "PUE-03", "PUE-04", "PUE-05"
 # 8-dic (pedido de Cristian Cubides): avisos de puerta que antes solo iban al log
-PUE_06, PUE_07, PUE_08 = "PUE-06", "PUE-07", "PUE-08"
+PUE_06, PUE_07, PUE_08, PUE_09, PUE_10 = (
+    "PUE-06", "PUE-07", "PUE-08", "PUE-09", "PUE-10")
 SEN_01, SEN_02, SEN_03 = "SEN-01", "SEN-02", "SEN-03"
 # S1 (tanda 8, D8-1): transductor de presión sin lectura. En ciclo, FALLO
 # con código propio; fuera de ciclo, bloquea el inicio ("llame a servicio").
@@ -292,6 +293,21 @@ DEFINICIONES: tuple[DefinicionAlarma, ...] = (
        "deben estar abiertas a la vez.",
        "Cierre una de las puertas. Si alguna ya está cerrada, revise su sensor "
        "de puerta cerrada, su cableado y su alimentación."),
+    # 9-dic (Cristian Cubides): tiempo de cierre agotado sin llegar a cerrada.
+    # Aviso; se despeja cuando la puerta queda cerrada. lectura_codigo
+    # ("reabierta" / "no_reabierta") elige la plantilla traducida.
+    _d(PUE_09, _AV, False, _A, "Tiempo de cierre agotado",
+       "{puerta} no confirmó el cierre en {segundos} s.",
+       "Revise que nada impida el cierre y el final de carrera de puerta cerrada, "
+       "y vuelva a cerrar."),
+    # 9-dic (Cristian Cubides): cerrada pero el empaque no llega a la presión
+    # de cierre; la válvula de inflado sigue activa hasta que suba. ALARMA,
+    # bloquea el inicio, se despeja sola al confirmarse la presión.
+    _d(PUE_10, _AL, True, _A, "Empaque sin presión",
+       "{puerta} está cerrada, pero el empaque está en {pres:.0f} kPa (mínimo "
+       "{minimo:.0f} kPa). La válvula de inflado sigue activa.",
+       "Revise el suministro de aire comprimido, la válvula de inflado del empaque, "
+       "el empaque y su sensor de presión."),
     # D9-2 (tanda 9): ALARMA (antes AVISO), mismo bloqueo y despeje
     _d(SEN_01, _AL, True, _A, "Lectura inválida de sensor",
        "{sensor} entrega una lectura inválida ({valor}).",

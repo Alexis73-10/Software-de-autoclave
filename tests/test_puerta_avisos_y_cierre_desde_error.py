@@ -22,7 +22,7 @@ from autoclave.devices.puertas.enum_doors import DoorState
 from autoclave.core.runtime import alarmas_i18n
 from autoclave.services.domain.puertas.ser_puertas import ServicioPuertas
 from autoclave.state_machine.alarms.catalogo import (
-    CATALOGO, PUE_06, PUE_07, PUE_08, Despeje, Nivel)
+    CATALOGO, PUE_06, PUE_07, PUE_08, PUE_09, PUE_10, Despeje, Nivel)
 from tests.helpers.alarmas_helpers import activaciones, codigos_activados, codigos_resueltos
 
 
@@ -72,8 +72,13 @@ def test_pue06_aviso_no_bloquea_y_se_despeja_solo():
     assert d.despeje is Despeje.AUTOMATICO
 
 
-@pytest.mark.parametrize("codigo", [PUE_07, PUE_08])
-def test_pue07_y_pue08_son_alarma_bloqueante_con_despeje_automatico(codigo):
+def test_pue09_aviso_no_bloquea_y_se_despeja_solo():
+    d = CATALOGO[PUE_09]
+    assert (d.nivel, d.bloquea_inicio, d.despeje) == (Nivel.AVISO, False, Despeje.AUTOMATICO)
+
+
+@pytest.mark.parametrize("codigo", [PUE_07, PUE_08, PUE_10])
+def test_pue07_pue08_y_pue10_son_alarma_bloqueante_con_despeje_automatico(codigo):
     d = CATALOGO[codigo]
     assert d.nivel is Nivel.ALARMA
     assert d.bloquea_inicio is True
@@ -109,7 +114,7 @@ def test_pue07_se_activa_una_vez_y_se_despeja_al_salir_de_error():
 
 
 @pytest.mark.parametrize("abierta, cerrada, codigo", [
-    (0, 0, "ninguno"), (1, 1, "ambos"), (0, 1, "sin_empaque"),
+    (0, 0, "ninguno"), (1, 1, "ambos"),
 ])
 def test_pue07_dice_que_leen_los_finales_de_carrera(abierta, cerrada, codigo):
     door, estado, alarmas = _puerta(DoorState.ERROR)
@@ -137,7 +142,6 @@ def test_pue07_actualiza_la_lectura_sin_una_ocurrencia_nueva():
     ("es", "ninguno", "ni en abierta ni en cerrada"),
     ("en", "ninguno", "neither open nor closed"),
     ("en", "ambos", "open and closed at the same time"),
-    ("en", "sin_empaque", "gasket did not reach"),
 ])
 def test_pue07_plantilla_traducida_por_lectura(idioma, codigo, fragmento):
     valores = {"puerta": "Puerta 1", "lectura": "x", "lectura_codigo": codigo}
@@ -267,4 +271,114 @@ def test_cerrar_desde_error_sin_confirmar_cerrada_vuelve_a_error(monkeypatch):
     monkeypatch.setattr(time, "monotonic", lambda: ahora + 31)
     door.update()
     assert estado.get_door_state("Puerta 1") == DoorState.ERROR
-    assert codigos_activados(alarmas) == [PUE_07, PUE_07]
+    # 9-dic: sin las demás puertas confirmadas cerradas no se reabre (PUE-09)
+    assert codigos_activados(alarmas) == [PUE_07, PUE_09, PUE_07]
+
+
+# ─── PUE-09: tiempo de cierre agotado ────────────────────────────────────────
+
+def _cerrando_vencido(monkeypatch, otras_cerradas, **di):
+    door, estado, alarmas = _puerta(DoorState.CERRANDO)
+    door.puede_reabrir = otras_cerradas
+    estado.sensores_di.update(di)
+    door.update()                                   # arma el plazo
+    ahora = time.monotonic()
+    monkeypatch.setattr(time, "monotonic", lambda: ahora + 61)
+    door.update()                                   # vence timeout_puerta
+    return door, estado, alarmas
+
+
+def test_cierre_agotado_se_reabre_con_la_otra_cerrada(monkeypatch):
+    door, estado, alarmas = _cerrando_vencido(monkeypatch, lambda: True,
+                                              p1_abierta=0, p1_cerrada=0)
+    assert estado.get_door_state("Puerta 1") == DoorState.ABRIENDO
+    _, _, valores = activaciones(alarmas)[-1]
+    assert (activaciones(alarmas)[-1][0], valores["lectura_codigo"]) == (PUE_09, "reabierta")
+    assert "se volvió a abrir" in alarmas_i18n.textos(CATALOGO[PUE_09], valores, "es")["descripcion"]
+
+
+@pytest.mark.parametrize("otras", [lambda: False, None, lambda: 1 / 0])
+def test_cierre_agotado_no_se_reabre_sin_la_otra_cerrada(monkeypatch, otras):
+    door, estado, alarmas = _cerrando_vencido(monkeypatch, otras, p1_abierta=0, p1_cerrada=0)
+    assert estado.get_door_state("Puerta 1") == DoorState.ERROR
+    assert activaciones(alarmas)[-2][2]["lectura_codigo"] == "no_reabierta"
+
+
+def test_pue09_se_despeja_al_quedar_cerrada(monkeypatch):
+    door, estado, alarmas = _cerrando_vencido(monkeypatch, lambda: False,
+                                              p1_abierta=0, p1_cerrada=0)
+    estado.update_door_state("Puerta 1", DoorState.CERRADO)
+    estado.sensores_di.update(p1_cerrada=1)
+    estado.sensores_pres["p1_empaque"] = 300.0
+    door.update()
+    assert PUE_09 in codigos_resueltos(alarmas)
+
+
+def test_servicio_reabre_solo_con_las_condiciones_de_apertura(monkeypatch):
+    p1, p2 = MagicMock(spec=["name", "puede_reabrir"]), MagicMock(spec=["name", "puede_reabrir"])
+    p1.name, p2.name = "Puerta 1", "Puerta 2"
+    srv = ServicioPuertas([p1, p2], MagicMock(), MagicMock(door_count=2), {})
+    monkeypatch.setattr(srv, "_can_open_physical", lambda n: (n == "Puerta 1", ""))
+    assert p1.puede_reabrir() is True and p2.puede_reabrir() is False
+
+
+def test_cierre_agotado_no_se_reabre_con_bloqueo_mecanico(monkeypatch):
+    door, estado, alarmas = _puerta(DoorState.CERRANDO)
+    door.di["bloqueo"] = "p1_bloqueo"
+    estado.sensores_di.update(p1_abierta=0, p1_cerrada=0, p1_bloqueo=1)
+    door.puede_reabrir = lambda: True
+    door.update()
+    ahora = time.monotonic()
+    monkeypatch.setattr(time, "monotonic", lambda: ahora + 61)
+    door.update()
+    assert estado.get_door_state("Puerta 1") == DoorState.ERROR
+
+
+def test_iniciar_cierre_apaga_la_valvula_de_inflado():
+    door, estado, _ = _puerta(DoorState.ERROR)
+    door.cmd_cerrar()
+    door.update()
+    bloquear = [c.args for c in door.set_do.set_output.call_args_list if c.args[0] == 11]
+    assert bloquear and bloquear[0] == (11, False)
+
+
+# ─── PUE-10: empaque sin presión ─────────────────────────────────────────────
+
+def test_cerrada_sin_presion_de_empaque_mantiene_la_valvula_y_avisa_pue10(monkeypatch):
+    door, estado, alarmas = _cerrando_vencido(monkeypatch, lambda: True,
+                                              p1_abierta=0, p1_cerrada=1)
+    assert estado.get_door_state("Puerta 1") == DoorState.ERROR      # no se reabre
+    bloquear = [c.args for c in door.set_do.set_output.call_args_list if c.args[0] == 11]
+    assert bloquear[-1] == (11, True)                                # válvula activa
+    codigo, _, valores = activaciones(alarmas)[-1]
+    assert codigo == PUE_10 and valores["pres"] == 0 and valores["minimo"] == 300.0
+    assert PUE_07 not in codigos_activados(alarmas)                  # PUE-10 lo cubre
+    assert PUE_09 not in codigos_activados(alarmas)
+    # en ERROR la válvula sigue activa hasta confirmar la presión
+    for _ in range(3):
+        door.update()
+    assert [c.args for c in door.set_do.set_output.call_args_list if c.args[0] == 11][-1] == (11, True)
+
+
+def test_pue10_se_despeja_cuando_sube_la_presion(monkeypatch):
+    door, estado, alarmas = _cerrando_vencido(monkeypatch, lambda: True,
+                                              p1_abierta=0, p1_cerrada=1)
+    estado.sensores_pres["p1_empaque"] = 310.0
+    monkeypatch.setattr(time, "monotonic", lambda: 10_000.0)
+    door.update()                                   # estabilización
+    monkeypatch.setattr(time, "monotonic", lambda: 10_001.0)
+    door.update()
+    assert estado.get_door_state("Puerta 1") == DoorState.CERRADO
+    door.update()
+    assert PUE_10 in codigos_resueltos(alarmas)
+
+
+def test_pue10_sin_lectura_del_sensor(monkeypatch):
+    door, estado, alarmas = _puerta(DoorState.ERROR)
+    estado.sensores_di.update(p1_abierta=0, p1_cerrada=1)
+    estado.sensores_pres["p1_empaque"] = None
+    door.update()
+    _, _, valores = activaciones(alarmas)[-1]
+    assert valores["lectura_codigo"] == "sin_lectura"
+    assert "no da lectura" in alarmas_i18n.textos(CATALOGO[PUE_10], valores, "es")["descripcion"]
+    assert "gives no reading" in alarmas_i18n.textos(CATALOGO[PUE_10], valores, "en")["descripcion"]
