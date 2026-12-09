@@ -359,6 +359,16 @@ class UIServiceBackend:
             logger.warning("confirmar_estado_seguro error: %s", e)
             return False
 
+    def reiniciar_actualizacion(self) -> bool:
+        """ASI (9-dic): «Reiniciar ahora» de la cuenta regresiva de la
+        actualización (POST /system/update/reiniciar-ahora). True si lo aceptó."""
+        try:
+            self.backend.post(path="/system/update/reiniciar-ahora")
+            return True
+        except Exception as e:
+            logger.warning("reiniciar_actualizacion error: %s", e)
+            return False
+
     def reconocer_alarma(self, clave: str, usuario: str) -> tuple[bool, str]:
         """POST /alarms/{clave}/acknowledge (P-5, tanda 6: despeje manual de
         COM-02/COM-03). (ok, motivo del rechazo). D8-2.15 (tanda 8): el motivo

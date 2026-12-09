@@ -483,6 +483,33 @@ class BackendContext:
         except Exception:
             logger.exception("No se pudo registrar el resultado de la actualización")
 
+    def marcar_arranque_actualizacion_ok(self) -> None:
+        """ASI (8-dic): backend y pantallas arrancaron con esta versión; la
+        tarea de sistema de actualización ya no la revierte. Nunca lanza."""
+        try:
+            from autoclave import _version as ver
+            from autoclave.core.runtime import paquete_actualizacion as pa
+            pa.marcar_arranque_ok(app_root() / "data", ver.VERSION_SEMVER)
+        except Exception:
+            logger.exception("No se pudo marcar el arranque correcto de la versión")
+
+    def registrar_resultado_actualizacion_asi(self) -> None:
+        """ASI (8-dic): fila de bitácora por lo que hizo la tarea de sistema en
+        este arranque (aplicada, revertida o rechazada). Nunca lanza."""
+        try:   # lo extraído que quedó de una aplicación ya hecha o rechazada
+            from autoclave.core.runtime import paquete_actualizacion as pa
+            pa.limpiar_sobrante(app_root() / "data")
+        except Exception:
+            logger.exception("No se pudo limpiar la preparación de la actualización")
+        db = getattr(self, "db", None)
+        if db is None or getattr(self, "sin_base_de_datos", False):
+            return
+        try:
+            from autoclave.core.runtime import paquete_actualizacion as pa
+            pa.registrar_resultado_asi(db, app_root() / "data")
+        except Exception:
+            logger.exception("No se pudo registrar el resultado de la actualización silenciosa")
+
     def _cargar_composicion_modulos(self) -> bool:
         """CMP-02..05: lee data/composicion_modulos.json (sin archivo, la base:
         CMP-04), la fija como vigente (enlace) y fija la capacidad de puertos.
@@ -811,6 +838,7 @@ class BackendContext:
                 self.revisar_contrasenas_semilla()             # LIC-02 (licencia L0)
                 self.registrar_migracion_asignacion()          # AIN-05 (tanda 23)
                 self.registrar_resultado_actualizacion()       # ACT (2-dic)
+                self.registrar_resultado_actualizacion_asi()   # ASI (8-dic)
                 return None
             except BdBloqueadaError as e:
                 logger.critical("%s", e)

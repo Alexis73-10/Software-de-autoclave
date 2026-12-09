@@ -135,6 +135,14 @@ class ComandosSistema(QObject):
             return
         self._lanzar("confirmar_estado_seguro", self._ui.confirmar_estado_seguro)
 
+    @Slot()
+    def reiniciarActualizacion(self) -> None:
+        """ASI (9-dic): adelanta el reinicio ya autorizado por el ingeniero
+        (cuenta regresiva de la actualización, las dos pantallas)."""
+        if self._puente.actualizacion.get("fase") != "lista":
+            return
+        self._lanzar("reiniciar_actualizacion", self._ui.reiniciar_actualizacion)
+
     @Slot(str)
     def despejarAlarma(self, clave: str) -> None:
         """P-5 (tanda 6): despeje manual de COM-02/COM-03 (reconocimiento

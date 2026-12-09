@@ -78,6 +78,13 @@
 ; el 09. Anotado como Paso10; el desinstalador lo revierte primero. Un fallo
 ; solo va al log del Setup.
 ;
+; ASI (9-dic): paso 11 de tools\estacion (tarea de sistema "Especifika
+; Autoclave - Actualizar" que aplica al iniciar Windows la actualización
+; silenciosa preparada desde el software; script aplicar_actualizacion.ps1 en
+; {app}\estacion). SIN casilla, en todos los modos, como el 10. Anotado como
+; Paso11; el desinstalador lo revierte primero y borra {app}\.asi. Un fallo
+; solo va al log del Setup (sin la tarea, el software no actualiza solo).
+;
 ; T20-05 (tanda 20, docs/mis_plans/decisiones_tanda_20.md, decisiones 2 a 6):
 ;   - Página "Red del módulo E/S" (después de la de la cuenta), con la
 ;     casilla "Configurar la red del módulo E/S" (marcada; NO es una tarea de
@@ -405,6 +412,8 @@ es.Paso09=impresora térmica (paso 09)
 en.Paso09=thermal printer (step 09)
 es.Paso10=sin reproducción automática de USB (paso 10)
 en.Paso10=no USB AutoPlay (step 10)
+es.Paso11=actualización silenciosa desde el software (paso 11)
+en.Paso11=silent update from the software (step 11)
 es.ImpresoraRes_0=Impresora térmica: lista.
 en.ImpresoraRes_0=Thermal printer: ready.
 es.ImpresoraRes_2=Impresora térmica: no se pudo preparar (faltan permisos de administrador). Se reintenta al iniciar Windows.
@@ -553,10 +562,21 @@ Source: "..\estacion\09_revertir_impresora.ps1"; DestDir: "{app}\estacion"; Flag
 ; COR (3-dic): paso 10, sin reproducción automática de USB
 Source: "..\estacion\10_sin_reproduccion_automatica.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
 Source: "..\estacion\10_revertir_sin_reproduccion_automatica.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
+; ASI (9-dic): paso 11, actualización silenciosa
+Source: "..\estacion\11_actualizacion.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
+Source: "..\estacion\11_revertir_actualizacion.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
+Source: "..\estacion\aplicar_actualizacion.ps1"; DestDir: "{app}\estacion"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Autoclave"; Filename: "{app}\Autoclave.exe"; WorkingDir: "{app}"
 Name: "{autodesktop}\Autoclave"; Filename: "{app}\Autoclave.exe"; WorkingDir: "{app}"
+
+[UninstallDelete]
+; ASI (9-dic): copias de la actualización silenciosa (programa anterior y
+; paquete) y los archivos de _internal que trajo un paquete y el Setup no
+; conoce
+Type: filesandordirs; Name: "{app}\.asi"
+Type: filesandordirs; Name: "{app}\_internal"
 
 [UninstallRun]
 Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""{#NombreTarea}"" /F"; Flags: runhidden; RunOnceId: "BorrarTareaArranque"
@@ -2894,6 +2914,17 @@ begin
     Log('Paso 10 (sin reproducción automática) falló; detalle en ' + ArchivoLogEstacion);
 end;
 
+// ASI (9-dic): paso 11 (tarea de sistema de la actualización silenciosa) en
+// todos los modos, también Reparar y la actualización, sin casilla. Se anota
+// Paso11 ANTES de aplicar; un fallo solo va al log del Setup.
+procedure AplicarActualizacionSilenciosa;
+begin
+  WizardForm.StatusLabel.Caption := CustomMessage('AplicandoEstacion');
+  MarcarPaso('11');
+  if not EjecutarPaso('11', 'Aplicar', '') then
+    Log('Paso 11 (actualización silenciosa) falló; detalle en ' + ArchivoLogEstacion);
+end;
+
 // T20-05: la contraseña web va SOLO a este archivo de {tmp} (el rol lo lee y
 // lo borra; el Setup lo borra también después). Nunca al log ni a la línea de comandos.
 function EscribirArchivoClave(Ruta: String): Boolean;
@@ -3199,6 +3230,8 @@ begin
     AplicarImpresora;
     // COR (3-dic): sin reproducción automática de USB (paso 10), también Reparar
     AplicarSinAutoplay;
+    // ASI (9-dic): tarea de la actualización silenciosa (paso 11), también Reparar
+    AplicarActualizacionSilenciosa;
     // ModoMantenimiento sin elegir = instalación silenciosa de la misma versión
     if (Modo = ModoReparar) or (Modo = ModoMantenimiento) then
     begin
@@ -3248,6 +3281,8 @@ begin
   // inverso 07, 06, 05, 04, 02, 01
   // Ajuste 27-nov: el paso 09 (impresora) antes que el 08
   // COR (3-dic): el paso 10 (reproducción automática) primero
+  // ASI (9-dic): el paso 11 (tarea de actualización) primero
+  EjecutarReversion('11', 'Paso11', Fallas);
   EjecutarReversion('10', 'Paso10', Fallas);
   EjecutarReversion('09', 'Paso09', Fallas);
   EjecutarReversion('08', 'Paso08', Fallas);

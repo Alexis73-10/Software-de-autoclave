@@ -430,6 +430,15 @@ Window {
     // /status.modo_fabrica sea true. En el borde inferior (el superior tiene el
     // reloj), fuera del lienzo y con z 2000 para quedar también sobre las
     // capas emergentes (z 1000); no recibe toques.
+    // ASI (9-dic): barra de la actualización y cuenta regresiva del reinicio
+    // (las dos pantallas), sobre las capas emergentes y bajo la franja
+    AvisoActualizacion {
+        anchors.fill: lienzo
+        z: 1900
+        estado: ventana.puente?.actualizacion ?? ({})
+        comandosSistema: ventana.comandosSistema
+    }
+
     FranjaModoFabrica {
         anchors.bottom: lienzo.bottom
         anchors.left: lienzo.left

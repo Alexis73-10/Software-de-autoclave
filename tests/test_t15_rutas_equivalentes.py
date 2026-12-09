@@ -75,6 +75,12 @@ Cambios deliberados de la línea base (nada más cambia sin tocar este archivo):
   insertadas en ``rutas.json`` tras ``PUT /email/config`` sin reordenar las
   demás; ``openapi.json`` se regeneró con ``openapi_ordenado`` (esos paths y
   la descripción de ``POST /email/test``).
+- Actualización silenciosa (ASI, 9-dic): rutas nuevas ``GET
+  /system/update/estado``, ``POST /system/update/paquete`` y ``POST
+  /system/update/reiniciar-ahora`` (router ``rutas/actualizacion.py``),
+  agregadas al final de ``rutas.json`` sin reordenar las demás;
+  ``openapi.json`` se regeneró con ``openapi_ordenado`` (esos paths y el
+  esquema ``_PaqueteBody``).
 """
 import json
 from pathlib import Path

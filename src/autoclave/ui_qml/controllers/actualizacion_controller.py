@@ -2,18 +2,27 @@
 #
 # ACT (2-dic): OPCIONES › Opciones avanzadas › Actualizar software (solo el
 # ingeniero; la muestra Opciones avanzadas con `puedeReasignar`). Presenta lo
-# que publica GET /system/update (versión instalada y los Setups de la raíz de
-# cada USB con su estado) y envía POST /system/update con la contraseña. El
-# backend decide todo (rol, ciclo, modo prueba, suma, versión); si acepta, el
-# software se cierra solo y el lanzador abre el Setup. Sin HTTP síncrono en
-# la GUI.
+# que publica GET /system/update (versión instalada y los paquetes de la raíz
+# de cada USB con su estado) y envía la contraseña. El backend decide todo
+# (rol, ciclo, modo prueba, firma, versión). Sin HTTP síncrono en la GUI.
+#
+# ASI (9-dic, decisión de Cristian Cubides: la actualización no usa el
+# Setup): la pantalla lista solo los paquetes firmados
+# Autoclave_Actualizacion_<versión>.zip y envía POST /system/update/paquete.
+# Aceptado, la barra de avance y la cuenta regresiva las dibuja el aviso de
+# las dos pantallas (Componentes/AvisoActualizacion.qml); aquí solo se sigue
+# GET /system/update/estado para mostrar el motivo si la preparación falla.
+# El Setup queda en la USB para instalaciones manuales.
 
-from PySide6.QtCore import Property, QObject, Signal, Slot
+from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 from PySide6.QtQml import qmlRegisterType
 
 from autoclave.ui_qml import sesion_backend
 
 RUTA = "/system/update"
+RUTA_PAQUETE = "/system/update/paquete"
+RUTA_ESTADO = "/system/update/estado"
+PERIODO_ESTADO_MS = 500
 # La copia del Setup al disco local, con su suma, puede tardar
 PLAZO_POST_S = 180.0
 
@@ -30,26 +39,43 @@ def _tamano(b) -> str:
 
 
 def candidatos(datos: dict) -> list[dict]:
-    """Lista plana para la pantalla: un elemento por Setup de cada USB, con la
-    clave del estado (`actualizacion.estado_<relacion>`) y la del motivo que
-    impide instalarlo (`actualizacion.motivo_<motivo>`, vacía si se puede)."""
+    """Lista plana para la pantalla: un elemento por paquete de cada USB, con
+    la clave del estado (`actualizacion.estado_<relacion>`) y la del motivo
+    que impide aplicarlo (`actualizacion.motivo_<estado>`, vacía si se
+    puede). ASI: solo paquetes; los Setups no se ofrecen."""
     salida = []
     unidades = datos.get("unidades") if isinstance(datos.get("unidades"), list) else []
     for u in unidades:
         if not isinstance(u, dict):
             continue
-        lista = u.get("candidatos") if isinstance(u.get("candidatos"), list) else []
+        lista = u.get("paquetes") if isinstance(u.get("paquetes"), list) else []
         for c in lista:
             if not isinstance(c, dict) or not c.get("archivo"):
                 continue
-            motivo = str(c.get("motivo") or "")
+            estado = str(c.get("estado") or "error")
+            motivo = "" if estado == "ok" else estado
             salida.append({"unidad": str(u.get("ruta") or ""), "archivo": str(c["archivo"]),
                            "version": str(c.get("version") or ""),
                            "estado": f"actualizacion.estado_{c.get('relacion') or 'nueva'}",
                            "motivo": f"actualizacion.motivo_{motivo}" if motivo else "",
                            "instalable": motivo == "",
-                           "tamano": _tamano(c.get("tamano_bytes"))})
+                           "tamano": _tamano(c.get("bytes"))})
     return salida
+
+
+def solo_setups(datos: dict) -> bool:
+    """La USB trae Setups pero ningún paquete: aviso de que el Setup es solo
+    para instalaciones manuales."""
+    unidades = datos.get("unidades") if isinstance(datos.get("unidades"), list) else []
+    hay_setup = any(isinstance(u, dict) and u.get("candidatos") for u in unidades)
+    hay_paquete = any(isinstance(u, dict) and u.get("paquetes") for u in unidades)
+    return hay_setup and not hay_paquete
+
+
+def mensaje_fallo(motivo: str) -> str:
+    """Motivo de una preparación o un reinicio fallidos (GET
+    /system/update/estado, fase error) → clave i18n."""
+    return sesion_backend.clave_mensaje(motivo or "error", RUTA)
 
 
 def _cancelar_al_destruir(sesion, ident):
@@ -69,6 +95,9 @@ class ActualizacionController(QObject):
         self._enviando = False
         self._aceptada = ""      # versión aceptada por el backend: el software se cierra
         self._gen = 0
+        self._estado = QTimer(self)
+        self._estado.setInterval(PERIODO_ESTADO_MS)
+        self._estado.timeout.connect(self._leer_estado)
         self.destroyed.connect(_cancelar_al_destruir(sesion, id(self)))
 
     def _s(self):
@@ -104,7 +133,7 @@ class ActualizacionController(QObject):
         self._enviando = True
         self.enviandoChanged.emit()
         self._fijar_mensaje("")
-        sesion_backend.enviar_async(self._s(), "POST", RUTA,
+        sesion_backend.enviar_async(self._s(), "POST", RUTA_PAQUETE,
                                     {"unidad": unidad, "archivo": archivo, "clave": clave},
                                     self._al_iniciar, dueno=self, plazo_s=PLAZO_POST_S)
         return True
@@ -113,11 +142,29 @@ class ActualizacionController(QObject):
         self._enviando = False
         if r.ok:
             self._aceptada = str((r.datos or {}).get("version") or "?")
+            self._estado.start()
         else:
             self._fijar_mensaje(mensaje_post(r.causa))
         self.enviandoChanged.emit()
         if not r.ok:
             self.cargar()
+
+    def _leer_estado(self) -> None:
+        sesion_backend.enviar_async(self._s(), "GET", RUTA_ESTADO, None, self._al_estado,
+                                    dueno=self)
+
+    def _al_estado(self, r) -> None:
+        if not r.ok or not isinstance(r.datos, dict):
+            return       # sin respuesta: el backend se está cerrando para reiniciar
+        fase = r.datos.get("fase")
+        if fase == "error":
+            self._estado.stop()
+            self._aceptada = ""
+            self._fijar_mensaje(mensaje_fallo(str(r.datos.get("motivo") or "")))
+            self.enviandoChanged.emit()
+            self.cargar()
+        elif fase == "inactiva":
+            self._estado.stop()
 
     @Property(bool, notify=datosChanged)
     def cargado(self) -> bool:
@@ -147,6 +194,10 @@ class ActualizacionController(QObject):
     @Property("QVariantList", notify=datosChanged)
     def candidatos(self) -> list:
         return candidatos(self._d)
+
+    @Property(bool, notify=datosChanged)
+    def soloSetups(self) -> bool:
+        return solo_setups(self._d)
 
     @Property(bool, notify=enviandoChanged)
     def enviando(self) -> bool:

@@ -1414,5 +1414,37 @@
   "dependencias": [],
   "status_code": null,
   "response_model": null
+ },
+ {
+  "path": "/system/update/estado",
+  "methods": [
+   "GET"
+  ],
+  "name": "get_estado_asi",
+  "dependencias": [],
+  "status_code": null,
+  "response_model": null
+ },
+ {
+  "path": "/system/update/paquete",
+  "methods": [
+   "POST"
+  ],
+  "name": "post_paquete",
+  "dependencias": [
+   "requiere_rol.<locals>.dependencia(permitir_cambio_pendiente=False, roles=['ingeniero'])"
+  ],
+  "status_code": 202,
+  "response_model": null
+ },
+ {
+  "path": "/system/update/reiniciar-ahora",
+  "methods": [
+   "POST"
+  ],
+  "name": "post_reiniciar_ahora",
+  "dependencias": [],
+  "status_code": null,
+  "response_model": null
  }
 ]
