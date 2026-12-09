@@ -942,14 +942,17 @@ def evaluar_desviacion_acumulada(tipo: str, ganancia: float, offset: float,
 _PUNTOS_POLINOMIO = 36
 
 
-def evaluar_desviacion_polinomio(tipo: str, poly, sensor: str | None = None
-                                 ) -> tuple[str | None, str]:
+def evaluar_desviacion_polinomio(tipo: str, poly, sensor: str | None = None,
+                                 permitir_forzar: bool = False) -> tuple[str | None, str]:
     """Modo fábrica (SAF-08): la misma prueba que evaluar_desviacion_acumulada
     para una calibración de usuario con polinomio (Horner, orden descendente,
     como hal/measures/converters._user_calibrate): desviación respecto de la
     neutra en `_PUNTOS_POLINOMIO` puntos del rango operativo, y además
     creciente en todo ese rango (si no, la lectura no es invertible). Nivel
-    None | "aviso" | "rechazo"."""
+    None | "aviso" | "rechazo" | "forzable" (este solo con `permitir_forzar`,
+    por desviación; un polinomio no creciente o no finito se rechaza siempre).
+    9-dic: el parámetro faltaba en la firma y la desviación excesiva lanzaba
+    NameError; por defecto rechaza, como antes de CAL-F."""
     lim = limites_calibracion(tipo, sensor)
     if lim is None:
         return "rechazo", f"tipo de canal sin límites de calibración: {tipo!r}"

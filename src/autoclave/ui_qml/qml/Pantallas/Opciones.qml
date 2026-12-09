@@ -121,13 +121,17 @@ Item {
         if (seccionActiva === "entradas_salidas" && es && es.modoPruebaActivo) es.confirmarSalidaPrueba(accion)
         else accion()
     }
-    function elegirSeccion(clave, sinConfirmarPrueba) {
+    // Un solo argumento: la invocan el cajón, QMetaObject.invokeMethod de las
+    // pruebas y la sonda con esa firma (con dos parámetros, una llamada de un
+    // argumento desde C++/Python ya no la encuentra).
+    function elegirSeccion(clave) { _elegirSeccion(clave, false) }
+    function _elegirSeccion(clave, sinConfirmarPrueba) {
         cerrarCajon()
         if (clave === seccionActiva)
             return
         if (sinConfirmarPrueba !== true && seccionActiva === "entradas_salidas"
                 && (entradasSalidas.itemActivo?.modoPruebaActivo ?? false)) {
-            _conConfirmacionPrueba(() => raiz.elegirSeccion(clave, true))
+            _conConfirmacionPrueba(() => raiz._elegirSeccion(clave, true))
             return
         }
         if (cambiosPendientes) {

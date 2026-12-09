@@ -579,4 +579,6 @@ def test_opciones_bloquea_navegacion_y_engranaje_con_un_guardado():
              / "Pantallas" / "Opciones.qml").read_text(encoding="utf-8")
     assert "parametrosCiclo.itemActivo?.guardandoParametro" in texto
     assert "parametrosEquipo.itemActivo?.guardandoParametro" in texto
-    assert "onEngranajePulsado: if (!raiz.navegacionBloqueada) raiz.menuPulsado()" in texto
+    # 9-dic: con el modo prueba activo el engranaje pide confirmación antes
+    assert ("onEngranajePulsado: if (!raiz.navegacionBloqueada) "
+            "raiz._conConfirmacionPrueba(() => raiz.menuPulsado())") in texto

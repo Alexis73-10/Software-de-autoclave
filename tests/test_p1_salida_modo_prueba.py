@@ -147,7 +147,8 @@ def test_opciones_sale_del_modo_prueba_en_toda_salida():
     cuerpo = cuerpo[:cuerpo.index("\n    }\n")]
     assert "cerrarModoPrueba(" in cuerpo
     # Atrás, Inicio y Cerrar sesión pasan por _salirCon
-    assert "function cerrarSesion() { _salirCon(cerrarSesionPulsado) }" in texto
+    # 9-dic: cerrar sesión cierra el modo prueba sin preguntar (true = sin confirmar)
+    assert "function cerrarSesion() { _salirCon(cerrarSesionPulsado, true) }" in texto
     assert "_salirCon(atrasPulsado)" in texto
 
 
