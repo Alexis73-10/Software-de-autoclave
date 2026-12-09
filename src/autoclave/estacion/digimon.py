@@ -48,6 +48,12 @@ from dataclasses import dataclass, field
 RUTA_DIGIMON = r"SOFTWARE\Microsoft\Wisp\Pen\Digimon"
 PREFIJO_POR_DEFECTO = "20-"
 NOMBRE_RESPALDO = "respaldo_06_asociar_tactiles.json"
+# TAC-01 (9-dic): asociación tocada en el paso 06, la que reaplica en cada
+# inicio de sesión la tarea "Especifika Autoclave - Fijar tactiles"
+# (tools/estacion/fijar_tactiles.ps1). Vive en <datos>\estacion (solo
+# Administradores y SYSTEM), así que un usuario no puede plantar otra.
+NOMBRE_ASOCIACION = "asociacion_tactiles.json"
+FORMATO_ASOCIACION = 1
 
 GUID_HID = "{4d1e55b2-f16f-11cf-88cb-001111000030}"
 GUID_MONITOR = "{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}"
@@ -215,6 +221,39 @@ def asegurar_respaldo(ruta: str, escritor) -> bool:
         json.dump(datos, f, ensure_ascii=False, indent=2)
     os.replace(temporal, ruta)
     return True
+
+
+# ── asociación guardada para la tarea de inicio de sesión (TAC-01) ─────────
+
+def contenido_asociacion(valores: dict, origen: str, fecha: str) -> dict:
+    """Contenido de asociacion_tactiles.json. Solo pares bien formados
+    ("<n>-" + ruta HID = ruta de monitor). Lanza ValueError si queda vacío:
+    nunca se guarda una asociación vacía (la tarea no haría nada útil)."""
+    asociaciones = {}
+    for nombre, dato in (valores or {}).items():
+        m = _RE_PREFIJO.match(nombre or "")
+        if not m or not es_ruta_hid(nombre[len(m.group(1)):]):
+            continue
+        if not isinstance(dato, str) or not es_ruta_monitor(dato):
+            continue
+        asociaciones[nombre] = dato
+    if not asociaciones:
+        raise ValueError("no hay asociaciones bien formadas que guardar")
+    return {"formato": FORMATO_ASOCIACION, "origen": origen, "fecha": fecha,
+            "asociaciones": asociaciones}
+
+
+def guardar_asociacion(ruta: str, valores: dict, origen: str, fecha: str) -> int:
+    """Escribe asociacion_tactiles.json de forma atómica (temporal + replace).
+    Devuelve cuántas asociaciones guardó. Reemplaza la anterior: la última
+    asociación tocada manda."""
+    datos = contenido_asociacion(valores, origen, fecha)
+    os.makedirs(os.path.dirname(os.path.abspath(ruta)), exist_ok=True)
+    temporal = ruta + ".tmp"
+    with open(temporal, "w", encoding="utf-8") as f:
+        json.dump(datos, f, ensure_ascii=False, indent=2)
+    os.replace(temporal, ruta)
+    return len(datos["asociaciones"])
 
 
 # ── escritura en el registro (vista de 64 bits) ─────────────────────────────
