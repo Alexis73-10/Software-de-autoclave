@@ -5,6 +5,9 @@ import Autoclave.Controllers
 import "../Componentes"
 import Autoclave.I18n
 
+// ASI (9-dic): lista solo los paquetes firmados Autoclave_Actualizacion_<versión>.zip
+// (sin Setup); aceptada, la barra y la cuenta regresiva las muestra
+// Componentes/AvisoActualizacion.qml en las dos pantallas.
 // OPCIONES › Opciones avanzadas › Actualizar software (ACT, 2-dic). Solo la
 // carga Opciones avanzadas con sesión de ingeniero; el backend es la
 // autoridad (rol, ciclo, modo prueba, suma y versión del instalador).
@@ -155,7 +158,8 @@ Item {
                     wrapMode: Text.WordWrap
                     text: !control.hayUsb ? I18n.t("actualizacion.usb_no_detectada", I18n.lang)
                           : (control.candidatos.length === 0
-                             ? I18n.t("actualizacion.sin_instaladores", I18n.lang)
+                             ? I18n.t(control.soloSetups ? "actualizacion.solo_setups"
+                                                         : "actualizacion.sin_instaladores", I18n.lang)
                              : I18n.t("actualizacion.elegir", I18n.lang))
                     color: control.hayUsb ? Colores.accionPrimarioTexto : Colores.advertenciaTexto
                     font.family: Tipografia.familia

@@ -163,6 +163,21 @@ def esperar_interfaz_y_liberar(context, registro, *, detener: threading.Event,
     return True
 
 
+def _marcar_arranque_ok(context) -> None:
+    """ASI (9-dic): la secuencia corre solo tras POST /arranque/iniciar (la
+    intro de la UI ya es visible) y aquí el backend ya verificó la
+    instalación, cargó configuración y calibración, abrió la base y construyó
+    el control: la versión vigente funciona y la tarea de sistema ya no la
+    revierte. El estado del hardware (módulo E/S, sensores) que viene después
+    no es del programa y no provoca una vuelta atrás. Nunca lanza."""
+    marcar = getattr(context, "marcar_arranque_actualizacion_ok", None)
+    if callable(marcar):
+        try:
+            marcar()
+        except Exception:
+            logger.exception("Arranque: no se pudo marcar el arranque correcto de la versión")
+
+
 def ejecutar_arranque(context, registro, *, al_cancelar_prueba, al_operable,
                       detener: threading.Event | None = None,
                       plazo_es_s: float = PLAZO_ES_S, intentos_bd: int = INTENTOS_BD,
@@ -211,6 +226,7 @@ def ejecutar_arranque(context, registro, *, al_cancelar_prueba, al_operable,
         registro.fallar(clave, ARR_ERROR_INTERNO)
         return
     al_operable()
+    _marcar_arranque_ok(context)
     t0 = reloj()
     while not context.es_conectada():
         if detener.is_set():

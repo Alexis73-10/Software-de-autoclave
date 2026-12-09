@@ -689,6 +689,27 @@
     "title": "_OutputSetBody",
     "type": "object"
    },
+   "_PaqueteBody": {
+    "properties": {
+     "archivo": {
+      "default": "",
+      "title": "Archivo",
+      "type": "string"
+     },
+     "clave": {
+      "default": "",
+      "title": "Clave",
+      "type": "string"
+     },
+     "unidad": {
+      "default": "",
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "title": "_PaqueteBody",
+    "type": "object"
+   },
    "_ParametroSistemaBody": {
     "properties": {
      "valor": {
@@ -5990,6 +6011,98 @@
      }
     },
     "summary": "Post Actualizacion"
+   }
+  },
+  "/system/update/estado": {
+   "get": {
+    "operationId": "get_estado_asi_system_update_estado_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Estado Asi"
+   }
+  },
+  "/system/update/paquete": {
+   "post": {
+    "description": "Prepara el paquete en segundo plano; listo, cuenta y reinicia Windows.",
+    "operationId": "post_paquete_system_update_paquete_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/_PaqueteBody",
+        "default": {
+         "archivo": "",
+         "clave": "",
+         "unidad": ""
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Paquete"
+   }
+  },
+  "/system/update/reiniciar-ahora": {
+   "post": {
+    "description": "«Reiniciar ahora» de la cuenta regresiva (cualquiera de las dos\npantallas): solo adelanta un reinicio que el ingeniero ya autorizó.",
+    "operationId": "post_reiniciar_ahora_system_update_reiniciar_ahora_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Post Reiniciar Ahora"
    }
   },
   "/system_params": {

@@ -272,6 +272,9 @@ class Contexto:
     commit: str = ""
     carpeta: Path | None = None
     sumas: dict = field(default_factory=dict)
+    # ASI (9-dic): el paquete de actualización silenciosa de usb/
+    paquete_requiere_setup: bool = False
+    paquete_version_minima: str | None = None
 
     @property
     def etiqueta(self) -> str:
@@ -415,7 +418,12 @@ def paso_carpeta(ctx: Contexto) -> None:
     usb = c / "usb"
     usb.mkdir()
     shutil.copy2(c / setup, usb / setup)
-    _escribir_lf(usb / "SHA256SUMS.txt", f"{ctx.sumas[setup]} *{setup}\n")
+    lineas_usb = [f"{ctx.sumas[setup]} *{setup}"]
+    # ASI (9-dic): paquete de actualización silenciosa (solo Autoclave.exe y
+    # _internal, lo mismo que instala el Setup en {app}) y su manifiesto, en
+    # las sumas firmadas junto al Setup
+    lineas_usb += paso_paquete_actualizacion(ctx, usb)
+    _escribir_lf(usb / "SHA256SUMS.txt", "\n".join(lineas_usb) + "\n")
     # ACT: firma de Especifika (el programa no actualiza desde la USB sin ella)
     try:
         firma_act.firmar(usb)
@@ -429,6 +437,21 @@ def paso_carpeta(ctx: Contexto) -> None:
         (usb / "drivers").mkdir()
     if sha256(usb / setup) != ctx.sumas[setup]:
         raise FalloPaso("La copia del Setup en usb/ no coincide")
+
+
+def paso_paquete_actualizacion(ctx: Contexto, usb: Path) -> list[str]:
+    """Arma `Autoclave_Actualizacion_<semver>.zip` y su `.json` en usb/ desde
+    la carpeta Autoclave de la entrega y devuelve sus líneas de sumas. Lo
+    vuelve a abrir y verifica cada archivo antes de firmarlo."""
+    from autoclave.core.runtime import paquete_actualizacion as pa
+    try:
+        z, m = pa.crear_paquete(ctx.carpeta / "Autoclave", ctx.semver, usb,
+                                version_minima=ctx.paquete_version_minima,
+                                requiere_setup=ctx.paquete_requiere_setup)
+        pa.comprobar_paquete(z, m)
+    except pa.ErrorPaquete as e:
+        raise FalloPaso(f"ASI: paquete de actualización: {e.codigo} {e.detalle or ''}".strip())
+    return [f"{sha256(z)} *{z.name}", f"{sha256(m)} *{m.name}"]
 
 
 # paso -> (clave de progreso, texto); `paso_compilar` informa cada .spec
@@ -462,7 +485,9 @@ def mensaje_etiqueta(ctx: Contexto, commits: list[str]) -> str:
 # ── secuencia completa (§2.2) ───────────────────────────────────────────────
 
 def entregar(raiz: Path, python_compilacion: str, iscc: str, con_generador=False, pasos=None,
-             git=None, ahora=None, etapa: str = "alpha", base: str = BASE_DEFECTO) -> int:
+             git=None, ahora=None, etapa: str = "alpha", base: str = BASE_DEFECTO,
+             paquete_requiere_setup: bool = False,
+             paquete_version_minima: str | None = None) -> int:
     """Pasos 1 a 10, ya superadas las verificaciones previas."""
     raiz = Path(raiz)
     git = git or (lambda *a: ic.git(raiz, *a))
@@ -497,7 +522,9 @@ def entregar(raiz: Path, python_compilacion: str, iscc: str, con_generador=False
         git("checkout", "-q", base_commit, "--", ARCHIVO_VERSION.as_posix(), HISTORIAL.as_posix())
         raise
     ctx = Contexto(raiz, semver, num, fecha, python_compilacion, iscc, con_generador,
-                   commit=git("rev-parse", "HEAD").strip())
+                   commit=git("rev-parse", "HEAD").strip(),
+                   paquete_requiere_setup=paquete_requiere_setup,
+                   paquete_version_minima=paquete_version_minima)
     print(f"2. commit {ctx.commit[:7]} chore(ver): {semver}")
 
     paso_actual = "8 etiqueta"
@@ -564,6 +591,12 @@ def main(argv=None) -> int:
     # verificaciones previas (rama dev, árbol limpio, herramientas) sigue igual
     ap.add_argument("--sin-suite", action="store_true",
                     help="NO corre la suite de pruebas (entrega rápida, bajo responsabilidad de quien compila)")
+    # ASI (9-dic): el paquete pide el Setup si cambió algo que solo el Setup
+    # instala (scripts de la estación, tareas, Inno); y versión mínima
+    ap.add_argument("--paquete-requiere-setup", action="store_true",
+                    help="el paquete de actualización silenciosa exige instalar con el Setup")
+    ap.add_argument("--paquete-version-minima", default=None,
+                    help="versión mínima instalada para aplicar el paquete (p. ej. 1.0.0-beta.18)")
     args = ap.parse_args(argv)
 
     git = lambda *a: ic.git(RAIZ, *a)  # noqa: E731
@@ -607,7 +640,9 @@ def main(argv=None) -> int:
     codigo = 1
     try:
         codigo = entregar(RAIZ, args.python_compilacion, args.iscc, args.con_generador,
-                          etapa=args.etapa, base=args.base)
+                          etapa=args.etapa, base=args.base,
+                          paquete_requiere_setup=args.paquete_requiere_setup,
+                          paquete_version_minima=args.paquete_version_minima)
     finally:
         PROGRESO.terminar(codigo == 0)
     return codigo

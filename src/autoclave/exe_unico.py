@@ -122,7 +122,8 @@ def _parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Autoclave — ejecutable único")
     parser.add_argument("--rol", choices=("lanzador", "backend", "ui", "ajustes", "instalar",
                                           "asociar-tactiles", "configurar-modulo",
-                                          "reparar-impresora", "captura-detalle"),
+                                          "reparar-impresora", "captura-detalle",
+                                          "verificar-actualizacion"),
                         default="lanzador")
     parser.add_argument("--door", type=int, choices=(1, 2), default=1)
     parser.add_argument("--screen", type=int, default=0)
@@ -138,7 +139,7 @@ def _parse_args(argv=None):
     # (--resultado, --clave-archivo, --ip, --puerto, --idioma); con cualquier
     # otro rol, error como antes
     if sobrantes and args.rol not in ("asociar-tactiles", "configurar-modulo",
-                                      "captura-detalle"):
+                                      "captura-detalle", "verificar-actualizacion"):
         parser.error("argumentos no reconocidos: " + " ".join(sobrantes))
     args.sobrantes = sobrantes
     args.esperar_pid = list(args.esperar_pid or [])
@@ -434,12 +435,19 @@ def lanzar_actualizacion(argv, pids, datos=None, popen=None, log=None, sha256=No
                                       marca=act.marca_setup(datos)))
     banderas = 0
     if sys.platform == "win32":
-        banderas = (getattr(subprocess, "DETACHED_PROCESS", 0)
+        # ACT-FIX (9-dic): NO usar DETACHED_PROCESS. Con esa bandera powershell.exe
+        # sale con código 0 sin ejecutar -EncodedCommand (verificado en Windows con
+        # python y pythonw), y el lanzador relanzaba Autoclave sin abrir el Setup.
+        # CREATE_NO_WINDOW da consola oculta propia; CREATE_NEW_PROCESS_GROUP lo
+        # separa del grupo del lanzador; stdio en DEVNULL evita heredar handles.
+        banderas = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
                     | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     try:
         # cwd fuera de la carpeta del programa: el Setup la reemplaza
         proc = popen(act.comando_espera(entorno), cwd=str(carpeta), env=entorno,
-                     creationflags=banderas, close_fds=True)
+                     creationflags=banderas, close_fds=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL)
     except Exception as e:
         log.exception("Actualización: no se pudo lanzar el proceso que abre el Setup")
         return sin_actualizar(f"{type(e).__name__}: {e}")
@@ -447,18 +455,82 @@ def lanzar_actualizacion(argv, pids, datos=None, popen=None, log=None, sha256=No
     limite = reloj() + tope_vivo_s
     while not vivo.exists():
         if reloj() >= limite or (proc is not None and proc.poll() is not None):
+            codigo = None
             try:
-                if proc is not None and proc.poll() is None:
-                    proc.kill()
+                if proc is not None:
+                    codigo = proc.poll()
+                    if codigo is None:
+                        proc.kill()
             except Exception:
                 pass
-            return sin_actualizar("el proceso que abre el Setup no arrancó")
+            detalle = ("sin señal de vida en %.0f s" % tope_vivo_s if codigo is None
+                       else "PowerShell salió con código %s" % codigo)
+            return sin_actualizar("el proceso que abre el Setup no arrancó (%s)" % detalle)
         dormir(0.25)
     act.marcar_lanzado(datos, pedido, True)
     log.warning("Actualización a %s: se abre el Setup %s; al cerrarse se vuelve a abrir "
                 "Autoclave (registro en %s)", pedido["version_nueva"], pedido["setup"],
                 carpeta / act.NOMBRE_LOG_ESPERA)
     return True
+
+
+# ── ASI (8-dic): actualización silenciosa con paquete firmado ──────────────
+
+def _datos_por_defecto() -> Path:
+    from autoclave.utils.paths import app_root
+    return app_root() / "data"
+
+
+def aplicacion_pendiente_frena(log, datos=None, ahora=None) -> bool:
+    """True si hay un pedido de aplicación reciente: este lanzador no abre
+    Autoclave (bloquearía la carpeta programa mientras la tarea de sistema la
+    cambia); la tarea lo vuelve a abrir al terminar. Un pedido vencido se
+    aparta y se abre normal: nunca quedar sin software. Ante un error, False."""
+    try:
+        from autoclave.core.runtime import paquete_actualizacion as pa
+        datos = Path(datos) if datos is not None else _datos_por_defecto()
+        pedido = pa.aplicacion_pendiente(datos, ahora=ahora)
+        if pedido is not None:
+            log.warning("Actualización a %s pendiente de aplicar: la tarea de sistema la aplica "
+                        "y vuelve a abrir Autoclave; este lanzador no abre nada",
+                        pedido.get("version_nueva"))
+            return True
+        if pa.vencer_pedido(datos):
+            log.error("Había un pedido de actualización vencido (la tarea de sistema no lo "
+                      "aplicó): se aparta y se abre Autoclave normal")
+    except Exception:
+        log.exception("No se pudo revisar si hay una actualización pendiente; se abre normal")
+    return False
+
+
+def _anular_aplicacion(log, datos=None) -> None:
+    try:
+        from autoclave.core.runtime import paquete_actualizacion as pa
+        datos = Path(datos) if datos is not None else _datos_por_defecto()
+        pa.vencer_pedido(datos)
+        pa.borrar_preparacion(datos)
+    except Exception:
+        log.exception("Actualización: no se pudo anular el pedido de aplicación")
+
+
+def reiniciar_para_actualizar(argv, pids, log, datos=None, reiniciar=None, esperar=None,
+                              relanzar=None) -> bool:
+    """El backend cerró en orden con CODIGO_ACTUALIZAR_REINICIAR: se reinicia
+    Windows. Si Windows no reinicia (desactivado, denegado o no ocurre en el
+    tope), se anula el pedido y se vuelve a abrir Autoclave sin actualizar.
+    True si Windows aceptó el reinicio y este proceso sigue (no debería)."""
+    reiniciar = reiniciar or reiniciar_pc
+    esperar = esperar or esperar_reinicio_pc
+    relanzar = relanzar or relanzar_software
+    if reiniciar(log):
+        esperar()
+        log.error("Actualización: Windows aceptó el reinicio pero no se reinició en %.0f s; "
+                  "se anula y se vuelve a abrir Autoclave", TOPE_ESPERA_REINICIO_PC_S)
+    else:
+        log.error("Actualización: Windows no reinició; se anula y se vuelve a abrir Autoclave")
+    _anular_aplicacion(log, datos)
+    relanzar(argv, pids, log=log)
+    return False
 
 
 def _tomar_instancia(args):
@@ -508,6 +580,8 @@ def _lanzador_principal(args, instancia=None) -> int:
     if args.esperar_pid:
         # R11: relanzado tras reiniciar_software; una sola instancia
         esperar_instancia_anterior(args.esperar_pid, log=logger)
+    if aplicacion_pendiente_frena(logger):
+        return 0
 
     from autoclave.installation import backend_guard
     from autoclave.ui_qml import barra_tareas
@@ -647,7 +721,17 @@ def _lanzador_principal(args, instancia=None) -> int:
         codigo_backend = proc.poll() if proc is not None else None
         argv = getattr(args, "argv_original", None)
         argv = sys.argv[1:] if argv is None else argv
-        if codigo_backend == reinicio.CODIGO_ACTUALIZAR:
+        if codigo_backend == reinicio.CODIGO_ACTUALIZAR_REINICIAR:
+            # ASI (8-dic): paquete preparado y pedido escrito; se reinicia
+            # Windows y la tarea de sistema cambia la carpeta programa
+            pids = [os.getpid(), getattr(proc, "pid", None)]
+            try:
+                reiniciar_para_actualizar(argv, pids, log=logger)
+            except Exception:
+                logger.exception("Actualización: error inesperado al reiniciar; se vuelve a abrir Autoclave")
+                _anular_aplicacion(logger)
+                relanzar_software(argv, pids, log=logger)
+        elif codigo_backend == reinicio.CODIGO_ACTUALIZAR:
             # ACT (2-dic): cierre ordenado hecho; se abre el Setup y, al
             # cerrarse, Autoclave vuelve a abrir
             pids = [os.getpid(), getattr(proc, "pid", None)]
@@ -725,6 +809,15 @@ def main(argv=None) -> int:
             pass
         from autoclave.ui_qml.exportacion.captura_detalle import main as captura_main
         return captura_main(args.sobrantes)
+    if args.rol == "verificar-actualizacion":
+        # ASI (8-dic): segunda verificación del paquete; lo corre como SYSTEM
+        # la tarea de actualización antes de cambiar la carpeta programa
+        try:
+            _log_a_archivo("verificar_actualizacion.log")
+        except Exception:
+            pass
+        from autoclave.estacion.verificar_actualizacion import main as verificar_main
+        return verificar_main(args.sobrantes)
     if getattr(sys, "frozen", False) and not args.portable:
         from autoclave.instalador_exe import esta_instalado_aqui, ofrecer_instalacion
         if not esta_instalado_aqui():

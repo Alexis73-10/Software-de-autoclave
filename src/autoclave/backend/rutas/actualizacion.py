@@ -20,6 +20,7 @@ import logging
 import os
 import sys
 import threading
+import time
 from pathlib import Path
 
 from fastapi import APIRouter, Body, Depends
@@ -36,6 +37,7 @@ from autoclave.backend.rutas import apagado
 from autoclave.backend.rutas import respaldo as _respaldo
 from autoclave.core.runtime import actualizacion as act
 from autoclave.core.runtime import camara_segura
+from autoclave.core.runtime import paquete_actualizacion as pa
 from autoclave.utils.paths import app_root
 
 logger = logging.getLogger("autoclave.backend.server")
@@ -123,10 +125,13 @@ def get_actualizacion(sesion: Sesion = Depends(requiere_rol(ROL_INGENIERO))):
     for u in _respaldo._unidades_usb():
         unidades.append({"ruta": u["ruta"],
                          "candidatos": act.candidatos_en(Path(u["ruta"]), instalada)})
+    for u in unidades:   # ASI (8-dic): paquetes firmados de la misma raíz
+        u["paquetes"] = pa.candidatos_en(Path(u["ruta"]), instalada)
     camara = motivo_camara()
     return {"instalada": instalada, "version_completa": ver.version_completa(),
             "motivo_no_disponible": _motivo_no_disponible(),
-            "camara_no_segura": camara[1] if camara else None, "unidades": unidades}
+            "camara_no_segura": camara[1] if camara else None, "unidades": unidades,
+            "asi": estado_asi()}
 
 
 @router.post("/system/update", status_code=202)
@@ -190,3 +195,163 @@ def _borrar(ruta: Path) -> None:
         Path(ruta).unlink()
     except OSError:
         pass
+
+
+# ── ASI (8-dic): actualización silenciosa con paquete firmado ──────────────
+#
+#   POST /system/update/paquete   {unidad, archivo, clave}: mismas condiciones
+#                                 que arriba; prepara el paquete en un hilo
+#                                 (barra de progreso) y, listo, cuenta
+#                                 SEGUNDOS_REINICIO y reinicia Windows.
+#   POST /system/update/reiniciar-ahora   adelanta el reinicio ya autorizado.
+#   GET  /system/update/estado    fase, progreso y segundos (sin sesión: lo
+#                                 lee también la pantalla 2; va en /status).
+#
+# Fases: inactiva → preparando → lista (cuenta regresiva) → reiniciando; o
+# error (motivo) si algo falla, sin tocar el programa. Mientras no esté
+# inactiva ni en error no se inicia un ciclo (rutas/ciclo.py).
+
+SEGUNDOS_REINICIO = 10      # decisión de Cristian Cubides (8-dic)
+_FASES_ACTIVAS = ("preparando", "lista", "reiniciando")
+_lock_asi = threading.Lock()
+_asi = {"fase": "inactiva", "progreso": 0.0, "version": None, "motivo": None,
+        "reinicio_en": None}
+_asi_sesion = {"sesion": None, "instalada": None}
+_reiniciar_ya = threading.Event()
+
+
+def estado_asi(reloj=time.monotonic) -> dict:
+    with _lock_asi:
+        e = dict(_asi)
+    restante = None
+    if e["fase"] == "lista" and e["reinicio_en"] is not None:
+        restante = max(0, int(round(e["reinicio_en"] - reloj())))
+    return {"fase": e["fase"], "progreso": round(float(e["progreso"]), 3),
+            "version": e["version"], "motivo": e["motivo"], "segundos": restante}
+
+
+def asi_activa() -> bool:
+    with _lock_asi:
+        return _asi["fase"] in _FASES_ACTIVAS
+
+
+def _fijar(**cambios) -> None:
+    with _lock_asi:
+        _asi.update(cambios)
+
+
+class _PaqueteBody(BaseModel):
+    unidad: str = ""
+    archivo: str = ""
+    clave: str = ""
+
+
+@router.get("/system/update/estado")
+def get_estado_asi():
+    return estado_asi()
+
+
+@router.post("/system/update/paquete", status_code=202)
+def post_paquete(body: _PaqueteBody = Body(default=_PaqueteBody()),
+                 sesion: Sesion = Depends(requiere_rol(ROL_INGENIERO))):
+    """Prepara el paquete en segundo plano; listo, cuenta y reinicia Windows."""
+    reautenticar(body.clave or "", sesion, ENTIDAD, origen="actualizacion")
+    motivo = _motivo_no_disponible()
+    if motivo is not None:
+        _rechazar(503, motivo, "La actualización solo se hace desde el equipo instalado",
+                  ENTIDAD, sesion)
+    apagado.comprobar_reinicio_disponible(ENTIDAD, sesion)
+    with guard_estado(DISTINTO_DE_CICLO, ENTIDAD, sesion):
+        pass
+    camara = motivo_camara()
+    if camara is not None:
+        _rechazar(409, camara[0], camara[1], ENTIDAD, sesion)
+    if body.unidad not in {u["ruta"] for u in _respaldo._unidades_usb()}:
+        _rechazar(404, "usb_no_detectada", "Unidad USB no detectada", ENTIDAD, sesion)
+    version = pa.version_de_paquete(body.archivo)
+    if not version or Path(body.archivo).name != body.archivo:
+        _rechazar(422, "archivo_invalido", "Paquete de actualización no válido", ENTIDAD, sesion)
+    with _lock_asi:
+        if _asi["fase"] in _FASES_ACTIVAS:
+            _rechazar(409, "actualizacion_en_curso", "Ya se está preparando una actualización",
+                      ENTIDAD, sesion)
+        _asi.update(fase="preparando", progreso=0.0, version=version, motivo=None,
+                    reinicio_en=None)
+    _reiniciar_ya.clear()
+    _asi_sesion.update(sesion=sesion, instalada=ver.VERSION_SEMVER)
+    logger.warning("Actualización silenciosa a %s pedida por %s desde %s", version,
+                   sesion.usuario, body.unidad)
+    threading.Thread(target=_preparar_y_contar, args=(Path(body.unidad), body.archivo),
+                     name="ActualizacionPaquete", daemon=True).start()
+    return {"ok": True, "version": version, "segundos_reinicio": SEGUNDOS_REINICIO}
+
+
+@router.post("/system/update/reiniciar-ahora")
+def post_reiniciar_ahora():
+    """«Reiniciar ahora» de la cuenta regresiva (cualquiera de las dos
+    pantallas): solo adelanta un reinicio que el ingeniero ya autorizó."""
+    if estado_asi()["fase"] != "lista":
+        _rechazar(409, "sin_reinicio_pendiente", "No hay un reinicio pendiente", ENTIDAD, None)
+    _reiniciar_ya.set()
+    return {"ok": True}
+
+
+def _preparar_y_contar(raiz: Path, archivo: str, dormir=time.sleep, reloj=time.monotonic) -> None:
+    datos = carpeta_datos()
+    try:
+        m = pa.preparar(raiz, archivo, _asi_sesion["instalada"] or ver.VERSION_SEMVER, datos,
+                        progreso=lambda f: _fijar(progreso=max(0.0, min(1.0, float(f)))))
+    except pa.ErrorPaquete as e:
+        logger.error("Actualización silenciosa: no se preparó el paquete: %s (%s)", e.codigo,
+                     e.detalle)
+        _fijar(fase="error", motivo=e.codigo)
+        return
+    except Exception as e:
+        logger.exception("Actualización silenciosa: error inesperado al preparar el paquete")
+        pa.borrar_preparacion(datos)
+        _fijar(fase="error", motivo="error")
+        return
+    _fijar(fase="lista", progreso=1.0, reinicio_en=reloj() + SEGUNDOS_REINICIO)
+    logger.warning("Actualización silenciosa: paquete %s preparado; reinicio en %d s",
+                   m["version"], SEGUNDOS_REINICIO)
+    while True:
+        e = estado_asi(reloj)
+        if e["fase"] != "lista":
+            return
+        if _reiniciar_ya.is_set() or (e["segundos"] is not None and e["segundos"] <= 0):
+            break
+        dormir(0.2)
+    _reiniciar_para_aplicar(m)
+
+
+def _reiniciar_para_aplicar(manifiesto: dict) -> None:
+    """Pedido de aplicación + cierre ordenado con CODIGO_ACTUALIZAR_REINICIAR:
+    el lanzador reinicia Windows. Ante un rechazo (ciclo, modo prueba, cámara
+    no segura...) se anula todo y la pantalla muestra el motivo."""
+    datos = carpeta_datos()
+    sesion = _asi_sesion["sesion"]
+    instalada = _asi_sesion["instalada"] or ver.VERSION_SEMVER
+    _fijar(fase="reiniciando")
+    try:
+        pa.escribir_pedido_aplicar(datos, manifiesto, instalada,
+                                   getattr(sesion, "usuario", "") or "")
+
+        def deshacer():
+            pa.borrar_preparacion(datos)
+
+        estado = apagado.bloquear_para_reinicio(ENTIDAD, sesion, deshacer=deshacer,
+                                                comprobar=motivo_camara)
+        apagado.lanzar_reinicio(
+            f"actualización a {manifiesto['version']}", estado, sesion, entidad=ENTIDAD,
+            detalle={"version_anterior": instalada, "version_nueva": manifiesto["version"],
+                     "metodo": "paquete", "modo_fabrica": _en_modo_fabrica()},
+            evento="actualizacion_iniciada", codigo=reinicio.CODIGO_ACTUALIZAR_REINICIAR)
+    except Exception as e:
+        codigo = getattr(e, "codigo", None)          # RechazoApi
+        if not isinstance(codigo, str):
+            detalle = getattr(e, "detail", None)      # HTTPException con cuerpo
+            codigo = detalle.get("codigo") if isinstance(detalle, dict) else None
+        logger.error("Actualización silenciosa: no se pudo reiniciar para aplicarla (%s)",
+                     codigo or type(e).__name__)
+        pa.borrar_preparacion(datos)
+        _fijar(fase="error", motivo=codigo or "reinicio_rechazado")
