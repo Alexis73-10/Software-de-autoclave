@@ -3816,7 +3816,7 @@ Pruebas que piden las entradas revisadas del registro de riesgos (sección «Cie
 ### CALF-B2 — Calibración con un ciclo en curso (SAF-B03)
 - **Modo:** Con vapor  ·  **Origen:** REQ-145; HAZ-CAL-F-03
 - **Pasos:** en el primer minuto de un ciclo, con sesión de ingeniero, intentar forzar la calibración de una sonda que NO participe en el control (p. ej. `temp_drenaje`); cancelar el ciclo y restaurar la calibración.
-- **Criterio:** Hasta la corrección de SAF-B03: anotar si se acepta (comportamiento actual esperado: se acepta). Después de la corrección: Aprobado si se rechaza con el texto propio y no cambia nada.
+- **Criterio:** Hasta la corrección de SAF-B03 (PR 51): anotar si se acepta (comportamiento actual esperado: se acepta). Con el PR 51: Aprobado si se rechaza con «Hay un ciclo en curso: una calibración fuera de los límites de plausibilidad solo se aplica fuera de ciclo» y no cambia la lectura. Repetir con «Restaurar último» tras un forzado aplicado fuera de ciclo.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
@@ -3851,8 +3851,8 @@ Los pasos están en `docs/informes/actualizacion_usb/R_informe.md` (ACT) y `docs
 
 ### ASI-B8 — La vuelta atrás no interrumpe un ciclo (SAF-B05)
 - **Modo:** Sin vapor  ·  **Origen:** REQ-150; HAZ-ASI-04
-- **Pasos:** solo después de la corrección de SAF-B05: actualizar con una versión de prueba que no pueda escribir `arranque_ok.json` (la entrega la prepara Claude) e intentar iniciar un ciclo dentro de los 10 min.
-- **Criterio:** Con la opción (a): Aprobado si el arranque se detiene con su código, no se puede iniciar ningún ciclo y a los 10 min vuelve la versión anterior con `revertida`. Con la opción (b): Aprobado si un ciclo iniciado no se interrumpe y la vuelta atrás espera a su fin.
+- **Pasos:** con una entrega que traiga el PR 51: preparar la actualización; tras el reinicio, mientras la intro carga, quitar a Usuarios el permiso de escritura de `datos\data\actualizacion` (como administrador) e intentar iniciar un ciclo dentro de los 10 min; devolver el permiso al terminar.
+- **Criterio:** Aprobado si la intro muestra el fallo con `ARR_ACTUALIZACION`, no se puede iniciar ningún ciclo ni el modo prueba y a los 10 min vuelve la versión anterior con `revertida` en la bitácora. Comprobar además que sin quitar el permiso la versión se confirma y `{app}\.asi\verificando.json` desaparece.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
 
