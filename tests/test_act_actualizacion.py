@@ -363,6 +363,43 @@ def test_lanzador_sin_senal_de_vida_mata_y_relanza(tmp_path, monkeypatch):
     assert act.resultado_pendiente(tmp_path / "data")["lanzado"] is False
 
 
+def test_lanzador_no_usa_detached_process_y_cierra_stdio(tmp_path, monkeypatch):
+    """ACT-FIX 9-dic: con DETACHED_PROCESS powershell.exe sale con 0 sin ejecutar
+    el comando (verificado en Windows). Debe ir con CREATE_NO_WINDOW y stdio en
+    DEVNULL."""
+    import subprocess
+    from autoclave import exe_unico
+    monkeypatch.setattr(exe_unico.sys, "platform", "win32")
+    monkeypatch.setattr(subprocess, "DETACHED_PROCESS", 0x08, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200, raising=False)
+    _preparar_pedido_real(tmp_path)
+    ok, _rel, llamadas = _lanzar(tmp_path, monkeypatch)
+    assert ok is True
+    [(_cmd, k, _proc)] = llamadas
+    assert k["creationflags"] & 0x08 == 0
+    assert k["creationflags"] & 0x08000000 and k["creationflags"] & 0x200
+    for flujo in ("stdin", "stdout", "stderr"):
+        assert k[flujo] is subprocess.DEVNULL
+
+
+def test_lanzador_anota_el_codigo_de_salida_de_powershell(tmp_path, monkeypatch):
+    class _Salio(_ProcEspera):
+        def poll(self):
+            return 0
+    from autoclave import exe_unico
+    monkeypatch.setattr(exe_unico, "relanzar_software", lambda argv, pids, **k: True)
+    _preparar_pedido_real(tmp_path)
+    reloj = iter(range(0, 10_000))
+    ok = exe_unico.lanzar_actualizacion(
+        ["--una-pantalla", "--esperar-pid", "5"], [11], datos=tmp_path / "data",
+        popen=lambda cmd, **k: _Salio(k["env"], vive=False), log=MagicMock(),
+        carpeta=tmp_path / "copia", dormir=lambda s: None, reloj=lambda: next(reloj))
+    assert ok is False
+    motivo = act.resultado_pendiente(tmp_path / "data")["motivo"]
+    assert "código 0" in motivo
+
+
 def test_lanzador_rechaza_un_setup_fuera_de_la_carpeta_de_copia(tmp_path, monkeypatch):
     _preparar_pedido_real(tmp_path)
     ok, relanzados, llamadas = _lanzar(tmp_path, monkeypatch, carpeta=tmp_path / "otra")
@@ -539,12 +576,16 @@ def test_bloqueo_rechazado_deshace_pedido_y_copia(api, monkeypatch):
 # ── controlador de la pantalla ──────────────────────────────────────────────
 
 def test_controlador_aplana_los_candidatos():
-    from autoclave.ui_qml.controllers.actualizacion_controller import candidatos, mensaje_post
-    datos = {"unidades": [{"ruta": "E:\\", "candidatos": [
-        {"archivo": "Autoclave_Setup_1.0.0-beta.11.exe", "version": "1.0.0-beta.11",
-         "relacion": "nueva", "tamano_bytes": 150_000_000, "motivo": None},
-        {"archivo": "Autoclave_Setup_1.0.0-beta.9.exe", "version": "1.0.0-beta.9",
-         "relacion": "anterior", "tamano_bytes": 1, "motivo": "version_anterior"}]}]}
+    # ASI (9-dic): la pantalla lista los paquetes, no los Setups
+    from autoclave.ui_qml.controllers.actualizacion_controller import (candidatos, mensaje_post,
+                                                                       solo_setups)
+    datos = {"unidades": [{"ruta": "E:\\", "candidatos": [{"archivo": "x.exe"}], "paquetes": [
+        {"archivo": "Autoclave_Actualizacion_1.0.0-beta.11.zip", "version": "1.0.0-beta.11",
+         "relacion": "nueva", "bytes": 150_000_000, "estado": "ok"},
+        {"archivo": "Autoclave_Actualizacion_1.0.0-beta.9.zip", "version": "1.0.0-beta.9",
+         "relacion": "anterior", "bytes": 1, "estado": "version_anterior"}]}]}
+    assert solo_setups(datos) is False
+    assert solo_setups({"unidades": [{"candidatos": [{"archivo": "x.exe"}], "paquetes": []}]})
     lista = candidatos(datos)
     assert lista[0]["instalable"] is True and lista[0]["estado"] == "actualizacion.estado_nueva"
     assert lista[0]["tamano"] == "150 MB" and lista[0]["unidad"] == "E:\\"
@@ -559,13 +600,11 @@ def test_controlador_aplana_los_candidatos():
 
 _GET_UI = {"instalada": "1.0.0-beta.10", "version_completa": "1.0.0-beta.10 (abc1234)",
            "motivo_no_disponible": None,
-           "unidades": [{"ruta": "E:\\", "candidatos": [
-               {"archivo": "Autoclave_Setup_1.0.0-beta.11.exe", "version": "1.0.0-beta.11",
-                "relacion": "nueva", "tamano_bytes": 150_000_000, "con_suma": True,
-                "motivo": None},
-               {"archivo": "Autoclave_Setup_1.0.0-beta.9.exe", "version": "1.0.0-beta.9",
-                "relacion": "anterior", "tamano_bytes": 1, "con_suma": True,
-                "motivo": "version_anterior"}]}]}
+           "unidades": [{"ruta": "E:\\", "candidatos": [], "paquetes": [
+               {"archivo": "Autoclave_Actualizacion_1.0.0-beta.11.zip", "version": "1.0.0-beta.11",
+                "relacion": "nueva", "bytes": 150_000_000, "estado": "ok"},
+               {"archivo": "Autoclave_Actualizacion_1.0.0-beta.9.zip", "version": "1.0.0-beta.9",
+                "relacion": "anterior", "bytes": 1, "estado": "version_anterior"}]}]}
 
 _PASOS_UI = r'''
 from autoclave import i18n as _i18n
@@ -606,7 +645,8 @@ if salida["segmento"]:
 def _correr_ui(rol, idioma="es"):
     from tests.banco import opciones_qml_banco as banco
     rutas = {"GET /system/update": [200, _GET_UI], "GET /programas": [200, {"programas": []}],
-             "POST /system/update": [202, {"ok": True, "version": "1.0.0-beta.11"}]}
+             "POST /system/update/paquete": [202, {"ok": True, "version": "1.0.0-beta.11"}],
+             "GET /system/update/estado": [200, {"fase": "preparando", "progreso": 0.5}]}
     pasos = "from PySide6.QtCore import QObject\n" + f"IDIOMA = {idioma!r}\n" + _PASOS_UI
     return banco.correr(rol, pasos, rutas=rutas, modo_fabrica=False)
 
@@ -619,8 +659,8 @@ def test_pantalla_ingeniero_confirma_pide_clave_y_envia(idioma):
     assert "1.0.0-beta.11" in textos and "1.0.0-beta.10 (abc1234)" in textos
     assert r["viejo_habilitado"] is False and r["nuevo_habilitado"] is True
     assert r["modal"] is True
-    assert ["POST", "/system/update", {"unidad": "E:\\", "archivo":
-            "Autoclave_Setup_1.0.0-beta.11.exe", "clave": "secreta"}] in r["enviados"]
+    assert ["POST", "/system/update/paquete", {"unidad": "E:\\", "archivo":
+            "Autoclave_Actualizacion_1.0.0-beta.11.zip", "clave": "secreta"}] in r["enviados"]
     assert r["teclado"][1] is True          # contraseña oculta
     assert r["avisos"] == []
 

@@ -176,3 +176,11 @@ Se cubren los dos sentidos:
   - Solo se protege el equipo donde corre el instalador (127.0.0.1:8000).
   - Si un ciclo empieza durante el instante que va de la última consulta del instalador a que cierre las aplicaciones (menos de 1 s), el cierre no se evita. Ese inicio lo rechaza el backend, porque el proceso del Setup ya está en marcha.
   - Banco ACT-B9: abrir el Setup desde la USB con un ciclo en curso y con Autoclave en reposo.
+
+## Corrección: el Setup no se abría (9-dic)
+
+- **Síntoma (beta.14 a beta.16, PC de pruebas):** al pedir la actualización, Autoclave se cerraba y volvía a abrir sin actualizar; el log decía «el proceso que abre el Setup no arrancó» y no existía `actualizacion.log`.
+- **Causa (verificada en Windows):** `lanzar_actualizacion` abría `powershell.exe` con `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP`. Con `DETACHED_PROCESS`, PowerShell sale con código 0 sin ejecutar `-EncodedCommand` (con python y pythonw, con o sin `-WindowStyle Hidden`, con o sin stdio en DEVNULL). La prueba `test_script_real_de_powershell` no lo detectaba porque usa `subprocess.run`, sin esas banderas.
+- **Corrección (`exe_unico.lanzar_actualizacion`):** `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP` y stdin/stdout/stderr en DEVNULL. Con eso PowerShell ejecuta el script y sigue vivo después de que Autoclave sale (verificado con pythonw, python y con un lanzador hijo DETACHED de otro pythonw; PowerShell tarda ≈1,4 s en dar la señal de vida, dentro del tope de 15 s). El motivo de fallo ahora dice si PowerShell salió (con su código) o si no dio señal de vida a tiempo.
+- `relanzar_software` sigue con `DETACHED_PROCESS` porque lanza `Autoclave.exe` (GUI), que no tiene el problema.
+- **Consecuencia:** un equipo con beta.16 o anterior no puede actualizarse desde el software; la primera versión con esta corrección se instala a mano desde la USB. Pruebas: `test_lanzador_no_usa_detached_process_y_cierra_stdio`, `test_lanzador_anota_el_codigo_de_salida_de_powershell`.

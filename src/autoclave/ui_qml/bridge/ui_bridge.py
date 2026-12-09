@@ -56,6 +56,27 @@ def modo_fabrica(valor) -> bool:
     return valor is True
 
 
+FASES_ACTUALIZACION_VISIBLES = ("preparando", "lista", "reiniciando")
+
+
+def actualizacion_publica(valor) -> dict:
+    """ASI (9-dic): /status.actualizacion normalizado para el aviso de las dos
+    pantallas: fase (inactiva si falta o no se entiende), progreso 0..1,
+    versión y segundos de la cuenta regresiva (-1 sin cuenta)."""
+    v = valor if isinstance(valor, dict) else {}
+    fase = v.get("fase") if v.get("fase") in FASES_ACTUALIZACION_VISIBLES + ("error",) \
+        else "inactiva"
+    try:
+        progreso = max(0.0, min(1.0, float(v.get("progreso") or 0.0)))
+    except (TypeError, ValueError):
+        progreso = 0.0
+    seg = v.get("segundos")
+    segundos = int(seg) if isinstance(seg, (int, float)) and not isinstance(seg, bool) \
+        and seg >= 0 else -1
+    return {"fase": fase, "progreso": progreso, "version": str(v.get("version") or ""),
+            "segundos": segundos, "motivo": str(v.get("motivo") or "")}
+
+
 def estado_equipo(machine_state, listo) -> str:
     """Clave de es.json -> estados.* para la columna ESTADO de la pantalla de ciclo."""
     if machine_state == "CICLO":
@@ -284,6 +305,7 @@ class UiBridge(QObject):
     seguridadChanged = Signal()
     entradasChanged = Signal()
     modoFabricaChanged = Signal()
+    actualizacionChanged = Signal()
 
     def __init__(self, ui_service, door: int, parent=None, intervalo_ms: int = 500, iniciar: bool = True):
         super().__init__(parent)
@@ -305,6 +327,8 @@ class UiBridge(QObject):
         self._apariciones: dict = {}
         # Modo fábrica (D-13, DF-03): solo lo que dice /status; sin dato, False
         self._modo_fabrica = False
+        # ASI (9-dic): barra y cuenta regresiva de la actualización silenciosa
+        self._actualizacion = actualizacion_publica(None)
 
         self._timer = QTimer(self)
         self._timer.setInterval(intervalo_ms)
@@ -412,6 +436,12 @@ class UiBridge(QObject):
         # un corte; HAZ-FAB-03). Solo True estricto.
         self._fijar("_modo_fabrica", modo_fabrica(self._ui.get_campo("modo_fabrica", False)),
                     self.modoFabricaChanged)
+        # ASI (9-dic): sin conexión (el backend se cierra para reiniciar) se
+        # conserva el último valor: «reiniciando» sigue a la vista
+        if self._connected:
+            self._fijar("_actualizacion",
+                        actualizacion_publica(self._ui.get_campo("actualizacion", None)),
+                        self.actualizacionChanged)
         # A3 (tanda 27): sin control de inicio de ciclo con el modo prueba activo
         self._fijar("_inicio_visible",
                     dominio.inicio_ciclo_visible(self._connected, self._listo,
@@ -556,6 +586,10 @@ class UiBridge(QObject):
         """ESS-04: el estado seguro actúa en silencio (detenido o no seguro
         solo por un sensor sin lectura); False sin dato."""
         return self._seguridad.get("es_silencioso", False)
+
+    @Property("QVariantMap", notify=actualizacionChanged)
+    def actualizacion(self) -> dict:
+        return self._actualizacion
 
     @Property(bool, notify=modoFabricaChanged)
     def modoFabrica(self) -> bool:

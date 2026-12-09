@@ -114,10 +114,22 @@ Item {
     // Elegir una entrada: cierra el cajón y muestra su panel; con cambios sin
     // guardar pide confirmación antes de cambiar (U-19)
     property string _seccionPendiente: ""
-    function elegirSeccion(clave) {
+    // 9-dic: con el modo prueba activo, salir de Entradas / Salidas por una
+    // acción del usuario pide confirmación (diálogo de esa sección)
+    function _conConfirmacionPrueba(accion) {
+        const es = entradasSalidas.itemActivo
+        if (seccionActiva === "entradas_salidas" && es && es.modoPruebaActivo) es.confirmarSalidaPrueba(accion)
+        else accion()
+    }
+    function elegirSeccion(clave, sinConfirmarPrueba) {
         cerrarCajon()
         if (clave === seccionActiva)
             return
+        if (sinConfirmarPrueba !== true && seccionActiva === "entradas_salidas"
+                && (entradasSalidas.itemActivo?.modoPruebaActivo ?? false)) {
+            _conConfirmacionPrueba(() => raiz.elegirSeccion(clave, true))
+            return
+        }
         if (cambiosPendientes) {
             _seccionPendiente = clave
             dialogoCambiarSeccion.abrir()
@@ -246,10 +258,15 @@ Item {
     // ---- salida ----
     // Atrás e Inicio con cambios sin guardar piden confirmar el descarte (U-13)
     property var _salidaPendiente: null
-    function _salirCon(senal) {
+    function _salirCon(senal, sinConfirmarPrueba) {
         cerrarCajon()
         if (navegacionBloqueada)
             return
+        if (sinConfirmarPrueba !== true && (entradasSalidas.itemActivo?.modoPruebaActivo ?? false)
+                && seccionActiva === "entradas_salidas") {
+            _conConfirmacionPrueba(() => raiz._salirCon(senal, true))
+            return
+        }
         // salir de OPCIONES cierra el modo prueba de Entradas / Salidas (D-ES-08)
         entradasSalidas.itemActivo?.cerrarModoPrueba("abandono de la sección")
         if (cambiosPendientes) {
@@ -276,12 +293,17 @@ Item {
             return
         if (navegacionBloqueada)
             return
+        if (seccionActiva === "entradas_salidas" && (entradasSalidas.itemActivo?.modoPruebaActivo ?? false)) {
+            _conConfirmacionPrueba(() => { if (!raiz._volverEnHistorial()) raiz._salirCon(atrasPulsado, true) })
+            return
+        }
         if (_volverEnHistorial())
             return
         _salirCon(atrasPulsado)
     }
     function inicio() { _salirCon(inicioPulsado) }
-    function cerrarSesion() { _salirCon(cerrarSesionPulsado) }
+    // cerrar sesión cierra el modo prueba sin preguntar (pedido del 9-dic)
+    function cerrarSesion() { _salirCon(cerrarSesionPulsado, true) }
 
     // ======================= fondo y encabezado =======================
     FondoApp { anchors.fill: parent }
@@ -296,7 +318,7 @@ Item {
         parpadeo: panelNotificaciones.parpadeo
         conEngranaje: true
         onCampanaPulsada: panelNotificaciones.abrir()
-        onEngranajePulsado: if (!raiz.navegacionBloqueada) raiz.menuPulsado()
+        onEngranajePulsado: if (!raiz.navegacionBloqueada) raiz._conConfirmacionPrueba(() => raiz.menuPulsado())
     }
 
     // ======================= tarjeta blanca =======================

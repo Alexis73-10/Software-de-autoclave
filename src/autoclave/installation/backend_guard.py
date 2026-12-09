@@ -4,6 +4,10 @@ from autoclave.utils.logging import logger
 from autoclave.utils.archivos import escribir_texto_atomico
 from autoclave.utils.paths import app_root
 
+# Autoclave.exe no tiene consola (console=False): sin esta bandera, cada
+# PowerShell o taskkill que lanza abre una ventana de terminal un instante.
+_SIN_VENTANA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 _PID_FILE = app_root() / "data" / "backend.pid"
 
 
@@ -29,6 +33,7 @@ def is_stale_backend_running(pid: int) -> bool:
             ["powershell", "-NoProfile", "-Command",
              f"(Get-CimInstance Win32_Process -Filter \"ProcessId={pid}\").CommandLine"],
             capture_output=True, text=True, timeout=5,
+            creationflags=_SIN_VENTANA,   # sin consola visible al abrir el programa
         )
         cmdline = (result.stdout or "").strip()
         return ("autoclave.backend.main" in cmdline or "AutoclaveBackend" in cmdline
@@ -39,7 +44,8 @@ def is_stale_backend_running(pid: int) -> bool:
 
 def kill_stale_backend(pid: int) -> None:
     try:
-        subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True, timeout=5)
+        subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True, timeout=5,
+                       creationflags=_SIN_VENTANA)
     except Exception as exc:
         logger.warning("kill_stale_backend: no se pudo terminar PID %d: %s", pid, exc)
 

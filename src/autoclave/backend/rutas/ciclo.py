@@ -450,7 +450,11 @@ def _setup_de_actualizacion_abierto() -> bool:
         from autoclave.core.runtime import actualizacion as act
         from autoclave.utils.paths import app_root
         # marca del tope de la actualización o un instalador abierto a mano
-        return act.setup_pendiente(app_root() / "data") or act.setup_en_ejecucion()
+        if act.setup_pendiente(app_root() / "data") or act.setup_en_ejecucion():
+            return True
+        # ASI (8-dic): paquete en preparación o cuenta regresiva de reinicio
+        from autoclave.backend.rutas.actualizacion import asi_activa
+        return asi_activa()
     except Exception:
         logger.exception("/cycle/start: no se pudo comprobar la actualización pendiente")
         return True

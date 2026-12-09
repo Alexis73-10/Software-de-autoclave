@@ -687,6 +687,9 @@ def get_status():
         # Vaciado de chaqueta tras ciclo líquido 4/5: INACTIVO / PENDIENTE /
         # EN_CURSO / HECHO (INACTIVO sin vaciado o ante un error)
         "vaciado_chaqueta": vaciado_chaqueta.estado_publico(estado),
+        # ASI (8-dic): barra de la actualización y cuenta regresiva del
+        # reinicio, para las dos pantallas (fase inactiva sin actualización)
+        "actualizacion":    _estado_actualizacion(),
         "sensors": sensors,
         "alarms":  alarms,
         # Entradas de suministro que el perfil declara sin cablear (E1-1)
@@ -696,6 +699,15 @@ def get_status():
         "alarmas_sin_reconocer": alarmas_sin_reconocer,
         "eventos_recientes": eventos_recientes,
     }
+
+def _estado_actualizacion() -> dict:
+    try:
+        from autoclave.backend.rutas import actualizacion as _act
+        return _act.estado_asi()
+    except Exception:
+        return {"fase": "inactiva", "progreso": 0.0, "version": None, "motivo": None,
+                "segundos": None}
+
 
 @router.post("/ui/activity")
 def registrar_actividad_ui():

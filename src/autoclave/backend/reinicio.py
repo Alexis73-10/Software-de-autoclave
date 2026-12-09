@@ -33,6 +33,9 @@ CODIGO_REINICIO_SOFTWARE = 76
 # el lanzador cierra las pantallas y deja abrir el Setup (exe_unico,
 # core/runtime/actualizacion.py) en lugar de relanzar
 CODIGO_ACTUALIZAR = 77
+# ASI (8-dic): paquete preparado; el lanzador reinicia Windows y la tarea de
+# sistema aplica la actualización en el arranque
+CODIGO_ACTUALIZAR_REINICIAR = 78
 # El lanzador la pone en "1" al backend cuyo código de salida vigila
 VARIABLE_RELANZABLE = "AUTOCLAVE_RELANZABLE"
 
@@ -102,9 +105,11 @@ def vigilar_reinicios(obtener_proceso, relanzar, detener: threading.Event,
         if codigo == CODIGO_REINICIO:
             log.warning("El backend pidió reiniciarse: se relanza")
             relanzar()
-        elif codigo in (CODIGO_REINICIO_SOFTWARE, CODIGO_ACTUALIZAR):
+        elif codigo in (CODIGO_REINICIO_SOFTWARE, CODIGO_ACTUALIZAR,
+                        CODIGO_ACTUALIZAR_REINICIAR):
             log.warning("El backend pidió %s: se cierran las pantallas",
-                        "instalar una actualización" if codigo == CODIGO_ACTUALIZAR
+                        "instalar una actualización"
+                        if codigo in (CODIGO_ACTUALIZAR, CODIGO_ACTUALIZAR_REINICIAR)
                         else "reiniciar el software")
             if al_reiniciar_software is not None:
                 al_reiniciar_software()

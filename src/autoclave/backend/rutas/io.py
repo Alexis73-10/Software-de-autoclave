@@ -242,12 +242,19 @@ def update_calibration(tipo: str, sensor: str, body: dict = Body(...),
 
     # S3a (tanda 2): plausibilidad por tipo de canal (catálogo). Lo imposible
     # se rechaza; una corrección grande pide confirmación explícita
-    nivel, motivo = evaluar_calibracion(tipo, body, sensor)
+    # CAL-F (9-dic, decisión de Cristian): el ingeniero puede aplicar una
+    # calibración fuera de los límites de plausibilidad con confirmación
+    # explícita; queda en la bitácora con nivel "forzado". El técnico sigue
+    # con los límites. Lo matemáticamente imposible se rechaza para todos.
+    forzar = sesion.rol == ROL_INGENIERO
+    nivel, motivo = evaluar_calibracion(tipo, body, sensor, permitir_forzar=forzar)
+    if nivel == "forzable":
+        nivel, motivo = "forzado", f"fuera de los límites de plausibilidad: {motivo}"
     if nivel == "rechazo":
         _rechazar(422, "CALIBRACION_IMPLAUSIBLE", f"Calibración no plausible: {motivo}",
                   f"/calibration/{entidad}", sesion)
     confirmado = body.get("confirmar_fuera_de_rango") is True
-    if nivel == "aviso" and not confirmado:
+    if nivel in ("aviso", "forzado") and not confirmado:
         _rechazar(409, "CALIBRACION_REQUIERE_CONFIRMACION",
                   f"Calibración fuera del rango habitual: {motivo}",
                   f"/calibration/{entidad}", sesion)
@@ -281,18 +288,21 @@ def update_calibration(tipo: str, sensor: str, body: dict = Body(...),
         # S3a (revisión): desviación ACUMULADA de la calibración resultante
         # respecto de la neutra, y canal con polinomio vigente (la recta nueva
         # lo reemplaza fuera de los puntos): aviso confirmable o rechazo
-        nivel_acum, motivo_acum = evaluar_desviacion_acumulada(tipo, new_gain, new_offset, sensor)
+        nivel_acum, motivo_acum = evaluar_desviacion_acumulada(tipo, new_gain, new_offset, sensor,
+                                                               permitir_forzar=forzar)
+        if nivel_acum == "forzable":
+            nivel_acum, motivo_acum = "forzado", f"fuera de los límites de plausibilidad: {motivo_acum}"
         if old_calib.poly and nivel_acum is None:
             nivel_acum, motivo_acum = "aviso", ("el canal tiene un polinomio de calibración vigente: "
                                                  "la recta nueva lo reemplaza")
         if nivel_acum == "rechazo":
             _rechazar(422, "CALIBRACION_IMPLAUSIBLE", f"Calibración no plausible: {motivo_acum}",
                       f"/calibration/{entidad}", sesion)
-        if nivel_acum == "aviso" and not confirmado:
+        if nivel_acum in ("aviso", "forzado") and not confirmado:
             _rechazar(409, "CALIBRACION_REQUIERE_CONFIRMACION",
                       f"Calibración fuera del rango habitual: {motivo_acum}",
                       f"/calibration/{entidad}", sesion)
-        if nivel_acum is not None and nivel is None:
+        if nivel_acum is not None and (nivel is None or (nivel_acum == "forzado" and nivel != "forzado")):
             nivel, motivo = nivel_acum, motivo_acum
 
         # SAF-03 de T3: si un ciclo arrancó entre la comprobación y este

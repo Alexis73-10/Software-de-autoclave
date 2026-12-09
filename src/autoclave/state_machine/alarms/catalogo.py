@@ -352,7 +352,7 @@ DEFINICIONES: tuple[DefinicionAlarma, ...] = (
     # R8 (tanda 8; SAF-01/SAF-02 de su revisión): tras reasignar E/S, no se
     # inicia ningún ciclo hasta que el ingeniero verifique cada función en su
     # puerto nuevo (las analógicas, además, calibradas después de reasignar).
-    _d(SEN_09, _AV, True, _A, "Reasignación de entradas y salidas sin verificar",
+    _d(SEN_09, _AV, True, _A, "Reasignación E/S sin verificar",
        "Funciones en un puerto nuevo sin verificar: {funciones}. No se pueden iniciar ciclos.",
        "El ingeniero debe verificar cada función en OPCIONES › Opciones avanzadas."),
     # S9 (tanda 9, D9-1.6): coherencia puerta-presión. Solo fuera de ciclo,

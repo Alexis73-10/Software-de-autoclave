@@ -33,9 +33,11 @@
     tarea de tactiles sin abrir la herramienta de asociacion.
   - Paso 10 (COR, 3-dic): sin reproduccion automatica al conectar una USB;
     sin parametros.
+  - Paso 11 (ASI, 9-dic): tarea de sistema de la actualizacion silenciosa;
+    sin parametros.
 #>
 param(
-    [Parameter(Mandatory)][ValidateSet('01', '02', '04', '05', '06', '07', '08', '09', '10')][string]$Paso,
+    [Parameter(Mandatory)][ValidateSet('01', '02', '04', '05', '06', '07', '08', '09', '10', '11')][string]$Paso,
     [Parameter(Mandatory)][ValidateSet('Aplicar', 'Revertir')][string]$Accion,
     [string]$Usuario,
     [string]$Dominio,
@@ -55,6 +57,7 @@ $scripts = @{
     '08' = @('08_red_modulos.ps1', '08_revertir_red_modulos.ps1')
     '09' = @('09_impresora.ps1', '09_revertir_impresora.ps1')
     '10' = @('10_sin_reproduccion_automatica.ps1', '10_revertir_sin_reproduccion_automatica.ps1')
+    '11' = @('11_actualizacion.ps1', '11_revertir_actualizacion.ps1')
 }
 $indice = if ($Accion -eq 'Aplicar') { 0 } else { 1 }
 $ruta = Join-Path $PSScriptRoot $scripts[$Paso][$indice]
@@ -87,6 +90,11 @@ try {
 } catch {
     # la contrasena nunca queda en el entorno, aunque el paso falle antes de leerla
     Remove-Item Env:AUTOCLAVE_CLAVE_AUTOLOGON -ErrorAction SilentlyContinue
-    try { Write-Log "Setup: paso $Paso ($Accion) FALLO: $($_.Exception.Message)" 'ERROR' } catch { }
+    # 9-dic: el log lleva el tipo de excepcion, el HRESULT, el archivo y la
+    # linea donde fallo y la pila, para diagnosticar sin reproducir en sitio.
+    try {
+        Write-Log "Setup: paso $Paso ($Accion) FALLO: $(Format-ErrorDetalle $_)" 'ERROR'
+        if ($_.ScriptStackTrace) { Write-Log "Setup: pila del fallo del paso ${Paso}: $($_.ScriptStackTrace -replace '\r?\n', ' | ')" 'ERROR' }
+    } catch { }
     exit 1
 }

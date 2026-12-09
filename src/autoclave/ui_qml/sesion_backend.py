@@ -333,7 +333,12 @@ _CLAVES_ACTUALIZACION = {c: f"actualizacion.err_{c}" for c in (
     "archivo_no_encontrado", "archivo_invalido", "demasiado_grande",
     "actualizacion_en_curso", "solo_equipo_instalado", "usb_no_detectada",
     "reinicio_no_disponible", "confirmacion_pendiente", "modo_prueba_activo",
-    "estado_seguro_activo", "camara_no_segura", "sin_firma", "firma_invalida", "sin_clave")}
+    "estado_seguro_activo", "camara_no_segura", "sin_firma", "firma_invalida", "sin_clave",
+    # ASI (9-dic): paquete de actualización silenciosa
+    "sin_reinicio_pendiente", "suma_distinta", "contenido_invalido", "contenido_incompleto",
+    "manifiesto_invalido", "sin_manifiesto", "nombre_invalido", "sin_ejecutable",
+    "requiere_setup", "reinicio_rechazado", "apagado_en_curso", "estado_no_permitido",
+    "error")}
 _CLAVES_POR_RUTA = (("/io/test", _CLAVES_IO_TEST),
                     ("/system/update", _CLAVES_ACTUALIZACION),
                     ("/fabrica/cierre", _CLAVES_CIERRE_FABRICA),
