@@ -291,3 +291,131 @@ def test_arranque_ok_se_marca_al_construir_el_control_sin_esperar_al_modulo():
     finally:
         secuencia._correr_etapa = monkey
     assert marcas == ["ok"]
+
+
+# ── SAF-B05 (cierre de la beta, 9-dic): sin marca en verificación, el
+#    arranque se detiene antes de liberar el control ─────────────────────────
+
+def _arrancar_con_marca(resultado_marca):
+    """Corre la secuencia con el contexto doble; devuelve (registro, liberado)."""
+    import threading as th
+    from autoclave.backend.arranque import secuencia
+    ctx = MagicMock()
+    ctx.arranque_liberado = th.Event()
+    if isinstance(resultado_marca, Exception):
+        ctx.marcar_arranque_actualizacion_ok.side_effect = resultado_marca
+    else:
+        ctx.marcar_arranque_actualizacion_ok.return_value = resultado_marca
+    ctx.es_conectada.return_value = True
+    registro = MagicMock()
+    registro.fallo_bloqueante = False
+    monkey = secuencia._correr_etapa
+    try:
+        secuencia._correr_etapa = lambda *a, **k: True
+        secuencia.ejecutar_arranque(ctx, registro, al_cancelar_prueba=None,
+                                    al_operable=lambda: None, detener=th.Event(),
+                                    esperar_interfaz=True, dormir=lambda s: None,
+                                    reloj=lambda: 0.0)
+    finally:
+        secuencia._correr_etapa = monkey
+    return registro, ctx
+
+
+@pytest.mark.req("REQ-150")
+@pytest.mark.parametrize("marca", [False, RuntimeError("marca")])
+def test_saf_b05_sin_marca_en_verificacion_detiene_el_arranque(marca):
+    from autoclave.backend.arranque import secuencia
+    registro, ctx = _arrancar_con_marca(marca)
+    registro.fallar.assert_called_once_with("conectando_modulos_es", secuencia.ARR_ACTUALIZACION)
+    registro.completar.assert_not_called()
+    assert not ctx.arranque_liberado.is_set()
+    ctx.es_conectada.assert_not_called()
+
+
+@pytest.mark.parametrize("marca", [True, None])
+def test_saf_b05_con_marca_el_arranque_sigue(marca):
+    registro, _ = _arrancar_con_marca(marca)
+    registro.fallar.assert_not_called()
+    registro.completar.assert_any_call("conectando_modulos_es")
+
+
+def _resultado(datos, nombre, obj):
+    carpeta = act.carpeta_pedido(datos)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    (carpeta / nombre).write_text(obj if isinstance(obj, str) else json.dumps(obj),
+                                  encoding="utf-8")
+
+
+@pytest.mark.req("REQ-150")
+@pytest.mark.parametrize("nombre", [pa.NOMBRE_RESULTADO_ASI, pa.NOMBRE_RESULTADO_ASI + ".visto"])
+def test_saf_b05_en_verificacion_por_el_resultado_aplicada(tmp_path, nombre):
+    datos = tmp_path / "data"
+    assert pa.actualizacion_en_verificacion(datos, V_NUEVA) is False      # sin evidencia
+    _resultado(datos, nombre, {"resultado": "aplicada", "version_nueva": V_NUEVA})
+    assert pa.actualizacion_en_verificacion(datos, V_NUEVA) is True
+    assert pa.actualizacion_en_verificacion(datos, V_INST) is False       # otra versión
+    assert pa.marcar_arranque_ok(datos, V_NUEVA) is True
+    assert pa.actualizacion_en_verificacion(datos, V_NUEVA) is False      # ya confirmada
+
+
+@pytest.mark.parametrize("resultado", ["revertida", "rechazada"])
+def test_saf_b05_resultado_no_aplicado_no_es_verificacion(tmp_path, resultado):
+    datos = tmp_path / "data"
+    _resultado(datos, pa.NOMBRE_RESULTADO_ASI, {"resultado": resultado, "version_nueva": V_NUEVA})
+    assert pa.actualizacion_en_verificacion(datos, V_NUEVA) is False
+
+
+def test_saf_b05_resultado_ilegible_falla_cerrado(tmp_path):
+    datos = tmp_path / "data"
+    _resultado(datos, pa.NOMBRE_RESULTADO_ASI, "{no es json")
+    assert pa.actualizacion_en_verificacion(datos, V_NUEVA) is True
+
+
+def test_saf_b05_marca_que_no_se_escribe_devuelve_false(tmp_path, monkeypatch):
+    datos = tmp_path / "data"
+
+    def falla(*a, **k):
+        raise PermissionError("acceso denegado")
+    monkeypatch.setattr(act, "_escribir_json", falla)
+    assert pa.marcar_arranque_ok(datos, V_NUEVA) is False
+
+
+def test_saf_b05_marca_que_no_se_relee_igual_devuelve_false(tmp_path, monkeypatch):
+    datos = tmp_path / "data"
+    monkeypatch.setattr(act, "_leer_json", lambda ruta: {"version": "otra"})
+    assert pa.marcar_arranque_ok(datos, V_NUEVA) is False
+
+
+@pytest.mark.req("REQ-150")
+def test_saf_b05_contexto(tmp_path, monkeypatch):
+    from autoclave.backend import context as ctx_mod
+    from autoclave import _version as ver
+    datos = tmp_path / "data"
+    monkeypatch.setattr(ctx_mod, "app_root", lambda: tmp_path)
+    contexto = SimpleNamespace()
+    marcar = ctx_mod.BackendContext.marcar_arranque_actualizacion_ok
+    assert marcar(contexto) is True                                       # se escribe
+    monkeypatch.setattr(pa, "marcar_arranque_ok", lambda *a, **k: False)
+    assert marcar(contexto) is True        # no se escribe, pero ya hay marca de esta versión
+    (act.carpeta_pedido(datos) / pa.NOMBRE_ARRANQUE_OK).unlink()
+    assert marcar(contexto) is True        # sin actualización en verificación: solo log
+    _resultado(datos, pa.NOMBRE_RESULTADO_ASI + ".visto",
+               {"resultado": "aplicada", "version_nueva": ver.VERSION_SEMVER})
+    assert marcar(contexto) is False       # en verificación y sin marca
+
+
+@pytest.mark.req("REQ-150")
+def test_saf_b05_marca_de_verificacion_del_programa(tmp_path):
+    """Revisión SAF-03: sin resultado legible en la carpeta de datos, la marca
+    de <programa>\\.asi basta (Usuarios no la escribe)."""
+    datos, programa = tmp_path / "data", tmp_path / "programa"
+    ruta = programa / pa.SUBCARPETA_ASI_PROGRAMA / pa.NOMBRE_VERIFICANDO
+    ruta.parent.mkdir(parents=True)
+    assert pa.actualizacion_en_verificacion(datos, V_NUEVA, programa) is False
+    ruta.write_text(json.dumps({"version": V_NUEVA}), encoding="ascii")
+    assert pa.actualizacion_en_verificacion(datos, V_NUEVA, programa) is True
+    assert pa.actualizacion_en_verificacion(datos, V_INST, programa) is False
+    ruta.write_text("{roto", encoding="ascii")
+    assert pa.actualizacion_en_verificacion(datos, V_INST, programa) is True   # falla cerrada
+    assert pa.marcar_arranque_ok(datos, V_INST) is True
+    assert pa.actualizacion_en_verificacion(datos, V_INST, programa) is False  # ya confirmada

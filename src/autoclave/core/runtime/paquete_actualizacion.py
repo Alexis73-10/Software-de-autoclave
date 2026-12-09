@@ -52,6 +52,10 @@ NOMBRE_META = "_asi"                 # dentro de nuevo\: manifiesto, sumas y fir
 NOMBRE_PEDIDO_APLICAR = "aplicar.json"
 NOMBRE_ARRANQUE_OK = "arranque_ok.json"
 NOMBRE_RESULTADO_ASI = "resultado_asi.json"   # lo escribe la tarea de sistema
+# SAF-B05: <programa>\.asi\verificando.json, de la tarea de sistema (Usuarios
+# lo lee y no lo escribe) mientras la versión nueva espera su marca de arranque
+SUBCARPETA_ASI_PROGRAMA = ".asi"
+NOMBRE_VERIFICANDO = "verificando.json"
 NOMBRE_PAQUETE_LOCAL = "paquete.zip"
 
 # Topes: el paquete real ronda 300 MB descomprimido
@@ -509,15 +513,54 @@ def vencer_pedido(carpeta_datos: Path) -> bool:
         return False
 
 
-def marcar_arranque_ok(carpeta_datos: Path, version: str, ahora=None) -> None:
+def marcar_arranque_ok(carpeta_datos: Path, version: str, ahora=None) -> bool:
     """La versión arrancó bien (backend terminado): la tarea de sistema ya no
-    la revierte. Nunca lanza."""
+    la revierte. SAF-B05 (cierre de la beta): devuelve True solo si la marca
+    se escribió y se releyó igual. Nunca lanza."""
+    ruta = act.carpeta_pedido(Path(carpeta_datos)) / NOMBRE_ARRANQUE_OK
+    marca = {"version": version, "fecha": float(ahora if ahora is not None else time.time())}
     try:
-        act._escribir_json(act.carpeta_pedido(Path(carpeta_datos)) / NOMBRE_ARRANQUE_OK,
-                           {"version": version,
-                            "fecha": float(ahora if ahora is not None else time.time())})
-    except OSError:
-        pass
+        act._escribir_json(ruta, marca)
+    except Exception:
+        return False
+    return act._leer_json(ruta) == marca     # relectura: la tarea lee este mismo archivo
+
+
+def actualizacion_en_verificacion(carpeta_datos: Path, version: str,
+                                  carpeta_programa: Path | None = None) -> bool:
+    """SAF-B05: la tarea de sistema cambió el programa a `version` y espera su
+    marca de arranque (fase `verificando`). Su estado está en datos\\estacion,
+    que Usuarios no lee; la evidencia legible es el resultado `aplicada` que
+    deja la tarea antes de abrir Autoclave (`resultado_asi.json`, o `.visto`
+    si este arranque ya lo registró) sin una marca de esta versión.
+    Revisión SAF-03: como ese resultado está en la misma carpeta que puede
+    fallar, la tarea deja además <programa>\.asi\verificando.json (Usuarios
+    no lo escribe); con `carpeta_programa`, su presencia con esta versión,
+    o ilegible, cuenta como en verificación.
+    Un resultado que existe pero no se puede leer cuenta como en verificación
+    (falla cerrada). Nunca lanza."""
+    try:
+        carpeta = act.carpeta_pedido(Path(carpeta_datos))
+        marca = act._leer_json(carpeta / NOMBRE_ARRANQUE_OK)
+        if marca is not None and marca.get("version") == version:
+            return False
+        if carpeta_programa is not None:
+            ruta_v = Path(carpeta_programa) / SUBCARPETA_ASI_PROGRAMA / NOMBRE_VERIFICANDO
+            if ruta_v.exists():
+                v = act._leer_json(ruta_v)
+                if v is None or v.get("version") == version:
+                    return True
+        for nombre in (NOMBRE_RESULTADO_ASI, NOMBRE_RESULTADO_ASI + ".visto"):
+            ruta = carpeta / nombre
+            if not ruta.exists():
+                continue
+            r = act._leer_json(ruta)
+            if r is None:
+                return True
+            return r.get("resultado") == "aplicada" and r.get("version_nueva") == version
+        return False
+    except Exception:
+        return True
 
 
 def leer_resultado_asi(carpeta_datos: Path) -> dict | None:

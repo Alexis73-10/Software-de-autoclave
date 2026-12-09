@@ -42,6 +42,9 @@ ARR_SENSORES = "ARR_SENSORES"   # tanda 26 (ARQ-D8): etapa 8 degradada
 # Modo fábrica (SAF-02 de la revisión de seguridad): cierre de fabricación
 # pendiente que no pudo terminar; bloqueante en la etapa 1 (sin control ni ciclos)
 ARR_CIERRE_FABRICA = "ARR_CIERRE_FABRICA"
+# SAF-B05 (cierre de la beta, 9-dic): actualización silenciosa en verificación
+# sin la marca de arranque escrita; bloqueante (el control no se libera)
+ARR_ACTUALIZACION = "ARR_ACTUALIZACION"
 
 PLAZO_ES_S = 15.0       # §4.7: a los 15 s sin E/S se anota ARR_SIN_ES (sigue reintentando)
 INTENTOS_BD = 3         # §4.6
@@ -163,19 +166,24 @@ def esperar_interfaz_y_liberar(context, registro, *, detener: threading.Event,
     return True
 
 
-def _marcar_arranque_ok(context) -> None:
+def _marcar_arranque_ok(context) -> bool:
     """ASI (9-dic): la secuencia corre solo tras POST /arranque/iniciar (la
     intro de la UI ya es visible) y aquí el backend ya verificó la
     instalación, cargó configuración y calibración, abrió la base y construyó
     el control: la versión vigente funciona y la tarea de sistema ya no la
     revierte. El estado del hardware (módulo E/S, sensores) que viene después
-    no es del programa y no provoca una vuelta atrás. Nunca lanza."""
+    no es del programa y no provoca una vuelta atrás.
+    SAF-B05: devuelve False (el arranque se detiene) solo si el contexto dice
+    False, es decir, actualización en verificación sin marca escrita; una
+    excepción cuenta como False (falla cerrada). Nunca lanza."""
     marcar = getattr(context, "marcar_arranque_actualizacion_ok", None)
-    if callable(marcar):
-        try:
-            marcar()
-        except Exception:
-            logger.exception("Arranque: no se pudo marcar el arranque correcto de la versión")
+    if not callable(marcar):
+        return True
+    try:
+        return marcar() is not False
+    except Exception:
+        logger.exception("Arranque: no se pudo marcar el arranque correcto de la versión")
+        return False
 
 
 def ejecutar_arranque(context, registro, *, al_cancelar_prueba, al_operable,
@@ -226,7 +234,12 @@ def ejecutar_arranque(context, registro, *, al_cancelar_prueba, al_operable,
         registro.fallar(clave, ARR_ERROR_INTERNO)
         return
     al_operable()
-    _marcar_arranque_ok(context)
+    if not _marcar_arranque_ok(context):
+        # SAF-B05: la tarea de sistema revertirá esta versión (sin marca a los
+        # 10 min o en el siguiente arranque) matando Autoclave; con el control
+        # retenido no hay ciclo que cortar. Sin ciclos ni modo prueba.
+        registro.fallar(clave, ARR_ACTUALIZACION)
+        return
     t0 = reloj()
     while not context.es_conectada():
         if detener.is_set():

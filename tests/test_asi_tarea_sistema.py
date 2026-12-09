@@ -98,3 +98,19 @@ def test_ps1_sin_variable_seguida_de_dos_puntos_en_cadenas():
                 if re.search(r"(?<![`{])\$[A-Za-z_]\w*:(?![\w:{])", cadena):
                     malas.append(f"{ps1.relative_to(raiz)}:{n}")
     assert not malas, malas
+
+
+def test_saf_b05_marca_de_verificacion_en_programa():
+    """Cierre de la beta (SAF-B05, revisión SAF-03/SAF-04)."""
+    assert "Join-Path $script:Asi 'verificando.json'" in APLICAR
+    aplicar = APLICAR[APLICAR.index("function Invoke-Aplicar"):]
+    # la marca va antes de pasar a verificando; sin ella, vuelta atrás
+    assert aplicar.index("Set-MarcaVerificacion") < aplicar.index("$estado['fase'] = 'verificando'")
+    assert "Invoke-VueltaAtras $estado 'sin_marca_verificacion'" in aplicar
+    vuelta = APLICAR[APLICAR.index("function Invoke-VueltaAtras"):]
+    vuelta = vuelta[:vuelta.index("\nfunction ")]
+    # última lectura de la marca de arranque antes de detener Autoclave
+    assert vuelta.index("Test-ArranqueOk") < vuelta.index("Stop-Autoclave")
+    assert "Remove-MarcaVerificacion" in vuelta
+    assert APLICAR.count("Remove-MarcaVerificacion") >= 4
+    assert "'.asi\\verificando.json'" in PASO

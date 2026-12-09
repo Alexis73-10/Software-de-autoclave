@@ -41,6 +41,8 @@ import json
 import logging
 import threading
 import time
+import sys
+from pathlib import Path
 
 import yaml
 
@@ -483,15 +485,36 @@ class BackendContext:
         except Exception:
             logger.exception("No se pudo registrar el resultado de la actualización")
 
-    def marcar_arranque_actualizacion_ok(self) -> None:
+    def marcar_arranque_actualizacion_ok(self) -> bool:
         """ASI (8-dic): backend y pantallas arrancaron con esta versión; la
-        tarea de sistema de actualización ya no la revierte. Nunca lanza."""
+        tarea de sistema de actualización ya no la revierte.
+        SAF-B05 (cierre de la beta, 9-dic, decisión de Cristian): devuelve
+        False solo si hay una actualización en verificación y la marca no
+        quedó escrita; la secuencia detiene entonces el arranque (sin
+        liberar el control) para que la vuelta atrás de la tarea no mate un
+        ciclo. Sin actualización en verificación, una marca fallida solo va
+        al log. Nunca lanza."""
+        from autoclave import _version as ver
+        from autoclave.core.runtime import paquete_actualizacion as pa
+        datos = app_root() / "data"
         try:
-            from autoclave import _version as ver
-            from autoclave.core.runtime import paquete_actualizacion as pa
-            pa.marcar_arranque_ok(app_root() / "data", ver.VERSION_SEMVER)
+            if pa.marcar_arranque_ok(datos, ver.VERSION_SEMVER):
+                return True
         except Exception:
             logger.exception("No se pudo marcar el arranque correcto de la versión")
+        try:   # la carpeta del programa solo existe en el compilado
+            programa = Path(sys.executable).parent if getattr(sys, "frozen", False) else None
+            en_verificacion = pa.actualizacion_en_verificacion(datos, ver.VERSION_SEMVER, programa)
+        except Exception:
+            en_verificacion = True        # falla cerrada
+        if en_verificacion:
+            logger.error("Actualización %s en verificación sin marca de arranque escrita: "
+                         "el arranque se detiene [%s]", ver.VERSION_SEMVER,
+                         "ARR_ACTUALIZACION")
+            return False
+        logger.warning("No se pudo escribir la marca de arranque (sin actualización en "
+                       "verificación: el arranque sigue)")
+        return True
 
     def registrar_resultado_actualizacion_asi(self) -> None:
         """ASI (8-dic): fila de bitácora por lo que hizo la tarea de sistema en
