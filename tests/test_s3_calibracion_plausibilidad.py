@@ -7,6 +7,7 @@ calibración de dos puntos, por tipo de canal, en el catálogo
   aviso; se aplica solo con `confirmar_fuera_de_rango: true` y queda auditada.
 Las calibraciones reales que ya existen (calibration.yaml) caben en aviso."""
 
+import json
 import textwrap
 from unittest.mock import MagicMock
 
@@ -328,4 +329,163 @@ def test_caso_de_banco_9_dic(cliente):
     assert client.patch(f"/calibration/temperature/{sensor}", json=puntos).status_code == 409
     r = client.patch(f"/calibration/temperature/{sensor}",
                      json={**puntos, "confirmar_fuera_de_rango": True})
+    assert r.status_code == 200
+
+
+# ── SAF-B03 (cierre de la beta, 9-dic): nada forzado con un ciclo en curso ──
+
+def _en_ciclo(ctx, *estados):
+    from autoclave.state_machine.machine.enum_global import GlobalState
+    if estados:
+        ctx.estado.get_machine_state.side_effect = list(estados) + [estados[-1]] * 10
+    else:
+        ctx.estado.get_machine_state.return_value = GlobalState.CICLO
+
+
+@pytest.mark.req("REQ-145")
+def test_saf_b03_ingeniero_no_fuerza_en_ciclo(cliente):
+    client, ctx, yaml_path = cliente
+    _en_ciclo(ctx)
+    antes = yaml_path.read_text(encoding="utf-8")
+    r = client.patch("/calibration/temperature/temp_camara",
+                     json={**_p(60.0, 80.0, 134.0, 134.0), "confirmar_fuera_de_rango": True})
+    assert r.status_code == 409 and r.json()["codigo"] == "CALIBRACION_FORZADA_EN_CICLO"
+    assert yaml_path.read_text(encoding="utf-8") == antes
+    ctx.units.reload_calibration.assert_not_called()
+    assert not [c for c in ctx.db.registrar_auditoria.call_args_list
+                if c.args[0] == "calibracion_cambio"]
+
+
+@pytest.mark.req("REQ-145")
+def test_saf_b03_ciclo_que_arranca_antes_de_escribir(cliente):
+    """El ciclo arranca entre la primera comprobación y la escritura: la
+    segunda, bajo bloqueo_maquina, lo detecta."""
+    client, ctx, yaml_path = cliente
+    from autoclave.state_machine.machine.enum_global import GlobalState
+    vistos = []
+
+    def estado():
+        vistos.append(1)
+        # guard_estado, _contexto_ciclo y la primera comprobación ven reposo;
+        # la segunda (bajo _lock_archivos, antes de escribir) ve CICLO
+        return GlobalState.PREPARADO if len(vistos) <= 3 else GlobalState.CICLO
+    ctx.estado.get_machine_state.side_effect = estado
+    antes = yaml_path.read_text(encoding="utf-8")
+    r = client.patch("/calibration/temperature/temp_camara",
+                     json={**_p(60.0, 80.0, 134.0, 134.0), "confirmar_fuera_de_rango": True})
+    assert r.status_code == 409 and r.json()["codigo"] == "CALIBRACION_FORZADA_EN_CICLO"
+    assert yaml_path.read_text(encoding="utf-8") == antes
+
+
+@pytest.mark.req("REQ-145")
+def test_saf_b03_desviacion_acumulada_forzada_en_ciclo(cliente):
+    """El nivel forzado sale de la desviación acumulada (pasos que, uno a
+    uno, están dentro de límites): también se rechaza en CICLO."""
+    client, ctx, _ = cliente
+    for _ in range(30):
+        r = client.patch("/calibration/temperature/temp_camara",
+                         json={**_p(30.0, 32.9, 130.0, 132.9), "confirmar_fuera_de_rango": True})
+        niveles = [c.kwargs["detalle"].get("plausibilidad", {}).get("nivel")
+                   for c in ctx.db.registrar_auditoria.call_args_list
+                   if c.args[0] == "calibracion_cambio"]
+        if niveles and niveles[-1] == "forzado":
+            break
+    else:
+        pytest.fail("no se llegó al nivel forzado por desviación acumulada")
+    _en_ciclo(ctx)
+    n = len(ctx.db.registrar_auditoria.call_args_list)
+    r = client.patch("/calibration/temperature/temp_camara",
+                     json={**_p(30.0, 32.9, 130.0, 132.9), "confirmar_fuera_de_rango": True})
+    assert r.status_code == 409 and r.json()["codigo"] == "CALIBRACION_FORZADA_EN_CICLO"
+    assert not [c for c in ctx.db.registrar_auditoria.call_args_list[n:]
+                if c.args[0] == "calibracion_cambio"]
+
+
+def test_saf_b03_ingeniero_sigue_calibrando_dentro_de_limites_en_ciclo(cliente):
+    """La excepción del ingeniero en CICLO (§5.8) sigue para lo no forzado."""
+    client, ctx, _ = cliente
+    _en_ciclo(ctx)
+    r = client.patch("/calibration/pressure/pres_chaqueta",
+                     json={**_p(55.0, 10.0, 296.0, 337.0), "confirmar_fuera_de_rango": True})
+    assert r.status_code == 200
+
+
+def test_saf_b03_estado_ilegible_falla_cerrado(cliente):
+    client, ctx, yaml_path = cliente
+    from autoclave.state_machine.machine.enum_global import GlobalState
+    llamadas = []
+
+    def estado():
+        llamadas.append(1)
+        if len(llamadas) <= 2:          # guard_estado y _contexto_ciclo
+            return GlobalState.PREPARADO
+        raise RuntimeError("estado ilegible")
+    ctx.estado.get_machine_state.side_effect = estado
+    antes = yaml_path.read_text(encoding="utf-8")
+    r = client.patch("/calibration/temperature/temp_camara",
+                     json={**_p(60.0, 80.0, 134.0, 134.0), "confirmar_fuera_de_rango": True})
+    assert r.status_code == 409 and r.json()["codigo"] == "CALIBRACION_FORZADA_EN_CICLO"
+    assert yaml_path.read_text(encoding="utf-8") == antes
+
+
+@pytest.mark.req("REQ-145")
+def test_saf_b03_ciclo_que_arranca_antes_de_recargar(cliente):
+    """Revisión SAF-02: el ciclo arranca después de la segunda comprobación;
+    la recarga bajo bloqueo_maquina lo ve, no carga el archivo y lo restaura."""
+    client, ctx, yaml_path = cliente
+    from autoclave.state_machine.machine.enum_global import GlobalState
+    vistos = []
+
+    def estado():
+        vistos.append(1)
+        return GlobalState.PREPARADO if len(vistos) <= 4 else GlobalState.CICLO
+    ctx.estado.get_machine_state.side_effect = estado
+    antes = yaml_path.read_text(encoding="utf-8")
+    r = client.patch("/calibration/temperature/temp_camara",
+                     json={**_p(60.0, 80.0, 134.0, 134.0), "confirmar_fuera_de_rango": True})
+    assert r.status_code == 409 and r.json()["codigo"] == "CALIBRACION_FORZADA_EN_CICLO"
+    assert yaml_path.read_text(encoding="utf-8") == antes
+    ctx.units.reload_calibration.assert_not_called()
+
+
+def _ultimo_forzado(ctx):
+    """Último cambio auditado cuyo valor anterior estaba fuera de límites."""
+    ctx.db.get_auditoria.return_value = [{
+        "valor_anterior": json.dumps({"gain": 1.0, "offset": 30.0}),
+        "detalle": json.dumps({"puerto": 1, "formato": 2})}]
+
+
+@pytest.mark.req("REQ-145")
+def test_saf_b03_restaurar_ultimo_forzado_en_ciclo(cliente, monkeypatch):
+    """Revisión SAF-01: «Restaurar último» no devuelve un forzado en CICLO."""
+    client, ctx, yaml_path = cliente
+    from autoclave.backend.rutas import io as rutas_io
+    monkeypatch.setattr(rutas_io._reasignacion, "ultimo_es_del_puerto_vigente",
+                        lambda *a, **k: True)
+    _ultimo_forzado(ctx)
+    _en_ciclo(ctx)
+    antes = yaml_path.read_text(encoding="utf-8")
+    r = client.post("/calibration/temperature/temp_camara/restaurar", json={"destino": "ultimo"})
+    assert r.status_code == 409 and r.json()["codigo"] == "CALIBRACION_FORZADA_EN_CICLO"
+    assert yaml_path.read_text(encoding="utf-8") == antes
+    ctx.units.reload_calibration.assert_not_called()
+
+
+def test_saf_b03_restaurar_ultimo_forzado_fuera_de_ciclo(cliente, monkeypatch):
+    client, ctx, _ = cliente
+    from autoclave.backend.rutas import io as rutas_io
+    monkeypatch.setattr(rutas_io._reasignacion, "ultimo_es_del_puerto_vigente",
+                        lambda *a, **k: True)
+    _ultimo_forzado(ctx)
+    r = client.post("/calibration/temperature/temp_camara/restaurar", json={"destino": "ultimo"})
+    assert r.status_code == 200
+    (llamada,) = [c for c in ctx.db.registrar_auditoria.call_args_list
+                  if c.args[0] == "calibracion_cambio"]
+    assert llamada.kwargs["detalle"]["plausibilidad"]["nivel"] == "forzado"
+
+
+def test_saf_b03_restaurar_defecto_en_ciclo_sigue(cliente):
+    client, ctx, _ = cliente
+    _en_ciclo(ctx)
+    r = client.post("/calibration/temperature/temp_camara/restaurar", json={"destino": "defecto"})
     assert r.status_code == 200
