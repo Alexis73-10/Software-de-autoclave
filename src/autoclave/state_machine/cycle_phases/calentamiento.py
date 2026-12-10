@@ -87,7 +87,8 @@
 #     ESTERILIZACION): P >= p_techo -> vapor_camara y vapor_chaqueta OFF
 #     forzadas; sale con P <= p_techo - histeresis_cierre_camara sostenida
 #     3 s. Aislamiento más largo que timeout_aislamiento_camara -> FALLO
-#     CIC-15; max_aislamientos_camara en la ventana móvil -> FALLO CIC-16;
+#     CIC-15; la repetición ya no falla (AIS-REC, 10-dic: CIC-16 retirado,
+#     el total va al log y al pie del ticket);
 #   - sin lectura del Principal o de la presión: vapor_chaqueta OFF;
 #   - estado.inhibir_vapor_chaqueta (corte D-CHQ de CICLO) True: nunca se
 #     enciende vapor_chaqueta;
@@ -138,8 +139,8 @@ from autoclave.core.runtime.steam import p_saturacion_kpa, t_saturacion_c
 from autoclave.core.runtime import motivos_fase
 from autoclave.core.managers import limites_equipo as le
 from autoclave.installation.profile import MODO_CHAQUETA
-from autoclave.state_machine.alarms.catalogo import CIC_15, CIC_16, nombre_legible
-from .aislamiento_camara import AislamientoCamara
+from autoclave.state_machine.alarms.catalogo import CIC_15, nombre_legible
+from .aislamiento_camara import AislamientoCamara, anotar_total
 from .cascada_chaqueta import CascadaChaqueta
 from . import corte_chaqueta_consigna as ccc
 from .base_fase import BaseFase, FaseResult
@@ -502,8 +503,9 @@ class CalentamientoFase(BaseFase):
         if aislado and not self._aislado_previo:
             logger.warning(
                 "Calentamiento: AISLAMIENTO de cámara por sobrepresión — P=%s kPa >= techo "
-                "%.1f kPa (vapor_camara y vapor_chaqueta OFF)",
-                "?" if pres is None else f"{pres:.1f}", p_techo)
+                "%.1f kPa (vapor_camara y vapor_chaqueta OFF); aislamientos en el ciclo: %d",
+                "?" if pres is None else f"{pres:.1f}", p_techo, ais.total)
+            anotar_total(getattr(self.estado, "avisos_ciclo", None), ais.total)
         elif not aislado and self._aislado_previo:
             logger.info(
                 "Calentamiento: fin del aislamiento de cámara — P=%s kPa <= %.1f kPa "
@@ -519,15 +521,6 @@ class CalentamientoFase(BaseFase):
                          "maximo": p_techo},
                 motivos_fase.motivo("ais_sostenida", minutos=minutos,
                                     pres_techo=f"{p_techo:.1f} kPa"))
-        maximo = le.max_aislamientos_camara(self.config)
-        ventana_s = le.ventana_aislamientos_camara_s(self.config)
-        if ais.recurrente(now, maximo, ventana_s):
-            cantidad = ais.entradas_en_ventana(now, ventana_s)
-            minutos = f"{ventana_s / 60:.0f}"
-            return aislado, self._fallo_propio(
-                CIC_16, {"cantidad": cantidad, "minutos": minutos,
-                         "fase": nombre_legible(self.name)},
-                motivos_fase.motivo("ais_recurrente", cantidad=cantidad, minutos=minutos))
         return aislado, None
 
     def _apagar_salidas(self, completado: bool = False):
@@ -789,6 +782,15 @@ class CalentamientoFase(BaseFase):
                 ais.actualizar(pres, p_techo_ais, self._histeresis_cierre(), time.monotonic())
                 if ais.aislado:
                     self.set_do.vapor_camara_off()
+                # AIS-REC (revisión SAF-02): un aislamiento que empieza en
+                # este tramo también va al log y al total del ticket
+                if ais.aislado and not self._aislado_previo:
+                    logger.warning(
+                        "Calentamiento: AISLAMIENTO de cámara por sobrepresión sin lectura del "
+                        "Principal — P=%s kPa >= techo %.1f kPa; aislamientos en el ciclo: %d",
+                        "?" if pres is None else f"{pres:.1f}", p_techo_ais, ais.total)
+                    anotar_total(getattr(self.estado, "avisos_ciclo", None), ais.total)
+                self._aislado_previo = ais.aislado
                 # CAS-03: sin lectura la cascada queda con la válvula cerrada
                 # (no reabre por histéresis al volver la lectura)
                 if self._cascada_decide(add_liq):

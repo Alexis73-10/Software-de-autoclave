@@ -306,28 +306,26 @@ def test_cic_15_aislamiento_sostenido(reloj):
     set_do.vapor_chaqueta_off.assert_called()
 
 
-def test_cic_16_aislamiento_recurrente(reloj):
+def test_aislamientos_repetidos_no_fallan(reloj):
+    """AIS-REC (10-dic): la repetición de aislamientos ya no da CIC-16; cada
+    aislamiento corta el vapor y el total va al pie del ticket."""
     fase, estado, set_do = _fase()
+    estado.avisos_ciclo = []
     fase.update()
-    for i in range(6):
+    for i in range(10):
         estado.sensores_pres["pres_camara"] = P_TECHO
-        resultado = fase.update()
-        if i == 5:
-            break
-        assert resultado == FaseResult.EN_CURSO
+        assert fase.update() == FaseResult.EN_CURSO
+        assert estado.aislamiento_camara.aislado
+        set_do.vapor_camara_off.assert_called()
         estado.sensores_pres["pres_camara"] = P_TECHO - 5
         fase.update()
         reloj[0] += 3.5
-        fase.update()
+        assert fase.update() == FaseResult.EN_CURSO
         assert not estado.aislamiento_camara.aislado
         reloj[0] += 10.0
-    assert resultado == FaseResult.FALLO
-    codigo, valores = fase.alarma_fallo
-    assert codigo == "CIC-16"
-    assert valores["cantidad"] == 6
-    assert valores["minutos"] == "15"
-    assert valores["fase"] == "Calentamiento"
-    set_do.vapor_camara_off.assert_called()
+    assert fase.alarma_fallo is None
+    assert estado.aislamiento_camara.total == 10
+    assert estado.avisos_ciclo == [{"clave": "ticket_ciclo.aislamientos_camara", "cantidad": 10}]
 
 
 def test_reset_limpia_alarma_fallo(reloj):

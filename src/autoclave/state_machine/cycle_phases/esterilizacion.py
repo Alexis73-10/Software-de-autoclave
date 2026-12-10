@@ -81,8 +81,8 @@
 #     vapor_camara y vapor_chaqueta OFF forzadas. Reemplaza al techo con
 #     histéresis de RECUPERACION (C-08.3) y al techo del PWM: un solo
 #     mecanismo de techo. F0 y el conteo de exposición siguen.
-#     Sostenido más de timeout_aislamiento_camara -> CIC-15; max_aislamientos
-#     en ventana_aislamientos_camara -> CIC-16.
+#     Sostenido más de timeout_aislamiento_camara -> CIC-15. La repetición ya
+#     no falla (AIS-REC, 10-dic: CIC-16 retirado; total al log y al ticket).
 #   - Sin lectura del Principal o de la presión: vapor_chaqueta OFF y
 #     vapor_camara abierta, salvo un aislamiento en curso (no se reabre a
 #     ciegas una cámara aislada; DECISIÓN SIN CONFIRMAR).
@@ -122,13 +122,13 @@ import logging
 from autoclave.core.runtime.steam import p_saturacion_kpa, t_saturacion_c
 from autoclave.core.runtime.sensores_ciclo import NOMBRES
 from autoclave.state_machine.alarms.catalogo import (
-    CIC_09, CIC_11, CIC_12, CIC_13, CIC_14, CIC_15, CIC_16, CIC_17)
+    CIC_09, CIC_11, CIC_12, CIC_13, CIC_14, CIC_15, CIC_17)
 from autoclave.core.runtime import motivos_fase
 # integración tanda 16: nombre de fase legible en CIC-15/16, como en CALENTAMIENTO
 from autoclave.state_machine.alarms.catalogo import nombre_legible
 from autoclave.core.managers import limites_equipo as le
 from autoclave.installation.profile import MODO_CHAQUETA
-from .aislamiento_camara import AislamientoCamara
+from .aislamiento_camara import AislamientoCamara, anotar_total
 from .cascada_chaqueta import CascadaChaqueta
 from . import corte_chaqueta_consigna as ccc
 from .debounce_acumulado import DebounceAcumulado
@@ -819,14 +819,17 @@ class EsterilizacionFase(BaseFase):
 
     def _vigilar_aislamiento(self, pres, p_control_max, now) -> FaseResult | None:
         """VCH-AIS (solo modo chaqueta): actualiza el aislamiento con el techo
-        P_control_max y devuelve FALLO CIC-15 / CIC-16 o None."""
+        P_control_max y devuelve FALLO CIC-15 o None (AIS-REC: la repetición
+        solo se registra)."""
         ais = self._aislamiento()
         antes = ais.aislado
         histeresis = self._histeresis_cierre_kpa()
         aislado = ais.actualizar(pres, p_control_max, histeresis, now)
         if aislado and not antes:
             logger.warning("Esterilización: cámara AISLADA por sobrepresión (%.1f kPa >= techo "
-                           "%.1f kPa): vapor_camara y vapor_chaqueta OFF", pres, p_control_max)
+                           "%.1f kPa): vapor_camara y vapor_chaqueta OFF; aislamientos en el "
+                           "ciclo: %d", pres, p_control_max, ais.total)
+            anotar_total(getattr(self.estado, "avisos_ciclo", None), ais.total)
         elif antes and not aislado:
             logger.warning("Esterilización: fin del aislamiento de cámara (%.1f kPa <= %.1f kPa "
                            "sostenido 3 s): vapor_camara abierta", pres,
@@ -838,15 +841,6 @@ class EsterilizacionFase(BaseFase):
                 CIC_15, {"minutos": minutos, "fase": nombre_legible(self.name), "maximo": p_control_max},
                 motivos_fase.motivo("ais_sostenida", minutos=minutos,
                                     pres_techo=p_control_max))
-        maximo = le.max_aislamientos_camara(self.config)
-        ventana_s = le.ventana_aislamientos_camara_s(self.config)
-        if ais.recurrente(now, maximo, ventana_s):
-            cantidad = ais.entradas_en_ventana(now, ventana_s)
-            minutos = f"{ventana_s / 60:.0f}"
-            return self._fallo_propio(
-                CIC_16, {"cantidad": cantidad, "minutos": minutos, "fase": nombre_legible(self.name)},
-                motivos_fase.motivo("ais_recurrente", cantidad=str(cantidad),
-                                    minutos=minutos))
         return None
 
     def update(self) -> FaseResult:
@@ -942,11 +936,20 @@ class EsterilizacionFase(BaseFase):
                 ais = self._aislamiento()
                 # R (tanda 16, V16-s1-03): con la presión válida (solo falta el
                 # Principal) el aislamiento se sigue evaluando
+                antes = ais.aislado
                 ais.actualizar(pres, p_control_max, self._histeresis_cierre_kpa(), now)
                 if ais.aislado:
                     self.set_do.vapor_camara_off()
                 else:
                     self.set_do.vapor_camara_on()
+                # AIS-REC (revisión SAF-02): un aislamiento que empieza en
+                # este tramo también va al log y al total del ticket
+                if ais.aislado and not antes:
+                    logger.warning("Esterilización: cámara AISLADA por sobrepresión sin lectura "
+                                   "del Principal (%s kPa >= techo %.1f kPa); aislamientos en "
+                                   "el ciclo: %d", "?" if pres is None else f"{pres:.1f}",
+                                   p_control_max, ais.total)
+                    anotar_total(getattr(self.estado, "avisos_ciclo", None), ais.total)
                 # CAS-02: la cascada se evalúa (log y publicación) pero sin
                 # lectura la chaqueta queda OFF
                 self._aplicar_cascada(pres, self._p_baja_cascada(p_sat_est, brecha_seg_p),
