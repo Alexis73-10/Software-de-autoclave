@@ -39,6 +39,7 @@ _MENSAJES = {
     # validación de la asignación (422)
     "conflicto": "reasignacion.err_conflicto",
     "puerto_inexistente": "reasignacion.err_puerto_inexistente",
+    "sin_puerto_habilitada": "reasignacion.err_sin_puerto_habilitada",
     "funcion_desconocida": "reasignacion.err_funcion_desconocida",
     "fabrica_invalida": "reasignacion.err_fabrica_invalida",
     "asignacion_invalida": "reasignacion.err_asignacion_invalida",
@@ -203,6 +204,20 @@ def etiqueta(grupo: str, puerto) -> str:
         return ""
 
 
+# SPU-01 (10-dic): «Sin puerto». En `pendientes` se publica esta marca (la
+# pantalla la traduce) y `elegirPuerto(funcion, PUERTO_NINGUNO)` la pide.
+_SALIDAS_VAPOR_FUENTE = frozenset({"vapor_caldera", "vapor_generador"})
+
+
+def aio_base(clave: str) -> str:
+    """Nombre sin el prefijo «TIPO:» de una clave de función."""
+    return str(clave).rpartition(":")[2]
+
+
+MARCA_SIN_PUERTO = "-"
+PUERTO_NINGUNO = 0
+
+
 def conflictos(ocupados: dict, filas: list, pendientes: dict) -> list:
     """Conflictos que la UI ya ve: dos funciones en el mismo puerto DEL MISMO
     GRUPO tras aplicar `pendientes` ({funcion: puerto}) sobre la asignación
@@ -222,6 +237,8 @@ def conflictos(ocupados: dict, filas: list, pendientes: dict) -> list:
             except (TypeError, ValueError):
                 continue
         for funcion, puerto in pendientes.items():
+            if puerto is None:
+                continue                   # SPU-01: sin puerto no ocupa
             if grupo_fila.get(funcion) == grupo:
                 por_puerto.setdefault(int(puerto), []).append(funcion)
         for puerto, funciones in sorted(por_puerto.items()):
@@ -252,7 +269,7 @@ class ReasignacionController(QObject):
         super().__init__(parent)
         self._sesion = sesion
         self._d: dict = {}
-        self._pendientes: dict[str, int] = {}
+        self._pendientes: dict[str, int | None] = {}
         self._nombres: dict[str, str] = {}
         self._mensaje = ""
         self._reiniciando = False
@@ -379,6 +396,14 @@ class ReasignacionController(QObject):
         hacia mostrar el aviso."""
         return self._d.get("aviso_camara") is not False
 
+    @Property(bool, notify=pendientesChanged)
+    def avisoVapor(self) -> bool:
+        """SPU-01 (revisión SAF-01): lo pedido deja sin puerto una salida de
+        vapor de fuente; el diálogo pide confirmar que su válvula ya no está
+        cableada en ese relé (otra función podría tomarlo y abrir vapor)."""
+        return any(p is None and aio_base(f) in _SALIDAS_VAPOR_FUENTE
+                   for f, p in self._pendientes.items())
+
     @Property(bool, notify=datosChanged)
     def reinicioPendiente(self) -> bool:
         return self._d.get("reinicio_pendiente") is True
@@ -447,14 +472,19 @@ class ReasignacionController(QObject):
             if not otra or grupo_de(otra) != clave:
                 continue
             ocupados = {k: v for k, v in ocupados.items() if v != f}
-            ocupados[str(p)] = f
+            if p is not None:              # SPU-01: sin puerto libera el suyo
+                ocupados[str(p)] = f
         i18n_de = {f["funcion"]: f["i18n"] for f in self.filas}
         elegido = self._pendientes.get(funcion, fila.get("puerto_guardado"))
         salida = []
+        if fila.get("sin_puerto_permitido") is True:
+            # SPU-01: solo funciones que el equipo no usa (el backend valida)
+            salida.append({"puerto": PUERTO_NINGUNO, "etiqueta": "", "sinPuerto": True,
+                           "ocupadoPor": "", "actual": elegido is None, "fabrica": False})
         for p in puertos.get(clave) or []:
             otra = ocupados.get(str(p), "")
             otra = "" if otra == funcion else otra
-            salida.append({"puerto": int(p), "etiqueta": etiqueta(clave, p),
+            salida.append({"puerto": int(p), "etiqueta": etiqueta(clave, p), "sinPuerto": False,
                            "ocupadoPor": i18n_de.get(otra, f"reasignacion.funcion_{otra}") if otra else "",
                            "actual": int(p) == elegido,
                            "fabrica": int(p) == fila.get("puerto_fabrica")})
@@ -465,10 +495,14 @@ class ReasignacionController(QObject):
         fila = self._fila(funcion)
         if not fila or not self.editable or self._op.en_curso():
             return
+        if puerto == PUERTO_NINGUNO:
+            if fila.get("sin_puerto_permitido") is not True:
+                return
+            puerto = None                  # SPU-01
         if puerto == fila.get("puerto_guardado"):
             self._pendientes.pop(funcion, None)
         else:
-            self._pendientes[funcion] = int(puerto)
+            self._pendientes[funcion] = None if puerto is None else int(puerto)
         self._nombres.pop(funcion, None)
         self._fijar_mensaje("")
         self.pendientesChanged.emit()
@@ -483,9 +517,11 @@ class ReasignacionController(QObject):
 
     @Property("QVariantMap", notify=pendientesChanged)
     def pendientes(self) -> dict:
-        """{funcion: etiqueta del puerto nuevo}."""
+        """{funcion: etiqueta del puerto nuevo}; MARCA_SIN_PUERTO si queda sin
+        puerto (SPU-01)."""
         grupo_fila = {f["funcion"]: grupo_de(f) for f in self.filas}
-        return {f: etiqueta(grupo_fila.get(f, ""), p) for f, p in self._pendientes.items()}
+        return {f: (etiqueta(grupo_fila.get(f, ""), p) if p is not None else MARCA_SIN_PUERTO)
+                for f, p in self._pendientes.items()}
 
     @Property(int, notify=pendientesChanged)
     def cantidadCambios(self) -> int:
@@ -512,7 +548,8 @@ class ReasignacionController(QObject):
 
     @Property(bool, notify=pendientesChanged)
     def hayAnalogicas(self) -> bool:
-        return any(f["tipo"] == "AI" and f["funcion"] in self._pendientes for f in self.filas)
+        return any(f["tipo"] == "AI" and self._pendientes.get(f["funcion"]) is not None
+                   for f in self.filas)
 
     @Slot(str, str)
     def fijarNombre(self, funcion: str, texto: str) -> None:
@@ -654,7 +691,7 @@ class ReasignacionController(QObject):
         """[{funcion, i18n}] de las funciones analógicas (RTD o AI) entre los
         cambios pendientes, para el aviso de calibración del diálogo de Aplicar."""
         return [{"funcion": f["funcion"], "i18n": f["i18n"]} for f in self.filas
-                if f["tipo"] == "AI" and f["funcion"] in self._pendientes]
+                if f["tipo"] == "AI" and self._pendientes.get(f["funcion"]) is not None]
 
 
 qmlRegisterType(ReasignacionController, "Autoclave.Controllers", 1, 0, "ReasignacionController")

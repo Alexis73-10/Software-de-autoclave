@@ -1,7 +1,7 @@
 # src/autoclave/devices/io/set_io.py
 from autoclave.devices.pump.pump import VacuumPump
 from autoclave.installation.profile import salidas_vapor_permitidas
-from autoclave.core.runtime.asignacion_io import canal_do
+from autoclave.core.runtime.asignacion_io import canal_do, tiene_puerto_do
 from autoclave.core.runtime.status import EstadoAutoclave
 from autoclave.state_machine.machine.enum_global import GlobalState
 import autoclave.devices.buzer.buzer as buzer
@@ -67,10 +67,14 @@ class SetOutput:
         # orden de alguno de sus dueños.
         self._agua_por_vacio = False
         self._agua_por_drenaje = False
+        # SPU-01: salidas sin puerto ya avisadas en el log (una vez cada una)
+        self._sin_puerto_avisadas: set = set()
         # E1b (D-23): canales de vapor de la fuente que el equipo no tiene.
         permitidas = salidas_vapor_permitidas(profile)
+        # SPU-01: una fuente sin puerto no bloquea ningún canal (su puerto
+        # puede ser ahora de otra función)
         self._canales_bloqueados = {canal_do(nombre) for nombre in _SALIDAS_VAPOR
-                                    if nombre not in permitidas}
+                                    if nombre not in permitidas and tiene_puerto_do(nombre)}
         if self._canales_bloqueados:
             # S1 (tanda 2): que quede constancia al arrancar (p. ej. generador
             # interno: DO1 y DO2 deshabilitadas)
@@ -89,6 +93,8 @@ class SetOutput:
         nombres = frozenset(nombres)
         canales = set()
         for nombre in nombres:
+            if not tiene_puerto_do(nombre):
+                continue                     # SPU-01: sin puerto, sin canal
             try:
                 canales.add(canal_do(nombre))
             except Exception:
@@ -196,7 +202,14 @@ class SetOutput:
             return False
 
     def _salida(self, nombre: str, value: bool) -> None:
-        """Orden a la salida de la función `nombre` en su canal asignado."""
+        """Orden a la salida de la función `nombre` en su canal asignado.
+        SPU-01: una salida sin puerto ignora la orden (no hay relé)."""
+        if not tiene_puerto_do(nombre):
+            avisadas = self.__dict__.setdefault("_sin_puerto_avisadas", set())
+            if value and nombre not in avisadas:
+                avisadas.add(nombre)
+                logger.warning("SetOutput: %s no tiene puerto asignado; la orden se ignora", nombre)
+            return
         if value and nombre in self.inhibidas:
             logger.warning("SetOutput: %s está reasignada sin verificar; se mantiene apagada", nombre)
             value = False
@@ -373,6 +386,8 @@ class SetOutput:
         del paro: no debe tocarse desde otro hilo); sí respeta una
         reasignación sin verificar. El enlace sigue exigiendo tick reciente
         del lazo para encender (MOD-08)."""
+        if not tiene_puerto_do("buzer_alarma"):
+            return                           # SPU-01
         canal = canal_do("buzer_alarma")
         if value and ("buzer_alarma" in self.inhibidas or canal in self._canales_bloqueados):
             value = False

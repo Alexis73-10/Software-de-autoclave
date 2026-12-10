@@ -368,6 +368,21 @@ class BackendContext:
 
     # ── R8 (tanda 8, D8-5.12): asignación de E/S ─────────────────────────────
 
+    def _fijar_funciones_habilitadas(self) -> None:
+        """SPU-01: fija en asignacion_io las funciones que el perfil usa
+        (io_enabled filtrado por el perfil). Ante un error, ninguna (todas
+        cuentan como habilitadas: una función sin puerto invalida la
+        asignación, falla cerrada)."""
+        from autoclave.core.runtime import asignacion_io as aio
+        from autoclave.core.runtime import compactacion_io as cio
+        from autoclave.core.runtime import io_names
+        try:
+            io = io_names.leer_io_enabled(profile=getattr(self, "profile", None))
+            aio.fijar_habilitadas(cio.claves_habilitadas(io, aio.fabrica_codigo()))
+        except Exception:
+            logger.exception("Asignación de E/S: no se pudieron leer las funciones habilitadas")
+            aio.fijar_habilitadas(None)
+
     def cargar_asignacion_io(self, archivo=None, config_dir=None) -> None:
         """Aplica la asignación vigente (fábrica + data/asignacion_io.json) a
         los mapas de EstadoAutoclave, UNA vez, antes de construir SetOutput,
@@ -401,6 +416,9 @@ class BackendContext:
         # composición no tiene es CONFIGURACION_INVALIDA). Archivo dañado o
         # composición no admitida (compuerta del 23-nov): bloqueo, nunca la
         # base en silencio (CMP-R06).
+        # SPU-01 (10-dic): funciones que el perfil usa, ANTES de validar
+        # cualquier asignación (las demás pueden quedar sin puerto)
+        self._fijar_funciones_habilitadas()
         if not self._cargar_composicion_modulos():
             aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
             return
@@ -463,13 +481,23 @@ class BackendContext:
                            ", ".join(f"{f}={aio.etiqueta(aio.funciones().get(f, ''), p, aio.base(f))}"
                                      if isinstance(p, int) else f"{f}={p!r}"
                                      for f, p in sorted(datos["cambios"].items())))
+        # SPU-01: una función sin puerto no queda pendiente de verificar
         self.asignacion_pendiente = [f for f in datos["verificacion_pendiente"]
-                                     if f in aio.funciones()]
+                                     if f in aio.funciones()
+                                     and not self._sin_puerto(asignacion, f)]
         self.asignacion_modificada_en = str(datos.get("modificado_en") or "")
         if self.asignacion_pendiente:
             self.verificacion_asignacion = {"estado": "pendiente",
                                             "funciones": {f: "pendiente" for f in self.asignacion_pendiente}}
             self.alarma_asignacion_sin_verificar()
+
+    @staticmethod
+    def _sin_puerto(asignacion: dict, f: str) -> bool:
+        """True solo si la función figura en la asignación con puerto None
+        (SAF-05: una clave ausente no cuenta como sin puerto)."""
+        from autoclave.core.runtime import asignacion_io as aio
+        mapa = asignacion.get(aio.funciones()[f]) or {}
+        return aio.base(f) in mapa and mapa[aio.base(f)] is aio.SIN_PUERTO
 
     def registrar_resultado_actualizacion(self) -> None:
         """ACT (2-dic): fila `software_actualizado` por la actualización pedida
