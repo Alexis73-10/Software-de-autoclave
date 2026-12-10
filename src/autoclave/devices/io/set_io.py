@@ -391,6 +391,10 @@ class SetOutput:
         """Pitido de aviso: cámara alcanzó condiciones seguras tras fallo/cancelación."""
         self.buzer.play(buzer.BEEP_FALLO, repeticiones=1)
 
+    def buzer_fin_ciclo(self):
+        """Pitido largo: el ciclo terminó COMPLETADO (10-dic)."""
+        self.buzer.play(buzer.BEEP_FIN_CICLO, repeticiones=1)
+
     def reset_all_outputs(self, timeout: float | None = None) -> bool:
         """Apaga todas las salidas. Usa ALL_OFF con ACK; si falla, cae a comandos
         individuales (sin confirmación). Retorna True solo si el enlace confirmó

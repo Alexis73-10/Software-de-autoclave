@@ -60,12 +60,13 @@ def test_hilo_reproduce_los_tiempos_de_beep_fallo():
     try:
         p.update()
         p.play(buzer_mod.BEEP_FALLO, repeticiones=1)
-        _con_latido(p, 2.2, cada=0.5)       # tick real del lazo: 0,5 s
+        _con_latido(p, 3.4, cada=0.5)       # tick real del lazo: 0,5 s
     finally:
         p.detener_hilo()
     tramos = reg.tramos_on()
     assert len(tramos) == 3, reg.eventos
-    for medido, esperado in zip(tramos, (0.25, 0.25, 0.8)):
+    # 10-dic: 3 pitidos de 0,5 s (antes 0,25 / 0,25 / 0,8)
+    for medido, esperado in zip(tramos, (0.5, 0.5, 0.5)):
         assert abs(medido - esperado) < 0.06, tramos
     assert p.activo is False
 
