@@ -9,6 +9,15 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.22 — 2026-12-10
+
+- Etiqueta: `v1.0.0-beta.22` (commit `chore(ver): 1.0.0-beta.22`, sobre `ba36c3d`)
+- AppVerNum: `1.0.0.2022`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.22_2026-12-10/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.21`:
+  - 507a7dbd feat(buzzer): fallo con 3 pitidos de 0,5 s y pitido largo de 2 s al terminar el ciclo
+
+
 ## 1.0.0-beta.21 — 2026-12-09
 
 - Etiqueta: `v1.0.0-beta.21` (commit `chore(ver): 1.0.0-beta.21`, sobre `fca8ec4`)
