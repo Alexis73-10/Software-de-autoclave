@@ -115,6 +115,11 @@ CLAVE_ENTREGA_NO_REGISTRADA = "ticket_ciclo.entrega_no_registrada"
 # que ESTERILIZACION anota al entrar (d en kPa, diferencia). DECISIÓN SIN
 # CONFIRMAR. Va sin el rótulo «Aviso».
 CLAVE_PRESION_TRABAJO = "ticket_ciclo.presion_trabajo"
+# AIS-REC (10-dic): total de aislamientos de cámara por sobrepresión del ciclo
+# (modo chaqueta), que ya no hacen fallar el ciclo (CIC-16 retirado). Aviso
+# {"clave": CLAVE_AISLAMIENTOS_CAMARA, "cantidad": N}; misma clave que
+# aislamiento_camara.CLAVE_TICKET_AISLAMIENTOS. Va sin el rótulo «Aviso».
+CLAVE_AISLAMIENTOS_CAMARA = "ticket_ciclo.aislamientos_camara"
 
 
 def aviso_secado_tras_fallo(resultado) -> dict | None:
@@ -208,6 +213,12 @@ def _linea_aviso(aviso, p: Presentacion) -> str:
             if clave == CLAVE_PRESION_TRABAJO:
                 from autoclave import i18n
                 return i18n.t(clave, p.idioma, d=aviso.get("d") or "---")
+            if clave == CLAVE_AISLAMIENTOS_CAMARA:
+                from autoclave import i18n
+                cantidad = aviso.get("cantidad")
+                cantidad = (str(cantidad) if isinstance(cantidad, int)
+                            and not isinstance(cantidad, bool) else "---")
+                return i18n.t(clave, p.idioma, cantidad=cantidad)
             if clave in (CLAVE_CONFIRMADO_FORZADO, CLAVE_CONFIRMADO_TRAS_PARO,
                          CLAVE_ENTREGA_NO_REGISTRADA):
                 from autoclave import i18n

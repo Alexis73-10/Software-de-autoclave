@@ -119,22 +119,40 @@ def test_sin_lectura_no_cambia_ni_cuenta():
     assert AislamientoCamara().actualizar(float("nan"), TECHO, HIST, 0.0) is False
 
 
-def test_sostenido_y_recurrente():
+def test_sostenido_y_total():
     a = AislamientoCamara()
     a.actualizar(320.0, TECHO, HIST, 0.0)
     assert not a.sostenido(180.0, 180.0) and a.sostenido(180.5, 180.0)
+    # AIS-REC (10-dic): sin ventana móvil ni recurrente; solo el total del ciclo
+    assert not hasattr(a, "recurrente") and not hasattr(a, "entradas_en_ventana")
     b = AislamientoCamara()
     t = 0.0
-    for _ in range(6):
+    for _ in range(8):
         b.actualizar(320.0, TECHO, HIST, t)
         b.actualizar(300.0, TECHO, HIST, t + 1)
         b.actualizar(300.0, TECHO, HIST, t + 4)
         t += 60.0
-    assert b.entradas_en_ventana(t, 900.0) == 6
-    assert b.recurrente(t, 6, 900.0) and not b.recurrente(t, 7, 900.0)
-    assert b.entradas_en_ventana(t + 900.0, 900.0) == 0      # la ventana móvil olvida
+    assert b.total == 8
+    b.actualizar(320.0, TECHO, HIST, t)
+    b.actualizar(321.0, TECHO, HIST, t + 1)      # sigue aislada: no cuenta otra vez
+    assert b.total == 9
     b.reset()
-    assert not b.aislado and b.entradas_en_ventana(0.0, 900.0) == 0
+    assert not b.aislado and b.total == 0
+
+
+def test_anotar_total_una_sola_linea():
+    from autoclave.state_machine.cycle_phases.aislamiento_camara import (
+        CLAVE_TICKET_AISLAMIENTOS, anotar_total)
+    avisos = [{"clave": "ticket_ciclo.presion_trabajo", "d": "1.0"}]
+    anotar_total(avisos, 1)
+    anotar_total(avisos, 2)
+    assert avisos == [{"clave": "ticket_ciclo.presion_trabajo", "d": "1.0"},
+                      {"clave": CLAVE_TICKET_AISLAMIENTOS, "cantidad": 2}]
+    for malo in (None, "x", 0, -1, True, 1.5):
+        anotar_total(avisos, malo)
+    assert avisos[-1]["cantidad"] == 2 and len(avisos) == 2
+    anotar_total(None, 3)                        # sin lista: no lanza
+    anotar_total(object(), 3)
 
 
 # ── modo_vapor ───────────────────────────────────────────────────────────

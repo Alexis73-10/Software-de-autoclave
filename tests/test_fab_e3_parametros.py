@@ -109,13 +109,13 @@ def test_escritura_atomica_sin_temporales(datos):
 
 def test_clave_desconocida_y_valor_invalido_se_ignoran(datos, caplog):
     _escribir(datos, {"no_existe": 3, "timeout_puerta": 9999, "temp_max_apertura": "alto",
-                      "max_aislamientos_camara": 2.5, "tiempo_standby": 20})
+                      "timeout_aislamiento_camara": 2.5, "tiempo_standby": 20})
     with caplog.at_level(logging.WARNING):
         c = _cm()
     gen = _genericos()
     assert c._fabrica["timeout_puerta"] == gen["timeout_puerta"]
     assert c._fabrica["temp_max_apertura"] == gen["temp_max_apertura"]
-    assert c._fabrica["max_aislamientos_camara"] == gen["max_aislamientos_camara"]
+    assert c._fabrica["timeout_aislamiento_camara"] == gen["timeout_aislamiento_camara"]
     assert "no_existe" not in c._fabrica
     assert c._fabrica["tiempo_standby"] == 20                 # la válida sí se aplica
     texto = caplog.text

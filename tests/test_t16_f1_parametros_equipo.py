@@ -20,8 +20,6 @@ FABRICA = json.loads((RAIZ / "config" / "global_params.json").read_text(encoding
 
 ESPERADO = {
     "timeout_aislamiento_camara": ("chaqueta", 3, 1, 10),
-    "max_aislamientos_camara": ("chaqueta", 6, 2, 20),
-    "ventana_aislamientos_camara": ("chaqueta", 15, 5, 60),
     "presion_max_chaqueta_control": ("chaqueta", 375, 300, 990),
     "presion_fondo_escala": ("chaqueta", 400, 100, 1000),
     "presion_suministro_vapor": ("chaqueta", 350, 100, 1000),
@@ -50,29 +48,28 @@ def test_defectos_sin_config():
     assert le.limites_presion(None) == le.LimitesPresion(400.0, 350.0, 385.0, 385.0)
     assert le.presion_max_chaqueta_control(None) == 375.0
     assert le.timeout_aislamiento_camara_s(None) == 180.0
-    assert le.max_aislamientos_camara(None) == 6
-    assert le.ventana_aislamientos_camara_s(None) == 900.0
 
 
 @pytest.mark.parametrize("valor", [None, "x", True, float("nan"), float("inf")])
 def test_valor_invalido_usa_defecto(valor):
-    cfg = _Config(timeout_aislamiento_camara=valor, max_aislamientos_camara=valor,
-                  ventana_aislamientos_camara=valor, presion_max_chaqueta_control=valor,
+    cfg = _Config(timeout_aislamiento_camara=valor, presion_max_chaqueta_control=valor,
                   presion_alivio_camara=valor)
     assert le.timeout_aislamiento_camara_s(cfg) == 180.0
-    assert le.max_aislamientos_camara(cfg) == 6
-    assert le.ventana_aislamientos_camara_s(cfg) == 900.0
     assert le.presion_max_chaqueta_control(cfg) == 375.0
     assert le.limites_presion(cfg).alivio_camara == 385.0
 
 
 def test_recorte_al_rango():
-    cfg = _Config(timeout_aislamiento_camara=0, max_aislamientos_camara=99,
-                  ventana_aislamientos_camara=1000, presion_max_chaqueta_control=200)
+    cfg = _Config(timeout_aislamiento_camara=0, presion_max_chaqueta_control=200)
     assert le.timeout_aislamiento_camara_s(cfg) == 60.0
-    assert le.max_aislamientos_camara(cfg) == 20
-    assert le.ventana_aislamientos_camara_s(cfg) == 3600.0
     assert le.presion_max_chaqueta_control(cfg) == 300.0
+
+
+def test_ais_rec_parametros_retirados():
+    """AIS-REC (10-dic): sin CIC-16 no hay conteo en ventana que configurar."""
+    for clave in ("max_aislamientos_camara", "ventana_aislamientos_camara"):
+        assert clave not in FABRICA
+        assert not hasattr(le, clave) and not hasattr(le, clave + "_s")
 
 
 def test_corte_chaqueta_bajo_el_alivio():

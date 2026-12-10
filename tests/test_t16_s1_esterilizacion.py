@@ -243,18 +243,37 @@ def test_aislamiento_sostenido_falla_cic15(monkeypatch):
     set_do.vapor_chaqueta_off.assert_called()
 
 
-def test_aislamiento_recurrente_falla_cic16(monkeypatch):
+def test_aislamientos_repetidos_no_fallan(monkeypatch):
+    """AIS-REC (10-dic): seis aislamientos (o más) en 15 min ya no dan CIC-16."""
     f, estado, set_do, reloj = _chaqueta(monkeypatch)
+    estado.avisos_ciclo = []
     f.update()
-    for _ in range(5):
+    for _ in range(8):
         assert _aislar_y_liberar(f, estado, reloj) == FaseResult.EN_CURSO
-    ap.poner(estado, T_TECHO, TECHO)                   # sexta entrada en 15 min
+    ap.poner(estado, T_TECHO, TECHO)                   # novena entrada
     reloj.avanzar(0.5)
-    assert f.update() == FaseResult.FALLO
-    codigo, valores = f.alarma_fallo
-    assert codigo == "CIC-16"
-    assert valores == {"cantidad": 6, "minutos": "15", "fase": "Esterilización"}
-    assert getattr(estado.motivo_fallo, "codigo", None) == "ais_recurrente"
+    assert f.update() == FaseResult.EN_CURSO
+    assert estado.aislamiento_camara.aislado is True
+    assert f.alarma_fallo is None
+    assert estado.aislamiento_camara.total == 9
+    assert estado.avisos_ciclo == [{"clave": "ticket_ciclo.aislamientos_camara", "cantidad": 9}]
+
+
+def test_aislamiento_sin_lectura_del_principal_cuenta(monkeypatch):
+    """AIS-REC, revisión SAF-02: un aislamiento que empieza sin lectura del
+    Principal (presión válida) también suma al total del pie."""
+    f, estado, set_do, reloj = _chaqueta(monkeypatch)
+    estado.avisos_ciclo = []
+    f.update()
+    ap.poner(estado, None, TECHO)
+    reloj.avanzar(0.5)
+    assert f.update() == FaseResult.EN_CURSO
+    assert estado.aislamiento_camara.aislado is True
+    assert estado.avisos_ciclo == [{"clave": "ticket_ciclo.aislamientos_camara", "cantidad": 1}]
+    ap.poner(estado, T_TECHO, TECHO)                   # vuelve la lectura, sigue aislada
+    reloj.avanzar(0.5)
+    f.update()
+    assert estado.avisos_ciclo == [{"clave": "ticket_ciclo.aislamientos_camara", "cantidad": 1}]
 
 
 def test_exposicion_y_f0_avanzan_durante_el_aislamiento(monkeypatch):
