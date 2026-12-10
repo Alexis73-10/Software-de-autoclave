@@ -741,6 +741,17 @@ class CicloState:
         except Exception:
             logger.exception("CicloState: no se pudo actualizar el aviso CIC-18")
 
+    def _marcar_completado(self) -> None:
+        """Todas las fases terminaron: resultado pendiente COMPLETADO y
+        pitido largo de fin de ciclo (10-dic). Un error del buzzer nunca
+        impide terminar el ciclo."""
+        self.estado.fase_ciclo = "COMPLETADO"
+        self._resultado_pendiente = CicloResultado.COMPLETADO
+        try:
+            self.set_do.buzer_fin_ciclo()
+        except Exception:
+            logger.exception("CicloState: no se pudo emitir el pitido de fin de ciclo")
+
     def _mantener_drenaje(self):
         """Mantiene la temperatura de drenaje durante todo el ciclo, incluyendo
         las esperas de confirmación (COMPLETADO/FALLO/CANCELADO/emergencia).
@@ -1425,8 +1436,7 @@ class CicloState:
         # ── 6. ¿Ya se completaron todas las fases? ────────────────────
         if self._fase_idx >= len(self._fases):
             logger.info("CicloState: COMPLETADO — todas las fases finalizadas")
-            self.estado.fase_ciclo = "COMPLETADO"
-            self._resultado_pendiente = CicloResultado.COMPLETADO
+            self._marcar_completado()
             return CicloResultado.ESPERANDO_CONFIRMACION
 
         # ── 7. Ejecutar la fase actual ────────────────────────────────
@@ -1447,8 +1457,7 @@ class CicloState:
 
             if self._fase_idx >= len(self._fases):
                 logger.info("CicloState: COMPLETADO")
-                self.estado.fase_ciclo = "COMPLETADO"
-                self._resultado_pendiente = CicloResultado.COMPLETADO
+                self._marcar_completado()
                 return CicloResultado.ESPERANDO_CONFIRMACION
 
             # Avanzar a la siguiente fase
