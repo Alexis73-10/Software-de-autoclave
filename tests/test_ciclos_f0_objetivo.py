@@ -32,4 +32,7 @@ def test_todos_los_ciclos_tienen_f0_objetivo_en_globals():
         assert param["min"] == 0
         assert param["max"] == 60
         assert 0 <= param["value"] <= 60
-        assert "F0" in globals_params  # ya existía, no se toca
+        # F0E-01 (12-dic): globals.F0 reemplazado por criterio_fin y tiempo_max_f0
+        assert "F0" not in globals_params
+        assert globals_params["criterio_fin"]["value"] in ("tiempo", "tiempo_y_f0", "solo_f0")
+        assert globals_params["tiempo_max_f0"]["value"] == 60

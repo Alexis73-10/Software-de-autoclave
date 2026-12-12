@@ -328,6 +328,9 @@
     "valor_ninguna": "Nothing",
     "valor_lote": "Lot only",
     "valor_lote_elementos": "Lot and items",
+    "valor_tiempo": "Time",
+    "valor_tiempo_y_f0": "Time and F0",
+    "valor_solo_f0": "F0 only",
     "err_bloqueada": "Editing locked: the equipment is not in preparation. Finish or cancel the cycle to change parameters.",
     "err_valor_cambio": "The value changed on the equipment (now {valor}). Check it and try again.",
     "err_rol": "Your user is not allowed to change this parameter.",
@@ -336,6 +339,7 @@
     "err_no_editable": "The program is not available for editing.",
     "err_base_ocupada": "The record is busy. Try again in a few seconds.",
     "err_f0": "F0 is only available on laboratory equipment.",
+    "err_coherencia_f0": "Cannot save: with an F0 end criterion, the target F0 must be at least 12 min (solid load) or 8 min (liquid load) and, with F0 only, it must be reachable at the sterilization temperature within the maximum F0 time.",
     "err_apertura_puertas_simples": "Automatic opening is not available: the equipment has simple doors.",
     "err_asignacion": "The assignment does not meet the rules: one Main and up to two References.",
     "err_sensor": "A sensor in the assignment has no signal or is not installed.",
@@ -1588,8 +1592,9 @@
   },
   "parametros_desc": {
     "globals": {
-      "F0": "Enables lethality (F0) calculation: sterilization ends only when both the time and the target F0 are met.",
-      "F0_objetivo": "Minimum accumulated lethality required for the sterilization to be valid.",
+      "criterio_fin": "When Sterilization ends. Time: when the sterilization time is met. Time and F0: when both the time and the target F0 are met; if F0 is not reached within 2 × the sterilization time, the cycle fails. F0 only: when the exposure F0 reaches the target, regardless of time; if it is not reached within the maximum F0 time, the cycle fails. F0 (121.1 °C, z = 10 °C, Main probe) is calculated and shown during the whole cycle on laboratory equipment; the F0 options are only available there.",
+      "F0_objetivo": "Minimum F0, in minutes equivalent to 121.1 °C, that the Main probe must accumulate during Heating and Sterilization to end Sterilization. Only evaluated with an F0 end criterion. Less than 12 min with solid load or 8 min with liquid load is not accepted.",
+      "tiempo_max_f0": "With the F0 only criterion, maximum Sterilization time: if F0 does not reach the target in this time, the cycle fails. The program is rejected if the target cannot be reached holding the sterilization temperature for this time.",
       "ciclos_multiples": "Allows chaining several cycles without returning to the menu in between.",
       "presion_chaqueta": "Jacket pressure held during preparation. It does not apply during the cycle: the jacket follows the setpoint calculated from the jacket temperature and flow margins, with a ±10 kPa band. If this pressure plus the range reaches 385 kPa (relief) the program is rejected; above 350 kPa (supply) it is saved with a warning.",
       "rango_presion_chaqueta": "Tolerance (±) around the jacket pressure in preparation; outside it an alert is raised and starting is not allowed. Not used during the cycle (fixed ±10 kPa band around the calculated setpoint).",
@@ -2199,8 +2204,9 @@
   },
   "parametros": {
     "globals": {
-      "F0": "F0 calculation",
+      "criterio_fin": "Sterilization end",
       "F0_objetivo": "Target F0",
+      "tiempo_max_f0": "Maximum F0 time",
       "ciclos_multiples": "Multiple cycles",
       "presion_chaqueta": "Jacket pressure",
       "rango_presion_chaqueta": "Jacket pressure range",
@@ -2426,6 +2432,8 @@
     "sin_datos": "No I/O module data",
     "f0_total": "F0 total",
     "f0_activo": "F0 active · target {objetivo} min",
+    "f0_exposicion": "F0 exposure",
+    "f0_solo": "F0 end · target {objetivo} min",
     "resultado_fase": "{resultado} ({fase})",
     "resultado": {
       "COMPLETADO": "COMPLETED",
@@ -2822,6 +2830,9 @@
     "estabilizando": "Stabilizing {actual} / {total}",
     "tiempo": "{actual} / {total} {unidad}",
     "f0": "F0 {actual} / {objetivo} {unidad}",
+    "f0_vivo": "{actual}",
+    "f0_vivo_objetivo": "{actual} / {objetivo}",
+    "rotulo_f0": "F0 (min)",
     "rotulo": "Phase progress"
   },
   "operador_ciclo": {

@@ -115,6 +115,99 @@ IMPRESION_CARGA_DEFECTO_BOWIE_DICK = "ninguna"
 CYCLE_ID_BOWIE_DICK = "bowe_dick"
 ORIGEN_MIGRACION_RCB = "registro de carga (RCB)"
 
+# F0E (12-dic, decisiones de Cristian Cubides; planeacion_esterilizacion_f0.md):
+# criterio de fin de ESTERILIZACION por programa. Reemplaza a globals.F0
+# (bool): false = «tiempo», true = «tiempo_y_f0» (migración sin cambio de
+# comportamiento). «solo_f0» termina con el F0 de exposición, sin el tiempo,
+# con su propio tope tiempo_max_f0. F0 solo en equipos de laboratorio.
+CRITERIO_TIEMPO = "tiempo"
+CRITERIO_TIEMPO_Y_F0 = "tiempo_y_f0"
+CRITERIO_SOLO_F0 = "solo_f0"
+CRITERIOS_FIN = (CRITERIO_TIEMPO, CRITERIO_TIEMPO_Y_F0, CRITERIO_SOLO_F0)
+TIEMPO_MAX_F0_DEFECTO = 60          # min (int, 5–240), tope de «solo_f0»
+TIEMPO_MAX_F0_RANGO = (5, 240)
+# F0E-02 (12-dic): letalidad mínima admisible con F0 como criterio. Sólidos:
+# 12 min (sobremuerte) y líquidos: 8 min, confirmados por Cristian Cubides
+# el 12-dic. Tipo de carga distinto de «solido» = líquida (SAF-03).
+F0_MINIMO_SOLIDO = 12.0
+F0_MINIMO_LIQUIDO = 8.0
+# Constantes de la fórmula de letalidad (reflejan core/runtime/letalidad.py;
+# una prueba verifica que coinciden)
+F0_Z = 10.0
+F0_T_REF = 121.1
+CODIGO_COHERENCIA_F0 = "COHERENCIA_F0"
+ORIGEN_MIGRACION_F0E = "migración F0E: criterio de fin de esterilización"
+
+
+def criterio_fin(parameters) -> str:
+    """F0E-01: criterio de fin del programa (uno de CRITERIOS_FIN). Sin
+    `criterio_fin` (programa sin migrar o instantánea vieja) se deriva de
+    `globals.F0`: True = «tiempo_y_f0»; si no, «tiempo». Un valor ilegible
+    da «tiempo_y_f0», el más exigente (falla cerrada). Nunca lanza."""
+    try:
+        valor = _valor(parameters, "globals", "criterio_fin", defecto=None)
+        if valor is None:
+            f0 = _valor(parameters, "globals", "F0", defecto=False)
+            return CRITERIO_TIEMPO_Y_F0 if f0 is True else CRITERIO_TIEMPO
+    except Exception:
+        return CRITERIO_TIEMPO_Y_F0
+    return valor if valor in CRITERIOS_FIN else CRITERIO_TIEMPO_Y_F0
+
+
+def criterio_fin_ciclo(cycle) -> str:
+    """criterio_fin() de un objeto Cycle, leído con get_param (la misma vía
+    que el resto de las fases). Nunca lanza; ante un error, «tiempo_y_f0»."""
+    try:
+        valor = cycle.get_param("globals", "criterio_fin")
+        if valor is None:
+            return (CRITERIO_TIEMPO_Y_F0 if cycle.get_param("globals", "F0") is True
+                    else CRITERIO_TIEMPO)
+    except Exception:
+        return CRITERIO_TIEMPO_Y_F0
+    return valor if valor in CRITERIOS_FIN else CRITERIO_TIEMPO_Y_F0
+
+
+def f0_minimo(parameters) -> float:
+    """F0E-02: F0 objetivo mínimo según el tipo de carga del programa."""
+    tipo = _valor(parameters, "globals", "tipo_carga", defecto=None)
+    return F0_MINIMO_SOLIDO if tipo == "solido" else F0_MINIMO_LIQUIDO
+
+
+def f0_alcanzable(t_est, minutos) -> float | None:
+    """F0 que acumula la consigna `t_est` sostenida `minutos` (None si no se
+    puede calcular)."""
+    if not (_num(t_est) and _num(minutos)):
+        return None
+    return 10 ** ((t_est - F0_T_REF) / F0_Z) * minutos
+
+
+def errores_f0(parameters: dict) -> list[str]:
+    """F0E-02 (12-dic, pedido de Cristian Cubides: no se puede guardar un F0 con
+    letalidad insuficiente). Con criterio «tiempo_y_f0» o «solo_f0»:
+    F0_objetivo >= f0_minimo(). Con «solo_f0», además, el objetivo debe
+    alcanzarse sosteniendo la consigna de esterilización dentro de
+    tiempo_max_f0. Falla cerrada: con F0 como criterio, un objetivo ausente o
+    no numérico se rechaza."""
+    criterio = criterio_fin(parameters)
+    if criterio == CRITERIO_TIEMPO:
+        return []
+    errores = []
+    objetivo = _valor(parameters, "globals", "F0_objetivo")
+    minimo = f0_minimo(parameters)
+    if not _num(objetivo) or objetivo < minimo:
+        errores.append(f"{_PREFIJO_F0}con F0 como criterio de fin, F0_objetivo ({objetivo!r} min) "
+                       f"debe ser al menos {minimo:g} min para este tipo de carga")
+    if criterio == CRITERIO_SOLO_F0:
+        t_est = _valor(parameters, "esterilizacion", "temperatura_esterilizacion")
+        tmax = _valor(parameters, "globals", "tiempo_max_f0")
+        alcanzable = f0_alcanzable(t_est, tmax)
+        if alcanzable is None or not _num(objetivo) or objetivo > alcanzable:
+            texto = "no calculable" if alcanzable is None else f"{alcanzable:.1f} min"
+            errores.append(f"{_PREFIJO_F0}con «solo F0», F0_objetivo ({objetivo!r} min) no se "
+                           f"alcanza a temperatura_esterilizacion ({t_est!r} °C) dentro de "
+                           f"tiempo_max_f0 ({tmax!r} min): máximo {texto}")
+    return errores
+
 
 def impresion_carga_defecto(cycle_id) -> str:
     """RCB-03: defecto de `impresion_carga` según el programa."""
@@ -282,6 +375,9 @@ for _fase, _ruta in (("calentamiento", "presion_add_calentamiento"),
     _poner(_fase, _ruta, 0, PRESION_ADD_MAX, "C-04.2 (tanda 12): techo de control, máximo 30 kPa")
 _poner("globals", "delta_temp_chaqueta", 0, 5, "C-05.3 (tanda 12): consigna de chaqueta")
 _poner("globals", "margen_flujo_chaqueta", 0, 40, "C-05.3 (tanda 12): consigna de chaqueta")
+_poner("globals", "tiempo_max_f0", TIEMPO_MAX_F0_RANGO[0], TIEMPO_MAX_F0_RANGO[1],
+       "F0E-01 (12-dic): tope del criterio «solo F0»")
+_poner("globals", "F0_objetivo", 0, 60, "F0 objetivo (min equivalentes a 121,1 °C)")
 _poner("esterilizacion", "timeout_excursion_referencia", 1, 30,
        "C-13.4 (tanda 12): tiempo límite de una excursión de Referencia")
 # ── Tanda 16 ───────────────────────────────────────────────────────────────
@@ -378,6 +474,7 @@ _PREFIJO_RECUPERACION = "Coherencia de recuperación: "
 _PREFIJO_DESCOMPRESION = "Coherencia de descompresión: "
 _PREFIJO_CONTRAPRESION = "Límite de contrapresión de enfriamiento: "
 _PREFIJO_BRECHA_RECUPERACION = "Coherencia de brecha de recuperación: "
+_PREFIJO_F0 = "Coherencia de F0: "
 
 # ── CRI-03 (tanda 35, planeacion_cascada_integral.md; reemplaza a PAM-06) ──
 # esterilizacion.brecha_segura_presion < presion_add_esterilizacion - 3 kPa; si
@@ -429,6 +526,8 @@ def codigo_coherencia(errores: list[str]) -> str:
         return CODIGO_COHERENCIA_DESCOMPRESION
     if any(e.startswith(_PREFIJO_BRECHA_RECUPERACION) for e in errores):
         return CODIGO_COHERENCIA_BRECHA_RECUPERACION
+    if any(e.startswith(_PREFIJO_F0) for e in errores):
+        return CODIGO_COHERENCIA_F0
     return "COHERENCIA_LIQUIDO"
 
 
@@ -827,7 +926,8 @@ def errores_coherencia(parameters: dict) -> list[str]:
     SAF-06 de T11; D8-5.7): descompresión modo 4, 5 o 0; sin prevacío ni secado (vacío
     sobre líquido caliente); sin apertura automática; contrapresión de
     enfriamiento de al menos P_sat(temperatura de esterilización) + 30 kPa."""
-    limites_fisicos = errores_limites_fisicos(parameters) + errores_descompresion(parameters)
+    limites_fisicos = (errores_limites_fisicos(parameters) + errores_descompresion(parameters)
+                       + errores_f0(parameters))
     tipo_carga = _valor(parameters, "globals", "tipo_carga", defecto="solido")
     if tipo_carga != "liquido":
         # T29-05 (tanda 29): carga sólida solo con los modos 0 a 3

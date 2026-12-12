@@ -281,8 +281,10 @@ def ciclo_pdf(datos: dict) -> bytes:
     f.linea(_par("Operador", ciclo.get("operador")))
     f.linea(_par("Serie / modelo", f"{_txt(ciclo.get('serie'))} / {_txt(ciclo.get('modelo'))}"))
     f.linea(_par("Versión del software", ciclo.get("version_sw")))
+    if ciclo.get("f0_exposicion") is not None:
+        f.linea(_par("F0 exposición (min)", ciclo.get("f0_exposicion")))   # F0E-03
     if ciclo.get("f0_final") is not None:
-        f.linea(_par("F0 final (min)", ciclo.get("f0_final")))
+        f.linea(_par("F0 total (min)", ciclo.get("f0_final")))
     f.separacion(24)
     alto = 260
     f.espacio(alto + 50)

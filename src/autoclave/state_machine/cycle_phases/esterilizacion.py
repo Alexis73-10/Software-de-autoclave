@@ -127,6 +127,7 @@ from autoclave.core.runtime import motivos_fase
 # integración tanda 16: nombre de fase legible en CIC-15/16, como en CALENTAMIENTO
 from autoclave.state_machine.alarms.catalogo import nombre_legible
 from autoclave.core.managers import limites_equipo as le
+from autoclave.core.managers import catalogo_parametros
 from autoclave.installation.profile import MODO_CHAQUETA
 from .aislamiento_camara import AislamientoCamara
 from .cascada_chaqueta import CascadaChaqueta
@@ -204,6 +205,7 @@ class EsterilizacionFase(BaseFase):
         self._inicializado = False
         self._timer_fin = None
         self._timer_timeout_max = None
+        self._solo_f0 = False
         self._tiempo_seg = None
         self._en_recuperacion = True
         self._techo_recup_off = False
@@ -361,7 +363,9 @@ class EsterilizacionFase(BaseFase):
         """C-13.7: segundos de exposición que faltan (para la pantalla).
         Detenida: el conteo volverá a empezar completo al retornar."""
         try:
-            if self._timer_fin is None or self._tiempo_seg is None:
+            # F0E-04: con «solo F0» no hay conteo de tiempo que mostrar
+            if (self._timer_fin is None or self._tiempo_seg is None
+                    or getattr(self, "_solo_f0", False) is True):
                 restante = None
             elif self.exposicion_detenida:
                 restante = float(self._tiempo_seg)
@@ -865,11 +869,20 @@ class EsterilizacionFase(BaseFase):
         lento_off    =  self.cycle.get_param("esterilizacion", "escape_lento_off_ester")       or 0
         rapido_on    =  self.cycle.get_param("esterilizacion", "escape_rapido_on_ester")       or 0
         rapido_off   =  self.cycle.get_param("esterilizacion", "escape_rapido_off_ester")      or 0
-        # F0 solo en equipos de laboratorio (tanda §1.1); sin capacidades
-        # conocidas se respeta el parámetro (comportamiento previo)
-        f0_activo    =  bool(self.cycle.get_param("globals", "F0")) and (
-            self.cap is None or bool(getattr(self.cap, "has_liquid_sensor", False)))
+        # F0E-01 (12-dic): criterio de fin del programa (tiempo, tiempo_y_f0 o
+        # solo_f0). F0 solo en equipos de laboratorio (tanda §1.1); sin
+        # capacidades conocidas se respeta el criterio (comportamiento previo).
+        # Fuera de laboratorio un criterio con F0 se trata como «tiempo» (el
+        # backend no deja fijarlo ahí; F0 no se acumula, así que esperar F0
+        # sería un fallo seguro por tope).
+        es_lab       =  self.cap is None or bool(getattr(self.cap, "has_liquid_sensor", False))
+        criterio     =  catalogo_parametros.criterio_fin_ciclo(self.cycle) if es_lab \
+            else catalogo_parametros.CRITERIO_TIEMPO
+        f0_activo    =  criterio != catalogo_parametros.CRITERIO_TIEMPO
+        solo_f0      =  criterio == catalogo_parametros.CRITERIO_SOLO_F0
         f0_objetivo  =  self.cycle.get_param("globals", "F0_objetivo")      or 0.0
+        tiempo_max_f0_seg = (self.cycle.get_param("globals", "tiempo_max_f0")
+                             or catalogo_parametros.TIEMPO_MAX_F0_DEFECTO) * 60
 
         p_sat_est = p_saturacion_kpa(t_est)
         p_control_max = p_sat_est + presion_add
@@ -880,7 +893,13 @@ class EsterilizacionFase(BaseFase):
         if not self._inicializado:
             self._timer_fin = time.monotonic() + tiempo_seg
             self._tiempo_seg = tiempo_seg
-            if f0_activo:
+            self._solo_f0 = solo_f0
+            if solo_f0:
+                # F0E-04: el tiempo no rige; tope propio tiempo_max_f0
+                self._timer_timeout_max = time.monotonic() + tiempo_max_f0_seg
+                logger.info("Esterilización: criterio solo F0, objetivo %.1f min, tope %.0f min",
+                            f0_objetivo, tiempo_max_f0_seg / 60)
+            elif f0_activo:
                 self._timer_timeout_max = time.monotonic() + 2 * tiempo_seg
             self._inicializado = True
             self.estado.fase_en_sostenimiento = True
@@ -1098,11 +1117,23 @@ class EsterilizacionFase(BaseFase):
                 return FaseResult.COMPLETADO
             return FaseResult.EN_CURSO
 
-        f0_cumplido = self.estado.f0_acumulado >= f0_objetivo
-        if tiempo_cumplido and f0_cumplido:
+        # F0E-03: el criterio es el F0 de exposición (Calentamiento +
+        # Esterilización); el total del ciclo solo se registra
+        f0_exp = getattr(self.estado, "f0_exposicion", None)
+        if isinstance(f0_exp, bool) or not isinstance(f0_exp, (int, float)) \
+                or not math.isfinite(f0_exp):
+            f0_exp = 0.0      # sin dato válido nunca cumple (falla cerrada)
+        f0_cumplido = f0_exp >= f0_objetivo
+        if solo_f0:
+            # F0E-04: sin el tiempo, con las mismas guardas (Referencia fuera
+            # de banda, falla en conteo)
+            cumplido = (f0_cumplido and not self._ref_fuera and not self._falla_en_conteo())
+        else:
+            cumplido = tiempo_cumplido and f0_cumplido
+        if cumplido:
             logger.info(
-                "Esterilización: COMPLETADO — %.0f seg completados, F0=%.2f/%.1f min",
-                tiempo_seg, self.estado.f0_acumulado, f0_objetivo,
+                "Esterilización: COMPLETADO (%s) — %.0f seg de tiempo programado, "
+                "F0 de exposición=%.2f/%.1f min", criterio, tiempo_seg, f0_exp, f0_objetivo,
             )
             self._apagar_salidas()
             self.estado.exposicion_restante_s = None
@@ -1110,8 +1141,9 @@ class EsterilizacionFase(BaseFase):
             return FaseResult.COMPLETADO
 
         if now >= self._timer_timeout_max:
+            tope = tiempo_max_f0_seg if solo_f0 else 2 * tiempo_seg
             return self._fallo(motivos_fase.motivo(
-                "est_timeout_f0", minutos=f"{2 * tiempo_seg / 60:.0f}",
-                f0=f"{self.estado.f0_acumulado:.2f}", f0_objetivo=f"{f0_objetivo:.1f}"))
+                "est_timeout_f0", minutos=f"{tope / 60:.0f}",
+                f0=f"{f0_exp:.2f}", f0_objetivo=f"{f0_objetivo:.1f}"))
 
         return FaseResult.EN_CURSO

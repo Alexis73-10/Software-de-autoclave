@@ -11,6 +11,7 @@ class _FakeEstado:
         self.fase_ciclo = "CALENTAMIENTO"
         self.sensores_temp = {"temp_camara": 134.0, "temp_2_camara": None}
         self.f0_acumulado = 0.0
+        self.f0_exposicion = 0.0
 
     def get_machine_state(self):
         return self._state
@@ -76,20 +77,61 @@ def test_no_acumula_fuera_de_ciclo():
     assert estado.f0_acumulado == 0.0
 
 
-def test_no_acumula_si_fase_no_esta_en_conjunto_que_acumula():
+def test_pre_vacio_acumula_total_pero_no_exposicion():
+    # F0E-03 (12-dic): el F0 total se registra en todas las fases; el de
+    # exposición (criterio) solo en Calentamiento/Esterilización
     estado = _FakeEstado()
     estado.fase_ciclo = "PRE_VACIO"
     loop, estado, _ = _make_loop(estado=estado)
     loop._acumular_f0(now=1000.0)
     loop._acumular_f0(now=1060.0)
-    assert estado.f0_acumulado == 0.0
+    assert estado.f0_acumulado > 0.0
+    assert estado.f0_exposicion == 0.0
 
 
-def test_no_acumula_si_f0_esta_desactivado_en_el_ciclo():
+def test_no_acumula_si_fase_no_es_del_ciclo():
+    estado = _FakeEstado()
+    estado.fase_ciclo = "COMPLETADO"      # tras el resultado no acumula (ENT-06)
+    loop, estado, _ = _make_loop(estado=estado)
+    loop._acumular_f0(now=1000.0)
+    loop._acumular_f0(now=1060.0)
+    assert estado.f0_acumulado == 0.0 and estado.f0_exposicion == 0.0
+
+
+def test_acumula_aunque_el_criterio_sea_solo_tiempo():
+    # F0E-03: el F0 se calcula siempre donde está disponible
     loop, estado, _ = _make_loop(f0_activo=False)
     loop._acumular_f0(now=1000.0)
     loop._acumular_f0(now=1060.0)
-    assert estado.f0_acumulado == 0.0
+    assert estado.f0_acumulado > 0.0
+    assert estado.f0_exposicion == estado.f0_acumulado
+
+
+def test_secado_y_descompresion_suman_al_total_no_a_exposicion():
+    estado = _FakeEstado()
+    loop, estado, _ = _make_loop(estado=estado)
+    estado.fase_ciclo = "ESTERILIZACION"
+    loop._acumular_f0(now=1000.0)
+    loop._acumular_f0(now=1060.0)
+    exp = estado.f0_exposicion
+    assert exp > 0
+    for t, fase in ((1120.0, "DESCOMPRESION"), (1180.0, "SECADO")):
+        estado.fase_ciclo = fase
+        loop._acumular_f0(now=t)
+    assert estado.f0_exposicion == exp
+    assert estado.f0_acumulado > exp
+
+
+def test_tick_de_entrada_a_calentamiento_no_suma_a_exposicion():
+    estado = _FakeEstado()
+    estado.fase_ciclo = "PRE_VACIO"
+    loop, estado, _ = _make_loop(estado=estado)
+    loop._acumular_f0(now=1000.0)
+    estado.fase_ciclo = "CALENTAMIENTO"
+    loop._acumular_f0(now=1060.0)   # tramo empezado en PRE_VACIO
+    assert estado.f0_exposicion == 0.0 and estado.f0_acumulado > 0.0
+    loop._acumular_f0(now=1120.0)
+    assert estado.f0_exposicion > 0.0
 
 
 def test_no_acumula_ni_lanza_excepcion_si_temp_camara_es_none():

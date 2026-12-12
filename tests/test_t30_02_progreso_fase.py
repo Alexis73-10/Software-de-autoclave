@@ -86,7 +86,8 @@ def test_calentamiento_temperatura_y_estabilizacion():
 
 
 def test_esterilizacion_con_y_sin_f0():
-    est = _estado(exposicion_total_s=300.0, exposicion_restante_s=170.0, f0_acumulado=4.2)
+    est = _estado(exposicion_total_s=300.0, exposicion_restante_s=170.0, f0_acumulado=9.9,
+                  f0_exposicion=4.2)   # F0E-02: la fase muestra el F0 de exposición
     d = _det("esterilizacion", est)
     assert d["transcurrido_s"] == 130.0 and d["total_s"] == 300.0
     assert d["f0"] == 4.2 and d["f0_objetivo"] == 12

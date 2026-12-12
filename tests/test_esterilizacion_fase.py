@@ -43,6 +43,7 @@ def _make_fase(t_est=134.0, tiempo_min=3.5, factor=70.0, presion_add=11.0,
     estado.fase_en_sostenimiento = False
     estado.motivo_fallo = ""
     estado.f0_acumulado = f0_acumulado_inicial
+    estado.f0_exposicion = f0_acumulado_inicial   # F0E-03: el que decide
     set_do = MagicMock()
     cycle = MagicMock()
 

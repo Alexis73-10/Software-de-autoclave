@@ -30,7 +30,7 @@ def _fila(db, ciclo_id):
 
 def test_bd_nueva_tiene_columnas_y_version_12(tmp_path):
     db = DbManager(tmp_path / "a.db")
-    assert db.get_version_esquema() == db_manager.ESQUEMA_VERSION == 17   # v17: columnas del ticket (TIR-07)
+    assert db.get_version_esquema() == db_manager.ESQUEMA_VERSION == 18   # v18: F0 de exposición (F0E-02)
     cols = _columnas(db._conn)
     assert "serie_original" in cols and "modelo_original" in cols
 

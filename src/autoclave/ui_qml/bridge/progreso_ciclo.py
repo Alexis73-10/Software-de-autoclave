@@ -16,7 +16,7 @@ from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
 from autoclave.ui_qml.domain import entrega_camara, fin_de_ciclo
 from autoclave.ui_qml.domain.ciclo_en_curso import (
-    NIVEL_INDETERMINADO, AcumuladorGrafica, normalizar_progreso, texto_progreso,
+    NIVEL_INDETERMINADO, AcumuladorGrafica, normalizar_progreso, texto_progreso, texto_f0,
 )
 from autoclave.core.runtime.progreso_ciclo import TOPE_FRACCION_ACTIVA
 
@@ -181,6 +181,16 @@ class ProgresoCiclo(QObject):
         """ENT-09: texto del indicador «Esperando cámara segura: …» / «Esperando
         condiciones de apertura: m:ss» en `idioma`."""
         return entrega_camara.texto_entrega(self._progreso["entrega"], idioma)
+
+    # F0E-05 (12-dic): indicador F0 desde el primer segundo del ciclo (solo
+    # equipos de laboratorio: sin F0 en el progreso, oculto)
+    @Property(bool, notify=progresoChanged)
+    def tieneF0(self) -> bool:
+        return self._progreso.get("f0") is not None
+
+    @Slot(str, result=str)
+    def textoF0(self, idioma: str) -> str:
+        return texto_f0(self._progreso.get("f0"), idioma)
 
     @Slot(str, result=str)
     def textoProgreso(self, idioma: str) -> str:

@@ -192,6 +192,14 @@ Item {
         const _dep = [progreso.revisionFin, puente?.tempUnidad, puente?.presionUnidad]
         return progreso.textoProgreso ? (progreso.textoProgreso(I18n.lang) || sin) : sin
     }
+    // F0E-05: indicador F0 (oculto sin F0 en el progreso o sin datos vigentes)
+    readonly property bool f0Visible: datosVigentes && !!progreso && progreso.tieneF0 === true
+    readonly property string textoF0: {
+        if (!raiz.f0Visible)
+            return ""
+        const _dep = [progreso.revisionFin]
+        return progreso.textoF0 ? progreso.textoF0(I18n.lang) : ""
+    }
     // la barra de abajo sigue siendo el avance global (transcurrido / estimado)
     readonly property real fraccionProgreso: {
         const t = raiz.transcurridoS, r = raiz.restanteS
@@ -216,6 +224,7 @@ Item {
         readonly property string unidadPresion: raiz.puente?.presionUnidad || I18n.t("unidades.presion", I18n.lang)
         readonly property string transcurrido: I18n.t("ciclo.tiempo_transcurrido", I18n.lang)
         readonly property string progresoFase: I18n.t("progreso_fase.rotulo", I18n.lang)
+        readonly property string rotuloF0: I18n.t("progreso_fase.rotulo_f0", I18n.lang)
         readonly property string cancelar: I18n.t("ciclo.cancelar", I18n.lang)
         readonly property string modelo: I18n.t("ciclo.modelo", I18n.lang)
         readonly property string serie: I18n.t("ciclo.serie", I18n.lang)
@@ -850,6 +859,20 @@ Item {
         text: raiz.textoProgresoFase
     }
     RotuloReloj { cx: 960; text: raiz.textos.progresoFase }
+    // F0E-05 (12-dic): F0 en vivo desde el primer segundo del ciclo, entre los
+    // dos relojes; solo en equipos de laboratorio (sin F0 en el progreso no se
+    // muestra). Con F0 como criterio: «exposición / objetivo». Baja la letra
+    // si no cabe, nunca se recorta (D8-5.4).
+    Reloj {
+        objectName: "textoF0"
+        visible: raiz.f0Visible
+        lx: 553; width: raiz.m(170)
+        tam: 40
+        horizontalAlignment: Text.AlignHCenter
+        fontSizeMode: Text.HorizontalFit; minimumPixelSize: Escala.fuenteMinima
+        text: raiz.textoF0
+    }
+    RotuloReloj { visible: raiz.f0Visible; cx: 638; text: raiz.textos.rotuloF0 }
 
     }
 

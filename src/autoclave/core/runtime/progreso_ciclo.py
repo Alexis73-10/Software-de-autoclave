@@ -6,6 +6,8 @@
 # las duraciones por fase del último ciclo COMPLETADO del mismo programa.
 # Los tiempos que recibe son segundos de reloj monotónico (C-01).
 
+from autoclave.core.managers import catalogo_parametros as cp
+
 FASES_UI = ("precalentamiento", "vacio", "calentamiento",
             "esterilizacion", "descompresion", "secado")
 
@@ -357,6 +359,31 @@ def _sensor_principal(cycle) -> str:
     return sensor_principal(cycle)
 
 
+def f0_disponible_cap(cap) -> bool:
+    """F0 solo en equipos de laboratorio (tanda §1.1); sin capacidades
+    conocidas, disponible (comportamiento previo)."""
+    return cap is None or bool(getattr(cap, "has_liquid_sensor", False))
+
+
+def f0_ciclo(estado, cycle, cap=None) -> dict | None:
+    """F0E-05 (12-dic): F0 en vivo para el indicador de Ciclo en curso, desde
+    el primer segundo del ciclo y en todas las fases. None sin F0 disponible
+    (fuera de laboratorio) o ante un error. `total`: F0 del ciclo (registro);
+    `exposicion`: el de Calentamiento y Esterilización; `objetivo` solo con
+    F0 como criterio; `criterio`: el del programa."""
+    try:
+        if cycle is None or not f0_disponible_cap(cap):
+            return None
+        criterio = cp.criterio_fin_ciclo(cycle)
+        return {"total": _finito(getattr(estado, "f0_acumulado", None)),
+                "exposicion": _finito(getattr(estado, "f0_exposicion", None)),
+                "objetivo": (_finito(_param(cycle, "globals", "F0_objetivo"))
+                             if criterio != cp.CRITERIO_TIEMPO else None),
+                "criterio": criterio}
+    except Exception:
+        return None
+
+
 def detalle_fase(fase_activa, estado, cycle, cap=None, config=None) -> dict | None:
     """`detalle_fase` de GET /cycle/current/progress: avance crudo de la fase
     activa, o None sin fase activa o ante cualquier error (nunca tumba el
@@ -390,11 +417,13 @@ def detalle_fase(fase_activa, estado, cycle, cap=None, config=None) -> dict | No
             det = {"tipo": "exposicion",
                    "transcurrido_s": max(0.0, total - resto) if total is not None and resto is not None else None,
                    "total_s": total, "f0": None, "f0_objetivo": None}
-            f0_activo = bool(_param(cycle, "globals", "F0")) and (
-                cap is None or bool(getattr(cap, "has_liquid_sensor", False)))
+            # F0E: con F0 como criterio, el F0 de exposición (el que decide)
+            criterio = cp.criterio_fin_ciclo(cycle)
+            f0_activo = criterio != cp.CRITERIO_TIEMPO and f0_disponible_cap(cap)
             if f0_activo:
-                det["f0"] = _finito(getattr(estado, "f0_acumulado", None))
+                det["f0"] = _finito(getattr(estado, "f0_exposicion", None))
                 det["f0_objetivo"] = _finito(_param(cycle, "globals", "F0_objetivo"))
+            det["criterio"] = criterio if f0_activo else cp.CRITERIO_TIEMPO
             return det
         if fase_activa == "descompresion":
             modo = _param(cycle, "descompresion", "modo", default=0)

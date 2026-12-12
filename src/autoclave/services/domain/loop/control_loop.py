@@ -29,11 +29,15 @@ logger = logging.getLogger(__name__)
 # T2-b (tanda 7): tramas vigentes seguidas para dar el enlace por recuperado
 _TICKS_ENLACE_OK = 3
 
-# Fases del ciclo donde hay letalidad real y corresponde acumular F0.
-# ESTABILIZACION ya no existe como fase.name propia (fusionada dentro de
-# CALENTAMIENTO, ver CLAUDE.md) — se conserva en el conjunto por si una
-# futura reversión de esa fusión la reintroduce; hoy nunca hace match.
+# F0 de exposición (criterio de fin de ESTERILIZACION): solo en las fases con
+# letalidad real. ESTABILIZACION ya no existe como fase.name propia
+# (fusionada dentro de CALENTAMIENTO, ver CLAUDE.md) — se conserva en el
+# conjunto por si una futura reversión de esa fusión la reintroduce.
 _F0_FASES_ACUMULAN = {"CALENTAMIENTO", "ESTABILIZACION", "ESTERILIZACION"}
+# F0E-03 (12-dic, decisión de Cristian Cubides): el F0 total se registra en
+# todas las fases del ciclo, desde el primer tick hasta el fin del secado. Solo
+# se publica y se registra; no decide nada (el criterio es el de exposición).
+_F0_FASES_TOTAL = {"PRECALENTAMIENTO", "PRE_VACIO", "DESCOMPRESION", "SECADO"} | _F0_FASES_ACUMULAN
 
 # TMG-03 (E3): ticks fallidos seguidos antes de apagar todo (≈1,5 s con el
 # periodo de 0,5 s) y frecuencia del log con traza
@@ -268,6 +272,7 @@ class ControlLoop:
         # Acumulación de F0 (letalidad): timestamp del último tick que
         # acumuló, para calcular dt_min real (no el interval nominal).
         self._f0_ultimo_tick: float | None = None
+        self._f0_fase_anterior: str | None = None
 
         # Último valor visto de puerta_2_cerrada con door_count=1, para
         # avisar solo en el flanco (A-6, SAF-07).
@@ -947,15 +952,22 @@ class ControlLoop:
         # fases que acumulan (la exposición pudo terminar por tiempo o F0
         # dentro del retroceso), no se descuenta: el registro quedaría por
         # debajo del F0 con que se dio por cumplida la fase
-        if self.estado.fase_ciclo not in _F0_FASES_ACUMULAN:
-            self._f0_recientes = []
-            return
-        exceso = sum(inc for t, inc in self._f0_recientes if t > desde)
-        self._f0_recientes = [(t, inc) for t, inc in self._f0_recientes if t <= desde]
+        # F0E-03: el F0 total sí se descuenta (solo registro); el de exposición
+        # no, por la razón de arriba
+        exposicion = getattr(self.estado, "fase_ciclo", None) in _F0_FASES_ACUMULAN
+        exceso = sum(inc for t, inc, _ in self._f0_recientes if t > desde)
+        exceso_exp = sum(inc_exp for t, _, inc_exp in self._f0_recientes if t > desde)
+        self._f0_recientes = [r for r in self._f0_recientes if r[0] <= desde]
         if exceso > 0:
             self.estado.f0_acumulado = max(0.0, self.estado.f0_acumulado - exceso)
-            logger.warning("ControlLoop: F0 descontado %.4f min (acreditado sin datos válidos)",
-                           exceso)
+            logger.warning("ControlLoop: F0 total descontado %.4f min (acreditado sin datos "
+                           "válidos)", exceso)
+        if exposicion and exceso_exp > 0:
+            self.estado.f0_exposicion = max(0.0, self.estado.f0_exposicion - exceso_exp)
+            logger.warning("ControlLoop: F0 de exposición descontado %.4f min (acreditado sin "
+                           "datos válidos)", exceso_exp)
+        if not exposicion:
+            self._f0_recientes = [(t, inc, 0.0) for t, inc, _ in self._f0_recientes]
 
     @property
     def enlace_confirmado_ok(self) -> bool:
@@ -1521,22 +1533,22 @@ class ControlLoop:
         return codigo
 
     def _acumular_f0(self, now: float, vigentes: bool = True) -> None:
-        """Acumula letalidad (F0) mientras el ciclo está en una fase con
-        letalidad real y el ciclo activo tiene globals.F0 activado. El
-        timestamp se resetea a None cada vez que alguna condición no se
-        cumple, así que al reingresar a las fases que acumulan (p.ej. tras
-        PRE_VACIO, que nunca acumula) el primer tick solo inicializa el
-        timestamp sin sumar — evita un dt_min inflado por el tiempo pasado
-        en fases previas."""
+        """Acumula letalidad (F0) durante todo el ciclo en los equipos donde F0
+        está disponible, sin importar el criterio de fin del programa
+        (F0E-03, 12-dic): `estado.f0_acumulado` es el F0 total (todas las
+        fases, solo registro) y `estado.f0_exposicion` el de Calentamiento y
+        Esterilización, el único que decide el fin con criterio F0. El sello
+        se pone en None cada vez que alguna condición no se cumple, así que
+        el primer tick tras un corte solo inicializa el sello sin sumar."""
         # F0 solo en equipos de laboratorio (tanda §1.1); sin capacidades
-        # conocidas se respeta el parámetro (comportamiento previo)
+        # conocidas se calcula (comportamiento previo)
         es_lab = self.cap is None or bool(getattr(self.cap, "has_liquid_sensor", False))
-        condiciones = (
-            es_lab
-            and self.estado.get_machine_state() == GlobalState.CICLO
-            and self.estado.fase_ciclo in _F0_FASES_ACUMULAN
-            and bool(self.programa_en_ejecucion().get_param("globals", "F0"))
-        )
+        # la fase se lee solo en CICLO (cortocircuito, como antes del 12-dic)
+        fase = None
+        condiciones = es_lab and self.estado.get_machine_state() == GlobalState.CICLO
+        if condiciones:
+            fase = self.estado.fase_ciclo
+            condiciones = fase in _F0_FASES_TOTAL
         # RR-01 (re-revisión Q1): sin datos vigentes o con la fase pausada por
         # la tolerancia de DI vencida (T2-a) no se acredita F0: fase_ciclo
         # sigue en ESTERILIZACION y los ticks llegan a 0,5 s, así que el tope
@@ -1551,10 +1563,13 @@ class ControlLoop:
             condiciones = False
         if not condiciones:
             self._f0_ultimo_tick = None
+            self._f0_fase_anterior = None
             return
 
         ultimo = self._f0_ultimo_tick
+        fase_anterior = getattr(self, "_f0_fase_anterior", None)   # dobles sin __init__
         self._f0_ultimo_tick = now
+        self._f0_fase_anterior = fase
         if ultimo is None:
             return
         # TMG-01 (revisión Q1): un hueco de más de 2 intervalos nominales
@@ -1572,9 +1587,16 @@ class ControlLoop:
         dt_min = (now - ultimo) / 60.0
         incremento = calcular_incremento_f0(t_ref, dt_min)
         self.estado.f0_acumulado += incremento
+        # El tramo cuenta para la exposición solo si empezó y terminó dentro
+        # de una fase de exposición (el tick de entrada a CALENTAMIENTO no
+        # acredita el tramo pasado en PRE_VACIO, como antes del 12-dic)
+        inc_exp = 0.0
+        if fase in _F0_FASES_ACUMULAN and fase_anterior in _F0_FASES_ACUMULAN:
+            inc_exp = incremento
+            self.estado.f0_exposicion += inc_exp
         # TMG-01 (revisión S2a): se guardan los de los últimos segundos
-        self._f0_recientes.append((now, incremento))
-        self._f0_recientes = [(t, inc) for t, inc in self._f0_recientes if now - t <= 5.0]
+        self._f0_recientes.append((now, incremento, inc_exp))
+        self._f0_recientes = [r for r in self._f0_recientes if now - r[0] <= 5.0]
 
     # =========================================================================
     # CONTROL DE VIDA

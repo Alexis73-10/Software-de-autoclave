@@ -122,7 +122,11 @@ def test_en_vivo_con_f0_encabezado_y_pie():
 
 
 def test_en_vivo_sin_f0_encabezado_sin_linea():
-    assert all("F0" not in t for t in _ticket_en_vivo(False))
+    # F0E-02: con el criterio «tiempo» el encabezado no dice «F0 activo», pero en
+    # un equipo de laboratorio el pie registra igual el F0 (total y de exposición).
+    llamadas = _ticket_en_vivo(False)
+    assert "F0" not in llamadas[0]
+    assert "F0 total: 15.3 min" in llamadas[-1]
 
 
 def test_en_vivo_f0_en_equipo_no_lab_sin_linea():

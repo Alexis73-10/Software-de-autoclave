@@ -453,6 +453,63 @@ def _agregar_claves_rcb(parameters: dict, agregadas, impresion_defecto=None) -> 
     return cambio
 
 
+def _migrar_criterio_fin(parameters: dict, agregadas) -> bool:
+    """F0E-01 (12-dic): reemplaza `globals.F0` (bool) por `criterio_fin`
+    (enum) en el mismo lugar —true = «tiempo_y_f0», cualquier otro valor =
+    «tiempo», sin cambio de comportamiento— y agrega `tiempo_max_f0` después
+    de `F0_objetivo` (o al final) si falta. Cada cambio va a `agregadas`
+    (auditoría param_ciclo_cambio, .bak, sin SIS-06). Idempotente."""
+    cp = catalogo_parametros
+    seccion = parameters.get("globals")
+    if not isinstance(seccion, dict):
+        return False
+    cambio = False
+    registros = []
+    if "criterio_fin" not in seccion:
+        hoja_f0 = seccion.get("F0")
+        anterior = hoja_f0.get("value") if isinstance(hoja_f0, dict) else None
+        valor = cp.CRITERIO_TIEMPO_Y_F0 if anterior is True else cp.CRITERIO_TIEMPO
+        hoja = {"value": valor, "type": "enum", "options": list(cp.CRITERIOS_FIN), "unit": ""}
+        nuevo = {}
+        for k, v in seccion.items():
+            if k == "F0":
+                nuevo["criterio_fin"] = hoja
+            else:
+                nuevo[k] = v
+        if "criterio_fin" not in nuevo:
+            nuevo["criterio_fin"] = hoja
+        seccion.clear()
+        seccion.update(nuevo)
+        cambio = True
+        registros.append(("criterio_fin", anterior, valor, ""))
+    elif "F0" in seccion:
+        del seccion["F0"]
+        cambio = True
+    if "tiempo_max_f0" not in seccion:
+        minimo, maximo = cp.TIEMPO_MAX_F0_RANGO
+        hoja = {"value": cp.TIEMPO_MAX_F0_DEFECTO, "type": "int", "unit": "min",
+                "min": minimo, "max": maximo}
+        nuevo = {}
+        for k, v in seccion.items():
+            nuevo[k] = v
+            if k == "F0_objetivo":
+                nuevo["tiempo_max_f0"] = hoja
+        if "tiempo_max_f0" not in nuevo:
+            nuevo["tiempo_max_f0"] = hoja
+        seccion.clear()
+        seccion.update(nuevo)
+        cambio = True
+        registros.append(("tiempo_max_f0", None, cp.TIEMPO_MAX_F0_DEFECTO, "min"))
+    for clave, anterior, valor, unidad in registros:
+        logger.warning("Programa sin globals.%s: agregado %r (antes %r) (%s)", clave, valor,
+                       anterior, cp.ORIGEN_MIGRACION_F0E)
+        if agregadas is not None:
+            agregadas.append({"fase": "globals", "parametro": clave, "anterior": anterior,
+                              "nuevo": valor, "unidad": unidad,
+                              "origen": cp.ORIGEN_MIGRACION_F0E})
+    return cambio
+
+
 def _migrar_modo_solido(parameters: dict, correcciones, modo_fabrica=None) -> bool:
     """T29-05 (tanda 29): un programa con carga sólida y descompresión 4 o 5
     (enfriamiento de líquidos) pasa a `modo_fabrica` (el del programa de
@@ -546,6 +603,7 @@ def migrar_parametros(parameters, correcciones: list | None = None,
     cambio = _retirar_sin_efecto(parameters, agregadas) or cambio
     cambio = _agregar_clave_liquido_cal(parameters, agregadas) or cambio
     cambio = _agregar_claves_rcb(parameters, agregadas, impresion_carga_defecto) or cambio
+    cambio = _migrar_criterio_fin(parameters, agregadas) or cambio
     for fase, clave in _PRESION_ADD:
         hoja = parameters.get(fase, {}).get(clave) if isinstance(parameters.get(fase), dict) else None
         if not isinstance(hoja, dict):

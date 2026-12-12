@@ -18,6 +18,13 @@ from tests.helpers.backend_doble import cabecera, cargar_servidor
 _FABRICA = {"temp_camara": "principal", "temp_2_camara": "no_en_uso", "temp_ref": "no_en_uso"}
 _CON_REF = {"temp_camara": "principal", "temp_2_camara": "no_en_uso", "temp_ref": "referencia"}
 
+# F0E-01: criterio de fin (enum) en lugar de globals.F0
+_CRITERIO = {"value": "tiempo", "type": "enum", "options": ["tiempo", "tiempo_y_f0", "solo_f0"]}
+_PARAMS_F0 = {"globals": {"criterio_fin": _CRITERIO,
+                          "F0_objetivo": {"value": 12, "type": "float", "min": 0, "max": 60},
+                          "tiempo_max_f0": {"value": 60, "type": "int", "min": 5, "max": 240}},
+              "esterilizacion": {"temperatura_esterilizacion": {"value": 134, "type": "float"}}}
+
 
 @pytest.fixture
 def entorno(tmp_path):
@@ -36,9 +43,9 @@ def entorno(tmp_path):
     archivo = tmp_path / "prog.json"
     archivo.write_text(json.dumps({"cycle_id": "p", "cycle_number": 2,
                                    "cycle_temperature_sensors": {"1": "temp_camara"},
-                                   "parameters": {"globals": {"F0": {"value": False, "type": "bool"}}}}),
+                                   "parameters": _PARAMS_F0}),
                        encoding="utf-8")
-    prog = Cycle("p", "Prog", {"globals": {"F0": {"value": False, "type": "bool"}}}, number=2)
+    prog = Cycle("p", "Prog", json.loads(json.dumps(_PARAMS_F0)), number=2)
     prog.source, prog._path = "user", str(archivo)
     fabrica = Cycle("f", "Fab", {}, number=1)
     fabrica.source = "factory"
@@ -170,9 +177,11 @@ def test_start_ignora_sensor_no_en_uso_sin_lectura(entorno):
 
 # ── F0 solo en laboratorio ──────────────────────────────────────────────────
 
-def _f0(client, srv, valor=True):
+def _f0(client, srv, valor="tiempo_y_f0"):
+    # F0E-01: el criterio de fin reemplaza a globals.F0
     return client.patch("/cycle/parameter", headers=cabecera(srv, "ingeniero"),
-                        json={"cycle_id": "p", "fase": "globals", "path": ["F0"], "value": valor})
+                        json={"cycle_id": "p", "fase": "globals", "path": ["criterio_fin"],
+                              "value": valor})
 
 
 def test_f0_rechazado_en_equipo_no_lab(entorno):
@@ -180,14 +189,15 @@ def test_f0_rechazado_en_equipo_no_lab(entorno):
     ctx.profile.equipment_class = EquipmentClass.PISO
     r = _f0(client, srv)
     assert r.status_code == 422 and r.json()["codigo"] == "f0_no_disponible"
-    assert prog.get_param("globals", "F0") is False
-    assert _f0(client, srv, False).status_code == 200      # desactivar siempre se permite
+    assert prog.get_param("globals", "criterio_fin") == "tiempo"
+    assert _f0(client, srv, "tiempo").status_code == 200   # solo tiempo siempre se permite
 
 
 def test_f0_permitido_en_lab(entorno):
     client, ctx, srv, prog, _ = entorno
     assert _f0(client, srv).status_code == 200
-    assert prog.get_param("globals", "F0") is True
+    assert prog.get_param("globals", "criterio_fin") == "tiempo_y_f0"
+    assert _f0(client, srv, "solo_f0").status_code == 200
 
 
 def test_status_publica_el_principal(entorno):
@@ -203,7 +213,7 @@ def test_f0_rechazado_tambien_con_valor_no_booleano(entorno):
     client, ctx, srv, prog, _ = entorno
     ctx.profile.equipment_class = EquipmentClass.PISO
     r = client.patch("/cycle/parameter", headers=cabecera(srv, "ingeniero"),
-                     json={"cycle_id": "p", "fase": "globals", "path": ["F0"], "value": 1})
+                     json={"cycle_id": "p", "fase": "globals", "path": ["criterio_fin"], "value": 1})
     assert r.status_code == 422
 
 

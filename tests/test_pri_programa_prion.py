@@ -31,7 +31,7 @@ def test_valores_pri02_pri03(carpeta):
     assert p["esterilizacion"]["temperatura_esterilizacion"]["value"] == 134
     assert p["esterilizacion"]["tiempo_esterilizacion"]["value"] == 30
     assert p["secado"]["tiempo_secado"]["value"] == 30 <= p["secado"]["tiempo_secado"]["max"]
-    assert p["globals"]["F0"]["value"] is False
+    assert p["globals"]["criterio_fin"]["value"] == "tiempo"   # F0E-01: antes F0 false
     assert p["globals"]["tipo_carga"]["value"] == "solido"
     assert p["finalizacion"]["apertura_automatica"]["value"] is False
 

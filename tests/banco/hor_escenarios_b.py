@@ -223,3 +223,24 @@ qml("b_preciclo_puerta2_error", _PRECICLO,
     _puente_b(puerta="2", estado_puerta='"ERROR"', listo="false", inicio="false",
               estado='"no_preparado"', maquina='"PREPARACION"', alarmas=_PUE_P2)
     .replace('doorState === "ABIERTO"', 'doorState === "ABIERTO" || doorState === "ERROR"'))
+
+# F0E-05 (12-dic): indicador «F0 (min)» entre los relojes de Ciclo en curso,
+# con el criterio «solo F0» (exposición / objetivo) en esterilización
+_PROGRESO_F0 = """
+QtObject {
+    id: progresoF
+    property int revisionFin: 1
+    property bool tieneF0: true
+    function textoProgreso(l) { return "Exposición: F0 8,4 / 12,0 min" }
+    function textoF0(l) { return "%(f0)s" }
+}
+"""
+_CICLO_F0 = """PantallaCicloEnCurso {
+    objectName: "pantallaCiclo"
+    anchors.fill: parent
+    puente: puenteC; comandos: comandosC; infoEquipo: infoC; progreso: progresoF
+    fases: %s
+    transcurridoS: 2712
+}""" % str(fases("esterilizacion", "activa")).replace("'", '"')
+qml("b_ciclo_f0_solo", _CICLO_F0, _PUENTE_CICLO % {"ingeniero": "false"} + _PROGRESO_F0 % {"f0": "8,4 / 12,0"})
+qml("b_ciclo_f0_total", _CICLO_F0, _PUENTE_CICLO % {"ingeniero": "false"} + _PROGRESO_F0 % {"f0": "0,3"})

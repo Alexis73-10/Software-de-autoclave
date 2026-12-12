@@ -328,6 +328,9 @@
     "valor_ninguna": "Nada",
     "valor_lote": "Solo el lote",
     "valor_lote_elementos": "Lote y elementos",
+    "valor_tiempo": "Tiempo",
+    "valor_tiempo_y_f0": "Tiempo y F0",
+    "valor_solo_f0": "Solo F0",
     "err_bloqueada": "Edición bloqueada: el equipo no está en preparación. Finalice o cancele el ciclo para modificar parámetros.",
     "err_valor_cambio": "El valor cambió en el equipo (ahora {valor}). Revíselo e intente de nuevo.",
     "err_rol": "Su usuario no tiene permiso para modificar este parámetro.",
@@ -336,6 +339,7 @@
     "err_no_editable": "El programa no está disponible para edición.",
     "err_base_ocupada": "El registro está ocupado. Intente de nuevo en unos segundos.",
     "err_f0": "F0 solo está disponible en equipos de laboratorio.",
+    "err_coherencia_f0": "No se puede guardar: con F0 como criterio de fin, el «F0 objetivo» debe ser al menos 12 min (carga sólida) u 8 min (carga líquida) y, con Solo F0, debe alcanzarse a la temperatura de esterilización dentro del «Tiempo máximo para F0».",
     "err_apertura_puertas_simples": "La apertura automática no está disponible: el equipo tiene puertas simples.",
     "err_asignacion": "La asignación no cumple las reglas: un Principal y hasta dos Referencias.",
     "err_sensor": "Hay un sensor sin señal o no instalado en la asignación.",
@@ -1588,8 +1592,9 @@
   },
   "parametros_desc": {
     "globals": {
-      "F0": "Habilita el cálculo de letalidad F0 (temperatura de referencia 121,1 °C, z = 10 °C) con la sonda Principal; acumula durante Calentamiento y Esterilización. Activo, la Esterilización termina solo cuando se cumplen tanto «Tiempo de esterilización» como «F0 objetivo»; si el F0 no se alcanza en 2 × «Tiempo de esterilización», el ciclo falla. Solo tiene efecto en equipos de laboratorio.",
-      "F0_objetivo": "F0 mínimo, en minutos equivalentes a 121,1 °C, que debe acumular la sonda Principal para cerrar la Esterilización. Incluye lo acumulado durante el Calentamiento. Solo se evalúa con «F0» activo.",
+      "criterio_fin": "Cuándo termina la Esterilización. Tiempo: al cumplirse «Tiempo de esterilización». Tiempo y F0: cuando se cumplen el tiempo y «F0 objetivo»; si el F0 no llega en 2 × «Tiempo de esterilización», el ciclo falla. Solo F0: cuando el F0 de exposición alcanza «F0 objetivo», sin importar el tiempo; si no llega en «Tiempo máximo para F0», el ciclo falla. El F0 (121,1 °C, z = 10 °C, sonda Principal) se calcula y se muestra durante todo el ciclo en los equipos de laboratorio; las opciones con F0 solo están disponibles ahí.",
+      "F0_objetivo": "F0 mínimo, en minutos equivalentes a 121,1 °C, que debe acumular la sonda Principal durante Calentamiento y Esterilización para cerrar la Esterilización. Solo se evalúa con un criterio de fin con F0. No se acepta menos de 12 min con carga sólida ni de 8 min con carga líquida.",
+      "tiempo_max_f0": "Con el criterio Solo F0, tiempo máximo de la Esterilización: si el F0 no alcanza el objetivo en este tiempo, el ciclo falla. El programa no se acepta si el objetivo no se alcanza sosteniendo la temperatura de esterilización durante este tiempo.",
       "ciclos_multiples": "Sin efecto en esta versión: ningún módulo del control lee este parámetro. Se conserva por compatibilidad del archivo de programa.",
       "presion_chaqueta": "Consigna de presión absoluta de la chaqueta en preparación: el vapor de chaqueta abre por debajo de la consigna y el equipo queda listo solo dentro de ± «Rango de presión de chaqueta». Durante el ciclo no rige: la chaqueta sigue la consigna calculada con «Margen de temperatura de chaqueta» y «Margen de flujo de chaqueta», con banda de ±10 kPa. Tampoco rige en Secado (usa «Presión de chaqueta en secado») ni en el enfriamiento de los modos 4 y 5 de descompresión, donde el vapor de chaqueta queda cerrado. Si esta presión + «Rango de presión de chaqueta» llega a 385 kPa (alivio) el programa se rechaza; sobre 350 kPa (suministro) se guarda con advertencia.",
       "rango_presion_chaqueta": "Semiancho (±) de la banda alrededor de «Presión de chaqueta» en preparación: fuera de la banda se activa la alarma PRE-01 (baja) o PRE-02 (alta) y no se permite iniciar el ciclo. No rige durante el ciclo, donde la banda es fija de ±10 kPa alrededor de la consigna calculada. Mínimo 1 kPa.",
@@ -2199,8 +2204,9 @@
   },
   "parametros": {
     "globals": {
-      "F0": "Cálculo de F0",
+      "criterio_fin": "Fin de la esterilización",
       "F0_objetivo": "F0 objetivo",
+      "tiempo_max_f0": "Tiempo máximo para F0",
       "ciclos_multiples": "Ciclos múltiples",
       "presion_chaqueta": "Presión de chaqueta",
       "rango_presion_chaqueta": "Rango de presión de chaqueta",
@@ -2426,6 +2432,8 @@
     "sin_datos": "Sin datos del módulo E/S",
     "f0_total": "F0 total",
     "f0_activo": "F0 activo · objetivo {objetivo} min",
+    "f0_exposicion": "F0 exposición",
+    "f0_solo": "Fin por F0 · objetivo {objetivo} min",
     "resultado_fase": "{resultado}_{fase}",
     "resultado": {
       "COMPLETADO": "COMPLETADO",
@@ -2822,6 +2830,9 @@
     "estabilizando": "Estabilizando {actual} / {total}",
     "tiempo": "{actual} / {total} {unidad}",
     "f0": "F0 {actual} / {objetivo} {unidad}",
+    "f0_vivo": "{actual}",
+    "f0_vivo_objetivo": "{actual} / {objetivo}",
+    "rotulo_f0": "F0 (min)",
     "rotulo": "Progreso de la fase"
   },
   "operador_ciclo": {

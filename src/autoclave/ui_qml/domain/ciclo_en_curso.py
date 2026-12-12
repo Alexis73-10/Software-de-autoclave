@@ -122,7 +122,8 @@ def normalizar_progreso(respuesta) -> dict:
     vacio = {"activo": False, "ciclo_db_id": None, "fase_ciclo": "", "fase_activa": None,
              "resultado": None, "fase_terminacion": None, "terminacion": None, "alarmas_ciclo": [],
              "fases": [], "aplicables": [], "transcurrido_s": None, "restante_s": None,
-             "detalle_fase": None, "entrega": entrega_camara.normalizar_entrega(None, None)}
+             "detalle_fase": None, "entrega": entrega_camara.normalizar_entrega(None, None),
+             "f0": None}
     if not isinstance(respuesta, dict) or respuesta.get("activo") is not True:
         return vacio
 
@@ -165,6 +166,8 @@ def normalizar_progreso(respuesta) -> dict:
         "transcurrido_s": _numero(respuesta.get("transcurrido_s")),
         "restante_s": _numero(respuesta.get("restante_s")),
         "detalle_fase": normalizar_detalle(respuesta.get("detalle_fase")),
+        # F0E-05 (12-dic): F0 en vivo de todo el ciclo (None fuera de laboratorio)
+        "f0": normalizar_f0(respuesta.get("f0")),
         # ENT-09 (tanda 31): entrega de la cámara; sin ella, no entregada
         "entrega": entrega_camara.normalizar_entrega(respuesta.get("entrega"), resultado),
     }
@@ -192,6 +195,41 @@ def normalizar_detalle(valor) -> dict | None:
     if valor["tipo"] == "prevacio":
         salida["nivel"] = valor.get("nivel") if valor.get("nivel") in ("bajo", "alto") else None
     return salida
+
+
+_CRITERIOS_F0 = ("tiempo", "tiempo_y_f0", "solo_f0")
+
+
+def normalizar_f0(valor) -> dict | None:
+    """F0E-05: `f0` del progreso validado (total, exposicion, objetivo,
+    criterio); None si no es un dict o el total no es un número finito."""
+    if not isinstance(valor, dict):
+        return None
+    total = _numero(valor.get("total"))
+    if total is None:
+        return None
+    criterio = valor.get("criterio") if valor.get("criterio") in _CRITERIOS_F0 else None
+    return {"total": total, "exposicion": _numero(valor.get("exposicion")),
+            "objetivo": _numero(valor.get("objetivo")) if criterio not in (None, "tiempo") else None,
+            "criterio": criterio}
+
+
+def texto_f0(f0, idioma: str) -> str:
+    """F0E-05: valor del indicador F0 de Ciclo en curso: el F0 total y, con F0
+    como criterio, «exposición / objetivo» en su lugar; "" sin F0 (el
+    indicador se oculta)."""
+    try:
+        d = normalizar_f0(f0)      # idempotente: también acepta el ya normalizado
+        if d is None:
+            return ""
+        from autoclave.ui_qml.domain.formato_numerico import formatear_decimal
+        if d["objetivo"] is not None and d["exposicion"] is not None:
+            return i18n.t("progreso_fase.f0_vivo_objetivo", idioma,
+                          actual=formatear_decimal(d["exposicion"], 1),
+                          objetivo=formatear_decimal(d["objetivo"], 1))
+        return i18n.t("progreso_fase.f0_vivo", idioma, actual=formatear_decimal(d["total"], 1))
+    except Exception:
+        return ""
 
 
 def _mmss(segundos) -> str | None:
@@ -230,6 +268,13 @@ def texto_progreso(detalle, idioma: str) -> str:
             return i18n.t("progreso_fase.prevacio", idioma, pulso=int(d["pulso"]), total=int(d["total"]),
                           nivel=i18n.t(f"progreso_fase.nivel_{d['nivel']}", idioma))
         a, o = _mmss(d["transcurrido_s"]), _mmss(d["total_s"])
+        if (tipo == "exposicion" and (a is None or o is None)
+                and d["f0"] is not None and d["f0_objetivo"] is not None):
+            # F0E-04: con «solo F0» no hay conteo de tiempo; solo el F0
+            from autoclave.ui_qml.domain.formato_numerico import formatear_decimal
+            return i18n.t("progreso_fase.f0", idioma, actual=formatear_decimal(d["f0"], 1),
+                          objetivo=formatear_decimal(d["f0_objetivo"], 1),
+                          unidad=i18n.t("unidades.tiempo", idioma))
         if a is None or o is None:
             return sin
         if tipo == "estabilizando":
