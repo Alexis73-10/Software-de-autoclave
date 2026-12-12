@@ -61,11 +61,16 @@ class _Programa:
     def get_param(self, seccion, nombre, default=None):
         return {("esterilizacion", "temperatura_esterilizacion"): 134,
                 ("esterilizacion", "tiempo_esterilizacion"): 4,
-                ("globals", "F0"): self._f0,
+                ("globals", "criterio_fin"): self._criterio(),
                 ("globals", "F0_objetivo"): 12}.get((seccion, nombre), default)
 
+    def _criterio(self):
+        # F0E-01: criterio_fin reemplaza a globals.F0
+        return "tiempo_y_f0" if self._f0 else "tiempo"
+
     def instantanea(self):
-        return {"id": self.id, "parameters": {"globals": {"F0_objetivo": {"value": 12}}}}
+        return {"id": self.id, "parameters": {"globals": {
+            "criterio_fin": {"value": self._criterio()}, "F0_objetivo": {"value": 12}}}}
 
 
 class _Impresora:
@@ -201,7 +206,9 @@ def test_cancelacion_registra_resultado_y_espera(tmp_path):
     estado.fase_ciclo = "CANCELADO"
     estado.cancelado_por = "ana"
     cl.update()
-    assert imp.trozos[-1] == "Error de ciclo: CANCELADO"
+    # F0E-02: en laboratorio el F0 se registra aunque el criterio sea el tiempo
+    assert imp.trozos[-1].split("\n")[0] == "Error de ciclo: CANCELADO"
+    assert "F0 total: 0.0 min" in imp.trozos[-1]
     fila = db.get_ciclo(cl.ciclo_id)
     assert fila["resultado"] == "CANCELADO" and fila["fecha_fin"] is None
     estado.entrega_camara = {"entregada": True}

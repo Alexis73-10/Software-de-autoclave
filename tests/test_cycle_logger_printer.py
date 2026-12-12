@@ -24,13 +24,14 @@ class FakeDb:
         pass
 
     def cerrar_ciclo(self, ciclo_id, resultado, motivo_fallo=None, codigo_fallo=None,
-                     f0_final=None, fecha_fin=None):
+                     f0_final=None, fecha_fin=None, f0_exposicion=None):
         self.cerrados.append((ciclo_id, resultado, motivo_fallo))
         self.codigos.append(codigo_fallo)
 
     # ENT-07 (tanda 31): el resultado se guarda antes del cierre
     def registrar_resultado(self, ciclo_id, resultado, motivo_fallo=None, codigo_fallo=None,
-                            f0_final=None, fecha_resultado=None):
+                            f0_final=None, fecha_resultado=None,
+                            f0_exposicion=None):
         self.resultados = getattr(self, "resultados", []) + [resultado]
 
     # Pantalla de ciclo en curso (gráfica y tramos de fase): no se verifican aquí

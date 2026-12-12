@@ -250,6 +250,7 @@ class CicloState:
         self.estado.codigo_fallo  = ""
         self.estado.valores_fallo = {}
         self.estado.f0_acumulado  = 0.0
+        self.estado.f0_exposicion = 0.0
         self.estado.avisos_ciclo  = []
         # PAM-02: presión de trabajo del ciclo (la fija CALENTAMIENTO)
         self.estado.presion_trabajo = None

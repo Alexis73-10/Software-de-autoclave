@@ -10,10 +10,7 @@
     },
     "parameters": {
         "globals": {
-            "F0": {
-                "value": true,
-                "type": "bool"
-            },
+            "criterio_fin": {"value": "tiempo_y_f0", "type": "enum", "options": ["tiempo", "tiempo_y_f0", "solo_f0"], "unit": ""},
             "F0_objetivo": {
                 "value": 12,
                 "type": "float",
@@ -21,6 +18,7 @@
                 "min": 0,
                 "max": 60
             },
+            "tiempo_max_f0": {"value": 60, "type": "int", "unit": "min", "min": 5, "max": 240},
             "ciclos_multiples": {
                 "value": true,
                 "type": "bool"

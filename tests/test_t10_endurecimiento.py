@@ -113,7 +113,7 @@ def test_set_param_usa_el_catalogo_y_tipos_estrictos(tmp_path):
     with pytest.raises(ValueError):
         c.set_param("globals", ["presion_chaqueta"], 450)
     with pytest.raises(ValueError):
-        c.set_param("globals", ["F0"], "false")
+        c.set_param("globals", ["criterio_fin"], "false")   # F0E-01: fuera de las opciones
     with pytest.raises(ValueError):
         c.set_param("globals", ["tipo_carga"], "liquido")   # modo 1: incoherente
     assert c.get_param("globals", "tipo_carga") == "solido"  # no muta si falla

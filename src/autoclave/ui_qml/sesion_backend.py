@@ -106,6 +106,7 @@ _CLAVES = {
     # Tanda 16: P1 (D-14.1) y PRG-01 (D-PRG-1)
     "COHERENCIA_RECUPERACION": "opciones.err_coherencia_recuperacion",
     "COHERENCIA_DESCOMPRESION": "opciones.err_coherencia_descompresion",   # LIQ-03 (tanda 32)
+    "COHERENCIA_F0": "opciones.err_coherencia_f0",   # F0E-02 (12-dic)
     "LIMITE_CONTRAPRESION_ENFRIAMIENTO": "opciones.err_limite_contrapresion_enfriamiento",  # M-A
     "COHERENCIA_BRECHA_RECUPERACION": "opciones.err_coherencia_brecha_recuperacion",   # CRI-03
     "ROL_SONDA_NO_ACTIVA": "opciones.err_rol_sonda_no_activa",

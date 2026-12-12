@@ -259,7 +259,7 @@ def test_migracion_v16_a_v17_y_ciclo_viejo(tmp_path, monkeypatch):
         db.cerrar_ciclo(i, "COMPLETADO")
         db.close()
     db = DbManager(db_path=ruta)
-    assert db.get_version_esquema() == dbm.ESQUEMA_VERSION == 17
+    assert db.get_version_esquema() == dbm.ESQUEMA_VERSION == 18   # v18: F0 de exposición (F0E-02)
     nombres = {r[1] for r in db._conn.execute("PRAGMA table_info(lecturas)")}
     assert {"valor_1", "valor_2", "valor_3"} <= nombres
     assert "columnas_ticket" in {r[1] for r in db._conn.execute("PRAGMA table_info(ciclos)")}
@@ -271,7 +271,7 @@ def test_migracion_v16_a_v17_y_ciclo_viejo(tmp_path, monkeypatch):
     assert "S  00:01:00│ 134.2│ 305.0" in tf.format_ticket(fila, lecturas)
     db.close()
     db = DbManager(db_path=ruta)                     # idempotente
-    assert db.get_version_esquema() == 17
+    assert db.get_version_esquema() == 18   # v18: F0 de exposición (F0E-02)
     db.close()
 
 

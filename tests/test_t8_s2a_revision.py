@@ -174,8 +174,10 @@ def test_no_descuenta_f0_si_el_tramo_se_detecta_fuera_de_las_fases_de_f0():
     ciclo.pausa_sin_datos_desde = None
     for t in (1000.0, 1000.5, 1001.0, 1001.5):
         loop._acumular_f0(now=t)
-    total = estado.f0_acumulado
+    exposicion = estado.f0_exposicion
     estado.fase_ciclo = "DESCOMPRESION"                    # la exposición ya terminó
     ciclo.pausa_sin_datos_desde = 1000.6
     loop._acumular_f0(now=1002.0)
-    assert estado.f0_acumulado == pytest.approx(total)
+    # F0E-02: el F0 de exposición (criterio de fin) ya no se toca; el total
+    # del ciclo sí descuenta lo acreditado sin datos (TMG-01)
+    assert estado.f0_exposicion == pytest.approx(exposicion)

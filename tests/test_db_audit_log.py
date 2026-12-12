@@ -16,7 +16,7 @@ def _columnas(db, tabla):
 
 def test_base_nueva_queda_en_v1_con_audit_log(tmp_path):
     db = DbManager(db_path=tmp_path / "t.db")
-    assert db.get_version_esquema() == db_manager.ESQUEMA_VERSION == 17   # v17: columnas del ticket (TIR-07)
+    assert db.get_version_esquema() == db_manager.ESQUEMA_VERSION == 18   # v18: F0 de exposición (F0E-02)
     assert _columnas(db, "audit_log") == {
         "id", "ts", "usuario", "rol", "evento", "entidad",
         "valor_anterior", "valor_nuevo", "detalle"}

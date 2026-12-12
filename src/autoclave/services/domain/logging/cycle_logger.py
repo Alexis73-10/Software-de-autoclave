@@ -20,6 +20,7 @@
 #   S (Sterilization)  → ESTERILIZACION
 #   E (Exhaust/End)    → COMPLETADO, CANCELADO, FALLO, EMERGENCIA
 
+import math
 import time
 import logging
 import json
@@ -29,6 +30,7 @@ import uuid
 from datetime import datetime
 from autoclave.state_machine.machine.enum_global import GlobalState
 from autoclave.core.runtime import columnas_ticket
+from autoclave.core.managers.catalogo_parametros import CRITERIO_TIEMPO, criterio_fin_ciclo
 from autoclave.core.runtime.sensores_ciclo import (asignacion_de, canonica, f0_disponible,
                                                    sensor_principal)
 from autoclave.services.domain.logging.ticket_formatter import (
@@ -116,6 +118,13 @@ def _entrega_registrada(estado) -> bool:
     entrega = getattr(estado, "entrega_camara", None)
     return isinstance(entrega, dict) and entrega.get("entregada") is True
 
+
+
+def _f0_finito(valor) -> float | None:
+    """F0 publicable: número finito o None."""
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        return None
+    return float(valor) if math.isfinite(valor) else None
 
 class _RegistroBD:
     """Registro en la base del ciclo en curso (TMG-01 de T8). `id` lo fija la
@@ -685,9 +694,12 @@ class CycleLogger:
             # T29-07: F0 activo y su objetivo, con la misma condición que el
             # «F0 total» del pie (_on_fin); sin F0 el meta queda como antes
             try:
-                if (cycle.get_param("globals", "F0") and f0_disponible(self.profile)):
+                # F0E: con F0 como criterio de fin (tiempo_y_f0 o solo_f0)
+                criterio = criterio_fin_ciclo(cycle)
+                if criterio != CRITERIO_TIEMPO and f0_disponible(self.profile):
                     meta["f0_activo"] = True
                     meta["f0_objetivo"] = f0_objetivo_de_programa(cycle)
+                    meta["f0_criterio"] = criterio
             except Exception as exc:
                 logger.warning("CycleLogger: no se pudo leer F0 del ciclo: %s", exc)
             self._imprimir_encabezado(meta)
@@ -761,26 +773,27 @@ class CycleLogger:
         codigo = getattr(self.estado, "codigo_fallo", "") or None
         valores = getattr(self.estado, "valores_fallo", None)
         valores = dict(valores) if isinstance(valores, dict) and codigo else {}
-        f0_total = None
+        f0_total = f0_exp = None
         try:
-            cycle = self._programa()
-            # F0 solo en laboratorio (SAF-06 de T3), como las fases
-            if (cycle and cycle.get_param("globals", "F0")
-                    and f0_disponible(self.profile)):
-                f0_total = self.estado.f0_acumulado
+            # F0 solo en laboratorio (SAF-06 de T3), como las fases. F0E-03
+            # (12-dic): se registra siempre ahí, con cualquier criterio de fin:
+            # el total del ciclo y el de exposición (el que decide)
+            if self._programa() is not None and f0_disponible(self.profile):
+                f0_total = _f0_finito(self.estado.f0_acumulado)
+                f0_exp = _f0_finito(getattr(self.estado, "f0_exposicion", None))
         except Exception as exc:
             logger.warning("CycleLogger: no se pudo leer F0 del ciclo: %s", exc)
         avisos, sin_datos_s = self._avisos_ciclo(resultado)
         avisos_ticket = ({"sin_datos_s": sin_datos_s, "avisos": list(avisos)}
                          if sin_datos_s is not None or avisos else None)
         self._resultado = {"resultado": resultado, "motivo": motivo, "codigo": codigo,
-                           "valores": valores, "f0_total": f0_total}
+                           "valores": valores, "f0_total": f0_total, "f0_exposicion": f0_exp}
         # TMG-03 de T8: primero el respaldo, después la base
         if self.respaldo is not None and self.uuid_ciclo:
             uuid_ciclo = self.uuid_ciclo
             registro = {"fecha_resultado": fecha_resultado, "resultado": resultado,
                         "motivo": motivo, "codigo": codigo, "f0_final": f0_total,
-                        "valores": valores}
+                        "f0_exposicion": f0_exp, "valores": valores}
             if avisos_ticket is not None:
                 registro["avisos_ticket"] = avisos_ticket
             self._respaldar(lambda: self.respaldo.resultado(uuid_ciclo, registro))
@@ -790,11 +803,12 @@ class CycleLogger:
             extra["avisos_ticket"] = avisos_ticket
         self._bd("registrar el resultado", lambda i: self.db.registrar_resultado(
             i, resultado, motivo, codigo, f0_final=f0_total,
-            fecha_resultado=fecha_resultado, **extra))
+            fecha_resultado=fecha_resultado, f0_exposicion=f0_exp, **extra))
 
         if self.printer is not None:
             p = getattr(self, "_presentacion", None)
-            lineas = lineas_resultado(resultado, motivo_ticket(codigo, motivo, p), f0_total, p)
+            lineas = lineas_resultado(resultado, motivo_ticket(codigo, motivo, p), f0_total, p,
+                                      f0_exposicion=f0_exp)
             if lineas:
                 self.printer.enqueue(para_impresora("\n".join(lineas)))
         logger.info("CycleLogger: ciclo id=%s con resultado %s; espera la entrega de la cámara",
@@ -823,9 +837,10 @@ class CycleLogger:
         if self._activo:
             res = self._resultado or {"resultado": self.estado.fase_ciclo or "DESCONOCIDO",
                                       "motivo": None, "codigo": None, "valores": {},
-                                      "f0_total": None}
+                                      "f0_total": None, "f0_exposicion": None}
             resultado, motivo, codigo = res["resultado"], res["motivo"], res["codigo"]
             valores, f0_total = res["valores"], res["f0_total"]
+            f0_exp = res.get("f0_exposicion")
             if self._t_fin_s is None and self._t0_mono is not None:
                 self._t_fin_s = self._reloj_mono() - self._t0_mono
                 t_fin = self._t_fin_s
@@ -849,7 +864,7 @@ class CycleLogger:
                 uuid_ciclo = self.uuid_ciclo
                 cierre = {"fecha_fin": fecha_fin, "resultado": resultado,
                           "motivo": motivo, "codigo": codigo, "f0_final": f0_total,
-                          "valores": valores}
+                          "f0_exposicion": f0_exp, "valores": valores}
                 if avisos_ticket is not None:
                     cierre["avisos_ticket"] = avisos_ticket
                 self._respaldar(lambda: self.respaldo.cierre(uuid_ciclo, cierre))
@@ -857,7 +872,8 @@ class CycleLogger:
             if avisos_ticket is not None:
                 extra["avisos_ticket"] = avisos_ticket
             self._bd("cerrar el ciclo", lambda i: self.db.cerrar_ciclo(
-                i, resultado, motivo, codigo, f0_final=f0_total, fecha_fin=fecha_fin, **extra))
+                i, resultado, motivo, codigo, f0_final=f0_total, fecha_fin=fecha_fin,
+                f0_exposicion=f0_exp, **extra))
 
             if self.printer is not None:
                 self.printer.enqueue(para_impresora(format_footer(
@@ -865,6 +881,7 @@ class CycleLogger:
                     temp_final=self._ultima_temp,
                     motivo=motivo_ticket(codigo, motivo, getattr(self, "_presentacion", None)),
                     f0_total=f0_total,
+                    f0_exposicion=f0_exp,
                     avisos=list(avisos) or None,
                     operador=self._operador_ticket or None,
                     p=getattr(self, "_presentacion", None),

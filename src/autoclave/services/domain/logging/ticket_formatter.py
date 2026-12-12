@@ -594,8 +594,10 @@ def format_header(meta: dict, p: Presentacion | None = None) -> str:
         lines.append(unidades)
     # T29-07: con F0 activo, el objetivo del programa (meta["f0_activo"]);
     # sin F0 activo el encabezado queda idéntico
+    # F0E (12-dic): con «solo F0» la línea lo dice (el tiempo no rige)
     if meta.get("f0_activo"):
-        lines.append(_t(p, "f0_activo", objetivo=_texto_f0_objetivo(meta.get("f0_objetivo"))))
+        clave = "f0_solo" if meta.get("f0_criterio") == "solo_f0" else "f0_activo"
+        lines.append(_t(p, clave, objetivo=_texto_f0_objetivo(meta.get("f0_objetivo"))))
     # T8 (§7.6): ciclo sin base de datos, sin operador registrado
     if meta.get("sin_registro"):
         lines.append(_t(p, "sin_bd"))
@@ -856,7 +858,8 @@ def temp_final_de(lecturas, columnas):
 def format_footer(resultado: str, fecha_fin: str, temp_final=None, motivo: str | None = None,
                    f0_total: float | None = None, avisos: list | None = None,
                    operador: str | None = None, p: Presentacion | None = None,
-                   sin_datos_s: float | None = None, alarmas=None) -> str:
+                   sin_datos_s: float | None = None, alarmas=None,
+                   f0_exposicion: float | None = None) -> str:
     """Pie del ticket (todo lo posterior a las filas de lecturas).
     `alarmas` (RAC-02): filas de alarmas_historial del ciclo; el bloque
     «ALARMAS DEL CICLO» sale solo si hay alguna.
@@ -889,8 +892,7 @@ def format_footer(resultado: str, fecha_fin: str, temp_final=None, motivo: str |
     # real (CicloState lo fija en estado.fase_ciclo y CycleLogger cierra con él)
     if str(resultado or "") != "COMPLETADO":
         lines.append(_t(p, "no_esteril"))
-    if f0_total is not None:
-        lines.append(f"{_t(p, 'f0_total')}: {f0_total:.1f} min")
+    lines += _lineas_f0(f0_total, f0_exposicion, p)
     if (isinstance(sin_datos_s, (int, float)) and not isinstance(sin_datos_s, bool)
             and sin_datos_s > 0):
         lines.append(f"{_t(p, 'sin_datos')}: {sin_datos_s:.0f} s")
@@ -908,8 +910,21 @@ def format_footer(resultado: str, fecha_fin: str, temp_final=None, motivo: str |
     return "\n".join(lines)
 
 
+def _lineas_f0(f0_total, f0_exposicion, p) -> list[str]:
+    """F0E-03 (12-dic): «F0 exposición» (el que decide el fin con criterio F0,
+    Calentamiento + Esterilización) y «F0 total» (todo el ciclo); cada una
+    solo si se guardó."""
+    lineas = []
+    if _f0_guardado(f0_exposicion) is not None:
+        lineas.append(f"{_t(p, 'f0_exposicion')}: {f0_exposicion:.1f} min")
+    if _f0_guardado(f0_total) is not None:
+        lineas.append(f"{_t(p, 'f0_total')}: {f0_total:.1f} min")
+    return lineas
+
+
 def lineas_resultado(resultado: str | None, motivo: str | None,
-                     f0_total: float | None = None, p: Presentacion | None = None) -> list[str]:
+                     f0_total: float | None = None, p: Presentacion | None = None,
+                     f0_exposicion: float | None = None) -> list[str]:
     """ENT-06 (tanda 31): líneas impresas en el instante del resultado, tras
     su fila «E»: si no es COMPLETADO, «Error de ciclo: {motivo}» (sin motivo,
     el resultado) y «F0 total» si el ciclo tenía F0. COMPLETADO: ninguna."""
@@ -918,8 +933,7 @@ def lineas_resultado(resultado: str | None, motivo: str | None,
         return []
     texto = texto_con_codigos_visibles(motivo) if motivo else resultado_ticket(resultado, p)
     lineas = [f"{_t(p, 'error_ciclo')}: {texto or '---'}"]
-    if f0_total is not None:
-        lineas.append(f"{_t(p, 'f0_total')}: {f0_total:.1f} min")
+    lineas += _lineas_f0(f0_total, f0_exposicion, p)
     return lineas
 
 
@@ -956,13 +970,38 @@ def f0_objetivo_de_programa(programa) -> float | None:
     return float(valor)
 
 
+def criterio_de_programa(programa) -> str | None:
+    """F0E: criterio de fin de la instantánea de un programa (dict, texto
+    JSON o Cycle); un programa anterior al 12-dic lo deriva de globals.F0.
+    None si no se puede leer. Nunca lanza."""
+    try:
+        if isinstance(programa, str):
+            programa = json.loads(programa)
+        parametros = (programa.get("parameters") if isinstance(programa, dict)
+                      else getattr(programa, "parameters", None))
+        if not isinstance(parametros, dict):
+            return None
+        from autoclave.core.managers.catalogo_parametros import criterio_fin
+        return criterio_fin(parametros)
+    except Exception:
+        return None
+
+
 def _meta_f0(ciclo) -> dict:
-    """T29-07 (reimpresión, PDF y correo): F0 activo si el ciclo guardó
-    f0_final (solo se guarda con F0 activo, como el «F0 total» del pie); el
-    objetivo sale de la instantánea del programa. {} sin F0: encabezado igual."""
-    if _f0_guardado(_campo(ciclo, "f0_final")) is None:
+    """T29-07 (reimpresión, PDF y correo): F0 activo si el programa del ciclo
+    tenía F0 como criterio de fin (F0E; antes de F0E, globals.F0) y el ciclo
+    guardó F0 (solo en laboratorio); el objetivo sale de la instantánea del
+    programa. {} sin F0 como criterio: encabezado igual."""
+    if (_f0_guardado(_campo(ciclo, "f0_final")) is None
+            and _f0_guardado(_campo(ciclo, "f0_exposicion")) is None):
         return {}
-    return {"f0_activo": True,
+    criterio = criterio_de_programa(_campo(ciclo, "programa_json"))
+    if criterio is None:
+        # instantánea ilegible: como antes de F0E (f0_final solo con F0 activo)
+        criterio = "tiempo_y_f0"
+    if criterio == "tiempo":
+        return {}
+    return {"f0_activo": True, "f0_criterio": criterio,
             "f0_objetivo": f0_objetivo_de_programa(_campo(ciclo, "programa_json"))}
 
 
@@ -1039,7 +1078,8 @@ def format_ticket(ciclo, lecturas, p: Presentacion | None = None) -> str:
         extra = lineas_resultado(
             ciclo["resultado"],
             motivo_ticket(_campo(ciclo, "codigo_fallo"), _campo(ciclo, "motivo_fallo"), p),
-            _f0_guardado(_campo(ciclo, "f0_final")), p)
+            _f0_guardado(_campo(ciclo, "f0_final")), p,
+            f0_exposicion=_f0_guardado(_campo(ciclo, "f0_exposicion")))
     filas_e = [i for i, r in enumerate(lecturas)
                if str(_campo(r, "fase_codigo") or "").strip() == "E"]
     despues_de = (filas_e[0] if filas_e else len(lecturas) - 1) if extra else None
@@ -1060,6 +1100,7 @@ def format_ticket(ciclo, lecturas, p: Presentacion | None = None) -> str:
         temp_final=temp_final, motivo=motivo_ticket(
             _campo(ciclo, "codigo_fallo"), _campo(ciclo, "motivo_fallo"), p),
         f0_total=_f0_guardado(_campo(ciclo, "f0_final")),
+        f0_exposicion=_f0_guardado(_campo(ciclo, "f0_exposicion")),
         avisos=avisos or None,
         operador=_campo(ciclo, "operador") or None, p=p,
         sin_datos_s=sin_datos_s,

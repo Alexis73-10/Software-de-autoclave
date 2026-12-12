@@ -190,6 +190,8 @@ def get_current_cycle_progress():
     progreso["detalle_fase"] = progreso_ciclo.detalle_fase(
         progreso.get("fase_activa"), context.estado, cycle, context.cap,
         getattr(context, "config_manager", None))
+    # F0E-05 (12-dic): F0 en vivo de todo el ciclo (None fuera de laboratorio)
+    progreso["f0"] = progreso_ciclo.f0_ciclo(context.estado, cycle, context.cap)
     # FC-06/FC-13 (tanda 21): con el ciclo terminado, la fase en que terminó,
     # cómo terminó y las alarmas del ciclo. P4 (NO CONFORME) se retiró (FC-08).
     if progreso.get("resultado") is not None:

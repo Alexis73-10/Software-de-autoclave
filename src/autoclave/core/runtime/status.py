@@ -151,10 +151,13 @@ class EstadoAutoclave:
         # el CycleLogger imprime una línea de referencia aunque no se haya cumplido
         # el intervalo periódico de impresión. Vacío cuando la fase no lo usa.
         self.sub_estado_ciclo: str = ""
-        # Letalidad acumulada (F0, min equivalentes a 121.1°C) durante
-        # CALENTAMIENTO/ESTABILIZACION/ESTERILIZACION; se limpia al iniciar
-        # cada ciclo nuevo (CicloState.reset())
+        # Letalidad acumulada (F0, min equivalentes a 121.1°C). F0E-03
+        # (12-dic): f0_acumulado es el F0 total del ciclo (todas las fases,
+        # solo registro) y f0_exposicion el de CALENTAMIENTO/ESTERILIZACION,
+        # el que decide el fin con criterio F0. Se limpian al iniciar cada
+        # ciclo nuevo (CicloState.reset())
         self.f0_acumulado: float = 0.0
+        self.f0_exposicion: float = 0.0
         # C-13.7 / LLF A-1: restante y total del conteo de exposición que
         # publica ESTERILIZACION para la pantalla (None fuera de la fase).
         # Nada de control los lee.

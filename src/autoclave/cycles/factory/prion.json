@@ -12,8 +12,9 @@
     },
     "parameters": {
         "globals": {
-            "F0": {"value":false, "type": "bool"},
+            "criterio_fin": {"value": "tiempo", "type": "enum", "options": ["tiempo", "tiempo_y_f0", "solo_f0"], "unit": ""},
             "F0_objetivo": {"value":12, "type": "float", "unit":"min", "min":0, "max":60},
+            "tiempo_max_f0": {"value": 60, "type": "int", "unit": "min", "min": 5, "max": 240},
             "ciclos_multiples": {"value":true, "type":"bool"},
             "presion_chaqueta": {"value":300, "type":"int", "unit":"kPa", "clase": "absoluto", "min":0, "max":400},
             "rango_presion_chaqueta": {"value":50, "type":"int", "unit":"kPa", "clase": "diferencia", "min":0, "max":100},

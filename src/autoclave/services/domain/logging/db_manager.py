@@ -17,6 +17,7 @@
 #               planeacion_backend_autenticacion.md §5.10)
 
 import json
+import math
 import os
 import sqlite3
 import logging
@@ -622,6 +623,22 @@ def _valores_fallo_json(valores) -> str:
         return ""
 
 
+def _f0_respaldo(valor):
+    """F0 de un registro del respaldo: número finito o None (nunca lanza)."""
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        return None
+    return float(valor) if math.isfinite(valor) else None
+
+
+def _migracion_v18(conn: sqlite3.Connection) -> None:
+    """F0E-03 (12-dic): `ciclos.f0_exposicion`, el F0 de Calentamiento y
+    Esterilización (criterio de fin con F0). `f0_final` pasa a ser el F0 total
+    del ciclo (todas las fases). Aditiva: las filas anteriores quedan NULL."""
+    columnas = {f[1] for f in conn.execute("PRAGMA table_info(ciclos)")}
+    if "f0_exposicion" not in columnas:
+        conn.execute("ALTER TABLE ciclos ADD COLUMN f0_exposicion REAL")
+
+
 _MIGRACIONES = (
     (1, _migracion_v1),
     (2, _migracion_v2),
@@ -640,6 +657,7 @@ _MIGRACIONES = (
     (15, _migracion_v15),
     (16, _migracion_v16),
     (17, _migracion_v17),
+    (18, _migracion_v18),
 )
 
 ESQUEMA_VERSION = _MIGRACIONES[-1][0]
@@ -1442,10 +1460,18 @@ class DbManager:
                                "cantidad": e["cantidad"], "manual": bool(e["manual"])}
                               for e in elementos]}
 
+    def _fijar_f0_exposicion(self, ciclo_id: int, f0_exposicion: float | None) -> None:
+        """F0E-03: escribe el F0 de exposición solo si hay valor (llamar con el
+        lock tomado). Sin valor no toca la columna: un cierre posterior sin F0
+        no borra el que guardó el resultado."""
+        if f0_exposicion is not None:
+            self._conn.execute("UPDATE ciclos SET f0_exposicion=? WHERE id=?",
+                               (f0_exposicion, ciclo_id))
+
     def cerrar_ciclo(self, ciclo_id: int, resultado: str, motivo_fallo: str | None = None,
                      codigo_fallo: str | None = None, f0_final: float | None = None,
                      valores_fallo: dict | None = None, avisos_ticket: dict | None = None,
-                     fecha_fin: str | None = None):
+                     fecha_fin: str | None = None, f0_exposicion: float | None = None):
         """Registra la hora de fin, el resultado y (si lo hay) el motivo, el
         código y los parámetros del fallo, y el F0 final si el ciclo tenía F0 activo.
         `avisos_ticket` (D8-2.14): líneas de aviso del pie del ticket.
@@ -1460,24 +1486,28 @@ class DbManager:
                  codigo_fallo or "", f0_final, _valores_fallo_json(valores_fallo),
                  _valores_fallo_json(avisos_ticket), ciclo_id),
             )
+            self._fijar_f0_exposicion(ciclo_id, f0_exposicion)
             self._conn.commit()
 
     def registrar_resultado(self, ciclo_id: int, resultado: str,
                             motivo_fallo: str | None = None, codigo_fallo: str | None = None,
                             f0_final: float | None = None, valores_fallo: dict | None = None,
                             avisos_ticket: dict | None = None,
-                            fecha_resultado: str | None = None) -> None:
+                            fecha_resultado: str | None = None,
+                            f0_exposicion: float | None = None) -> None:
         """ENT-07 (tanda 31): resultado del ciclo en su instante (fallo,
         cancelación o COMPLETADO), sin `fecha_fin`: el ciclo sigue abierto
         hasta la entrega de la cámara o la confirmación (`cerrar_ciclo`)."""
         with self._lock:
             self._conn.execute(
                 "UPDATE ciclos SET fecha_resultado=?, resultado=?, motivo_fallo=?, "
-                "codigo_fallo=?, f0_final=?, valores_fallo=?, avisos_ticket=? WHERE id=?",
+                "codigo_fallo=?, f0_final=?, valores_fallo=?, avisos_ticket=? "
+                "WHERE id=?",
                 (fecha_resultado or datetime.now().isoformat(), resultado, motivo_fallo or "",
                  codigo_fallo or "", f0_final, _valores_fallo_json(valores_fallo),
                  _valores_fallo_json(avisos_ticket), ciclo_id),
             )
+            self._fijar_f0_exposicion(ciclo_id, f0_exposicion)
             self._conn.commit()
 
     def actualizar_avisos_ticket(self, ciclo_id: int, avisos_ticket: dict | None) -> None:
@@ -1561,6 +1591,11 @@ class DbManager:
                     ),
                 )
                 ciclo_id = cur.lastrowid
+                # F0E-03: F0 de exposición del cierre o del resultado
+                fuente_f0 = cierre if cierre is not None else resultado
+                if isinstance(fuente_f0, dict):
+                    self._conn.execute("UPDATE ciclos SET f0_exposicion=? WHERE id=?",
+                                       (_f0_respaldo(fuente_f0.get("f0_exposicion")), ciclo_id))
                 self._insertar_columnas_ticket(ciclo_id, encabezado.get("columnas_ticket"))
                 self._insertar_carga(ciclo_id, carga)   # RCB-04.4
                 for l in lecturas:
@@ -1627,20 +1662,22 @@ class DbManager:
             if con_resultado:
                 self._conn.execute(
                     "UPDATE ciclos SET resultado=?, motivo_fallo=?, codigo_fallo=?, "
-                    "f0_final=?, valores_fallo=?, avisos_ticket=?, "
+                    "f0_final=?, f0_exposicion=?, valores_fallo=?, avisos_ticket=?, "
                     "fecha_resultado=COALESCE(fecha_resultado, ?) WHERE id=?",
                     (resultado.get("resultado") or "DESCONOCIDO", resultado.get("motivo") or "",
                      resultado.get("codigo") or "", resultado.get("f0_final"),
+                     _f0_respaldo(resultado.get("f0_exposicion")),
                      _valores_fallo_json(resultado.get("valores")),
                      _avisos_con_corte(_valores_fallo_json(resultado.get("avisos_ticket"))),
                      resultado.get("fecha_resultado") or datetime.now().isoformat(), ciclo_id))
             if cerrar:
                 self._conn.execute(
                     "UPDATE ciclos SET fecha_fin=?, resultado=?, motivo_fallo=?, codigo_fallo=?, "
-                    "f0_final=?, valores_fallo=?, avisos_ticket=? WHERE id=?",
+                    "f0_final=?, f0_exposicion=?, valores_fallo=?, avisos_ticket=? WHERE id=?",
                     (cierre.get("fecha_fin") or datetime.now().isoformat(),
                      cierre.get("resultado") or "DESCONOCIDO", cierre.get("motivo") or "",
                      cierre.get("codigo") or "", cierre.get("f0_final"),
+                     _f0_respaldo(cierre.get("f0_exposicion")),
                      _valores_fallo_json(cierre.get("valores")),
                      _valores_fallo_json(cierre.get("avisos_ticket")), ciclo_id))
             self._conn.commit()

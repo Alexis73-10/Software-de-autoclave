@@ -247,7 +247,7 @@ def test_5_f0_acumula_durante_el_aislamiento(monkeypatch):
     from autoclave.services.domain.loop.control_loop import ControlLoop
     from autoclave.state_machine.machine.enum_global import GlobalState
     ciclo, estado, salidas, _am, reloj = _armar(monkeypatch)
-    ciclo.programa_en_curso.set_param("globals", ["F0"], True)
+    ciclo.programa_en_curso.set_param("globals", ["criterio_fin"], "tiempo_y_f0")   # F0E-01
     _hasta_fase(ciclo, reloj, "CALENTAMIENTO")
     _calentar(ciclo, estado, salidas, reloj)
     estado.set_machine_state(GlobalState.CICLO)

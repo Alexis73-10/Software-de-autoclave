@@ -82,9 +82,10 @@ def _update_cycle_parameter(body: _CycleParamValueBody, sesion: Sesion):
     if getattr(context, "sin_base_de_datos", False) is True:
         _rechazar(503, "BASE_OCUPADA", "Base de datos no disponible: cambio no aplicado",
                   entidad, sesion)
-    # F0 solo en equipos de laboratorio (tanda §1.1): fuera de lab no se ofrece
-    # y el backend rechaza activarlo
-    if (body.fase == "globals" and body.path == ["F0"] and bool(body.value)
+    # F0 solo en equipos de laboratorio (tanda §1.1): fuera de lab el backend
+    # rechaza un criterio de fin con F0 (F0E-01, reemplaza a globals.F0)
+    if (body.fase == "globals" and body.path == ["criterio_fin"]
+            and body.value != "tiempo"
             and not sc.f0_disponible(getattr(context, "profile", None))):
         _rechazar(422, "f0_no_disponible",
                   "F0 solo está disponible en equipos de laboratorio", entidad, sesion)

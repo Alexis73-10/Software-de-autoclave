@@ -78,8 +78,8 @@ def _entrar(db, primera=True):
 
 def test_esquema_v16(db):
     # TIR-07 (2-dic): v17 agrega las columnas del ticket; v16 sigue aplicada
-    assert dbm.ESQUEMA_VERSION == 17
-    assert db.get_version_esquema() == 17
+    assert dbm.ESQUEMA_VERSION == 18
+    assert db.get_version_esquema() == 18
     assert any(n == 16 for n, _ in dbm._MIGRACIONES)
 
 
