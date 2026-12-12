@@ -1,8 +1,8 @@
 """TIR-10 (tirilla con las entradas mostradas, decisión de Cristian Cubides
 2-dic): qué sondas se imprimen como columnas de la tabla del ticket.
 
-- No se imprime una sonda No en uso (aunque esté en las entradas mostradas)
-  ni una no instalada.
+- TIR-11 (10-dic): una sonda No en uso elegida en las entradas mostradas se
+  imprime, marcada «(monitoreo)»; una no instalada no.
 - La Principal se imprime siempre: primera si no estaba elegida y, si quedaran
   4, se descarta la última entrada mostrada.
 - Tope de 3; sin presión elegida, sin columna de presión; programa sin
@@ -48,9 +48,9 @@ def test_resolver_respeta_el_orden_del_menu():
     assert ct.resolver(["pres_camara", "temp_camara"], "temp_camara") == ["pres_camara", "temp_camara"]
 
 
-def test_resolver_excluye_no_en_uso_y_no_instaladas():
+def test_resolver_incluye_no_en_uso_y_excluye_no_instaladas():
     assert ct.resolver(["temp_camara", "temp_2_camara", "pres_camara"], "temp_camara",
-                       no_en_uso=["temp_2_camara"]) == ["temp_camara", "pres_camara"]
+                       no_en_uso=["temp_2_camara"]) == ["temp_camara", "temp_2_camara", "pres_camara"]
     assert ct.resolver(["temp_camara", "pres_chaqueta"], "temp_camara",
                        habilitadas=["temp_camara", "pres_camara"]) == ["temp_camara"]
 
@@ -75,9 +75,11 @@ def test_resolver_principal_aunque_no_figure_como_habilitada():
 
 # ── columnas del programa (con gestion_programas) ───────────────────────────
 
-def test_sonda_no_en_uso_excluida_aunque_este_en_entradas_mostradas(habilitadas):
+def test_sonda_no_en_uso_elegida_se_imprime_marcada(habilitadas):
     prog = _programa(["temp_camara", "temp_2_camara", "pres_camara"])
-    assert _claves(prog) == ["temp_camara", "pres_camara"]
+    cols = ct.columnas_de_programa(prog, None)
+    assert [c["clave"] for c in cols] == ["temp_camara", "temp_2_camara", "pres_camara"]
+    assert [c.get("monitoreo", False) for c in cols] == [False, True, False]
 
 
 def test_principal_siempre_presente_y_primera(habilitadas):
@@ -89,13 +91,13 @@ def test_principal_siempre_presente_y_primera(habilitadas):
 
 def test_principal_distinta_de_temp_camara(habilitadas):
     prog = _programa(["temp_camara", "pres_camara"], principal="temp_ref", referencias=())
-    # temp_camara queda No en uso: no se imprime; la Principal (Referencia física) va primera
-    assert _claves(prog) == ["temp_referencia", "pres_camara"]
+    # temp_camara queda No en uso: se imprime (TIR-11); la Principal va primera
+    assert _claves(prog) == ["temp_referencia", "temp_camara", "pres_camara"]
 
 
-def test_programa_sin_referencia_solo_principal_y_presiones(habilitadas):
+def test_programa_sin_referencia_imprime_la_elegida_como_monitoreo(habilitadas):
     prog = _programa(["temp_camara", "temp_referencia", "pres_camara"], referencias=())
-    assert _claves(prog) == ["temp_camara", "pres_camara"]
+    assert _claves(prog) == ["temp_camara", "temp_referencia", "pres_camara"]
 
 
 def test_sin_presion_elegida_sin_columna_de_presion(habilitadas):
@@ -131,3 +133,19 @@ def test_valores_por_columna_con_la_clave_del_estado():
             ct.describir("pres_camara", False)]
     assert ct.valores(cols, {"temp_camara": 134.2, "temp_ref": 133.9}, {"pres_camara": None}) == \
         [134.2, 133.9, None]
+
+
+def test_leyenda_marca_monitoreo_y_se_conserva_al_guardar(habilitadas):
+    from autoclave.services.domain.logging import ticket_formatter as tf
+    import json
+    prog = _programa(["temp_camara", "temp_2_camara", "pres_camara"])
+    cols = tf.columnas_validas(json.dumps(ct.columnas_de_programa(prog, None)))
+    leyenda = tf.lineas_leyenda(cols, tf.Presentacion())
+    assert any("(control)" in l for l in leyenda)
+    assert sum("(monitoreo)" in l for l in leyenda) == 1
+    assert len(tf.lineas_cabecera_tabla(cols, tf.Presentacion())[0]) == 32
+
+
+def test_columnas_sin_monitoreo_guardan_el_mismo_json(habilitadas):
+    prog = _programa(["temp_camara", "temp_referencia", "pres_camara"])
+    assert all("monitoreo" not in c for c in ct.columnas_de_programa(prog, None))
