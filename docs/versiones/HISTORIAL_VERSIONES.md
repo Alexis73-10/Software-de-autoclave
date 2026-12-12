@@ -9,6 +9,16 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.23 — 2026-12-12
+
+- Etiqueta: `v1.0.0-beta.23` (commit `chore(ver): 1.0.0-beta.23`, sobre `4e5ed4d`)
+- AppVerNum: `1.0.0.2023`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.23_2026-12-12/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.22`:
+  - 4e5ed4dd docs(spu): decisión del 12-dic sobre el aviso de vapor (HAZ-SPU-03)
+  - 1db637b6 feat(io): funciones sin puerto en Reasignación (SPU-01)
+
+
 ## 1.0.0-beta.22 — 2026-12-10
 
 - Etiqueta: `v1.0.0-beta.22` (commit `chore(ver): 1.0.0-beta.22`, sobre `ba36c3d`)
