@@ -353,7 +353,7 @@ def test_bd_que_falla_una_vez_y_luego_abre(monkeypatch):
 def test_construir_control_registra_el_aviso_antes_de_start(monkeypatch):
     loop = MagicMock()
     monkeypatch.setattr(ctx_mod, "build_enlace", lambda units, al_conectar=None: MagicMock())  # tanda 19 (MOD-01): build_serial -> build_enlace en el contexto
-    monkeypatch.setattr(ctx_mod, "build_doors_cfg", lambda profile: [])
+    monkeypatch.setattr(ctx_mod, "build_doors_cfg", lambda profile, **_k: [])
     for nombre in ("SetOutput", "ServicioPuertas", "RealtimePrinter", "CycleLogger"):
         monkeypatch.setattr(ctx_mod, nombre, MagicMock())
     monkeypatch.setattr(ctx_mod, "ControlLoop", MagicMock(return_value=loop))

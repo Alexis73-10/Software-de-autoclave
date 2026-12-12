@@ -946,7 +946,8 @@ def restaurar_respaldo(datos: bytes, sesion, entidad: str) -> dict:
 # luego el control se reinicia y rehace la conexión verificada. Una función en
 # un puerto que la nueva composición no tiene deja el equipo con
 # CONFIGURACION_INVALIDA hasta reasignarla a mano (D8): nunca se compacta.
-# Hasta el banco solo se admite la composición base (409 composicion_no_admitida).
+# Admitidas (composicion_modulos.admitida, 12-dic): la base o una composición
+# que no la supera en ningún grupo; si no, 409 composicion_no_admitida.
 
 ENTIDAD_COMPOSICION = "/io/composition"
 

@@ -103,8 +103,20 @@ def build_enlace(units, al_conectar=None):
     return build_modbus(units, al_conectar=al_conectar)
 
 
-def build_doors_cfg(profile) -> list[dict]:
-    return [_build_door_cfg(n + 1, profile.door_type) for n in range(profile.door_count)]
+def build_doors_cfg(profile, bloqueado: bool = False) -> list[dict]:
+    """`bloqueado` (arranque con CONFIGURACION_INVALIDA, 12-dic): una puerta
+    cuyas salidas no tienen puerto (p. ej. composición menor que la base con
+    la asignación de fábrica) se construye sin actuador (SIMPLE) en lugar de
+    impedir el arranque; en ese estado no hay control ni órdenes."""
+    cfgs = []
+    for n in range(1, profile.door_count + 1):
+        try:
+            cfgs.append(_build_door_cfg(n, profile.door_type))
+        except ValueError:
+            if not bloqueado:
+                raise
+            cfgs.append(_build_door_cfg(n, DoorType.SIMPLE))
+    return cfgs
 
 
 def build_hardware(profile):

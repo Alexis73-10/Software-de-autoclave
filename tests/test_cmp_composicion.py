@@ -78,10 +78,20 @@ def test_fijar_capacidad_rechaza_valores_raros():
         aio.fijar_capacidad({"DI": 16, "DO": 32, "AI_TEMP": 6})
 
 
-def test_compuerta_solo_admite_la_base_hasta_el_banco():
+def test_compuerta_admite_la_base_y_las_que_no_la_superan():
+    # 12-dic (opción B de Cristian Cubides, sin banco)
     assert cm.admitida(cm.base())
-    assert not cm.admitida(UN_DO)
+    assert cm.admitida(UN_DO)
+    assert cm.admitida({"principal": "XAXX0A00G",      # otro orden: direcciones por tipo
+                        "esclavos": ["GXAXX0A00", "GAXXXA000", "GXDXX0600", "GXXAX00A0"]})
     assert not cm.admitida({"principal": "XAXX0A00G", "esclavos": ["GZZZZ"]})
+    # un grupo sin canales
+    assert not cm.admitida({"principal": "XAXX0A00G",
+                            "esclavos": ["GXAXX0A00", "GAXXXA000", "GXXAX00A0", "GXXAX00A0"]})
+    # más DO que la base (48)
+    assert not cm.admitida({"principal": "XAXX0A00G",
+                            "esclavos": ["GXAXX0A00", "GAXXXA000", "GXXAX00A0", "GXXAX00A0",
+                                         "GXXAX00A0", "GXDXX0600"]})
 
 
 # ── mapa de direcciones (CMP-06) ──────────────────────────────────────────
