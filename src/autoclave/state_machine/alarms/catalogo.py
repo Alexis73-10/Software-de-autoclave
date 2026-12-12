@@ -430,8 +430,9 @@ DEFINICIONES: tuple[DefinicionAlarma, ...] = (
        "La carga NO está estéril. Revise la carga, su ubicación y la sonda de referencia, y "
        "repita el ciclo."),
     # F2 (tanda 16, VCH §4.5): aislamiento de cámara por sobrepresión que no
-    # se resuelve en timeout_aislamiento_camara, o que se repite
-    # max_aislamientos_camara veces en ventana_aislamientos_camara
+    # se resuelve en timeout_aislamiento_camara (CIC-15). CIC-16 (repetición
+    # en una ventana móvil) ya no se emite desde AIS-REC (10-dic); se
+    # conserva para el historial
     _d(CIC_15, _AL, True, _M, "Sobrepresión de cámara sostenida",
        "La cámara siguió aislada por sobrepresión más de {minutos} min en la fase {fase} sin "
        "que la presión bajara del techo de control ({maximo:.1f} kPa). El ciclo se abortó.",

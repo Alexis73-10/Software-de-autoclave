@@ -33,6 +33,12 @@ if ((Test-Path -LiteralPath $estado) -and $PSCmdlet.ShouldProcess($estado, 'Cerr
     Move-Item -LiteralPath $estado -Destination ($estado + '.setup') -Force
     Write-Log 'Estado de la actualizacion silenciosa cerrado: el Setup reemplazo el programa.'
 }
+# SAF-B05: la marca de verificacion de <programa>\.asi tampoco aplica ya
+$marcaVerif = Join-Path (Split-Path -Parent $PSScriptRoot) '.asi\verificando.json'
+if ((Test-Path -LiteralPath $marcaVerif) -and $PSCmdlet.ShouldProcess($marcaVerif, 'Borrar la marca de verificacion')) {
+    Remove-Item -LiteralPath $marcaVerif -Force
+    Write-Log 'Marca de verificacion de la actualizacion silenciosa borrada.'
+}
 $powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 try {
     $accion = New-ScheduledTaskAction -Execute $powershell `
