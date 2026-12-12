@@ -88,7 +88,8 @@ _lock_escritura = threading.Lock()
 
 
 class _AplicarBody(BaseModel):
-    cambios: dict[str, StrictInt] = {}
+    # SPU-01: null = «Sin puerto» (solo funciones que el equipo no usa)
+    cambios: dict[str, StrictInt | None] = {}
     clave: str = ""
     confirmar: StrictBool = False
     nombres: dict[str, str] = {}
@@ -242,8 +243,10 @@ def _listadas() -> list[tuple[str, str, str, bool]]:
     (io_enabled), en su orden; sin io_enabled, todas como habilitadas. Un
     nombre que está en dos tipos (agua_bomba) da dos filas."""
     todas = aio.funciones()
-    io = io_names.leer_io_enabled()
-    claves = [aio.clave(t, n) for t in aio.TIPOS for n in io.get(t, [])]
+    # SPU-01 (10-dic): habilitada = la usa el perfil del equipo (io_enabled
+    # filtrado por el perfil, como la composición); antes el YAML completo
+    io = _io_habilitadas()
+    claves = [aio.clave(t, aio.canonico(n)) for t in aio.TIPOS for n in io.get(t, [])]
     habilitadas = [c for c in dict.fromkeys(claves) if c in todas]
     if not habilitadas:
         return [(c, todas[c], aio.base(c), True) for c in todas]
@@ -356,7 +359,10 @@ def _pendientes_tras(nueva: dict) -> list[str]:
         ya += list(_archivo().leer().get("verificacion_pendiente") or [])
     except (OSError, aio.ErrorAsignacion):
         pass
-    return sorted(set(aio.diferencias(aio.en_memoria(), nueva)) | set(ya))
+    # SPU-01: una función sin puerto no tiene nada que verificar
+    sin_puerto = {aio.clave(t, f) for t in aio.TIPOS
+                  for f, p in (nueva.get(t) or {}).items() if p is aio.SIN_PUERTO}
+    return sorted((set(aio.diferencias(aio.en_memoria(), nueva)) | set(ya)) - sin_puerto)
 
 
 def _rechazo_validacion(errores: list[dict]):
@@ -490,9 +496,12 @@ def _guardar_y_reiniciar(entidad: str, sesion, evento: str, nueva: dict, cambios
                    "reforzada": aio.es_reforzada(funcion)}
         if funcion in movidos:
             detalle["calibracion_movida"] = True
+        if nuevo is aio.SIN_PUERTO:
+            detalle["sin_puerto"] = True     # SPU-01
         srv._auditar(evento, sesion, entidad=funcion,
                      valor_anterior=aio.etiqueta(tipo, anterior, nombre) if anterior else None,
-                     valor_nuevo=aio.etiqueta(tipo, nuevo, nombre), detalle=detalle)
+                     valor_nuevo=(aio.etiqueta(tipo, nuevo, nombre) if nuevo is not aio.SIN_PUERTO
+                                  else "sin puerto"), detalle=detalle)
     if recomendar:
         # CMP-16 (D10): la pantalla recomienda calibrar las analógicas movidas
         # (aviso no bloqueante, en el diálogo de confirmación y en la respuesta)
@@ -659,6 +668,8 @@ def registrar(app) -> None:
                 "id_fabrica": (aio.etiqueta(tipo, fabrica[tipo][nombre], nombre)
                                if fabrica[tipo].get(nombre) else ""),
                 "critica": aio.es_critica(clave), "reforzada": aio.es_reforzada(clave),
+                # SPU-01: la pantalla ofrece «Sin puerto» solo si es True
+                "sin_puerto_permitido": aio.puede_quedar_sin_puerto(clave),
                 "temperatura": tipo == "AI" and aio.es_temperatura(nombre),
                 "grupo": aio.grupo(tipo, nombre),
             })
@@ -667,6 +678,8 @@ def registrar(app) -> None:
         ocupados = {g: {} for g in aio.GRUPOS}
         for t in aio.TIPOS:
             for f, p in guardada[t].items():
+                if p is aio.SIN_PUERTO:
+                    continue                 # SPU-01: no ocupa ningún puerto
                 ocupados[aio.grupo(t, f)][str(p)] = aio.clave(t, f)
         codigo, _texto = _motivo_bloqueo()
         # Tanda 19 (MOD-05): los puertos que ofrece el enlace de E/S activo
@@ -732,7 +745,9 @@ def registrar(app) -> None:
         _comprobar_estado(ENTIDAD_FABRICA, sesion)
         _rechazar_si_configuracion_bloqueada()
         base, error = _guardada()
-        fabrica = _fabrica()
+        # SAF-04 (SPU-01): las no usadas en puertos que el módulo vigente no
+        # tiene quedan sin puerto, como al confirmar la composición
+        fabrica, _ = liberar_no_usadas(_fabrica(), _capacidad_vigente())
         diferencias = aio.diferencias(aio.en_memoria(), fabrica)
         if not diferencias and not error and not _archivo().existe():
             raise srv.RechazoApi(422, "sin_cambios", "Ya rige la asignación de fábrica")
@@ -905,8 +920,10 @@ def restaurar_respaldo(datos: bytes, sesion, entidad: str) -> dict:
         nombre = aio.base(funcion)
         srv._auditar("reasignacion_io", sesion, entidad=funcion,
                      valor_anterior=aio.etiqueta(tipo, anterior, nombre) if anterior else None,
-                     valor_nuevo=aio.etiqueta(tipo, nuevo, nombre),
-                     detalle={"tipo": tipo, "origen": "respaldo"})
+                     valor_nuevo=(aio.etiqueta(tipo, nuevo, nombre) if nuevo is not aio.SIN_PUERTO
+                                  else "sin puerto"),
+                     detalle={"tipo": tipo, "origen": "respaldo",
+                              **({"sin_puerto": True} if nuevo is aio.SIN_PUERTO else {})})
     return {"asignacion_io": True, "asignacion_io_funciones": sorted(diferencias)}
 
 
@@ -992,9 +1009,35 @@ def _puertos_inexistentes(capacidad: dict) -> list[str]:
     salida = []
     for t in aio.TIPOS:
         for f, p in (guardada.get(t) or {}).items():
+            if p is aio.SIN_PUERTO:
+                continue                     # SPU-01: sin puerto no es inexistente
             if not isinstance(p, int) or p > int(capacidad.get(aio.grupo(t, f), 0)):
+                if aio.puede_quedar_sin_puerto(aio.clave(t, f)):
+                    continue                 # SPU-01: se libera al confirmar
                 salida.append(aio.clave(t, f))
     return sorted(salida)
+
+
+def _capacidad_vigente() -> dict:
+    """{grupo: puerto más alto} de la capacidad fijada (CMP-05)."""
+    return {g: max(v, default=0) for g, v in aio.puertos().items()}
+
+
+def liberar_no_usadas(asignacion: dict, capacidad: dict) -> tuple[dict, list[str]]:
+    """SPU-01: (copia de `asignacion` con SIN_PUERTO en cada función que el
+    equipo no usa y está en un puerto mayor que la capacidad de su grupo,
+    claves liberadas). Las que el equipo usa no se tocan."""
+    salida = {t: dict(asignacion.get(t) or {}) for t in aio.TIPOS}
+    liberadas = []
+    for t in aio.TIPOS:
+        for f, p in sorted(salida[t].items()):
+            if not isinstance(p, int) or isinstance(p, bool):
+                continue
+            c = aio.clave(t, f)
+            if p > int(capacidad.get(aio.grupo(t, f), 0)) and aio.puede_quedar_sin_puerto(c):
+                salida[t][f] = aio.SIN_PUERTO
+                liberadas.append(c)
+    return salida, sorted(liberadas)
 
 
 def _salidas_apagadas() -> bool:
@@ -1115,6 +1158,10 @@ def _guardar_composicion_y_reiniciar(sesion, nueva: dict, ev: dict) -> dict:
         # reasignación); primero se restaura la asignación
         srv._rechazar(409, "asignacion_invalida", "La asignación de E/S guardada es inválida",
                       ENTIDAD_COMPOSICION, sesion)
+    # SPU-01 (10-dic): las funciones que el equipo no usa y quedan en un
+    # puerto que la composición nueva no tiene pasan a «Sin puerto»; las que
+    # el equipo usa se reasignan a mano (D8, CONFIGURACION_INVALIDA)
+    guardada, liberadas = liberar_no_usadas(guardada, cm.capacidad(nueva))
     ya = [f for f in (getattr(_ctx(), "asignacion_pendiente", None) or []) if isinstance(f, str)]
     anterior: dict = {}
     pendiente: list = []
@@ -1148,14 +1195,15 @@ def _guardar_composicion_y_reiniciar(sesion, nueva: dict, ev: dict) -> dict:
                                  else cm.texto(cm.base()) + " (sin confirmar)"),
                  valor_nuevo=cm.texto(nueva),
                  detalle={"puertos_inexistentes": ev["puertos_inexistentes"],
-                          "salidas_sin_verificar": salidas})
+                          "salidas_sin_verificar": salidas,
+                          "sin_puerto": liberadas})
     srv._auditar("reinicio_control", sesion, entidad=ENTIDAD_COMPOSICION,
                  detalle={"motivo": "composicion_modulos_cambiada", "funciones": pendiente,
                           "reinicio": disponible})
     if disponible:
         disponible = reinicio.solicitar(f"composicion_modulos_cambiada por {sesion.usuario}")
     return {"ok": True, "reinicio": disponible, "puertos_inexistentes": ev["puertos_inexistentes"],
-            "salidas_sin_verificar": salidas}
+            "salidas_sin_verificar": salidas, "sin_puerto": liberadas}
 
 
 def _restaurar_bytes(ruta, previo: bytes | None) -> None:

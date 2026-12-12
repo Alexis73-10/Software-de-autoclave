@@ -174,6 +174,8 @@ _CODIGOS_REASIGNACION = frozenset({
     "puerto_sin_calibracion", "no_se_pudo_guardar", "reinicio_en_curso",
     "reinicio_pendiente", "no_pendiente", "sin_cambio_observado",
     "sin_prueba_de_salida", "sin_lectura", "error",
+    # SPU-01: una función que el equipo usa no puede quedar sin puerto
+    "sin_puerto_habilitada",
     # 409 con `motivo` composicion_invalida | defecto_invalido | configuracion
     "configuracion_bloqueada",
 })

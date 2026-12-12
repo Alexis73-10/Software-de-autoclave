@@ -783,6 +783,8 @@ class ControlLoop:
         salidas = getattr(self.estado, "salidas_do", None) or {}
         nuevas = []
         for clave, codigo in bloqueadas.items():
+            if clave not in EstadoAutoclave.map_do:
+                continue                     # SPU-01: sin puerto, nada que apagar
             try:
                 self.set_do.set_output(EstadoAutoclave.map_do[clave] + 1, False)
             except Exception:
@@ -1490,6 +1492,8 @@ class ControlLoop:
         inmediato, sin debounce, e idempotente. Si el módulo E/S lo reportaba
         abierto, devuelve el código del motivo una vez (para la bitácora);
         se rearma cuando el módulo E/S lo reporta cerrado."""
+        if aire_atmosferico_prueba.CLAVE_ESTADO not in EstadoAutoclave.map_do:
+            return None                      # SPU-01: sin puerto, no hay válvula
         canal = EstadoAutoclave.map_do[aire_atmosferico_prueba.CLAVE_ESTADO] + 1
         try:
             salidas = getattr(self.estado, "salidas_do", None) or {}

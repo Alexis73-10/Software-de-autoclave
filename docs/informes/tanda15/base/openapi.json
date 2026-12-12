@@ -132,7 +132,14 @@
     "properties": {
      "cambios": {
       "additionalProperties": {
-       "type": "integer"
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ]
       },
       "default": {},
       "title": "Cambios",

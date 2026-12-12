@@ -119,6 +119,18 @@ def _sin_captura_de_la_vista(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _sin_habilitadas_de_otra_prueba():
+    """SPU-01: las funciones habilitadas son estado del módulo asignacion_io
+    (las fija el arranque del backend); no deben filtrarse a otras pruebas."""
+    yield
+    try:
+        from autoclave.core.runtime import asignacion_io
+    except Exception:
+        return
+    asignacion_io.fijar_habilitadas(None)
+
+
+@pytest.fixture(autouse=True)
 def _ticket_sin_proveedor_global():
     """I3 (tanda 5): el arranque real del backend registra un proveedor global
     de idioma/unidades para el ticket; no debe filtrarse a otras pruebas."""
