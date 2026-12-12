@@ -844,7 +844,8 @@ def io_test_set_output(name: str, body: _OutputSetBody,
             # S9, revisión ★ SAF-01: la inversión de D-ES-16 abriría la puerta;
             # con la apertura bloqueada solo se suelta el cierre
             canales = {EstadoAutoclave.map_do[k] + 1: c
-                       for k, c in _salidas_prueba_bloqueadas().items()}
+                       for k, c in _salidas_prueba_bloqueadas().items()
+                       if k in EstadoAutoclave.map_do}   # SPU-01
             codigo = canales.get(puerta_atrapada.do["abrir"])
             if codigo is not None:
                 context.setdo.set_output(index + 1, False)

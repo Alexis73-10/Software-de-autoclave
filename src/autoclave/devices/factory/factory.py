@@ -1,4 +1,4 @@
-from autoclave.core.runtime.asignacion_io import canal_do
+from autoclave.core.runtime.asignacion_io import canal_do, tiene_puerto_do
 from autoclave.hal.measures.units import Units
 from autoclave.utils.paths import calibration_path
 from autoclave.devices.puertas.door_type import DoorType
@@ -7,9 +7,11 @@ def _canales_do_puerta(n: int) -> dict:
     """Canales físicos de las salidas de la puerta `n` según la asignación de
     E/S en memoria (R8, D8-5.12). Con la de fábrica: puerta 1 = 20/22/9/11,
     puerta 2 = 21/23/10/12, como antes."""
-    return {"abrir": canal_do(f"abrir_puerta_{n}"), "cerrar": canal_do(f"cerrar_puerta_{n}"),
-            "desbloquear": canal_do(f"desbloqueo_puerta_{n}"),
-            "bloquear": canal_do(f"bloqueo_puerta_{n}")}
+    nombres = {"abrir": f"abrir_puerta_{n}", "cerrar": f"cerrar_puerta_{n}",
+               "desbloquear": f"desbloqueo_puerta_{n}", "bloquear": f"bloqueo_puerta_{n}"}
+    # SPU-01: una salida sin puerto da None; _build_door_cfg rechaza la que
+    # el tipo de puerta necesita
+    return {k: (canal_do(v) if tiene_puerto_do(v) else None) for k, v in nombres.items()}
 
 
 def _build_door_cfg(n: int, door_type: DoorType) -> dict:
@@ -36,6 +38,12 @@ def _build_door_cfg(n: int, door_type: DoorType) -> dict:
         if has_lock:
             do["desbloquear"] = do_ch["desbloquear"]
             do["bloquear"]    = do_ch["bloquear"]
+        faltan = sorted(k for k, c in do.items() if c is None)
+        if faltan:
+            # SPU-01, falla cerrada: el perfil usa estas salidas y la
+            # validación de la asignación ya lo impide; si llegara aquí, no
+            # se construye una puerta con órdenes perdidas
+            raise ValueError(f"Puerta {n}: salidas sin puerto asignado: {', '.join(faltan)}")
         cfg["do"] = do
 
     if has_sensor:

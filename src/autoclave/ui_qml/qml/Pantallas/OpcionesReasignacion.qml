@@ -385,16 +385,20 @@ Item {
                         }
                         Celda {
                             fraccion: 0.17
-                            text: fila.dato.id_actual || ""
+                            // SPU-01: puerto null = «Sin puerto»
+                            text: fila.dato.puerto_actual === null
+                                  ? I18n.t("reasignacion.sin_puerto", I18n.lang) : (fila.dato.id_actual || "")
                             font.features: { "tnum": 1 }
                         }
                         Celda {
                             objectName: "puertoNuevo_" + fila.dato.funcion
                             fraccion: 0.19
-                            text: fila.nuevo !== "" ? fila.nuevo
+                            text: fila.nuevo !== "" ? raiz.textoPuerto(fila.nuevo)
                                   : (fila.dato.puerto_guardado !== fila.dato.puerto_actual
                                      ? I18n.t("reasignacion.col_nuevo", I18n.lang) + ": "
-                                       + (fila.dato.id_guardado || "")
+                                       + (fila.dato.puerto_guardado === null
+                                          ? I18n.t("reasignacion.sin_puerto", I18n.lang)
+                                          : (fila.dato.id_guardado || ""))
                                      : I18n.t("reasignacion.sin_cambio", I18n.lang))
                             color: fila.nuevo !== "" ? Colores.advertenciaTexto : Colores.textoGuia
                             font.weight: fila.nuevo !== "" ? Tipografia.pesoBold : Tipografia.pesoRegular
@@ -459,6 +463,8 @@ Item {
 
     // ------------------------------------------------------- selector de puerto
     property var puertosEnEleccion: []
+    // SPU-01: la marca "-" del controlador es «Sin puerto»
+    function textoPuerto(e) { return e === "-" ? I18n.t("reasignacion.sin_puerto", I18n.lang) : e }
     function abrirSelector(funcion) {
         funcionEnEleccion = funcion
         puertosEnEleccion = control.puertosPara(funcion)
@@ -512,7 +518,8 @@ Item {
                             delegate: Rectangle {
                                 id: chip
                                 required property var modelData
-                                objectName: "puerto_" + modelData.etiqueta.replace(" ", "_")
+                                objectName: modelData.sinPuerto ? "puerto_sin_puerto"
+                                            : "puerto_" + modelData.etiqueta.replace(" ", "_")
                                 width: (columnaSelector.width - 3 * Escala.px(10)) / 4
                                 height: Escala.px(96)
                                 radius: Escala.px(12)
@@ -526,7 +533,8 @@ Item {
                                     Text {
                                         width: parent.width
                                         horizontalAlignment: Text.AlignHCenter
-                                        text: chip.modelData.etiqueta
+                                        text: chip.modelData.sinPuerto
+                                              ? I18n.t("reasignacion.sin_puerto", I18n.lang) : chip.modelData.etiqueta
                                         color: chip.modelData.actual ? Colores.textoSobreAccion : Colores.textoPrimario
                                         font.family: Tipografia.familia
                                         font.weight: Tipografia.pesoBold
@@ -537,6 +545,7 @@ Item {
                                         horizontalAlignment: Text.AlignHCenter
                                         wrapMode: Text.Wrap   // D8-5.4: sin recorte; el botón (96 px) admite dos líneas
                                         text: chip.modelData.actual ? I18n.t("reasignacion.puerto_es_actual", I18n.lang)
+                                              : chip.modelData.sinPuerto ? I18n.t("reasignacion.puerto_sin_puerto", I18n.lang)
                                               : chip.modelData.ocupadoPor !== ""
                                                 ? raiz.nombre(chip.modelData.ocupadoPor)
                                                 : chip.modelData.fabrica ? I18n.t("reasignacion.puerto_de_fabrica", I18n.lang)
@@ -550,7 +559,8 @@ Item {
                                 }
                                 MouseArea {
                                     Accessible.role: Accessible.Button
-                                    Accessible.name: chip.modelData.etiqueta
+                                    Accessible.name: chip.modelData.sinPuerto
+                                                     ? I18n.t("reasignacion.sin_puerto", I18n.lang) : chip.modelData.etiqueta
                                     anchors.fill: parent
                                     anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                                     onClicked: {
@@ -640,6 +650,11 @@ Item {
         return control.avisoCamara ? "\n\n" + I18n.t("reasignacion.aviso_camara", I18n.lang) : ""
     }
 
+    // SPU-01 (SAF-01): liberar una salida de vapor de fuente exige descablearla
+    function _textoAvisoVapor() {
+        return control.avisoVapor ? "\n\n" + I18n.t("reasignacion.aviso_vapor_sin_puerto", I18n.lang) : ""
+    }
+
     // 3) "Se reiniciará el control" y 4) contraseña
     DialogoConfirmacion {
         id: dialogoReinicio
@@ -647,6 +662,7 @@ Item {
         mensaje: I18n.t("reasignacion.reinicio_titulo", I18n.lang) + "\n\n"
                  + I18n.t("reasignacion.reinicio_texto", I18n.lang)
                  + raiz._textoAvisoCamara()
+                 + raiz._textoAvisoVapor()
         textoConfirmar: I18n.t("reasignacion.confirmar_reinicio", I18n.lang)
         textoCancelar: I18n.t("acciones.cancelar", I18n.lang)
         colorConfirmar: Colores.peligroTexto
