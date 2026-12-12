@@ -67,6 +67,14 @@ def habilitadas(io_enabled: dict, fabrica: dict) -> dict:
     return salida
 
 
+def claves_habilitadas(io_enabled: dict, fabrica: dict | None = None) -> frozenset:
+    """SPU-01: claves de función (aio.clave) que el equipo usa. Vacío si
+    io_enabled no trae ninguna conocida (todas cuentan como habilitadas)."""
+    fabrica = fabrica if fabrica is not None else aio.fabrica_codigo()
+    return frozenset(aio.clave(_tipo(g), f) for g, fs in habilitadas(io_enabled, fabrica).items()
+                     for f in fs)
+
+
 def necesidad(io_enabled: dict, fabrica: dict | None = None) -> dict:
     """CMP-08: {grupo: n} de funciones habilitadas."""
     fabrica = fabrica if fabrica is not None else aio.fabrica_codigo()

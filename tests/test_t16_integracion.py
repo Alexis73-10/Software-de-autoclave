@@ -282,19 +282,22 @@ def test_4a_aislamiento_sostenido_falla_cic15(monkeypatch):
     assert not salidas.on("vapor_camara") and not salidas.on("vapor_chaqueta")
 
 
-def test_4b_aislamiento_recurrente_falla_cic16(monkeypatch):
+def test_4b_aislamientos_repetidos_no_fallan(monkeypatch):
+    """AIS-REC (10-dic): ocho aislamientos seguidos en ESTERILIZACION ya no dan
+    CIC-16; el ciclo sigue y el total queda para el pie del ticket."""
     ciclo, estado, salidas, _am, reloj = _armar(monkeypatch)
     _hasta_fase(ciclo, reloj, "CALENTAMIENTO")
     _calentar(ciclo, estado, salidas, reloj)
-    r = None
-    for _ in range(6):
+    for _ in range(8):
         r = _tick(ciclo, reloj, estado, temp=134.5, pres=TECHO_EST + 0.5)
-        if r == CicloResultado.ESPERANDO_CONFIRMACION:
-            break
+        assert r != CicloResultado.ESPERANDO_CONFIRMACION
+        assert not salidas.on("vapor_camara") and not salidas.on("vapor_chaqueta")
         for _ in range(8):
-            _tick(ciclo, reloj, estado, temp=134.5, pres=TECHO_EST - 4.0)
-    assert r == CicloResultado.ESPERANDO_CONFIRMACION
-    assert estado.codigo_fallo == "CIC-16"
+            r = _tick(ciclo, reloj, estado, temp=134.5, pres=TECHO_EST - 4.0)
+            assert r != CicloResultado.ESPERANDO_CONFIRMACION
+    assert estado.fase_ciclo == "ESTERILIZACION"
+    assert getattr(estado, "codigo_fallo", None) != "CIC-16"
+    assert {"clave": "ticket_ciclo.aislamientos_camara", "cantidad": 8} in estado.avisos_ciclo
 
 
 # ── 6. Protección de chaqueta: corte y sin lectura ────────────────────────

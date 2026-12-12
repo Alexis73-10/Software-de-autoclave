@@ -194,6 +194,23 @@ function Test-ArranqueOk([string]$Version) {
     return ($null -ne $o) -and ([string]$o.version -eq $Version)
 }
 
+# SAF-B05 (cierre de la beta): marca de "version en verificacion" en
+# <programa>\.asi, que Usuarios lee pero no escribe. El software la lee para
+# detener su arranque si no consigue escribir arranque_ok.json (sin ella, la
+# vuelta atras mataria Autoclave con un ciclo posible en curso).
+function Set-MarcaVerificacion([string]$Version) {
+    New-Item -ItemType Directory -Path $script:Asi -Force | Out-Null
+    $ruta = Join-Path $script:Asi 'verificando.json'
+    (@{ version = $Version; fecha = (Get-Ahora) } | ConvertTo-Json -Compress) |
+        Set-Content -LiteralPath $ruta -Encoding ASCII
+}
+
+function Remove-MarcaVerificacion {
+    $ruta = Join-Path $script:Asi 'verificando.json'
+    try { if (Test-Path -LiteralPath $ruta) { Remove-Item -LiteralPath $ruta -Force } }
+    catch { Write-Log "No se pudo borrar ${ruta}: $($_.Exception.Message)" 'WARN' }
+}
+
 function Remove-ArbolPrograma([string]$Ruta) {
     # solo bajo <programa>\.asi (Usuarios no escribe ahi)
     if ((Test-Path -LiteralPath $Ruta) -and $Ruta.StartsWith($script:Asi, [StringComparison]::OrdinalIgnoreCase)) {
@@ -219,6 +236,14 @@ function Restore-Bd {
 }
 
 function Invoke-VueltaAtras([hashtable]$Estado, [string]$Motivo) {
+    # SAF-B05 (revision, SAF-04): la marca pudo llegar justo antes; con ella
+    # se confirma en lugar de revertir (solo desde la fase verificando)
+    if (([string]$Estado['fase'] -eq 'verificando') -and (Test-ArranqueOk ([string]$Estado['version_nueva']))) {
+        $Estado['fase'] = 'confirmada'; Save-Estado $Estado
+        Remove-MarcaVerificacion
+        Write-Log "Version $($Estado['version_nueva']) confirmada en la ultima lectura (no se revierte)."
+        return
+    }
     Write-Log "VUELTA ATRAS a $($Estado['version_anterior']) (motivo: $Motivo)" 'WARN'
     $Estado['fase'] = 'revirtiendo'; $Estado['motivo'] = $Motivo
     Save-Estado $Estado
@@ -246,6 +271,7 @@ function Invoke-VueltaAtras([hashtable]$Estado, [string]$Motivo) {
     try { Restore-Bd } catch { $completo = $false; Write-Log "No se pudo restaurar la base: $($_.Exception.Message)" 'ERROR' }
     Set-DisplayVersion ([string]$Estado['display_anterior'])
     Remove-ArchivoDatos (Join-Path $script:DirAct 'arranque_ok.json')
+    Remove-MarcaVerificacion
     $Estado['fase'] = if ($completo) { 'revertida' } else { 'revertida_incompleta' }
     Save-Estado $Estado
     Write-Resultado 'revertida' $Estado $Motivo
@@ -269,6 +295,7 @@ function Wait-Confirmacion([hashtable]$Estado) {
         if (Test-ArranqueOk ([string]$Estado['version_nueva'])) {
             $Estado['fase'] = 'confirmada'
             Save-Estado $Estado
+            Remove-MarcaVerificacion
             Write-Log "Version $($Estado['version_nueva']) confirmada: arranco bien."
             return
         }
@@ -360,6 +387,12 @@ function Invoke-Aplicar($Pedido) {
     }
     try { Remove-ArbolPrograma $nuevo } catch { }
     Set-DisplayVersion $estado['version_nueva']
+    # SAF-B05: sin la marca de verificacion no se abre la version nueva
+    try { Set-MarcaVerificacion $estado['version_nueva'] } catch {
+        Write-Log "No se pudo escribir la marca de verificacion: $($_.Exception.Message)" 'ERROR'
+        Invoke-VueltaAtras $estado 'sin_marca_verificacion'
+        return
+    }
     $estado['fase'] = 'verificando'
     $estado['inicio'] = Get-Ahora
     Save-Estado $estado
@@ -385,6 +418,7 @@ try {
             'verificando' {
                 if (Test-ArranqueOk ([string]$estado['version_nueva'])) {
                     $estado['fase'] = 'confirmada'; Save-Estado $estado
+                    Remove-MarcaVerificacion
                     Write-Log "Version $($estado['version_nueva']) confirmada (marca del arranque anterior)."
                 } else {
                     Invoke-VueltaAtras $estado 'segundo_arranque'; exit 0

@@ -46,6 +46,7 @@ from autoclave.services.domain.logging.ticket_formatter import (
     lineas_resultado,
     motivo_ticket,
     para_impresora,
+    Presentacion,
     presentacion_actual,
 )
 
@@ -423,6 +424,70 @@ class CycleLogger:
             self._activo = True
             self.sin_registro = True
             self._t0_mono = self._reloj_mono()
+            # IMP-ENC (9-dic): las filas se siguen imprimiendo; el encabezado
+            # (datos del ciclo y títulos de las columnas) no puede faltar
+            if not getattr(self, "_encabezado_impreso", False):
+                self._imprimir_encabezado_respaldo()
+
+    def _imprimir_encabezado(self, meta: dict) -> None:
+        """Encola el encabezado del ticket en vivo (datos del ciclo, leyenda y
+        títulos de las columnas). Con reintento en la cola (IMP-ENC): un
+        rechazo puntual de la impresora no lo pierde. Nunca lanza."""
+        if self.printer is None:
+            return
+        try:
+            # I3 (tanda 5): idioma y unidades vigentes al iniciar, para todo el ticket
+            self._presentacion = presentacion_actual()
+        except Exception:
+            logger.exception("CycleLogger: presentación no disponible; se usa la de fábrica")
+            self._presentacion = Presentacion()
+        try:
+            texto = para_impresora(format_header(meta, self._presentacion))
+        except Exception:
+            logger.exception("CycleLogger: no se pudo armar el encabezado completo; "
+                             "se imprime el mínimo")
+            try:
+                texto = para_impresora(format_header(
+                    {k: meta.get(k) for k in ("numero_ciclo", "nombre_ciclo", "tipo_ciclo",
+                                              "fecha_inicio", "columnas")},
+                    self._presentacion))
+            except Exception:
+                logger.exception("CycleLogger: encabezado del ticket no disponible")
+                return
+        try:
+            self.printer.enqueue(texto, reintentar=True)
+        except TypeError:          # impresora doble sin `reintentar`
+            self.printer.enqueue(texto)
+        self._encabezado_impreso = True
+        logger.info("CycleLogger: encabezado del ticket en vivo encolado")
+
+    def _imprimir_encabezado_respaldo(self) -> None:
+        """Encabezado cuando el registro del inicio falló antes de imprimirlo:
+        con lo que se pueda leer del programa y del perfil. Nunca lanza."""
+        meta = {"numero_ciclo": self._numero_reservado or getattr(self, "_numero_en_curso", 0) or 0,
+                "fecha_inicio": datetime.now().isoformat(),
+                "serie": getattr(self.profile, "serial_number", ""),
+                "modelo": getattr(self.profile, "model_id", ""),
+                "sin_registro": True}
+        try:
+            meta["version_sw"] = _software_version()
+        except Exception:
+            pass
+        cycle = None
+        try:
+            cycle = self._programa()
+            meta.update(nombre_ciclo=cycle.name, tipo_ciclo=cycle.id,
+                        temp_esterilizacion=cycle.get_param("esterilizacion",
+                                                            "temperatura_esterilizacion"),
+                        tiempo_esterilizacion=cycle.get_param("esterilizacion",
+                                                              "tiempo_esterilizacion"))
+        except Exception as exc:
+            logger.warning("CycleLogger: encabezado de respaldo sin datos del programa: %s", exc)
+        if not getattr(self, "_columnas", None):
+            self._columnas = (columnas_ticket.columnas_de_programa(cycle, self.profile)
+                              if cycle is not None else columnas_ticket.columnas_por_omision())
+        meta["columnas"] = self._columnas
+        self._imprimir_encabezado(meta)
 
     def _numero_nuevo(self) -> int:
         if self.contador is None:
@@ -462,6 +527,8 @@ class CycleLogger:
 
     def _on_inicio(self):
         self.sin_registro = False
+        self._encabezado_impreso = False
+        self._columnas = None        # IMP-ENC: nunca las del ciclo anterior
         if self._numero_reservado is None:
             self._numero_reservado = self._numero_nuevo()
         numero = self._numero_reservado
@@ -623,9 +690,7 @@ class CycleLogger:
                     meta["f0_objetivo"] = f0_objetivo_de_programa(cycle)
             except Exception as exc:
                 logger.warning("CycleLogger: no se pudo leer F0 del ciclo: %s", exc)
-            # I3 (tanda 5): idioma y unidades vigentes al iniciar, para todo el ticket
-            self._presentacion = presentacion_actual()
-            self.printer.enqueue(para_impresora(format_header(meta, self._presentacion)))
+            self._imprimir_encabezado(meta)
 
         logger.info(
             "CycleLogger: ciclo #%05d iniciado → DB id=%s | %s",

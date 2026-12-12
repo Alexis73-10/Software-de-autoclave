@@ -141,6 +141,8 @@ _CLAVES = {
     "sin_calibracion_previa": "io.err_sin_previa",
     "CALIBRACION_REQUIERE_CONFIRMACION": "io.err_confirmacion",
     "CALIBRACION_IMPLAUSIBLE": "io.err_implausible",
+    # SAF-B03 (cierre de la beta): calibración forzada con un ciclo en curso
+    "CALIBRACION_FORZADA_EN_CICLO": "io.err_forzada_en_ciclo",
     # TEC-ACC-05 (tanda 22): 403 de la reautenticación de Opciones avanzadas
     # (POST /io/assignment, /io/assignment/factory, /io/assignment/verify).
     # Es una contraseña mal escrita o vacía al confirmar, no una sesión
@@ -174,6 +176,8 @@ _CODIGOS_REASIGNACION = frozenset({
     "puerto_sin_calibracion", "no_se_pudo_guardar", "reinicio_en_curso",
     "reinicio_pendiente", "no_pendiente", "sin_cambio_observado",
     "sin_prueba_de_salida", "sin_lectura", "error",
+    # SPU-01: una función que el equipo usa no puede quedar sin puerto
+    "sin_puerto_habilitada",
     # 409 con `motivo` composicion_invalida | defecto_invalido | configuracion
     "configuracion_bloqueada",
 })
