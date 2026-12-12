@@ -321,7 +321,7 @@ def _arrancar_con_marca(resultado_marca):
     return registro, ctx
 
 
-@pytest.mark.req("REQ-150")
+@pytest.mark.req("REQ-152")
 @pytest.mark.parametrize("marca", [False, RuntimeError("marca")])
 def test_saf_b05_sin_marca_en_verificacion_detiene_el_arranque(marca):
     from autoclave.backend.arranque import secuencia
@@ -346,7 +346,7 @@ def _resultado(datos, nombre, obj):
                                   encoding="utf-8")
 
 
-@pytest.mark.req("REQ-150")
+@pytest.mark.req("REQ-152")
 @pytest.mark.parametrize("nombre", [pa.NOMBRE_RESULTADO_ASI, pa.NOMBRE_RESULTADO_ASI + ".visto"])
 def test_saf_b05_en_verificacion_por_el_resultado_aplicada(tmp_path, nombre):
     datos = tmp_path / "data"
@@ -386,7 +386,7 @@ def test_saf_b05_marca_que_no_se_relee_igual_devuelve_false(tmp_path, monkeypatc
     assert pa.marcar_arranque_ok(datos, V_NUEVA) is False
 
 
-@pytest.mark.req("REQ-150")
+@pytest.mark.req("REQ-152")
 def test_saf_b05_contexto(tmp_path, monkeypatch):
     from autoclave.backend import context as ctx_mod
     from autoclave import _version as ver
@@ -404,7 +404,7 @@ def test_saf_b05_contexto(tmp_path, monkeypatch):
     assert marcar(contexto) is False       # en verificación y sin marca
 
 
-@pytest.mark.req("REQ-150")
+@pytest.mark.req("REQ-152")
 def test_saf_b05_marca_de_verificacion_del_programa(tmp_path):
     """Revisión SAF-03: sin resultado legible en la carpeta de datos, la marca
     de <programa>\\.asi basta (Usuarios no la escribe)."""

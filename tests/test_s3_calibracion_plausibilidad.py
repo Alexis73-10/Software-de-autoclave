@@ -342,7 +342,7 @@ def _en_ciclo(ctx, *estados):
         ctx.estado.get_machine_state.return_value = GlobalState.CICLO
 
 
-@pytest.mark.req("REQ-145")
+@pytest.mark.req("REQ-147")
 def test_saf_b03_ingeniero_no_fuerza_en_ciclo(cliente):
     client, ctx, yaml_path = cliente
     _en_ciclo(ctx)
@@ -356,7 +356,7 @@ def test_saf_b03_ingeniero_no_fuerza_en_ciclo(cliente):
                 if c.args[0] == "calibracion_cambio"]
 
 
-@pytest.mark.req("REQ-145")
+@pytest.mark.req("REQ-147")
 def test_saf_b03_ciclo_que_arranca_antes_de_escribir(cliente):
     """El ciclo arranca entre la primera comprobación y la escritura: la
     segunda, bajo bloqueo_maquina, lo detecta."""
@@ -377,7 +377,7 @@ def test_saf_b03_ciclo_que_arranca_antes_de_escribir(cliente):
     assert yaml_path.read_text(encoding="utf-8") == antes
 
 
-@pytest.mark.req("REQ-145")
+@pytest.mark.req("REQ-147")
 def test_saf_b03_desviacion_acumulada_forzada_en_ciclo(cliente):
     """El nivel forzado sale de la desviación acumulada (pasos que, uno a
     uno, están dentro de límites): también se rechaza en CICLO."""
@@ -428,7 +428,7 @@ def test_saf_b03_estado_ilegible_falla_cerrado(cliente):
     assert yaml_path.read_text(encoding="utf-8") == antes
 
 
-@pytest.mark.req("REQ-145")
+@pytest.mark.req("REQ-147")
 def test_saf_b03_ciclo_que_arranca_antes_de_recargar(cliente):
     """Revisión SAF-02: el ciclo arranca después de la segunda comprobación;
     la recarga bajo bloqueo_maquina lo ve, no carga el archivo y lo restaura."""
@@ -455,7 +455,7 @@ def _ultimo_forzado(ctx):
         "detalle": json.dumps({"puerto": 1, "formato": 2})}]
 
 
-@pytest.mark.req("REQ-145")
+@pytest.mark.req("REQ-147")
 def test_saf_b03_restaurar_ultimo_forzado_en_ciclo(cliente, monkeypatch):
     """Revisión SAF-01: «Restaurar último» no devuelve un forzado en CICLO."""
     client, ctx, yaml_path = cliente

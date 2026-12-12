@@ -534,7 +534,7 @@ def actualizacion_en_verificacion(carpeta_datos: Path, version: str,
     deja la tarea antes de abrir Autoclave (`resultado_asi.json`, o `.visto`
     si este arranque ya lo registró) sin una marca de esta versión.
     Revisión SAF-03: como ese resultado está en la misma carpeta que puede
-    fallar, la tarea deja además <programa>\.asi\verificando.json (Usuarios
+    fallar, la tarea deja además <programa>\\.asi\\verificando.json (Usuarios
     no lo escribe); con `carpeta_programa`, su presencia con esta versión,
     o ilegible, cuenta como en verificación.
     Un resultado que existe pero no se puede leer cuenta como en verificación
