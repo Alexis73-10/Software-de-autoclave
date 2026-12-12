@@ -101,7 +101,7 @@ def test_h3_construir_control_entrega_el_evento_sin_fijar(monkeypatch):
     for nombre in ("build_enlace", "SetOutput", "create_door", "ServicioPuertas",
                    "RealtimePrinter", "CycleLogger", "EscritorBD", "HistorialAlarmas"):
         monkeypatch.setattr(ctx_mod, nombre, MagicMock())
-    monkeypatch.setattr(ctx_mod, "build_doors_cfg", lambda perfil: [])
+    monkeypatch.setattr(ctx_mod, "build_doors_cfg", lambda perfil, **_k: [])
     monkeypatch.setattr(ctx_mod, "ControlLoop", control_loop)
     yo = MagicMock()
     yo.arranque_liberado = threading.Event()        # como BackendContext.__init__

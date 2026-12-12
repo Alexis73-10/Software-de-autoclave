@@ -258,3 +258,74 @@ def test_verificar_rechazado_muestra_lo_que_falta():
                                 Resultado("sin_prueba_de_salida", {}, 409)})
     assert c.verificar("vapor_camara", "secreta", "") is True    # FASE 6: enviado
     assert c.mensaje == "reasignacion.falta_sin_prueba_de_salida"
+
+
+# ── REO-01 (12-dic): puerto ocupado → confirmar y liberar al ocupante ──────
+
+def _datos_reo():
+    d = json.loads(json.dumps(_DATOS))
+    d["filas"].append({"funcion": "vapor_caldera", "tipo": "DO", "i18n": "io.do.vapor_caldera",
+                       "puerto_actual": 7, "id_actual": "DO 07", "puerto_guardado": 7,
+                       "puerto_fabrica": 7, "id_fabrica": "DO 07", "critica": False,
+                       "reforzada": False, "temperatura": False, "habilitada": False,
+                       "sin_puerto_permitido": True})
+    d["ocupados"]["DO"]["7"] = "vapor_caldera"
+    return d
+
+
+def test_reo_ocupante_no_usado_queda_sin_puerto():
+    c, _ = _ctrl(_datos_reo())
+    lib = c.liberacionPara("bomba_vacio", 7)
+    assert lib["accion"] == "sin_puerto" and lib["i18nOtra"] == "io.do.vapor_caldera"
+    c.elegirPuertoLiberando("bomba_vacio", 7, "vapor_caldera", "sin_puerto")
+    assert c.pendientes == {"bomba_vacio": "DO 07", "vapor_caldera": "-"}
+    assert c.conflictos == []
+
+
+def test_reo_ocupante_en_uso_intercambia():
+    c, _ = _ctrl(_datos_reo())
+    lib = c.liberacionPara("vapor_camara", 19)
+    assert lib == {"otra": "bomba_vacio", "i18nOtra": "io.do.bomba_vacio", "accion": "intercambio",
+                   "etiquetaOtra": "DO 04"}
+    c.elegirPuertoLiberando("vapor_camara", 19, "bomba_vacio", "intercambio")
+    assert c.pendientes == {"vapor_camara": "DO 19", "bomba_vacio": "DO 04"}
+    assert c.conflictos == []
+    # volver atrás deja todo como estaba
+    c.elegirPuertoLiberando("vapor_camara", 4, "bomba_vacio", "intercambio")
+    assert c.cantidadCambios == 0
+
+
+def test_reo_puerto_libre_o_desconocido_sin_liberacion():
+    c, _ = _ctrl(_datos_reo())
+    assert c.liberacionPara("vapor_camara", 8) == {}
+    # ocupante que no está en la tabla: sigue el conflicto visible de siempre
+    assert c.liberacionPara("vapor_camara", 5) == {}
+
+
+def test_reo_sin_puerto_anterior_no_intercambia():
+    c, _ = _ctrl(_datos_reo())
+    c.elegirPuerto("vapor_caldera", 0)          # queda sin puerto
+    assert c.liberacionPara("vapor_caldera", 19) == {}   # nada que dar a bomba_vacio
+
+
+def test_reo_textos_es_en():
+    for lang in ("es", "en"):
+        d = json.loads((RAIZ / "src/autoclave/i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        for k in ("liberar_sin_puerto", "liberar_intercambio", "liberar_confirmar"):
+            assert d["reasignacion"][k]
+
+
+def test_reo_intercambio_solo_a_un_puerto_que_existe():
+    # Revisión SAF-04a: el puerto anterior fuera de la composición no se ofrece
+    d = _datos_reo()
+    d["filas"][0]["puerto_guardado"] = 30            # vapor_camara en DO 30 (no existe: 1..24)
+    d["ocupados"]["DO"] = {"30": "vapor_camara", "19": "bomba_vacio", "7": "vapor_caldera"}
+    c, _ = _ctrl(d)
+    assert c.liberacionPara("vapor_camara", 19) == {}
+
+
+def test_reo_confirmacion_obsoleta_no_hace_nada():
+    # Revisión SAF-04b: lo confirmado debe coincidir con el cálculo actual
+    c, _ = _ctrl(_datos_reo())
+    c.elegirPuertoLiberando("bomba_vacio", 7, "otra_funcion", "sin_puerto")
+    assert c.cantidadCambios == 0 and c.mensaje == "reasignacion.liberar_cambio"

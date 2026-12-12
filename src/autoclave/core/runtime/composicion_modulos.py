@@ -13,11 +13,11 @@
 #   mapa         dirección Modbus base de cada módulo por tipo de canal (CMP-06;
 #                manual de expansiones V1.3, §4.7): continua por tipo en el
 #                orden del riel; un módulo sin canales de un tipo no lo desplaza.
-#   compuerta    `admitida()`: hasta el banco (BCO-02..04) solo se admite la
-#                composición base (COMPOSICION_INTERNA). Decisión de Cristian
-#                del 23-nov («código sin banco, mapa fijo»): el enlace sigue con
-#                las direcciones y cantidades fijas de protocols/modbus_link.py;
-#                el mapa calculado solo se prueba contra ellas.
+#   compuerta    `admitida()`: 23-nov, solo la base («código sin banco, mapa
+#                fijo»). 12-dic (opción B de Cristian, sin banco): toda
+#                composición con al menos un canal de cada grupo y sin superar
+#                la base; el enlace usa las direcciones fijas y las cantidades
+#                de la composición esperada (modbus_link._cantidades).
 #   archivo      data/composicion_modulos.json (CMP-02; no va en el perfil, que
 #                la aplicación no modifica, ni en modbus_link.json, que viaja
 #                con el paquete): escritura atómica, respaldo con fecha y una
@@ -134,9 +134,19 @@ def iguales(a: dict, b: dict) -> bool:
 
 
 def admitida(composicion: dict) -> bool:
-    """Compuerta del 23-nov: solo la composición base hasta el banco
-    (BCO-02..04). Ver la cabecera."""
-    return iguales(composicion, base())
+    """Compuerta. 23-nov: solo la base hasta el banco (BCO-02..04).
+    12-dic (opción B de Cristian Cubides, sin banco, HAZ-CMP-09): se admite
+    toda composición del catálogo que tenga al menos un canal de cada grupo y
+    no supere la base en ninguno (con el catálogo actual: la base o la base sin
+    un módulo de DO). El enlace lee, escribe, configura y apaga solo los
+    canales que existen (protocols/modbus_link._cantidades). DECISIÓN SIN
+    CONFIRMAR hasta BCO-03/07."""
+    try:
+        cap = capacidad(composicion)
+        cap_base = capacidad(base())
+    except ErrorComposicion:
+        return False
+    return all(0 < cap[g] <= cap_base[g] for g in GRUPOS)
 
 
 def capacidad(composicion: dict) -> dict:

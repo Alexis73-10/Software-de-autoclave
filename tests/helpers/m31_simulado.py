@@ -198,7 +198,10 @@ class M31Simulado:
         self._corriendo = False
         self._listo = threading.Event()
 
-        # Estado del proceso
+        # Estado del proceso. n_do: bobinas que existen (32 con dos módulos de
+        # DO; fijar_un_modulo_do() lo deja en 16: lo de más allá da excepción,
+        # también en sus registros de configuración).
+        self.n_do = 32
         self.bobinas = [False] * 32
         self.di = [False] * 16
         self.temperaturas = [250] * 6              # décimas de °C
@@ -458,7 +461,7 @@ class M31Simulado:
                     and time.monotonic() < self._reiniciando_hasta)
 
     def _instantanea_config(self) -> dict:
-        claves = [TIEMPO_DESCONEXION, MODO_FALLA] + [DO_FALLA + i for i in range(32)]
+        claves = [TIEMPO_DESCONEXION, MODO_FALLA] + [DO_FALLA + i for i in range(self.n_do)]
         return {k: self.holding[k] for k in claves}
 
     def _reiniciar(self):
@@ -466,8 +469,10 @@ class M31Simulado:
         a la orden de reinicio."""
         with self._lock:
             if self.config_no_persiste:
-                self.holding.update(_FABRICA)
-            self.bobinas = [bool(self.holding[DO_ENCENDIDO + i]) for i in range(32)]
+                self.holding.update({k: v for k, v in _FABRICA.items()
+                                     if k in self.holding})
+            self.bobinas = ([bool(self.holding[DO_ENCENDIDO + i]) for i in range(self.n_do)]
+                           + [False] * (32 - self.n_do))
             self._config_activa = self._instantanea_config()
             self.reinicios += 1
             self._reiniciando_hasta = time.monotonic() + self.tiempo_reinicio_s
@@ -509,7 +514,7 @@ class M31Simulado:
                         and ahora - self._ultima_peticion > limite):
                     self._disparado = True
                     self.cortes += 1
-                    for i in range(32):
+                    for i in range(self.n_do):
                         modo = cfg[DO_FALLA + i]
                         if modo == 1:
                             self.bobinas[i] = False
@@ -546,7 +551,7 @@ class M31Simulado:
             self._peticion(device_id)
             try:
                 if fc in (1, 5, 15):
-                    if address + count > 32:
+                    if address + count > self.n_do:
                         return ExcCodes.ILLEGAL_ADDRESS
                     return self._bobinas_vistas()[address:address + count]
                 if fc == 2:
@@ -572,6 +577,16 @@ class M31Simulado:
             except Exception:
                 return ExcCodes.DEVICE_FAILURE
 
+    def fijar_un_modulo_do(self) -> None:
+        """Riel sin uno de los dos módulos de DO: 16 bobinas, sin los
+        registros de configuración de las DO 17 a 32."""
+        with self._lock:
+            self.n_do = 16
+            for i in range(16, 32):
+                for base in (DO_FALLA, DO_ENCENDIDO, DO_MODO):
+                    self.holding.pop(base + i, None)
+            self._config_activa = self._instantanea_config()
+
     def _corriente(self, canal: int) -> int:
         v = self.corrientes[canal]
         if self.holding.get(RANGO_AI + canal) == 1 and v < 3850:
@@ -583,7 +598,7 @@ class M31Simulado:
             self._peticion(device_id)
             self.escrituras.append((fc, address, list(values)))
             if fc in (5, 15):
-                if address + len(values) > 32:
+                if address + len(values) > self.n_do:
                     return ExcCodes.ILLEGAL_ADDRESS
                 for i, v in enumerate(values):
                     if self.bobinas_no_apagan and not v:
@@ -625,7 +640,7 @@ class M31Simulado:
             if fc in (6, 16):
                 for i, v in enumerate(values):
                     a = address + i
-                    if a not in _RANGO_ESCRITURA:
+                    if a not in _RANGO_ESCRITURA or a not in self.holding:
                         return ExcCodes.ILLEGAL_ADDRESS
                 for i, v in enumerate(values):
                     a = address + i

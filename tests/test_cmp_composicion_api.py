@@ -100,8 +100,8 @@ def test_rechazado_en_ciclo(api):
     ({"pendiente": True}, "reinicio_modulo_pendiente"),
     ({"codigo": 2}, "negociacion_pendiente"),
     ({"mascara": 4}, "negociacion_pendiente"),
-    ({"detectada": ["GXAXX0A00", "GAXXXA000", "GXXAX00A0", "GXDXX0600", "NONE"]},
-     "composicion_no_admitida"),
+    ({"detectada": ["GXAXX0A00", "GAXXXA000", "GXXAX00A0", "GXXAX00A0", "NONE"]},
+     "composicion_no_admitida"),               # sin PT100 (12-dic)
     ({"detectada": ["GXAXX0A00", "GZZZZ0000", "NONE"]}, "composicion_modelo_desconocido"),
     ({"detectada": []}, "sin_deteccion"),
 ])

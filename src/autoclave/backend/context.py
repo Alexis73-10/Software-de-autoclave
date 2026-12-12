@@ -420,7 +420,7 @@ class BackendContext:
         # cualquier asignación (las demás pueden quedar sin puerto)
         self._fijar_funciones_habilitadas()
         if not self._cargar_composicion_modulos():
-            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            aio.aplicar_para_construir(self.asignacion_fabrica)   # bloqueado; 12-dic
             return
         # CMP-12: la asignación por defecto del equipo (compactada en la
         # instalación) reemplaza a la de fábrica como base y como destino de
@@ -434,7 +434,7 @@ class BackendContext:
             self.motivo_asignacion = (f"Asignación de E/S por defecto del equipo inválida "
                                       f"({self.archivo_defecto_equipo.ruta.name}): {e}")
             self.errores_asignacion = e.errores
-            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            aio.aplicar_para_construir(self.asignacion_fabrica)   # bloqueado; 12-dic
             self.alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=self.motivo_asignacion)
             logger.critical("%s", self.motivo_asignacion)
             return
@@ -445,7 +445,7 @@ class BackendContext:
                                       f"({self.archivo_defecto_equipo.ruta.name}) de una "
                                       f"instalación compactada")
             self.errores_asignacion = [{"codigo": "defecto_ausente", "funcion": "", "puerto": None}]
-            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            aio.aplicar_para_construir(self.asignacion_fabrica)   # bloqueado; 12-dic
             self.alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=self.motivo_asignacion)
             logger.critical("%s", self.motivo_asignacion)
             return
@@ -471,7 +471,7 @@ class BackendContext:
             self.motivo_asignacion = (f"Asignación de E/S inválida "
                                       f"({self.archivo_asignacion.ruta.name}): {e}")
             self.errores_asignacion = e.errores
-            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            aio.aplicar_para_construir(self.asignacion_fabrica)   # bloqueado; 12-dic
             self.alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=self.motivo_asignacion)
             logger.critical("%s", self.motivo_asignacion)
             return
@@ -946,7 +946,8 @@ class BackendContext:
                     "alarm_manager": self.alarm_manager,
                 }
             )
-            for cfg in build_doors_cfg(self.profile)
+            for cfg in (build_doors_cfg(self.profile, bloqueado=True) if self.motivo_asignacion
+                        else build_doors_cfg(self.profile))
         ]
 
         # Servicio de dominio (ÚNICO)

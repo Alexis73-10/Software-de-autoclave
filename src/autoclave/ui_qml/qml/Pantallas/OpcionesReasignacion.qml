@@ -564,8 +564,18 @@ Item {
                                     anchors.fill: parent
                                     anchors.margins: -Escala.margenTactil(Math.min(parent.width, parent.height))   // tanda responsive: zona táctil mínima
                                     onClicked: {
-                                        control.elegirPuerto(raiz.funcionEnEleccion, chip.modelData.puerto)
+                                        // REO-01: puerto ocupado → confirmar y liberar al ocupante
+                                        const lib = chip.modelData.actual ? ({})
+                                                    : control.liberacionPara(raiz.funcionEnEleccion, chip.modelData.puerto)
                                         selector.visible = false
+                                        if (lib.accion) {
+                                            raiz._liberacion = { funcion: raiz.funcionEnEleccion,
+                                                                 puerto: chip.modelData.puerto,
+                                                                 etiqueta: chip.modelData.etiqueta, lib: lib }
+                                            dialogoLiberar.abrir()
+                                        } else {
+                                            control.elegirPuerto(raiz.funcionEnEleccion, chip.modelData.puerto)
+                                        }
                                     }
                                 }
                             }
@@ -580,6 +590,33 @@ Item {
                 }
             }
         }
+    }
+
+    // REO-01 (12-dic): confirmación al elegir un puerto ocupado
+    property var _liberacion: ({})
+    function _textoLiberar() {
+        const l = raiz._liberacion
+        if (!l.lib)
+            return ""
+        const datos = { funcion: raiz.nombreFuncion(control.filas.find(f => f.funcion === l.funcion) || { funcion: l.funcion }), puerto: l.etiqueta,
+                        otra: raiz.nombre(l.lib.i18nOtra), puerto_otra: l.lib.etiquetaOtra }
+        return I18n.t(l.lib.accion === "intercambio" ? "reasignacion.liberar_intercambio"
+                                                     : "reasignacion.liberar_sin_puerto", I18n.lang, datos)
+    }
+    DialogoConfirmacion {
+        id: dialogoLiberar
+        objectName: "dialogoLiberarPuerto"
+        mensaje: raiz._textoLiberar()
+        textoConfirmar: I18n.t("reasignacion.liberar_confirmar", I18n.lang)
+        textoCancelar: I18n.t("acciones.cancelar", I18n.lang)
+        colorConfirmar: Colores.advertencia
+        onConfirmado: {
+            cerrar()
+            control.elegirPuertoLiberando(raiz._liberacion.funcion, raiz._liberacion.puerto,
+                                          raiz._liberacion.lib.otra, raiz._liberacion.lib.accion)
+            raiz._liberacion = ({})
+        }
+        onDescartado: raiz._liberacion = ({})
     }
 
     // --------------------------------------------------------- confirmaciones
