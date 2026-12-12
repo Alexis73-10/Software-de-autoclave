@@ -954,7 +954,7 @@ class ControlLoop:
         # debajo del F0 con que se dio por cumplida la fase
         # F0E-03: el F0 total sí se descuenta (solo registro); el de exposición
         # no, por la razón de arriba
-        exposicion = self.estado.fase_ciclo in _F0_FASES_ACUMULAN
+        exposicion = getattr(self.estado, "fase_ciclo", None) in _F0_FASES_ACUMULAN
         exceso = sum(inc for t, inc, _ in self._f0_recientes if t > desde)
         exceso_exp = sum(inc_exp for t, _, inc_exp in self._f0_recientes if t > desde)
         self._f0_recientes = [r for r in self._f0_recientes if r[0] <= desde]
@@ -1543,12 +1543,12 @@ class ControlLoop:
         # F0 solo en equipos de laboratorio (tanda §1.1); sin capacidades
         # conocidas se calcula (comportamiento previo)
         es_lab = self.cap is None or bool(getattr(self.cap, "has_liquid_sensor", False))
-        fase = self.estado.fase_ciclo
-        condiciones = (
-            es_lab
-            and self.estado.get_machine_state() == GlobalState.CICLO
-            and fase in _F0_FASES_TOTAL
-        )
+        # la fase se lee solo en CICLO (cortocircuito, como antes del 12-dic)
+        fase = None
+        condiciones = es_lab and self.estado.get_machine_state() == GlobalState.CICLO
+        if condiciones:
+            fase = self.estado.fase_ciclo
+            condiciones = fase in _F0_FASES_TOTAL
         # RR-01 (re-revisión Q1): sin datos vigentes o con la fase pausada por
         # la tolerancia de DI vencida (T2-a) no se acredita F0: fase_ciclo
         # sigue en ESTERILIZACION y los ticks llegan a 0,5 s, así que el tope
