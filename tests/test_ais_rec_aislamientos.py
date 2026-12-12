@@ -11,7 +11,7 @@ from autoclave import i18n
 from autoclave.services.domain.logging import ticket_formatter as tf
 from autoclave.state_machine.cycle_phases import aislamiento_camara as ac
 
-pytestmark = pytest.mark.req("REQ-140")
+pytestmark = pytest.mark.req("REQ-141")
 
 RAIZ = Path(__file__).resolve().parents[1] / "src" / "autoclave"
 

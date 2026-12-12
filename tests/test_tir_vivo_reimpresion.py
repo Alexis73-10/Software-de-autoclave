@@ -140,7 +140,8 @@ def _ciclo_completo(cl, estado, reloj, programa, sin_dato_en="H"):
 
 
 def test_vivo_igual_a_reimpresion_y_columnas_fijas(tmp_path, habilitadas):
-    entradas = ["temp_camara", "temp_referencia", "temp_2_camara", "pres_camara"]
+    # TIR-11: temp_2_camara (No en uso) queda cuarta: fuera por el tope de 3
+    entradas = ["temp_camara", "temp_referencia", "pres_camara", "temp_2_camara"]
     cl, db, estado, reloj, imp, respaldo, prog = _entorno(tmp_path, entradas)
     _ciclo_completo(cl, estado, reloj, prog)
     cid = db._conn.execute("SELECT id FROM ciclos").fetchone()[0]
@@ -159,7 +160,7 @@ def test_vivo_igual_a_reimpresion_y_columnas_fijas(tmp_path, habilitadas):
     reimpreso = tf.format_ticket(fila, lecturas)
     assert vivo.rstrip("\n") == reimpreso.rstrip("\n")
 
-    # columnas fijas al inicio (temp_2_camara es No en uso: fuera)
+    # columnas fijas al inicio (temp_2_camara cuarta: fuera por el tope)
     cols = json.loads(fila["columnas_ticket"])
     assert [c["clave"] for c in cols] == ["temp_camara", "temp_referencia", "pres_camara"]
     assert cols[0]["principal"] and cols[0]["nombre"]["es"] == "Temperatura cámara"
