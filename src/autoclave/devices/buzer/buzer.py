@@ -207,10 +207,17 @@ BEEP_ALARMA = [
     (1, 0.2), (0, 0.5),
 ]
 
-# Secuencia de fin de ciclo con fallo/cancelación:
-# dos pitidos cortos + uno largo → indica que la cámara es segura para abrir
+# Fallo/cancelación (10-dic, pedido de Cristian: las secuencias eran muy
+# rápidas): 3 pitidos de 0,5 s con 0,5 s de silencio. Suena una vez, cuando
+# la cámara llega a condición segura tras el fallo (protocolo_fallo).
 BEEP_FALLO = [
-    (1, 0.25), (0, 0.1),
-    (1, 0.25), (0, 0.1),
-    (1, 0.8),  (0, 0.2),
+    (1, 0.5), (0, 0.5),
+    (1, 0.5), (0, 0.5),
+    (1, 0.5), (0, 0.5),
+]
+
+# Fin de ciclo exitoso (10-dic): un pitido largo de 2 s, una vez, cuando el
+# ciclo termina COMPLETADO (CicloState).
+BEEP_FIN_CICLO = [
+    (1, 2.0), (0, 0.2),
 ]
