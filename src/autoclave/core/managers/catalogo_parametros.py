@@ -127,8 +127,8 @@ CRITERIOS_FIN = (CRITERIO_TIEMPO, CRITERIO_TIEMPO_Y_F0, CRITERIO_SOLO_F0)
 TIEMPO_MAX_F0_DEFECTO = 60          # min (int, 5–240), tope de «solo_f0»
 TIEMPO_MAX_F0_RANGO = (5, 240)
 # F0E-02 (12-dic): letalidad mínima admisible con F0 como criterio. Sólidos:
-# 12 min (sobremuerte), aprobado por Cristian Cubides. Líquidos: 8 min,
-# DECISIÓN SIN CONFIRMAR. Tipo de carga distinto de «solido» = líquida (SAF-03).
+# 12 min (sobremuerte) y líquidos: 8 min, confirmados por Cristian Cubides
+# el 12-dic. Tipo de carga distinto de «solido» = líquida (SAF-03).
 F0_MINIMO_SOLIDO = 12.0
 F0_MINIMO_LIQUIDO = 8.0
 # Constantes de la fórmula de letalidad (reflejan core/runtime/letalidad.py;
