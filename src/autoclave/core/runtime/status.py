@@ -295,6 +295,10 @@ class EstadoAutoclave:
                     self.sensores_di[nombre] = di_list[index]
                 except IndexError:
                     pass
+            # SPU-01 (SAF-03): una DI sin puerto queda sin dato, no en 0
+            for nombre in self.sensores_di:
+                if nombre not in self.map_di:
+                    self.sensores_di[nombre] = None
         
         if "raw_do" in nuevos_datos:
             do_list = nuevos_datos["raw_do"]

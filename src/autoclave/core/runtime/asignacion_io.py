@@ -210,7 +210,10 @@ def grupo(tipo: str, funcion: str | None = None) -> str:
 
 
 def etiqueta_grupo(grupo_: str, puerto: int) -> str:
-    """"RTD 01", "AI 16", "DO 04" del grupo y el puerto (tanda 23, AIN-01)."""
+    """"RTD 01", "AI 16", "DO 04" del grupo y el puerto (tanda 23, AIN-01).
+    Sin puerto (SPU-01): "" (la pantalla muestra «Sin puerto»)."""
+    if puerto is SIN_PUERTO:
+        return ""
     return f"{_PREFIJO.get(grupo_, grupo_)} {int(puerto):02d}"
 
 
@@ -386,6 +389,51 @@ def _es_entero(v) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
 
 
+# ── funciones sin puerto (SPU-01, 10-dic, decisión de Cristian Cubides) ─────
+#
+# Una función que el perfil del equipo NO habilita (io_enabled filtrado por el
+# perfil) puede quedar sin puerto (`SIN_PUERTO`, null en el archivo): su
+# puerto queda libre para otra función. Una salida sin puerto ignora las
+# órdenes; una entrada sin puerto no se lee (queda sin dato, None,
+# como un puerto sin cablear). Una función HABILITADA sin puerto es una
+# asignación inválida (`sin_puerto_habilitada`): CONFIGURACION_INVALIDA al
+# arrancar (falla cerrada). Las habilitadas las fija el backend al arrancar
+# (`fijar_habilitadas`), antes de validar; sin fijar (None) todas cuentan
+# como habilitadas y ninguna puede quedar sin puerto.
+SIN_PUERTO = None
+_habilitadas_vigentes: frozenset | None = None
+
+
+def fijar_habilitadas(claves) -> None:
+    """Claves de las funciones que el equipo usa (SPU-01). None o vacío:
+    todas habilitadas (ninguna puede quedar sin puerto)."""
+    global _habilitadas_vigentes
+    claves = frozenset(str(c) for c in (claves or ()))
+    _habilitadas_vigentes = claves or None
+
+
+def habilitadas_vigentes() -> frozenset | None:
+    return _habilitadas_vigentes
+
+
+# Núcleo que el control usa sin condición (revisión SPU-01, SAF-02): nunca
+# puede quedar sin puerto, aunque falte o esté mal escrito en io_enabled.
+NUCLEO_CON_PUERTO = frozenset({
+    "buzer_alarma", "paro_emergencia", "vapor_camara", "descompresion_lenta",
+    "descompresion_rapida", "aire_atmosferico_camara", "pres_camara",
+    "temp_camara",
+})
+
+
+def puede_quedar_sin_puerto(clave_: str) -> bool:
+    """True solo si las habilitadas están fijadas, la función no está entre
+    ellas y no es del núcleo (falla cerrada: sin dato, ninguna)."""
+    hab = _habilitadas_vigentes
+    if hab is None or str(clave_) in hab:
+        return False
+    return canonico(base(str(clave_))) not in NUCLEO_CON_PUERTO
+
+
 def validar(asignacion: dict) -> list[dict]:
     """Errores de una asignación COMPLETA {tipo: {funcion: puerto}}: puerto
     inexistente en el módulo E/S (o del grupo analógico equivocado) y dos
@@ -396,6 +444,12 @@ def validar(asignacion: dict) -> list[dict]:
     for tipo in TIPOS:
         ocupados: dict[tuple[str, int], str] = {}
         for funcion, puerto in sorted((asignacion.get(tipo) or {}).items()):
+            if puerto is SIN_PUERTO:
+                # SPU-01: solo una función que el equipo no usa
+                if not puede_quedar_sin_puerto(clave(tipo, funcion)):
+                    errores.append({"codigo": "sin_puerto_habilitada", "funcion": clave(tipo, funcion),
+                                    "puerto": None, "tipo": tipo, "grupo": grupo(tipo, funcion)})
+                continue
             if not _es_entero(puerto) or puerto not in puertos_validos(tipo, funcion):
                 errores.append({"codigo": "puerto_inexistente", "funcion": clave(tipo, funcion),
                                 "puerto": puerto, "tipo": tipo, "grupo": grupo(tipo, funcion)})
@@ -473,6 +527,8 @@ def texto_error(e: dict) -> str:
         return f"puerto inexistente para {e.get('funcion')}: {visible}"
     if codigo == "funcion_desconocida":
         return f"función desconocida: {e.get('funcion')}"
+    if codigo == "sin_puerto_habilitada":
+        return f"{e.get('funcion')} la usa este equipo y no tiene puerto"
     return str(codigo)
 
 
@@ -542,11 +598,17 @@ def aplicar_en_memoria(asignacion: dict) -> None:
     if errores:
         raise ErrorAsignacion(errores)
     nuevos = {"map_di": {}, "map_do": {}, "map_temp": {}, "map_pres": {}}
+    # SPU-01: una función sin puerto no tiene posición en el mapa (sus
+    # órdenes se ignoran y no se lee)
     for funcion, puerto in asignacion["DI"].items():
-        nuevos["map_di"][nombre_estado(funcion)] = puerto - 1
+        if puerto is not SIN_PUERTO:
+            nuevos["map_di"][nombre_estado(funcion)] = puerto - 1
     for funcion, puerto in asignacion["DO"].items():
-        nuevos["map_do"][nombre_estado(funcion)] = puerto - 1
+        if puerto is not SIN_PUERTO:
+            nuevos["map_do"][nombre_estado(funcion)] = puerto - 1
     for funcion, puerto in asignacion["AI"].items():
+        if puerto is SIN_PUERTO:
+            continue
         if es_temperatura(funcion):
             nuevos["map_temp"][nombre_estado(funcion)] = puerto - 1
         else:
@@ -568,18 +630,30 @@ def restablecer_memoria_fabrica_codigo() -> None:
 
 
 def en_memoria() -> dict:
-    """La asignación que usa este proceso, {tipo: {funcion: puerto}}."""
-    return {
+    """La asignación que usa este proceso, {tipo: {funcion: puerto}}. Una
+    función de la fábrica del código sin posición en el mapa figura con
+    SIN_PUERTO (SPU-01)."""
+    salida = {
         "DI": {canonico(n): i + 1 for n, i in EstadoAutoclave.map_di.items()},
         "DO": {canonico(n): i + 1 for n, i in EstadoAutoclave.map_do.items()},
         "AI": {**{canonico(n): i + 1 for n, i in EstadoAutoclave.map_temp.items()},
                **{canonico(n): i + 1 for n, i in EstadoAutoclave.map_pres.items()}},
     }
+    for tipo, filas in fabrica_codigo().items():
+        for funcion in filas:
+            salida[tipo].setdefault(funcion, SIN_PUERTO)
+    return salida
 
 
 def canal_do(nombre_estado_: str) -> int:
-    """Canal físico 1-indexado de una salida, según la asignación en memoria."""
+    """Canal físico 1-indexado de una salida, según la asignación en memoria.
+    KeyError si la salida no tiene puerto (SPU-01): ver tiene_puerto_do."""
     return EstadoAutoclave.map_do[nombre_estado_] + 1
+
+
+def tiene_puerto_do(nombre_estado_: str) -> bool:
+    """SPU-01: False si la salida quedó sin puerto (sus órdenes se ignoran)."""
+    return nombre_estado_ in EstadoAutoclave.map_do
 
 
 # ── archivo de la vigente ──────────────────────────────────────────────────
@@ -812,6 +886,8 @@ def responde(funcion: str, asignacion: dict, datos: dict) -> bool:
     if tipo is None or funcion not in (asignacion.get(tipo) or {}):
         return False
     puerto = asignacion[tipo][funcion]
+    if not _es_entero(puerto):
+        return False                    # SPU-01: sin puerto no responde
     if tipo == "DI":
         return len(datos.get("raw_di") or []) >= puerto
     if tipo == "DO":
