@@ -86,7 +86,8 @@ def test_conexion_fallida_apaga_las_salidas(sim, crear):
         assert any(_del_paso_2(e) for e in eventos), eventos
         assert esperar(lambda: sim.bobinas[2] is False, 2)
         nuevas = sim.escrituras[n_antes:]
-        assert (15, 0, [False] * 32) in nuevas
+        # sin conexión verificada, por bloques de 16 (revisión SAF-01, 12-dic)
+        assert (15, 0, [False] * 16) in nuevas and (15, 16, [False] * 16) in nuevas
         # Lo comandado queda todo en OFF (sin confirmar con lectura)
         with enlace.data_lock:
             assert all(est is False for est, _ in enlace._comandado.values())

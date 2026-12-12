@@ -240,7 +240,7 @@ def test_construir_control_pasa_si_hubo_ciclo_interrumpido(monkeypatch):
     from autoclave.backend import context as ctx_mod
     loop = MagicMock()
     monkeypatch.setattr(ctx_mod, "build_enlace", lambda units, al_conectar=None: MagicMock())
-    monkeypatch.setattr(ctx_mod, "build_doors_cfg", lambda profile: [])
+    monkeypatch.setattr(ctx_mod, "build_doors_cfg", lambda profile, **_k: [])
     for nombre in ("SetOutput", "ServicioPuertas", "RealtimePrinter", "CycleLogger"):
         monkeypatch.setattr(ctx_mod, nombre, MagicMock())
     monkeypatch.setattr(ctx_mod, "ControlLoop", MagicMock(return_value=loop))

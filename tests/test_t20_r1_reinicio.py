@@ -332,7 +332,7 @@ def test_construir_control_conecta_el_permiso(tmp_path, monkeypatch):
     try:
         enlace = MagicMock()
         monkeypatch.setattr(ctx_mod, "build_enlace", lambda units, al_conectar=None: enlace)
-        monkeypatch.setattr(ctx_mod, "build_doors_cfg", lambda profile: [])
+        monkeypatch.setattr(ctx_mod, "build_doors_cfg", lambda profile, **_k: [])
         for nombre in ("SetOutput", "ServicioPuertas", "RealtimePrinter", "CycleLogger",
                        "ControlLoop"):
             monkeypatch.setattr(ctx_mod, nombre, MagicMock())

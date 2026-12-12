@@ -591,12 +591,33 @@ def texto_movidos(movidos: dict, formato: int) -> str:
 
 # ── aplicación en memoria ──────────────────────────────────────────────────
 
+def aplicar_para_construir(asignacion: dict) -> None:
+    """Como aplicar_en_memoria, para el arranque BLOQUEADO (CONFIGURACION_
+    INVALIDA): solo hace falta que los mapas existan para construir el
+    control. 12-dic: con una composición menor que la base, la asignación de
+    fábrica tiene funciones en puertos que no existen; esas quedan fuera de
+    los mapas (sus órdenes se ignoran y no se leen, como sin puerto) en lugar
+    de impedir el arranque. Cualquier otro error se propaga."""
+    errores = validar(asignacion)
+    tolerados = {"puerto_inexistente", "sin_puerto_habilitada"}
+    if any(e["codigo"] not in tolerados for e in errores):
+        raise ErrorAsignacion(errores)
+    fuera = {e["funcion"] for e in errores}
+    recortada = {t: {f: (SIN_PUERTO if clave(t, f) in fuera else p)
+                     for f, p in asignacion[t].items()} for t in TIPOS}
+    _fijar_mapas(recortada)
+
+
 def aplicar_en_memoria(asignacion: dict) -> None:
     """Fija los mapas de EstadoAutoclave (en el mismo objeto dict) según una
     asignación COMPLETA y válida. Solo al arrancar el backend (y en pruebas)."""
     errores = validar(asignacion)
     if errores:
         raise ErrorAsignacion(errores)
+    _fijar_mapas(asignacion)
+
+
+def _fijar_mapas(asignacion: dict) -> None:
     nuevos = {"map_di": {}, "map_do": {}, "map_temp": {}, "map_pres": {}}
     # SPU-01: una función sin puerto no tiene posición en el mapa (sus
     # órdenes se ignoran y no se lee)

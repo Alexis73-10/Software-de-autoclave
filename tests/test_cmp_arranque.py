@@ -66,15 +66,34 @@ def test_composicion_danada_bloquea(tmp_path, texto):
     assert aio.en_memoria() == aio.fabrica_codigo()
 
 
-def test_composicion_no_admitida_hasta_el_banco_bloquea(tmp_path):
+def test_composicion_no_admitida_bloquea(tmp_path):
+    # 12-dic: sin módulo PT100 (un grupo sin canales) no se admite
+    ruta = tmp_path / "data" / cm.NOMBRE_ARCHIVO
+    ruta.parent.mkdir(parents=True)
+    ruta.write_text(json.dumps({"formato": 1, "principal": "XAXX0A00G",
+                                "esclavos": ["GXAXX0A00", "GAXXXA000", "GXXAX00A0", "GXXAX00A0"]}),
+                    encoding="utf-8")
+    ctx = _arrancar(tmp_path)
+    assert "no_admitida" in ctx.motivo_asignacion
+    assert ctx.alarm_manager.activas()[0].codigo == "CONFIGURACION_INVALIDA"
+
+
+def test_composicion_con_un_solo_modulo_de_do_se_admite(tmp_path):
+    # 12-dic (opción B de Cristian Cubides): ya no es «no admitida"; lo que
+    # pueda bloquear es una función en un puerto que no existe (D8)
     ruta = tmp_path / "data" / cm.NOMBRE_ARCHIVO
     ruta.parent.mkdir(parents=True)
     ruta.write_text(json.dumps({"formato": 1, "principal": "XAXX0A00G",
                                 "esclavos": ["GXAXX0A00", "GAXXXA000", "GXXAX00A0", "GXDXX0600"]}),
                     encoding="utf-8")
     ctx = _arrancar(tmp_path)
-    assert "no_admitida" in ctx.motivo_asignacion
+    assert "no_admitida" not in ctx.motivo_asignacion
+    # sin asignación guardada rige la de fábrica, con salidas en DO 17..25:
+    # bloqueado (D8), pero arranca; esas funciones quedan fuera de los mapas
+    assert "puerto inexistente" in ctx.motivo_asignacion
     assert ctx.alarm_manager.activas()[0].codigo == "CONFIGURACION_INVALIDA"
+    assert "buzer_alarma" not in EstadoAutoclave.map_do
+    assert max(EstadoAutoclave.map_do.values()) <= 15
 
 
 @pytest.mark.req("CMP-12")
