@@ -641,9 +641,12 @@ def columnas_validas(columnas) -> list[dict] | None:
             if not isinstance(c, dict) or c.get("tipo") not in ("temp", "pres") \
                     or not isinstance(c.get("clave"), str):
                 return None
-            salida.append({"clave": c["clave"], "tipo": c["tipo"],
-                           "principal": c.get("principal") is True,
-                           "nombre": c.get("nombre")})
+            columna = {"clave": c["clave"], "tipo": c["tipo"],
+                       "principal": c.get("principal") is True,
+                       "nombre": c.get("nombre")}
+            if c.get("monitoreo") is True:      # TIR-11: solo si lo es
+                columna["monitoreo"] = True
+            salida.append(columna)
         return salida
     except Exception:
         return None
@@ -714,6 +717,8 @@ def lineas_leyenda(columnas, p: Presentacion | None = None) -> list[str]:
         nombre = _nombre_columna(c, p)
         if c.get("principal"):
             nombre = f"{nombre} {_t(p, 'marca_control')}"
+        elif c.get("monitoreo"):            # TIR-11: sonda No en uso elegida
+            nombre = f"{nombre} {_t(p, 'marca_monitoreo')}"
         lineas += lineas_rotulo(rotulo, nombre, ANCHO_TABLA)
     return lineas
 

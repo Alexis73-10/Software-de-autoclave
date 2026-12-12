@@ -9,8 +9,10 @@
 #
 # Reglas:
 #   1. Las columnas son las entradas mostradas del programa (1 a 3, en el
-#      orden del menú), sin las sondas No en uso del programa (las que en
-#      pantalla llevan «(monitoreo)», SON-01) ni las no instaladas.
+#      orden del menú), sin las no instaladas. Las sondas No en uso elegidas
+#      (en pantalla «(monitoreo)», SON-01) también se imprimen, marcadas
+#      «(monitoreo)» en la leyenda (TIR-11, pedido de Cristian Cubides 10-dic;
+#      antes se excluían).
 #   2. La sonda de control (Principal) se imprime siempre: si no está entre
 #      las entradas mostradas va primera y, si así quedaran 4 columnas, se
 #      descarta la última entrada mostrada (DECISIÓN SIN CONFIRMAR).
@@ -45,13 +47,14 @@ def resolver(entradas, principal: str, no_en_uso=(), habilitadas=None) -> list[s
 
     `entradas`: entradas mostradas del programa (orden del menú).
     `principal`: AI de la sonda de control del programa.
-    `no_en_uso`: AI de las sondas No en uso del programa.
+    `no_en_uso`: AI de las sondas No en uso del programa. TIR-11 (10-dic): ya
+    no se excluyen; se conserva el parámetro por compatibilidad (la marca la
+    pone `describir`).
     `habilitadas`: AI que declara el perfil (sondas instaladas); None o vacía =
     desconocidas (no se filtra, como gestion_programas.entradas_de)."""
-    no = set(no_en_uso or ())
     lista: list[str] = []
     for e in entradas or []:
-        if not tipo_de(e) or e in lista or e in no:
+        if not tipo_de(e) or e in lista:
             continue
         if habilitadas and e not in habilitadas:
             continue
@@ -74,11 +77,16 @@ def nombre_pantalla(clave: str, idioma: str) -> str:
     return str(clave)
 
 
-def describir(clave: str, principal: bool) -> dict:
+def describir(clave: str, principal: bool, monitoreo: bool = False) -> dict:
     """Columna para guardar con el ciclo: clave interna, tipo, nombre de
-    pantalla en los dos idiomas (al iniciar) y si es la Principal."""
-    return {"clave": clave, "tipo": tipo_de(clave), "principal": bool(principal),
-            "nombre": {"es": nombre_pantalla(clave, "es"), "en": nombre_pantalla(clave, "en")}}
+    pantalla en los dos idiomas (al iniciar) y si es la Principal. TIR-11:
+    `monitoreo` (sonda No en uso) solo se guarda si es True, para que las
+    columnas de siempre queden con el mismo JSON."""
+    columna = {"clave": clave, "tipo": tipo_de(clave), "principal": bool(principal),
+               "nombre": {"es": nombre_pantalla(clave, "es"), "en": nombre_pantalla(clave, "en")}}
+    if monitoreo and not principal:
+        columna["monitoreo"] = True
+    return columna
 
 
 def columnas_por_omision(principal: str = PRINCIPAL_POR_OMISION) -> list[dict]:
@@ -111,7 +119,8 @@ def columnas_de_programa(programa, profile) -> list[dict]:
         entradas = gp.entradas_de(programa, habilitadas)
         no_en_uso = gp.entradas_no_en_uso(programa, habilitadas)
         claves = resolver(entradas, principal, no_en_uso, habilitadas)
-        return [describir(c, c == principal) for c in claves]
+        no = set(no_en_uso or ())
+        return [describir(c, c == principal, c in no) for c in claves]
     except Exception:
         logger.exception("Ticket: no se pudieron resolver las columnas; Principal y presión")
         return columnas_por_omision(principal)
