@@ -9,6 +9,22 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.24 — 2026-12-12
+
+- Etiqueta: `v1.0.0-beta.24` (commit `chore(ver): 1.0.0-beta.24`, sobre `f67d55d`)
+- AppVerNum: `1.0.0.2024`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.24_2026-12-12/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.23`:
+  - ca924a04 feat(cmp): admitir la composición con un solo módulo de DO y liberar el puerto al reasignar
+  - 01e18d95 Docstring de actualizacion_en_verificacion sin escape inválido
+  - 32d5a350 docs(riesgos): renumerar REQ-140..151 del cierre de la beta a REQ-142..153
+  - 337d68ca feat(ticket): la tirilla imprime las sondas No en uso elegidas (TIR-11)
+  - dd742d10 AIS-REC: el aislamiento de cámara ya no hace fallar el ciclo por repetición (CIC-16)
+  - a0d65145 docs(riesgos): SAF-B03 y SAF-B05 corregidos en el PR 51
+  - 9b752448 fix(seguridad): SAF-B03 y SAF-B05 del cierre de la beta
+  - 27935da7 docs(riesgos): cierre de la beta, revisión de seguridad de PUE, CAL-F, ACT/ASI y TAC
+
+
 ## 1.0.0-beta.23 — 2026-12-12
 
 - Etiqueta: `v1.0.0-beta.23` (commit `chore(ver): 1.0.0-beta.23`, sobre `4e5ed4d`)
