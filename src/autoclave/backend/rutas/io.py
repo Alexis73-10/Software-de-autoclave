@@ -209,6 +209,60 @@ def _ultimo_cambio_calibracion(tipo: str, sensor: str) -> dict | None:
     return context.calibration_audit.get_last_change(tipo, sensor)
 
 
+def _en_ciclo() -> bool:
+    """CICLO leído bajo el lock de la máquina. Ante un error, True (falla
+    cerrada: la calibración que depende de esto no se aplica)."""
+    try:
+        with context.control_loop.bloqueo_maquina():
+            return context.estado.get_machine_state() == GlobalState.CICLO
+    except Exception:
+        logger.exception("No se pudo leer el estado de la máquina: se asume CICLO")
+        return True
+
+
+def _rechazar_forzado_en_ciclo(entidad: str, sesion: Sesion) -> None:
+    """SAF-B03: 409 propio, con registro de rechazo como los demás."""
+    _rechazar(409, "CALIBRACION_FORZADA_EN_CICLO",
+              "Hay un ciclo en curso: una calibración fuera de los límites de "
+              "plausibilidad solo se aplica fuera de ciclo",
+              f"/calibration/{entidad}", sesion)
+
+
+def _restaurar_archivo(previo: bytes) -> None:
+    """Restauración atómica del YAML (SAF-05/TMG-05 de T8): temporal + fsync + replace."""
+    ruta = Path(CALIBRATION_PATH)
+    tmp = ruta.with_name(ruta.name + ".restaurar")
+    with open(tmp, "wb") as f:
+        f.write(previo)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, ruta)
+
+
+def _recargar_calibracion(forzado: bool, previo: bytes, ruta_api: str, sesion: Sesion) -> None:
+    """Pone en efecto el YAML ya escrito. SAF-B03 (revisión, SAF-02): una
+    calibración forzada se recarga bajo bloqueo_maquina con el estado leído
+    en el mismo bloque, así un ciclo no puede arrancar entre la última
+    comprobación y la recarga; si ya hay CICLO, el archivo vuelve al previo
+    sin haberse cargado y se rechaza. Lo no forzado, como antes."""
+    if not forzado:
+        context.units.reload_calibration(CALIBRATION_PATH)
+        return
+    try:
+        with context.control_loop.bloqueo_maquina():
+            en_ciclo = context.estado.get_machine_state() == GlobalState.CICLO
+            if not en_ciclo:
+                context.units.reload_calibration(CALIBRATION_PATH)
+    except Exception:
+        logger.exception("Calibración forzada: no se pudo comprobar el estado; no se aplica")
+        en_ciclo = True                       # falla cerrada
+    if en_ciclo:
+        _restaurar_archivo(previo)
+        _rechazar(409, "CALIBRACION_FORZADA_EN_CICLO",
+                  "Hay un ciclo en curso: una calibración fuera de los límites de "
+                  "plausibilidad solo se aplica fuera de ciclo", ruta_api, sesion)
+
+
 @router.patch("/calibration/{tipo}/{sensor}")
 def update_calibration(tipo: str, sensor: str, body: dict = Body(...),
                        sesion: Sesion = Depends(requiere_rol(ROL_TECNICO, ROL_INGENIERO))):
@@ -270,6 +324,13 @@ def update_calibration(tipo: str, sensor: str, body: dict = Body(...),
     with guard_estado(DISTINTO_DE_CICLO, f"/calibration/{entidad}", sesion,
                       excepcion_ingeniero=True):
         contexto_ciclo = _contexto_ciclo()
+    # SAF-B03 (cierre de la beta, 9-dic, decisión de Cristian): una
+    # calibración forzada fuera de los límites de plausibilidad no se aplica
+    # con un ciclo en curso, ni siquiera por el ingeniero (cambiaría la
+    # medida que controla la exposición). Se vuelve a comprobar bajo
+    # bloqueo_maquina justo antes de escribir.
+    if nivel == "forzado" and _en_ciclo():
+        _rechazar_forzado_en_ciclo(entidad, sesion)
 
     with _lock_archivos:
         config = load_config(CALIBRATION_PATH)
@@ -306,11 +367,13 @@ def update_calibration(tipo: str, sensor: str, body: dict = Body(...),
             nivel, motivo = nivel_acum, motivo_acum
 
         # SAF-03 de T3: si un ciclo arrancó entre la comprobación y este
-        # punto, el técnico no puede cambiar la calibración en curso
-        if sesion.rol != ROL_INGENIERO:
-            with context.control_loop.bloqueo_maquina():
-                en_ciclo = context.estado.get_machine_state() == GlobalState.CICLO
-            if en_ciclo:
+        # punto, el técnico no puede cambiar la calibración en curso.
+        # SAF-B03: tampoco una calibración forzada (el nivel puede venir de la
+        # desviación acumulada, calculada recién aquí)
+        if sesion.rol != ROL_INGENIERO or nivel == "forzado":
+            if _en_ciclo():
+                if nivel == "forzado":
+                    _rechazar_forzado_en_ciclo(entidad, sesion)
                 raise HTTPException(status_code=409,
                                     detail="Hay un ciclo en curso: calibración no aplicada")
         detalle = {"puntos": {"shown_low": shown_low, "real_low": real_low,
@@ -332,7 +395,7 @@ def update_calibration(tipo: str, sensor: str, body: dict = Body(...),
             CALIBRATION_PATH, tipo, index, new_gain, new_offset,
             shown_low, real_low, shown_high, real_high,
         )
-        context.units.reload_calibration(CALIBRATION_PATH)
+        _recargar_calibracion(nivel == "forzado", previo, f"/calibration/{entidad}", sesion)
         try:
             context.db.registrar_auditoria(
                 "calibracion_cambio", usuario=sesion.usuario, rol=sesion.rol,
@@ -421,6 +484,17 @@ def restaurar_calibracion(tipo: str, sensor: str, body: dict = Body(...),
                      else config.calibration.user.pressure)
         old_gain, old_offset = user_list[index].gain, user_list[index].offset
 
+        # SAF-B03 (revisión, SAF-01): «Restaurar último» puede devolver una
+        # calibración que se aplicó forzada; con un ciclo en curso se rechaza
+        # igual que el PATCH forzado. «Defecto» (neutro o fábrica validada,
+        # SAF-08) no se evalúa.
+        forzado = False
+        if destino == "ultimo":
+            nivel_r, _ = evaluar_desviacion_acumulada(tipo, nuevo_gain, nuevo_offset, sensor,
+                                                      permitir_forzar=True)
+            forzado = nivel_r in ("forzable", "rechazo")
+            if forzado and _en_ciclo():
+                _rechazar_forzado_en_ciclo(entidad, sesion)
         if sesion.rol != ROL_INGENIERO:
             with context.control_loop.bloqueo_maquina():
                 en_ciclo = context.estado.get_machine_state() == GlobalState.CICLO
@@ -432,6 +506,10 @@ def restaurar_calibracion(tipo: str, sensor: str, body: dict = Body(...),
                    "puerto": index + 1, "formato": _FORMATO_PUERTO}
         if origen is not None:
             detalle["origen"] = origen
+        if forzado:
+            detalle["plausibilidad"] = {"nivel": "forzado",
+                                        "motivo": "restaura una calibración fuera de los "
+                                                  "límites de plausibilidad"}
         detalle.update(contexto_ciclo)
         valor_nuevo = {"gain": nuevo_gain, "offset": nuevo_offset}
         if nuevo_poly:
@@ -440,7 +518,7 @@ def restaurar_calibracion(tipo: str, sensor: str, body: dict = Body(...),
         write_user_calibration(CALIBRATION_PATH, tipo, index, nuevo_gain, nuevo_offset,
                                0.0, 0.0, 0.0, 0.0, nota=f"restaurada ({destino})",
                                poly=nuevo_poly)
-        context.units.reload_calibration(CALIBRATION_PATH)
+        _recargar_calibracion(forzado, previo, ruta, sesion)
         try:
             context.db.registrar_auditoria(
                 "calibracion_cambio", usuario=sesion.usuario, rol=sesion.rol,
