@@ -35,7 +35,7 @@ Entorno: Linux, Python 3.13, dependencias de `requirements.lock.txt` (sin `pywin
 | ¿Solicitud de cambio aprobada (8.2.1)? | Pedido de Cristian del 8 y 9-dic en el chat; **sin registro formal** | Pedido del 9-dic; sin registro formal | Pedido del 8-dic y planeación; sin registro formal | Pedido del 8-dic; sin registro formal |
 | ¿Causas nuevas de situación peligrosa? | Sí: cierre desde ERROR, reapertura automática, inflado sin tope | Sí: calibración sin límite de plausibilidad (SAF-B03, SAF-B04) | Sí: programa cambiado por una tarea SYSTEM; vuelta atrás que detiene el proceso (SAF-B05) | Sí: táctil deshabilitado si la tarea se corta |
 | ¿Interfiere con una medida existente? | Corte por atrapamiento y `_can_close_physical` se conservan (verificado) | Debilita la plausibilidad S3a, que era una medida de HAZ-SEN | Conserva las de ACT; la vuelta atrás no mira el estado del ciclo | No |
-| Requisitos / diseño a actualizar | REQ-140..144 (nuevos) | REQ-145, REQ-146 | REQ-147..150 | REQ-151 |
+| Requisitos / diseño a actualizar | REQ-142..146 (nuevos) | REQ-147, REQ-148 | REQ-149..152 | REQ-153 |
 | Verificación a repetir | Banco PUE-B1..B6 | Banco CALF-B1..B3 | Banco ACT-B1..B9, ASI-B1..B8 | Banco TAC-B1..B2 |
 | ¿SOUP? | No | No | No (Ed25519 con `cryptography`, ya en la lista) | No |
 

@@ -339,7 +339,7 @@ Pedido de Cristian Cubides tras probar la beta.16; riesgos HAZ-PUE-ERR-03..05 (b
 
 ## Cierre de la beta: revisión de riesgos 62304 (9-dic)
 
-Revisión de seguridad independiente de PUE-06..10, CAL-F, ACT/ASI y TAC-01 en `docs/informes/cierre_beta/S_revision_seguridad.md` (SAF-B01..B08); estimación ISO 14971 y restricciones de uso al final de `docs/riesgos/registro_riesgos.md` («Cierre de la beta»); trazabilidad REQ-140..REQ-151; banco: bloque BETA de la hoja; `docs/versiones/anomalias_conocidas_1.0.0-beta.20.md` y `liberacion_1.0.0-beta.20.md` (§5.8, sin firmar). Abiertos con residual ALTO hasta decisión de Cristian Cubides: SAF-B03 (calibración forzada en CICLO) y SAF-B05 (la vuelta atrás de ASI detiene Autoclave sin mirar si hay ciclo cuando `arranque_ok.json` no se pudo escribir).
+Revisión de seguridad independiente de PUE-06..10, CAL-F, ACT/ASI y TAC-01 en `docs/informes/cierre_beta/S_revision_seguridad.md` (SAF-B01..B08); estimación ISO 14971 y restricciones de uso al final de `docs/riesgos/registro_riesgos.md` («Cierre de la beta»); trazabilidad REQ-142..REQ-153; banco: bloque BETA de la hoja; `docs/versiones/anomalias_conocidas_1.0.0-beta.20.md` y `liberacion_1.0.0-beta.20.md` (§5.8, sin firmar). Abiertos con residual ALTO hasta decisión de Cristian Cubides: SAF-B03 (calibración forzada en CICLO) y SAF-B05 (la vuelta atrás de ASI detiene Autoclave sin mirar si hay ciclo cuando `arranque_ok.json` no se pudo escribir).
 
 ## Máquina de estados del ciclo
 
