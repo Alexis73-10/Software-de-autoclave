@@ -2502,7 +2502,7 @@
   },
   "manejo_ciclos": {
     "segmento_manejo": "Manejo de ciclos",
-    "segmento_reasignacion": "Reasignación E\u2060/\u2060S",
+    "segmento_reasignacion": "Reasignación E/S",
     "segmento_cierre_fabrica": "Cierre de fabricación",
     "segmento_actualizacion": "Actualizar software",
     "segmento_composicion": "Composición de módulos",
