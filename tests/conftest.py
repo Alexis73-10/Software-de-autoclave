@@ -47,6 +47,39 @@ def _calibracion_versionada_intacta():
         pytest.fail(f"Una prueba modificó {ruta.name} versionado (restaurado)")
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _programas_versionados_intactos(tmp_path_factory):
+    """Cierre beta: las pruebas que arman un BackendContext real cargan los
+    programas con CycleManager() sin raíz propia, y la carga reescribe los
+    cycles/user/*.json versionados al aplicar migraciones (marcas
+    migrado_t28_m3 / migrado_cri, formato). Eso ya llegó dos veces a commits
+    (dc692670, 4777758d) y hacía fallar test_t28_a14_m3_brecha según el orden.
+
+    1) En esta sesión la raíz por defecto de CycleManager (BASE_DIR) apunta a
+       una copia temporal de src/autoclave/cycles: el comportamiento entre
+       pruebas es el mismo (una carpeta compartida), pero el repo no se toca.
+    2) Si aun así cambió algún cycles/user/*.json versionado (p. ej. un
+       subproceso que no hereda el parche), se restaura y la sesión falla."""
+    import shutil
+    from autoclave.core.managers import cycle_manager as _cm
+    origen = Path(__file__).resolve().parents[1] / "src" / "autoclave"
+    usuario = origen / "cycles" / "user"
+    antes = {r: r.read_bytes() for r in usuario.glob("*.json")}
+    copia = tmp_path_factory.mktemp("raiz_programas")
+    shutil.copytree(origen / "cycles", copia / "cycles")
+    mp = pytest.MonkeyPatch()
+    mp.setattr(_cm, "BASE_DIR", str(copia))
+    yield
+    mp.undo()
+    cambiados = [r.name for r, datos in antes.items()
+                 if not r.exists() or r.read_bytes() != datos]
+    for r, datos in antes.items():
+        if r.name in cambiados:
+            r.write_bytes(datos)
+    if cambiados:
+        pytest.fail(f"Una prueba modificó programas versionados {cambiados} (restaurados)")
+
+
 @pytest.fixture
 def enlace_doble():
     """Tanda 20 (F1): doble en memoria de EnlaceES (tests/helpers/enlace_doble.py),
