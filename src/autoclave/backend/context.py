@@ -41,6 +41,8 @@ import json
 import logging
 import threading
 import time
+import sys
+from pathlib import Path
 
 import yaml
 
@@ -420,7 +422,7 @@ class BackendContext:
         # cualquier asignación (las demás pueden quedar sin puerto)
         self._fijar_funciones_habilitadas()
         if not self._cargar_composicion_modulos():
-            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            aio.aplicar_para_construir(self.asignacion_fabrica)   # bloqueado; 12-dic
             return
         # CMP-12: la asignación por defecto del equipo (compactada en la
         # instalación) reemplaza a la de fábrica como base y como destino de
@@ -434,7 +436,7 @@ class BackendContext:
             self.motivo_asignacion = (f"Asignación de E/S por defecto del equipo inválida "
                                       f"({self.archivo_defecto_equipo.ruta.name}): {e}")
             self.errores_asignacion = e.errores
-            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            aio.aplicar_para_construir(self.asignacion_fabrica)   # bloqueado; 12-dic
             self.alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=self.motivo_asignacion)
             logger.critical("%s", self.motivo_asignacion)
             return
@@ -445,7 +447,7 @@ class BackendContext:
                                       f"({self.archivo_defecto_equipo.ruta.name}) de una "
                                       f"instalación compactada")
             self.errores_asignacion = [{"codigo": "defecto_ausente", "funcion": "", "puerto": None}]
-            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            aio.aplicar_para_construir(self.asignacion_fabrica)   # bloqueado; 12-dic
             self.alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=self.motivo_asignacion)
             logger.critical("%s", self.motivo_asignacion)
             return
@@ -471,7 +473,7 @@ class BackendContext:
             self.motivo_asignacion = (f"Asignación de E/S inválida "
                                       f"({self.archivo_asignacion.ruta.name}): {e}")
             self.errores_asignacion = e.errores
-            aio.aplicar_en_memoria(self.asignacion_fabrica)   # solo para construir; bloqueado
+            aio.aplicar_para_construir(self.asignacion_fabrica)   # bloqueado; 12-dic
             self.alarm_manager.activar(CONFIGURACION_INVALIDA, motivo=self.motivo_asignacion)
             logger.critical("%s", self.motivo_asignacion)
             return
@@ -511,15 +513,36 @@ class BackendContext:
         except Exception:
             logger.exception("No se pudo registrar el resultado de la actualización")
 
-    def marcar_arranque_actualizacion_ok(self) -> None:
+    def marcar_arranque_actualizacion_ok(self) -> bool:
         """ASI (8-dic): backend y pantallas arrancaron con esta versión; la
-        tarea de sistema de actualización ya no la revierte. Nunca lanza."""
+        tarea de sistema de actualización ya no la revierte.
+        SAF-B05 (cierre de la beta, 9-dic, decisión de Cristian): devuelve
+        False solo si hay una actualización en verificación y la marca no
+        quedó escrita; la secuencia detiene entonces el arranque (sin
+        liberar el control) para que la vuelta atrás de la tarea no mate un
+        ciclo. Sin actualización en verificación, una marca fallida solo va
+        al log. Nunca lanza."""
+        from autoclave import _version as ver
+        from autoclave.core.runtime import paquete_actualizacion as pa
+        datos = app_root() / "data"
         try:
-            from autoclave import _version as ver
-            from autoclave.core.runtime import paquete_actualizacion as pa
-            pa.marcar_arranque_ok(app_root() / "data", ver.VERSION_SEMVER)
+            if pa.marcar_arranque_ok(datos, ver.VERSION_SEMVER):
+                return True
         except Exception:
             logger.exception("No se pudo marcar el arranque correcto de la versión")
+        try:   # la carpeta del programa solo existe en el compilado
+            programa = Path(sys.executable).parent if getattr(sys, "frozen", False) else None
+            en_verificacion = pa.actualizacion_en_verificacion(datos, ver.VERSION_SEMVER, programa)
+        except Exception:
+            en_verificacion = True        # falla cerrada
+        if en_verificacion:
+            logger.error("Actualización %s en verificación sin marca de arranque escrita: "
+                         "el arranque se detiene [%s]", ver.VERSION_SEMVER,
+                         "ARR_ACTUALIZACION")
+            return False
+        logger.warning("No se pudo escribir la marca de arranque (sin actualización en "
+                       "verificación: el arranque sigue)")
+        return True
 
     def registrar_resultado_actualizacion_asi(self) -> None:
         """ASI (8-dic): fila de bitácora por lo que hizo la tarea de sistema en
@@ -946,7 +969,8 @@ class BackendContext:
                     "alarm_manager": self.alarm_manager,
                 }
             )
-            for cfg in build_doors_cfg(self.profile)
+            for cfg in (build_doors_cfg(self.profile, bloqueado=True) if self.motivo_asignacion
+                        else build_doors_cfg(self.profile))
         ]
 
         # Servicio de dominio (ÚNICO)

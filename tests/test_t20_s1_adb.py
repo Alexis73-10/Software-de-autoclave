@@ -282,7 +282,9 @@ def test_configuracion_distinta_escribe_reinicia_y_relee(sim, crear):
     i_reinicio = nuevas.index((6, m31.REINICIO, [m31.CLAVE_REINICIO]))
     # Antes del reinicio: la configuración escrita y el 0F de apagado
     assert (16, m31.MODO_FALLA, [1]) in nuevas[:i_reinicio]
-    assert (15, 0, [False] * 32) in nuevas[:i_reinicio]
+    # sin conexión verificada, por bloques de 16 (revisión SAF-01, 12-dic)
+    assert (15, 0, [False] * 16) in nuevas[:i_reinicio]
+    assert (15, 16, [False] * 16) in nuevas[:i_reinicio]
     # Después del reinicio no se vuelve a escribir la configuración
     despues = nuevas[i_reinicio + 1:]
     assert not [w for w in despues if w[0] == 16]

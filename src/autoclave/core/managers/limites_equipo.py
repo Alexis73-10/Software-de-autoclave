@@ -14,8 +14,9 @@
 #     uno mezclado).
 #   D-CHQ: presion_max_chaqueta_control, corte único de la chaqueta (SAF-09 y
 #     VCH-CHQ), defecto 375, rango 300 a alivio de chaqueta - 10.
-#   VCH-AIS (VCH §4.5): timeout_aislamiento_camara (min), max_aislamientos_camara
-#     y ventana_aislamientos_camara (min).
+#   VCH-AIS (VCH §4.5): timeout_aislamiento_camara (min). AIS-REC (10-dic):
+#     max_aislamientos_camara y ventana_aislamientos_camara se retiraron con
+#     CIC-16 (una fila vieja de system_params con esas claves se ignora).
 
 import logging
 import math
@@ -40,8 +41,6 @@ PRESION_MAX_CHAQUETA_MIN = 300.0
 MARGEN_CORTE_BAJO_ALIVIO = 10.0
 
 TIMEOUT_AISLAMIENTO = (3, 1, 10)          # min
-MAX_AISLAMIENTOS = (6, 2, 20)
-VENTANA_AISLAMIENTOS = (15, 5, 60)        # min
 
 
 def _numero(valor) -> bool:
@@ -122,12 +121,3 @@ def timeout_aislamiento_camara_s(config) -> float:
     d, lo, hi = TIMEOUT_AISLAMIENTO
     return leer_recortado(config, "timeout_aislamiento_camara", d, lo, hi) * 60.0
 
-
-def max_aislamientos_camara(config) -> int:
-    d, lo, hi = MAX_AISLAMIENTOS
-    return leer_recortado(config, "max_aislamientos_camara", d, lo, hi, entero=True)
-
-
-def ventana_aislamientos_camara_s(config) -> float:
-    d, lo, hi = VENTANA_AISLAMIENTOS
-    return leer_recortado(config, "ventana_aislamientos_camara", d, lo, hi) * 60.0

@@ -258,7 +258,7 @@ CIC-03 Fallo en calentamiento.
     Pantalla dice: Revise el cable de red y la alimentación del módulo E/S. Si se repite, llame a servicio técnico.
   Causa c: ya en la espera de estabilidad, la temperatura o la presión salen de rango y no vuelven dentro del "Tiempo límite de recuperación de la estabilidad".
     Pantalla dice: Revise la regulación del vapor de suministro y que la válvula de vapor abra y cierre bien.
-  En equipos con chaqueta, la sobrepresión de cámara tiene códigos propios: CIC-15 y CIC-16.
+  En equipos con chaqueta, la sobrepresión de cámara sostenida tiene código propio: CIC-15.
 
 CIC-04 Fallo en esterilización.
   Las causas a, b, c y d cuentan 5 segundos acumulados por fuera dentro de los últimos 10.
@@ -333,10 +333,8 @@ CIC-15 Sobrepresión de cámara sostenida. Alarma.
   Pantalla dice: La carga NO está estéril. Revise la válvula de vapor de cámara (puede estar pegada abierta), los escapes y el sensor de presión de cámara. Llame a servicio técnico.
   Se quita: B.
 
-CIC-16 Sobrepresión de cámara recurrente. Alarma.
-  Se activa: equipos con chaqueta. Más aislamientos que los "Aislamientos de cámara permitidos" dentro de la "Ventana de conteo de aislamientos". Aborta.
-  Pantalla dice: La carga NO está estéril. Revise el techo de presión del programa y la regulación del vapor de chaqueta. Si se repite, llame a servicio técnico.
-  Se quita: B.
+CIC-16 Sobrepresión de cámara recurrente. Ya no se activa (10-dic).
+  Cada aislamiento de cámara por sobrepresión solo corta el vapor; el ciclo sigue. El total del ciclo sale en el pie del ticket y del PDF: "Aislamientos de cámara: N". El código queda para los ciclos guardados.
 
 CIC-17 Exposición reiniciada demasiadas veces. Alarma.
   Se activa: una Referencia vuelve a salir de la banda después de agotar los "Reinicios máximos de la exposición". Aborta.

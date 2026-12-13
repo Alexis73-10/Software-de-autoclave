@@ -166,6 +166,25 @@ CODIGOS_PT100 = {
 _ALARMAS_ORIGEN_CONFIG = frozenset({"TARJETA_CONFIG_SEGURIDAD", "TARJETA_MODULOS_ORDEN"})
 
 
+def _cantidades(composicion: Any) -> tuple[int, int, int, int]:
+    """(DI, DO, PT100, AI) de la composición esperada (CMP-06/07). Ante una
+    composición ilegible, las de la base (la conexión verificada la rechazará
+    igual por composición). Nunca más que el mapa base: las listas de `data`
+    tienen ese largo fijo."""
+    from autoclave.core.runtime import composicion_modulos as cm
+    try:
+        cap = cm.capacidad(composicion)
+        n = (cap.get("DI", 0), cap.get("DO", 0), cap.get("AI_TEMP", 0), cap.get("AI_PRES", 0))
+        tope = (N_DI, N_DO, N_TEMP, N_PRES)
+        if all(0 < a <= b for a, b in zip(n, tope)):
+            return n
+        logger.warning("ModbusLink: composición esperada fuera del mapa base %s: se usa la "
+                       "base", n)
+    except Exception as e:
+        logger.warning("ModbusLink: composición esperada ilegible (%s): se usa la base", e)
+    return (N_DI, N_DO, N_TEMP, N_PRES)
+
+
 class _FalloTransaccion(Exception):
     """Transacción Modbus sin respuesta válida (timeout, excepción del
     cliente o respuesta de excepción)."""
@@ -260,6 +279,13 @@ class ModbusLink:
         reinicio_permitido: Optional[Callable[[], bool]] = None,
     ):
         self.config = config if config is not None else cargar_config()
+        # CMP-06/07 (12-dic, opción B de Cristian Cubides: compuerta abierta
+        # sin banco): cantidades de cada tipo de canal según la composición
+        # esperada. Las direcciones iniciales no cambian (continuas por tipo,
+        # manual de expansiones V1.3 §4.7); solo se lee, escribe, configura y
+        # apaga lo que existe. Con un solo módulo de DO: 16 bobinas.
+        self._n_di, self._n_do, self._n_temp, self._n_pres = _cantidades(
+            self.config.composicion_esperada)
         self.on_update = on_update
         # V20-s1-04: permiso para reiniciar el módulo (ADB-04). None = se
         # permite; el contexto del backend lo niega mientras la máquina esté en
@@ -704,11 +730,11 @@ class ModbusLink:
         se propaga. Devuelve True si las cuatro lecturas salieron bien."""
         bien = 0
         try:
-            di = list(self._tx("read_discrete_inputs", DIR_DI, count=N_DI).bits)[:N_DI]
-            if len(di) != N_DI:
+            di = list(self._tx("read_discrete_inputs", DIR_DI, count=self._n_di).bits)[:self._n_di]
+            if len(di) != self._n_di:
                 raise _FalloTransaccion("DI incompleta")
             with self.data_lock:
-                self.data["di"] = [1 if b else 0 for b in di] + [0] * (56 - N_DI)
+                self.data["di"] = [1 if b else 0 for b in di] + [0] * (56 - len(di))
                 self._ultima_di_mono = time.monotonic()
                 self._di_seq += 1
             bien += 1
@@ -717,12 +743,12 @@ class ModbusLink:
                 raise
 
         try:
-            do = list(self._tx("read_coils", DIR_DO, count=N_DO).bits)[:N_DO]
-            if len(do) != N_DO:
+            do = list(self._tx("read_coils", DIR_DO, count=self._n_do).bits)[:self._n_do]
+            if len(do) != self._n_do:
                 raise _FalloTransaccion("DO incompleta")
             do = [1 if b else 0 for b in do]
             with self.data_lock:
-                self.data["do"] = do
+                self.data["do"] = do + [0] * (N_DO - len(do))
             bien += 1
             self._comparar_salidas(do)
         except _FalloTransaccion:
@@ -730,14 +756,15 @@ class ModbusLink:
                 raise
 
         try:
-            temp = list(self._tx("read_input_registers", DIR_TEMP, count=N_TEMP).registers)
-            pres = list(self._tx("read_input_registers", DIR_PRES, count=N_PRES).registers)
-            if len(temp) != N_TEMP or len(pres) != N_PRES:
+            temp = list(self._tx("read_input_registers", DIR_TEMP, count=self._n_temp).registers)
+            pres = list(self._tx("read_input_registers", DIR_PRES, count=self._n_pres).registers)
+            if len(temp) != self._n_temp or len(pres) != self._n_pres:
                 raise _FalloTransaccion("AI incompleta")
             # RTD 1-6 en ai[0..5], ai[6..7] sin uso, AI 1-16 en ai[8..23] (AIN-03)
-            ai = [self._temperatura(i, r) for i, r in enumerate(temp)] + [None, None]
+            ai = [self._temperatura(i, r) for i, r in enumerate(temp)]
+            ai += [None] * (N_TEMP - len(ai)) + [None, None]
             # El 0 (<3,85 mA) llega crudo: la falla de lazo es de Units (MOD-04).
-            ai += [int(r) for r in pres]
+            ai += [int(r) for r in pres] + [None] * (N_PRES - len(pres))
             with self.data_lock:
                 self.data["ai"] = ai
                 self.data["ai_seq"] = self.data.get("ai_seq", 0) + 1
@@ -905,6 +932,27 @@ class ModbusLink:
         self._notificar()
         return True
 
+    def _0f_apagado(self) -> None:
+        """0F de apagado (forzado). Revisión SAF-01 (12-dic): sin conexión
+        verificada el riel puede no ser el esperado (módulo de DO retirado o
+        agregado y composición aún sin confirmar), así que se apaga por
+        bloques de 16 bobinas hasta max(esperadas, base): un bloque que no
+        existe da excepción y no impide apagar los demás. Lanza el primer
+        fallo de un bloque esperado. Con conexión verificada, un solo 0F con
+        las esperadas (un bloque inexistente contaría como fallo MOD-09)."""
+        if self._handshake_ok:
+            self._tx("write_coils", DIR_DO, [False] * self._n_do, forzar=True)
+            return
+        primero = None
+        for inicio in range(0, max(self._n_do, N_DO), 16):
+            try:
+                self._tx("write_coils", DIR_DO + inicio, [False] * 16, forzar=True)
+            except (_FalloTransaccion, _TraficoSuspendido) as e:
+                if inicio < self._n_do and primero is None:
+                    primero = e
+        if primero is not None:
+            raise primero
+
     def _apagar_tras_fallo_conexion(self) -> None:
         """V19-s1-01: una conexión fallida con el socket abierto envía de
         mejor esfuerzo un 0F con las 32 en 0 (sin confirmar), en todos los
@@ -917,11 +965,11 @@ class ModbusLink:
         with self._cmd_lock:
             ahora = time.monotonic()
             with self.data_lock:
-                for ch in range(1, N_DO + 1):
+                for ch in range(1, self._n_do + 1):
                     self._registrar_comando(ch, False, ahora)
                 self._sin_confirmar = set()
             try:
-                self._tx("write_coils", DIR_DO, [False] * N_DO, forzar=True)
+                self._0f_apagado()
             except (_FalloTransaccion, _TraficoSuspendido) as e:
                 logger.warning("ModbusLink: apagado tras la conexión fallida sin enviar (%s)",
                                e)
@@ -1146,15 +1194,15 @@ class ModbusLink:
         # 4. Apagar todo y confirmar. Bajo _cmd_lock (V19-s1-05): ningún
         # set_output se intercala entre el apagado y su confirmación.
         with self._cmd_lock:
-            self._paso_tx(fin, "apagado", self._tx, "write_coils", DIR_DO, [False] * N_DO)
+            self._paso_tx(fin, "apagado", self._tx, "write_coils", DIR_DO, [False] * self._n_do)
             leidas = list(self._paso_tx(fin, "apagado", self._tx, "read_coils", DIR_DO,
-                                        count=N_DO).bits)[:N_DO]
+                                        count=self._n_do).bits)[:self._n_do]
             ahora = time.monotonic()
             with self.data_lock:
                 self.data["do"] = [1 if b else 0 for b in leidas] + [0] * (N_DO - len(leidas))
-                self._comandado = {ch: (False, ahora) for ch in range(1, N_DO + 1)}
+                self._comandado = {ch: (False, ahora) for ch in range(1, self._n_do + 1)}
                 self._sin_confirmar = set()
-        if len(leidas) != N_DO or any(leidas):
+        if len(leidas) != self._n_do or any(leidas):
             encendidas = [str(i + 1) for i, b in enumerate(leidas) if b]
             raise FalloConexion("TARJETA_SALIDAS_NO_APAGADAS",
                                 f"Salidas encendidas tras el apagado: DO{', DO'.join(encendidas)}.")
@@ -1181,17 +1229,17 @@ class ModbusLink:
     def _bloques_configuracion(self) -> list[tuple[str, int, list[int]]]:
         c = self.config
         return [
-            ("estado de falla de las DO", REG_DO_FALLA, [1] * 32),
-            ("estado de las DO al encender", REG_DO_ENCENDIDO, [0] * 32),
-            ("modo de las DO", REG_DO_MODO, [0] * 32),
+            ("estado de falla de las DO", REG_DO_FALLA, [1] * self._n_do),
+            ("estado de las DO al encender", REG_DO_ENCENDIDO, [0] * self._n_do),
+            ("modo de las DO", REG_DO_MODO, [0] * self._n_do),
             ("tiempo de desconexión", REG_TIEMPO_DESCONEXION, [c.tiempo_desconexion_modulo_ds]),
             ("modo de falla por desconexión", REG_MODO_FALLA, [MODO_FALLA_ACTIVO]),
-            ("rango de las AI", REG_RANGO_AI, [1] * 16),
+            ("rango de las AI", REG_RANGO_AI, [1] * self._n_pres),
             ("filtro de las AI", REG_FILTRO_AI, [c.filtro_ai]),
-            ("unidad de las PT100", REG_PT_UNIDAD, [0] * 6),
-            ("compensación de las PT100", REG_PT_COMPENSACION, [0] * 6),
-            ("filtro de las PT100", REG_PT_FILTRO, [c.filtro_pt100] * 6),
-            ("PT100 deshabilitadas", REG_PT_DESHABILITADA, [0] * 6),
+            ("unidad de las PT100", REG_PT_UNIDAD, [0] * self._n_temp),
+            ("compensación de las PT100", REG_PT_COMPENSACION, [0] * self._n_temp),
+            ("filtro de las PT100", REG_PT_FILTRO, [c.filtro_pt100] * self._n_temp),
+            ("PT100 deshabilitadas", REG_PT_DESHABILITADA, [0] * self._n_temp),
         ]
 
     def _escribir_configuracion(self, fin: float) -> bool:
@@ -1336,7 +1384,7 @@ class ModbusLink:
                        "(ADB-04)")
         self._apagar_tras_fallo_conexion()
         try:
-            leidas = list(self._tx("read_coils", DIR_DO, count=N_DO, forzar=True).bits)[:N_DO]
+            leidas = list(self._tx("read_coils", DIR_DO, count=self._n_do, forzar=True).bits)[:self._n_do]
         except (_FalloTransaccion, _TraficoSuspendido) as e:
             raise FalloConexion(
                 "TARJETA_SALIDAS_NO_APAGADAS",
@@ -1344,7 +1392,7 @@ class ModbusLink:
                 f"({e}); no se reinicia.") from None
         with self.data_lock:
             self.data["do"] = [1 if b else 0 for b in leidas] + [0] * (N_DO - len(leidas))
-        if len(leidas) != N_DO or any(leidas):
+        if len(leidas) != self._n_do or any(leidas):
             encendidas = [str(i + 1) for i, b in enumerate(leidas) if b]
             detalle = ("DO" + ", DO".join(encendidas)) if encendidas else "lectura incompleta"
             raise FalloConexion(
@@ -1545,7 +1593,7 @@ class ModbusLink:
             self._comandado[channel] = (estado, ahora)
 
     def set_output(self, channel: int, state: bool) -> bool:
-        if not isinstance(channel, int) or channel < 1 or channel > N_DO:
+        if not isinstance(channel, int) or channel < 1 or channel > self._n_do:
             return False
         if not self._handshake_ok:
             return False
@@ -1591,11 +1639,11 @@ class ModbusLink:
         with self._cmd_lock:
             ahora = time.monotonic()
             with self.data_lock:
-                for ch in range(1, N_DO + 1):
+                for ch in range(1, self._n_do + 1):
                     self._registrar_comando(ch, False, ahora)
                 self._sin_confirmar = set()
             try:
-                self._tx("write_coils", DIR_DO, [False] * N_DO, forzar=True)
+                self._0f_apagado()
             except (_FalloTransaccion, _TraficoSuspendido) as e:
                 logger.warning("ModbusLink: all_off sin enviar (%s)", e)
                 return False
@@ -1605,11 +1653,11 @@ class ModbusLink:
                     # La confirmación solo si ya no hay salidas comandadas en ON.
                     if not self._trafico_permitido(incluir_leidas=False):
                         raise _TraficoSuspendido()
-                    leidas = list(self._tx("read_coils", DIR_DO, count=N_DO,
-                                           forzar=True).bits)[:N_DO]
+                    leidas = list(self._tx("read_coils", DIR_DO, count=self._n_do,
+                                           forzar=True).bits)[:self._n_do]
                 with self.data_lock:
-                    self.data["do"] = [1 if b else 0 for b in leidas]
-                if len(leidas) == N_DO and not any(leidas):
+                    self.data["do"] = [1 if b else 0 for b in leidas] + [0] * (N_DO - len(leidas))
+                if len(leidas) == self._n_do and not any(leidas):
                     return True
             except (_FalloTransaccion, _TraficoSuspendido):
                 if self._cliente is None:

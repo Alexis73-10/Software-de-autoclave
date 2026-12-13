@@ -507,6 +507,83 @@ class ReasignacionController(QObject):
         self._fijar_mensaje("")
         self.pendientesChanged.emit()
 
+    # REO-01 (12-dic, pedido de Cristian Cubides): elegir un puerto ocupado
+    # pide confirmación y le quita el puerto a la función que lo tenía, para
+    # que nunca queden dos funciones en un puerto. La que no está en uso queda
+    # «Sin puerto»; la que está en uso toma el puerto anterior de la que se
+    # movió (intercambio). Sin puerto anterior al que intercambiar, no hay
+    # liberación automática y queda el conflicto de siempre.
+    def _puerto_vigente(self, funcion: str):
+        fila = self._fila(funcion)
+        return self._pendientes.get(funcion, fila.get("puerto_guardado")) if fila else None
+
+    def _ocupante(self, funcion: str, puerto: int) -> str:
+        """Función que ocupa hoy `puerto` en el grupo de `funcion` (guardada,
+        con los pendientes aplicados, como puertosPara); "" si está libre o es
+        la misma."""
+        fila = self._fila(funcion)
+        if not fila or puerto == PUERTO_NINGUNO:
+            return ""
+        clave = grupo_de(fila)
+        ocupados = dict((self._d.get("ocupados") or {}).get(clave) or {})
+        for f, p in self._pendientes.items():
+            otra = self._fila(f)
+            if not otra or grupo_de(otra) != clave:
+                continue
+            ocupados = {k: v for k, v in ocupados.items() if v != f}
+            if p is not None:
+                ocupados[str(p)] = f
+        otra = ocupados.get(str(int(puerto)), "")
+        return "" if otra == funcion else otra
+
+    def _liberacion(self, funcion: str, puerto: int) -> dict:
+        """{otra, accion: "sin_puerto"|"intercambio", puertoOtra} o {}."""
+        otra = self._ocupante(funcion, puerto)
+        if not otra or not self._fila(otra):
+            return {}                      # ocupante desconocido: conflicto visible
+        if self._fila(otra).get("sin_puerto_permitido") is True:
+            return {"otra": otra, "accion": "sin_puerto", "puertoOtra": None}
+        anterior = self._puerto_vigente(funcion)
+        existentes = (self._d.get("puertos") or {}).get(grupo_de(self._fila(funcion))) or []
+        if anterior is None or int(anterior) not in [int(p) for p in existentes]:
+            # nada que dar a cambio, o un puerto que la composición no tiene
+            # (revisión SAF-04a): conflicto visible, como antes
+            return {}
+        return {"otra": otra, "accion": "intercambio", "puertoOtra": int(anterior)}
+
+    @Slot(str, int, result="QVariantMap")
+    def liberacionPara(self, funcion: str, puerto: int) -> dict:
+        """Para el diálogo: {i18nOtra, accion, etiquetaOtra} o {} si el puerto
+        está libre o no se puede liberar solo."""
+        lib = self._liberacion(funcion, puerto)
+        if not lib:
+            return {}
+        fila_otra = self._fila(lib["otra"])
+        return {"otra": lib["otra"], "i18nOtra": fila_otra.get("i18n", ""), "accion": lib["accion"],
+                "etiquetaOtra": "" if lib["puertoOtra"] is None
+                else etiqueta(grupo_de(fila_otra), lib["puertoOtra"])}
+
+    @Slot(str, int, str, str)
+    def elegirPuertoLiberando(self, funcion: str, puerto: int, otra: str, accion: str) -> None:
+        """elegirPuerto + liberación del ocupante, ya confirmada en pantalla.
+        Revisión SAF-04b: si al confirmar el cálculo ya no es el que mostró el
+        diálogo (otra sesión aplicó cambios), no se hace nada."""
+        fila = self._fila(funcion)
+        if not fila or not self.editable or self._op.en_curso():
+            return
+        lib = self._liberacion(funcion, puerto)
+        if not lib or lib["otra"] != otra or lib["accion"] != accion:
+            self._fijar_mensaje("reasignacion.liberar_cambio")
+            return
+        if lib:
+            otra, nuevo = lib["otra"], lib["puertoOtra"]
+            if nuevo == self._fila(otra).get("puerto_guardado"):
+                self._pendientes.pop(otra, None)
+            else:
+                self._pendientes[otra] = nuevo
+            self._nombres.pop(otra, None)
+        self.elegirPuerto(funcion, puerto)  # emite pendientesChanged
+
     @Slot()
     def descartar(self) -> None:
         if self._op.en_curso():
