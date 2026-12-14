@@ -181,6 +181,46 @@ def cambios_respecto_a(fabrica: dict, asignacion: dict) -> dict:
 
 # ── asignación por defecto del equipo (CMP-12) ─────────────────────────────
 
+# DEF-CMP (14-dic, SN260003): la asignación por defecto se compacta en la
+# instalación con la composición base (32 DO). Si después se confirma una
+# composición menor (un solo módulo DO), sus funciones en DO 17-32 ya no
+# tienen puerto y la lectura la rechazaba: configuracion_bloqueada, sin
+# Reasignación ni Restaurar fábrica, y sin salida desde la pantalla.
+# Al leerla con una composición menor:
+#   - las funciones que el equipo NO usa en un puerto que no existe pasan a
+#     «Sin puerto» (mismo criterio que server_reasignacion.liberar_no_usadas);
+#   - las que el equipo SÍ usa conservan su puerto si existe en la base: el
+#     defecto sigue legible y la asignación vigente queda inválida por
+#     `puerto_inexistente` (CONFIGURACION_INVALIDA, D8) hasta reasignarlas a
+#     mano. Falla cerrada: nunca se mueve una función usada.
+
+def _ajustar_a_composicion(asignacion: dict, nombre: str) -> dict:
+    vigentes = aio.puertos()
+    salida = {t: dict(asignacion.get(t) or {}) for t in aio.TIPOS}
+    liberadas = []
+    for t in aio.TIPOS:
+        for f, p in sorted(salida[t].items()):
+            if not aio._es_entero(p):
+                continue
+            c = aio.clave(t, f)
+            if p not in vigentes[aio.grupo(t, f)] and aio.puede_quedar_sin_puerto(c):
+                salida[t][f] = aio.SIN_PUERTO
+                liberadas.append(c)
+    if liberadas:
+        logger.warning("%s: funciones no usadas en puertos que la composición vigente no tiene; "
+                       "quedan sin puerto: %s", nombre, ", ".join(liberadas))
+    return salida
+
+
+def _fuera_de_composicion(error: dict) -> bool:
+    """True si el error es solo un puerto que existe en la base pero no en la
+    composición vigente (se informa en la asignación vigente, no aquí)."""
+    if error.get("codigo") != "puerto_inexistente":
+        return False
+    p, g = error.get("puerto"), error.get("grupo")
+    base = aio._PUERTOS_MODBUS.get(g)
+    return base is not None and aio._es_entero(p) and p in base
+
 def ruta_por_defecto() -> Path:
     from autoclave.utils.paths import app_root
     return app_root() / "data" / NOMBRE_ARCHIVO
@@ -235,7 +275,8 @@ class ArchivoDefectoEquipo:
                     logger.warning("Asignación por defecto del equipo sin %s: va a su puerto de "
                                    "fábrica %s", aio.clave(t, f), aio.etiqueta(t, puerto, f))
                     salida[t][f] = puerto
-        errores += aio.validar(salida)
+        salida = _ajustar_a_composicion(salida, self.ruta.name)
+        errores += [e for e in aio.validar(salida) if not _fuera_de_composicion(e)]
         if errores:
             raise aio.ErrorAsignacion(errores)
         return salida
