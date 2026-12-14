@@ -9,6 +9,15 @@ Una entrada por **entrega** (compilación con Setup que se instala en el equipo)
 
 <!-- entradas: las agrega compilar_entrega.py debajo de esta línea, la más nueva primero -->
 
+## 1.0.0-beta.25 — 2026-12-14
+
+- Etiqueta: `v1.0.0-beta.25` (commit `chore(ver): 1.0.0-beta.25`, sobre `dfb082b`)
+- AppVerNum: `1.0.0.2025`
+- SHA-256 del Setup y del zip: en el mensaje de la etiqueta y en `entrega/v1.0.0-beta.25_2026-12-14/SHA256SUMS.txt` (solo existen después de compilar)
+- Commits desde `v1.0.0-beta.24`:
+  - c0a17771 fix(cmp): asignación por defecto legible tras confirmar un solo módulo DO
+
+
 ## 1.0.0-beta.24 — 2026-12-12
 
 - Etiqueta: `v1.0.0-beta.24` (commit `chore(ver): 1.0.0-beta.24`, sobre `f67d55d`)
