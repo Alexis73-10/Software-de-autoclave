@@ -56,7 +56,7 @@ Esfuerzo: M. Banco: comparar cada salida, una por una en modo prueba, con el tra
 
 1. **P-01 (parcial).** Los dos escapes y el vacío terminan en el Drenaje 1 (DTB-10). Falta: ¿los escapes pasan por el mismo intercambiador del vacío, como está dibujado?
 2. **P-02. Respondida:** la bomba descarga al Drenaje 1.
-3. **P-03.** ¿El aire comprimido y el aire filtrado entran a la cámara por la misma conexión?
+3. **P-03. Respondida (22-dic):** entran por la misma conexión, unidos en una T, cada uno con su válvula. Así está dibujado.
 4. **P-04. Respondida:** la chaqueta va al Drenaje 2, separado del de la cámara.
 5. **P-05.** ¿Lo ve cualquier operador, o solo técnico e ingeniero?
 6. **P-06.** ¿El sensor de temperatura de drenaje está en el Drenaje 1?
