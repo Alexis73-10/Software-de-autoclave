@@ -19,7 +19,7 @@ Origen: pantalla «Gráf. Flujo Princ.» de un esterilizador con PLC (HMI Siemen
 | Conexión y vigencia | `/status.card_connected`, `estado_modulo_es` | Ya publicado |
 | Qué canales tiene el equipo | `io_names.filtrar_por_perfil` | Existe, pero solo sale por `/io/channels`, que exige técnico o ingeniero |
 
-Conclusión: el control no se toca. En el backend solo falta publicar, sin sesión y de solo lectura, los canales instalados.
+Conclusión: el control no se toca y el backend tampoco. Como el diagrama es solo para técnico e ingeniero (DTB-11), `/io/channels` ya sirve con sus roles actuales.
 
 ## 3. Diseño propuesto
 
@@ -33,6 +33,7 @@ Conclusión: el control no se toca. En el backend solo falta publicar, sin sesi�
 - **DTB-08, avisos:** el panel de fin de ciclo y los avisos críticos siguen teniendo prioridad y cierran la pantalla completa, igual que con la gráfica.
 - **DTB-09, horizontal:** en 1920x1200 la columna de la gráfica mide unos 690 px; el mismo dibujo dejaría los textos en unos 11 px. Ahí necesita una distribución propia (o abrir siempre en pantalla completa). Su mockup se aprueba aparte.
 - **DTB-10, dos drenajes (Cristian Cubides, 22-dic):** el criterio es el contacto con la carga. **Drenaje 1, con contacto:** salida de la bomba de vacío y descompresiones de cámara (rápida y lenta). **Drenaje 2, sin contacto:** descompresión de chaqueta, salida de agua del intercambiador y demás líneas sin contacto con la carga. Los dos circuitos nunca se unen en el dibujo. Supuesto sin confirmar: el sensor de temperatura de drenaje se dibuja en el Drenaje 1.
+- **DTB-11, quién lo ve (Cristian Cubides, 22-dic):** solo con sesión de técnico o ingeniero. Sin sesión o con otro rol, el selector «Gráfica | Tubería» no aparece y la pantalla queda como hoy. Propuesta: al cerrarse la sesión, también por inactividad, la vista vuelve sola a la gráfica y se cierra la pantalla completa.
 
 ## 4. Implementación propuesta (tras aprobar)
 
@@ -58,5 +59,5 @@ Esfuerzo: M. Banco: comparar cada salida, una por una en modo prueba, con el tra
 2. **P-02. Respondida:** la bomba descarga al Drenaje 1.
 3. **P-03. Respondida (22-dic):** entran por la misma conexión, unidos en una T, cada uno con su válvula. Así está dibujado.
 4. **P-04. Respondida:** la chaqueta va al Drenaje 2, separado del de la cámara.
-5. **P-05.** ¿Lo ve cualquier operador, o solo técnico e ingeniero?
+5. **P-05. Respondida (22-dic):** solo técnico e ingeniero (DTB-11).
 6. **P-06.** ¿El sensor de temperatura de drenaje está en el Drenaje 1?
