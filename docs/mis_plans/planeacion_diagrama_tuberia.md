@@ -34,6 +34,7 @@ Conclusión: el control no se toca y el backend tampoco. Como el diagrama es sol
 - **DTB-09, horizontal:** en 1920x1200 la columna de la gráfica mide unos 690 px; el mismo dibujo dejaría los textos en unos 11 px. Ahí necesita una distribución propia (o abrir siempre en pantalla completa). Su mockup se aprueba aparte.
 - **DTB-10, dos drenajes (Cristian Cubides, 22-dic):** el criterio es el contacto con la carga. **Drenaje 1, con contacto:** salida de la bomba de vacío y descompresiones de cámara (rápida y lenta). **Drenaje 2, sin contacto:** descompresión de chaqueta, salida de agua del intercambiador y demás líneas sin contacto con la carga. Los dos circuitos nunca se unen en el dibujo. Supuesto sin confirmar: el sensor de temperatura de drenaje se dibuja en el Drenaje 1.
 - **DTB-11, quién lo ve (Cristian Cubides, 22-dic):** solo con sesión de técnico o ingeniero. Sin sesión o con otro rol, el selector «Gráfica | Tubería» no aparece y la pantalla queda como hoy. Propuesta: al cerrarse la sesión, también por inactividad, la vista vuelve sola a la gráfica y se cierra la pantalla completa.
+- **DTB-12, intercambiador (por aprobar):** se dibuja también el paso del vapor, que entra rojo y cambia a azul al enfriarse; sin agua sale rojo. Opciones A (serpentín) y B (tubos y deflectores). El color representa el estado de las salidas (vacío y agua), no una temperatura medida.
 
 ## 4. Implementación propuesta (tras aprobar)
 
@@ -55,7 +56,7 @@ Esfuerzo: M. Banco: comparar cada salida, una por una en modo prueba, con el tra
 
 ## 6. Preguntas para Cristian Cubides
 
-1. **P-01 (parcial).** Los dos escapes y el vacío terminan en el Drenaje 1 (DTB-10). Falta: ¿los escapes pasan por el mismo intercambiador del vacío, como está dibujado?
+1. **P-01. Respondida (22-dic):** las descompresiones de la cámara no pasan por el intercambiador; van directo al Drenaje 1. Por el intercambiador pasa solo la línea de vacío. El mockup de la pantalla aún no lo refleja: se corrige al integrar el intercambiador aprobado (DTB-12).
 2. **P-02. Respondida:** la bomba descarga al Drenaje 1.
 3. **P-03. Respondida (22-dic):** entran por la misma conexión, unidos en una T, cada uno con su válvula. Así está dibujado.
 4. **P-04. Respondida:** la chaqueta va al Drenaje 2, separado del de la cámara.
