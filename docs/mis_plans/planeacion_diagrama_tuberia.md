@@ -32,6 +32,7 @@ Conclusión: el control no se toca. En el backend solo falta publicar, sin sesi�
 - **DTB-07, según el equipo:** los elementos que el perfil o la asignación de E/S no tienen no se dibujan (una puerta, sin bomba, sin chaqueta, función «Sin puerto»).
 - **DTB-08, avisos:** el panel de fin de ciclo y los avisos críticos siguen teniendo prioridad y cierran la pantalla completa, igual que con la gráfica.
 - **DTB-09, horizontal:** en 1920x1200 la columna de la gráfica mide unos 690 px; el mismo dibujo dejaría los textos en unos 11 px. Ahí necesita una distribución propia (o abrir siempre en pantalla completa). Su mockup se aprueba aparte.
+- **DTB-10, dos drenajes (Cristian Cubides, 22-dic):** el criterio es el contacto con la carga. **Drenaje 1, con contacto:** salida de la bomba de vacío y descompresiones de cámara (rápida y lenta). **Drenaje 2, sin contacto:** descompresión de chaqueta, salida de agua del intercambiador y demás líneas sin contacto con la carga. Los dos circuitos nunca se unen en el dibujo. Supuesto sin confirmar: el sensor de temperatura de drenaje se dibuja en el Drenaje 1.
 
 ## 4. Implementación propuesta (tras aprobar)
 
@@ -53,8 +54,9 @@ Esfuerzo: M. Banco: comparar cada salida, una por una en modo prueba, con el tra
 
 ## 6. Preguntas para Cristian Cubides
 
-1. **P-01.** ¿Los escapes rápido y lento pasan por el intercambiador, y es el mismo del vacío?
-2. **P-02.** ¿La descarga de la bomba de vacío va al drenaje o a una salida aparte?
+1. **P-01 (parcial).** Los dos escapes y el vacío terminan en el Drenaje 1 (DTB-10). Falta: ¿los escapes pasan por el mismo intercambiador del vacío, como está dibujado?
+2. **P-02. Respondida:** la bomba descarga al Drenaje 1.
 3. **P-03.** ¿El aire comprimido y el aire filtrado entran a la cámara por la misma conexión?
-4. **P-04.** ¿El drenaje de chaqueta va directo al desagüe o pasa por el intercambiador?
+4. **P-04. Respondida:** la chaqueta va al Drenaje 2, separado del de la cámara.
 5. **P-05.** ¿Lo ve cualquier operador, o solo técnico e ingeniero?
+6. **P-06.** ¿El sensor de temperatura de drenaje está en el Drenaje 1?
