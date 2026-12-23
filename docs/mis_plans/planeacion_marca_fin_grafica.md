@@ -1,6 +1,6 @@
 # Planeación: marca de fallo o cancelación en la gráfica del ciclo (V1.1)
 
-Estado: **BORRADOR. Sin código.** Las pantallas requieren aprobación visual de Cristian Cubides antes de implementar (regla del 22-dic-2026).
+Estado: **DISEÑO APROBADO por Cristian Cubides (22-dic-2026): opción A en todas las gráficas. Sin código**; implementación pendiente de iniciar la 1.1.
 Fecha: 22-dic-2026. Prefijo de decisiones: MFG-NN. Número V11-NN por asignar al unir con las demás ramas de planeación de la 1.1.
 Origen: pedido de Cristian (22-dic): al fallar o cancelar el ciclo, la gráfica no muestra en qué momento ocurrió.
 
@@ -16,7 +16,7 @@ Origen: pedido de Cristian (22-dic): al fallar o cancelar el ciclo, la gráfica 
 - **MFG-01, línea:** vertical, continua y más gruesa que las de fase (que son grises y punteadas), en el instante del corte.
 - **MFG-02, color:** el que ya usa el círculo de la fase cortada (FC-06): `Colores.alarmaAlta` para fallo y paro de emergencia, `Colores.advertencia` para cancelación.
 - **MFG-03, etiqueta:** «Fallo · 21:07 min», «Cancelado · 21:07 min» o «Paro de emergencia · 21:07 min». Es el tiempo desde el inicio del ciclo, en el mismo formato del cursor. Va bajo los íconos de fase, a la derecha de la línea; si no cabe, a la izquierda. El texto evita depender solo del color. Textos nuevos en es y en.
-- **MFG-04, zona posterior:** opción A (recomendada), sombreado suave (10 %) desde el corte hasta el final de la curva; opción B, sin sombreado.
+- **MFG-04, zona posterior:** sombreado suave (10 %) del color de la marca, desde el corte hasta el final de la curva (opción A, aprobada; la B, sin sombreado, se descartó).
 - **MFG-05, última fase:** su tramo termina en la marca, así que el ícono queda en su lugar.
 - **MFG-06, alcance:** ciclo en curso (tarjeta y pantalla completa), detalle del ciclo en Historial, Último ciclo, Ciclos hoy y Reportes, y PDF del ciclo y consolidado. Los detalles y la captura del correo comparten `DetalleCiclo.qml`.
 - **MFG-07, consigna del PDF:** termina en la marca.
@@ -60,7 +60,7 @@ En el PDF del mockup, con las dos consignas, la leyenda se sale por la derecha (
 
 En `/mnt/project-files/marca_fin_grafica/`: `1_flujo_cancelacion.png`, `2_fallo_hoy_y_opciones.png`, `3_reportes_y_pdf.png`, `4_oscuro_y_horizontal.png`. Son capturas de las pantallas reales con un prototipo desechable y datos de ejemplo.
 
-## 9. Preguntas para Cristian
+## 9. Decisiones de Cristian Cubides (22-dic-2026)
 
-- **P-01:** ¿opción A (línea, etiqueta y sombreado) u opción B (línea y etiqueta)?
-- **P-02:** ¿la marca va también en Reportes, Historial y PDF? Propuesta: sí.
+- **P-01:** opción A: línea, etiqueta y zona posterior sombreada.
+- **P-02:** la marca va en todas las gráficas: ciclo en curso, Historial, Último ciclo, Ciclos hoy, Reportes y PDF.
