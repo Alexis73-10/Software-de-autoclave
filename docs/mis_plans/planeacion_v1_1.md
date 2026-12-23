@@ -46,6 +46,7 @@ Fuera de alcance de esta propuesta: hardware nuevo, otro protocolo de E/S, nuevo
 | P3 | V11-18 | Revisión de textos de seguridad por hablante nativo | HAZ-I18N-01 | S | No |
 | P2 | V11-19 | Tiempo mínimo de exposición según la temperatura de esterilización | Anotación de Cristian Cubides, 19-nov | S | No |
 | P2 | V11-20 | Profundidad automática del último vacío en líquidos según la temperatura del líquido | Anotación de Cristian Cubides, 19-nov | M | Sí (G) |
+| P3 | V11-21 | Diagrama de tubería animado en la pantalla de ciclo | Pedido de Cristian Cubides, 22-dic; `planeacion_diagrama_tuberia.md` | M | Sí (salidas una por una) |
 
 Prioridad: P1 = baja un residual ALTO o MEDIO de seguridad; P2 = función aplazada con planeación o pedido existente; P3 = mejora o deuda menor.
 

@@ -1,0 +1,60 @@
+# Planeación: diagrama de tubería animado (V1.1, V11-21)
+
+Estado: **BORRADOR. Sin código.** Las pantallas requieren aprobación visual de Cristian Cubides antes de implementar (regla del 22-dic-2026).
+Fecha: 22-dic-2026. Prefijo de decisiones: DTB-NN. Prefijo de preguntas: P-NN.
+Origen: pantalla «Gráf. Flujo Princ.» de un esterilizador con PLC (HMI Siemens) visto en mantenimiento: la válvula o bomba activa y su tubería cambian de color.
+
+## 1. Alcance
+
+- Vista «Tubería» en la pantalla de ciclo en curso, en el mismo rectángulo que la gráfica, con el selector «Gráfica | Tubería» y pantalla completa.
+- Solo lectura: tocar una válvula muestra su nombre, su salida y su estado. No acciona nada; el accionamiento sigue solo en Entradas / Salidas (modo prueba).
+- Fuera de alcance: lógica de control, fases, alarmas, generador de vapor interno (tiene su propia planeación).
+
+## 2. Qué existe hoy (dev, 1.0.0-beta.24)
+
+| Dato | Fuente | Situación |
+|---|---|---|
+| Salidas (válvulas, bomba) | `/status.sensors.digital_outputs` (`rutas/sistema.py`) | Ya publicado; son las bobinas leídas del módulo E/S |
+| Presiones y temperaturas | `/status.sensors` | Ya publicado |
+| Conexión y vigencia | `/status.card_connected`, `estado_modulo_es` | Ya publicado |
+| Qué canales tiene el equipo | `io_names.filtrar_por_perfil` | Existe, pero solo sale por `/io/channels`, que exige técnico o ingeniero |
+
+Conclusión: el control no se toca. En el backend solo falta publicar, sin sesión y de solo lectura, los canales instalados.
+
+## 3. Diseño propuesto
+
+- **DTB-01, estados de un tramo:** gris = sin fluido; color tenue = línea con presión, quieta; color pleno con puntos en movimiento = circulando. El HMI de referencia solo distingue dos.
+- **DTB-02, avance:** al abrir una válvula el color avanza por la tubería en el sentido del flujo; al cerrar se desvanece.
+- **DTB-03, cámara y chaqueta:** la chaqueta se tiñe según su presión (o se llena de agua en el enfriamiento de líquidos); dentro de la cámara la densidad del vapor sigue la presión medida. La carga cambia entre paquetes y botellas según `tipo_carga`.
+- **DTB-04, colores:** válvula abierta en verde; vapor, escape, vacío, aire comprimido, aire filtrado y agua con color propio. Ninguno usa los tres colores de alarma (`alarmaAlta`, `alarmaMedia`, `alarmaBaja`). Se agregan a `Tema/Colores.qml` en claro y oscuro.
+- **DTB-05, honestidad del dato:** el diagrama muestra la **salida activada**, no la posición real de la válvula, que el equipo no mide. El detalle lo dice.
+- **DTB-06, sin datos:** sin conexión o con datos vencidos, todo queda atenuado y punteado, con «—». Nunca se congela el último estado.
+- **DTB-07, según el equipo:** los elementos que el perfil o la asignación de E/S no tienen no se dibujan (una puerta, sin bomba, sin chaqueta, función «Sin puerto»).
+- **DTB-08, avisos:** el panel de fin de ciclo y los avisos críticos siguen teniendo prioridad y cierran la pantalla completa, igual que con la gráfica.
+- **DTB-09, horizontal:** en 1920x1200 la columna de la gráfica mide unos 690 px; el mismo dibujo dejaría los textos en unos 11 px. Ahí necesita una distribución propia (o abrir siempre en pantalla completa). Su mockup se aprueba aparte.
+
+## 4. Implementación propuesta (tras aprobar)
+
+1. **Topología como datos** (`ui_qml/domain/diagrama_tuberia.py`): lista de tramos {fluido, trazo, salidas que lo hacen circular, condición de presión}. Función pura `estado_tramos(status, canales)`, probable sin Qt.
+2. **Componentes QML:** `DiagramaTuberia.qml`, `TramoTuberia.qml` (`QtQuick.Shapes`), `ValvulaDiagrama.qml`, `CamaraDiagrama.qml`. Textos es/en.
+3. **Integración** en `PantallaCicloEnCurso.qml` con `SelectorSegmentos.qml`. La animación se detiene si la vista no es visible.
+4. **Verificación:** pruebas del dominio por fase y por perfil, capturas claro/oscuro vertical y horizontal, y CPU del proceso de interfaz en el PC de la estación con las dos pantallas.
+
+Esfuerzo: M. Banco: comparar cada salida, una por una en modo prueba, con el tramo que se pinta.
+
+## 5. Riesgos (primera estimación, sin aprobar)
+
+| Riesgo | Control |
+|---|---|
+| El operador toma «abierta» como posición real y no busca una válvula trabada | DTB-05; las alarmas de proceso no cambian |
+| Dibujo distinto a la tubería real: diagnóstico equivocado | Topología confirmada por Cristian Cubides y verificación en banco |
+| Un pulso más corto que el periodo de consulta no se ve | Declararlo; el lazo trabaja a 0,5 s y los pulsos se configuran en segundos |
+| La animación carga la interfaz | Se detiene oculta; medir en banco |
+
+## 6. Preguntas para Cristian Cubides
+
+1. **P-01.** ¿Los escapes rápido y lento pasan por el intercambiador, y es el mismo del vacío?
+2. **P-02.** ¿La descarga de la bomba de vacío va al drenaje o a una salida aparte?
+3. **P-03.** ¿El aire comprimido y el aire filtrado entran a la cámara por la misma conexión?
+4. **P-04.** ¿El drenaje de chaqueta va directo al desagüe o pasa por el intercambiador?
+5. **P-05.** ¿Lo ve cualquier operador, o solo técnico e ingeniero?
