@@ -134,14 +134,14 @@ class SimuladorProgresoArranque(QObject):
 # mostrar las etapas de origen lanzador (backend/arranque/registro.py). Se
 # detiene en verificando_instalacion (fracción 0) con el motivo en lugar del
 # nombre de la etapa, lo sostiene MENSAJE_SIN_PERFIL_MS desde que la barra se
-# ve (reiniciarVista, que llama la intro al completar su animación) y termina:
+# ve (barraVisible, que llama la intro al completar su entrada) y termina:
 # la intro hace su salida normal y la ventana pasa al asistente (puerta 1) o
 # al Reposo de instalación (puerta 2). No es un fallo ni una alarma.
-# TOPE_SIN_PERFIL_MS: si la intro nunca llamara a reiniciarVista, termina
+# TOPE_SIN_PERFIL_MS: si la intro nunca llamara a barraVisible, termina
 # igual (nunca deja la pantalla trabada en la intro; DECISIÓN SIN CONFIRMAR).
 
 MENSAJE_SIN_PERFIL_MS = 2000          # DECISIÓN SIN CONFIRMAR (duración, ARR-06)
-# V18-03: holgado para un primer arranque lento (carga en frío + 3,5 s de intro
+# V18-03: holgado para un primer arranque lento (carga en frío + intro
 # + 2 s de mensaje) y menor que el plazo de 20 s de la intro, que cuenta desde
 # su primer cuadro (siempre después de iniciar())
 TOPE_SIN_PERFIL_MS = 15000
@@ -178,7 +178,7 @@ class ProgresoArranqueSinPerfil(QObject):
         self._tope.stop()
 
     @Slot()
-    def reiniciarVista(self) -> None:
+    def barraVisible(self) -> None:
         """La barra ya se ve: sostiene el mensaje y luego termina."""
         if not self._terminado and not self._timer.isActive():
             self._timer.start()
@@ -277,31 +277,20 @@ def _interfaz_pendiente(instantanea) -> bool:
         return True
 
 
-def _etapas_backend(instantanea) -> list:
-    """[(clave, peso, completada)] de las etapas del backend, en orden; [] si
-    la respuesta no sirve."""
-    try:
-        return [(e["clave"], float(e["peso"]), e["estado"] in ("ok", "degradado"))
-                for e in instantanea["etapas"] if e["clave"] != _ETAPA_UI]
-    except (KeyError, TypeError, ValueError):
-        return []
-
-
 class ProgresoArranqueBackend(QObject):
     """Misma interfaz para QML que SimuladorProgresoArranque. `leer()` devuelve
     el JSON de /arranque o lanza; con `en_hilo` cada consulta corre fuera del
     hilo de la GUI y su resultado se aplica en el siguiente tick del timer.
 
-    Repetición visible (19-oct): las etapas de archivos tardan milisegundos y
-    la barra solo se ve desde los 3,5 s de intro, cuando el backend ya va por
-    las E/S. reiniciarVista() (lo llama la intro al mostrar la barra) vuelve a
-    mostrar, una por paso de `permanencia_ms`, las etapas REALES ya cumplidas,
-    sin adelantarse nunca al backend; el fallo bloqueante se muestra en el acto."""
+    La barra muestra siempre el estado real de la última respuesta. ARV-02
+    (29-dic) retiró la repetición visible de etapas ya cumplidas (19-oct):
+    la barra se ve desde el primer cuadro y repetir solo retrasaba la
+    liberación del equipo (2,8 s)."""
 
     cambiado = Signal()
 
     def __init__(self, leer, en_hilo: bool = True, intervalo_ms: int = 300,
-                 permanencia_ms: int = 350, avisar=None, iniciar_backend=None,
+                 avisar=None, iniciar_backend=None,
                  vigilar_reinicio: bool = False, intervalo_vigilancia_ms: int = 1000,
                  parent=None):
         super().__init__(parent)
@@ -325,8 +314,6 @@ class ProgresoArranqueBackend(QObject):
         self._intervalo_vigilancia_ms = intervalo_vigilancia_ms
         self._en_hilo = en_hilo
         self._real = dict(_SIN_RESPUESTA)
-        self._etapas: list = []
-        self._vista: int | None = None   # etapas mostradas como cumplidas; None = sin repetición
         self._publicado = dict(_SIN_RESPUESTA)
         self._pendiente = None          # resultado del hilo, aún sin aplicar
         self._en_vuelo = False
@@ -334,9 +321,6 @@ class ProgresoArranqueBackend(QObject):
         self._timer = QTimer(self)
         self._timer.setInterval(intervalo_ms)
         self._timer.timeout.connect(self.sondear)
-        self._timer_vista = QTimer(self)
-        self._timer_vista.setInterval(permanencia_ms)
-        self._timer_vista.timeout.connect(self.avanzarVista)
         # ARQ-D5: tras el arranque sigue leyendo GET /arranque (cada
         # intervalo_vigilancia_ms) para ver si el backend se reinició con esta
         # pantalla abierta
@@ -348,7 +332,6 @@ class ProgresoArranqueBackend(QObject):
 
     def detener(self) -> None:
         self._timer.stop()
-        self._timer_vista.stop()
 
     # ── tanda 26 (ARQ): iniciar, interfaz lista y reinicio del backend ──────
 
@@ -366,11 +349,9 @@ class ProgresoArranqueBackend(QObject):
         """La intro terminó su animación. ARQ-D3: el aviso (POST
         /arranque/interfaz-lista, que libera el control y el ticket de
         arranque) sale solo cuando el backend terminó TODAS sus etapas (no
-        basta el «sin módulo E/S» que deja terminar la intro) y la barra ya
-        las mostró; si aún no, sale cuando ocurra (se sigue sondeando)."""
+        basta el «sin módulo E/S» que deja terminar la intro); si aún no,
+        sale cuando ocurra (se sigue sondeando)."""
         self._intro_finalizada = True
-        self._vista = None          # la intro ya no se ve: sin repetición
-        self._timer_vista.stop()
         self._revisar_acciones()
 
     def _revisar_acciones(self) -> None:
@@ -385,8 +366,7 @@ class ProgresoArranqueBackend(QObject):
         if not _interfaz_pendiente(r):
             self._fijar_reiniciando(False)     # avisada (por esta u otra pantalla)
             return
-        al_dia = self._vista is None or self._vista >= self._cumplidas_reales()
-        if (self._avisar is not None and self._intro_finalizada and al_dia
+        if (self._avisar is not None and self._intro_finalizada
                 and _terminado_real(r) and self._avisada != instancia):
             self._lanzar_aviso(instancia)
 
@@ -453,57 +433,12 @@ class ProgresoArranqueBackend(QObject):
                  and instancia != self._instancia)
         if r.get("esperandoIniciar") is True or (nueva and _interfaz_pendiente(r)):
             self._fase = _FASE_ARRANQUE
-            self._vista = None
-            self._timer_vista.stop()
             self._timer.setInterval(self._intervalo_ms)
             self._fijar_reiniciando(True)
 
-    # ── vista ────────────────────────────────────────────────────────────
-
-    def _cumplidas_reales(self) -> int:
-        n = 0
-        for _, _, completada in self._etapas:
-            if not completada:
-                break
-            n += 1
-        return n
-
-    @Slot()
-    def reiniciarVista(self) -> None:
-        if self._real["fallo"]:
-            return
-        self._vista = 0
-        self._publicar()
-        self._timer_vista.start()
-
-    @Slot()
-    def avanzarVista(self) -> None:
-        if self._vista is None:
-            return
-        if self._vista < self._cumplidas_reales():
-            self._vista += 1
-        self._publicar()
-
     def _publicar(self) -> None:
-        real = self._real
-        if self._vista is None or real["fallo"] or not self._etapas:
-            nuevo = dict(real)
-        else:
-            cumplidas = self._cumplidas_reales()
-            vista = min(self._vista, cumplidas)
-            total = sum(p for _, p, _ in self._etapas)
-            al_dia = vista >= cumplidas
-            nuevo = {
-                "fraccion": (real["fraccion"] if al_dia else
-                             sum(p for _, p, _ in self._etapas[:vista]) / total if total else 0.0),
-                "proceso": real["proceso"] if al_dia else self._etapas[vista][0],
-                "terminado": real["terminado"] and al_dia,
-                "fallo": False,
-            }
-            if al_dia and (real["terminado"] or vista >= len(self._etapas)):
-                self._timer_vista.stop()
-        if nuevo != self._publicado:
-            self._publicado = nuevo
+        if self._real != self._publicado:
+            self._publicado = dict(self._real)
             self.cambiado.emit()
 
     # ── consulta ─────────────────────────────────────────────────────────
@@ -525,15 +460,6 @@ class ProgresoArranqueBackend(QObject):
         if nuevo["proceso"] != self._real["proceso"]:
             logger.info("Arranque: %s", nuevo["proceso"] or "terminado")
         self._real = nuevo
-        etapas = _etapas_backend(respuesta) if isinstance(respuesta, dict) else []
-        if etapas or respuesta is None:
-            self._etapas = etapas
-        if nuevo["fallo"]:
-            self._vista = None
-            self._timer_vista.stop()
-        elif (self._vista is not None and self._vista < self._cumplidas_reales()
-              and not self._timer_vista.isActive()):
-            self._timer_vista.start()   # etapas nuevas tras detenerse (p. ej. E/S que llegan)
         if valida:
             self._ultima = respuesta
             if respuesta.get("instancia") is not None:
@@ -587,10 +513,9 @@ class ProgresoArranqueBackend(QObject):
             self._en_vuelo = False
 
     def _completo(self) -> bool:
-        """ARQ-D3: todas las etapas reales del backend cumplidas y mostradas
-        (la barra puede llenarse); el «sin módulo E/S» no cuenta."""
-        al_dia = self._vista is None or self._vista >= self._cumplidas_reales()
-        return al_dia and _terminado_real(self._ultima)
+        """ARQ-D3: todas las etapas reales del backend cumplidas (la barra
+        puede llenarse); el «sin módulo E/S» no cuenta."""
+        return _terminado_real(self._ultima)
 
     fraccion = Property(float, lambda self: self._publicado["fraccion"], notify=cambiado)
     proceso = Property(str, lambda self: self._publicado["proceso"], notify=cambiado)

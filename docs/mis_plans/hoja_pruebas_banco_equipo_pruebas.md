@@ -3869,3 +3869,40 @@ Los pasos están en `docs/informes/actualizacion_usb/R_informe.md` (ACT) y `docs
 - **Criterio:** Aprobado si tras el siguiente inicio de sesión los dos táctiles funcionan (ninguno queda deshabilitado) y cada uno actúa en su pantalla.
 - **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
 - **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+## Bloque ARV. Arranque rápido (29-dic)
+
+### ARV-B1 — Primera imagen y tiempos
+- **Modo:** Sin vapor  ·  **Origen:** REQ-156, REQ-157, REQ-158; HAZ-ARV-01, HAZ-ARV-03
+- **Pasos:** grabar con el celular las dos pantallas: (a) reiniciar Windows; (b) cerrar Autoclave y abrirlo con doble clic. Repetir cada caso 3 veces. Guardar `lanzador.log`, `ui_puerta1.log`, `ui_puerta2.log` y `backend.log`.
+- **Criterio:** Aprobado si el logo aparece en las dos pantallas, sin cuadro oscuro ni salto visible al pasar a la intro, y la intro muestra el progreso real. Anotar: segundos hasta el logo, valor «desde que Windows abrió el proceso» y segundos hasta la pantalla de uso.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### ARV-B2 — La ventana inicial no queda tapando
+- **Modo:** Sin vapor  ·  **Origen:** REQ-156; HAZ-ARV-01
+- **Pasos:** abrir Autoclave con el módulo E/S desconectado y después con el paro oprimido.
+- **Criterio:** Aprobado si en los dos casos la ventana inicial desaparece y la pantalla muestra el fallo o la alarma.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### ARV-B3 — Liberación del equipo
+- **Modo:** Sin vapor  ·  **Origen:** REQ-157; HAZ-ARV-02
+- **Pasos:** abrir Autoclave con todo conectado; observar las salidas del módulo E/S durante la carga e intentar iniciar un ciclo apenas aparezca la pantalla.
+- **Criterio:** Aprobado si ninguna salida se enciende antes de «control liberado» (`backend.log`) y la puerta 2 queda operativa sin error.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### ARV-B4 — Tema oscuro
+- **Modo:** Sin vapor  ·  **Origen:** REQ-156
+- **Pasos:** elegir el tema oscuro y reiniciar.
+- **Criterio:** Aprobado si la ventana inicial y la intro salen en oscuro, sin destello claro.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________
+
+### ARV-B5 — Apagado brusco
+- **Modo:** Sin vapor  ·  **Origen:** REQ-158; HAZ-ARV-04
+- **Pasos:** cortar la energía del PC con Autoclave abierto; encender.
+- **Criterio:** Aprobado si abre una sola vez y hay un solo backend.
+- **Resultado:** ☐ Aprobado  ☐ Fallo  ☐ No ejecutada (motivo: ____________)
+- **Fecha / ejecutó / firma:** ____________ / ____________ / ____________

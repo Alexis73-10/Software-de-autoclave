@@ -1,7 +1,7 @@
 # autoclave/estacion/_win32.py
 #
 # Declaraciones ctypes de Win32 de la herramienta de táctiles y del lanzador
-# (la cubierta de arranque se retiró en la tanda 18, EST-08). Solo se cargan en Windows y bajo demanda (`api()`):
+# (la cubierta de arranque se retiró en la tanda 18, EST-08; desde el 29-dic las usa también ventana_inicial.py, ARV-01). Solo se cargan en Windows y bajo demanda (`api()`):
 # importar este módulo en otra plataforma no falla. Todas las funciones llevan
 # argtypes/restype explícitos para que los HANDLE/LPARAM de 64 bits no se
 # trunquen a int de 32.
@@ -204,7 +204,8 @@ def monitores(a=None) -> list:
         if a.GetMonitorInfoW(hmon, ctypes.byref(info)):
             r = info.rcMonitor
             salida.append(SimpleNamespace(rect=(r.left, r.top, r.right - r.left, r.bottom - r.top),
-                                          dispositivo=info.szDevice))
+                                          dispositivo=info.szDevice,
+                                          primario=bool(info.dwFlags & 1)))
         return True
 
     cb = MONITORENUMPROC(_cb)   # referencia viva durante la llamada

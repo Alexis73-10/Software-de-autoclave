@@ -4,7 +4,7 @@
 #   cuadro) y mientras el backend espera; solo la pantalla que avisa.
 # - ARQ-D3: interfaz-lista sale solo con TODAS las etapas reales cumplidas y
 #   mostradas (el «sin módulo E/S» deja terminar la intro pero no avisa) y la
-#   barra nunca se adelanta al backend (avanzarVista / _cumplidas_reales).
+#   barra nunca se adelanta al backend (publica la última respuesta).
 # - ARQ-D5: backend reiniciado con la UI abierta → reenvío de iniciar e
 #   interfaz-lista, con la barra de reinicio en Main.qml.
 
@@ -144,15 +144,12 @@ def test_la_barra_nunca_se_adelanta_al_backend():
     for hasta in _BACKEND:
         b.completar(hasta)
         p.sondear()
-        p.reiniciarVista()
-        for _ in range(12):
-            p.avanzarVista()
-            real = sum(e["peso"] for e in b.leer()["etapas"]
-                       if e["clave"] != "preparando_interfaz" and e["estado"] == "ok") / total
-            vistos.append((p.property("fraccion"), real))
-            assert p.property("fraccion") <= real + 1e-9
-            if p.property("terminado"):
-                assert real == pytest.approx(1.0)
+        real = sum(e["peso"] for e in b.leer()["etapas"]
+                   if e["clave"] != "preparando_interfaz" and e["estado"] == "ok") / total
+        vistos.append((p.property("fraccion"), real))
+        assert p.property("fraccion") <= real + 1e-9
+        if p.property("terminado"):
+            assert real == pytest.approx(1.0)
     assert vistos[-1][0] == pytest.approx(1.0)
 
 

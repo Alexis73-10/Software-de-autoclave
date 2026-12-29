@@ -59,8 +59,10 @@
 # ya avisó al operador que apague y encienda el equipo si no vuelve a abrir.
 #
 # EST-08 (tanda 18): se retiró la cubierta de arranque de EST-07 (ventana
-# Win32 negra con «Iniciando… / Starting…»); entre el inicio de sesión y la
-# intro se ve el escritorio de la estación (paso 07, EST-09).
+# Win32 negra con «Iniciando… / Starting…»). ARV-01 (29-dic): lo primero que
+# hace el lanzador es abrir la ventana inicial con el fondo, el logo y el riel
+# de la intro, sin textos (estacion/ventana_inicial.py); antes de ella se ve el
+# escritorio de la estación (paso 07, EST-09).
 #
 # REI-01 (tanda 18): al terminar el asistente de instalación con éxito, el
 # lanzador reinicia el PC (shutdown /r /t 0), solo en el ejecutable compilado
@@ -533,6 +535,35 @@ def reiniciar_para_actualizar(argv, pids, log, datos=None, reiniciar=None, esper
     return False
 
 
+# ── ARV (29-dic): arranque rápido ──────────────────────────────────────────
+
+def _segundos_desde_inicio() -> float | None:
+    """Segundos desde que Windows creó este proceso: lo que tardó en cargar el
+    ejecutable (disco, antivirus) antes de correr código de Autoclave."""
+    try:
+        import psutil
+        return max(0.0, time.time() - psutil.Process().create_time())
+    except Exception:
+        return None
+
+
+def asegurar_prioridad_normal(log, proceso=None, plataforma=None) -> None:
+    """ARV-03: el Programador de tareas abre Autoclave por debajo de lo normal
+    si la tarea no fija prioridad, y los hijos la heredan. Se sube a normal
+    (nunca se baja) antes de abrir pantallas y backend; cubre también los
+    equipos cuya tarea es de una versión anterior."""
+    if (plataforma or sys.platform) != "win32":
+        return
+    try:
+        import psutil
+        p = proceso or psutil.Process()
+        if p.nice() in (psutil.BELOW_NORMAL_PRIORITY_CLASS, psutil.IDLE_PRIORITY_CLASS):
+            p.nice(psutil.NORMAL_PRIORITY_CLASS)
+            log.info("Prioridad del proceso: de por debajo de lo normal a normal")
+    except Exception:
+        log.exception("No se pudo fijar la prioridad normal; se sigue")
+
+
 def _tomar_instancia(args):
     """V17-s2-01: mutex con nombre de la sesión (estacion/instancia_unica.py).
     Devuelve la Instancia o None si la protección no está activa (desarrollo).
@@ -570,29 +601,56 @@ def _lanzador(args) -> int:
             instancia.soltar()   # el mutex vive mientras viva el lanzador
 
 
+def _pantallas(args) -> list:
+    """[(puerta, monitor)] que abre este lanzador."""
+    p = [(1, args.monitor_puerta1)]
+    return p if args.una_pantalla else p + [(2, args.monitor_puerta2)]
+
+
 def _lanzador_principal(args, instancia=None) -> int:
     _log_a_archivo("lanzador.log")
     logger = logging.getLogger("autoclave.exe_unico")
-    logger.info("Lanzador iniciado")   # mide el arranque del propio ejecutable
+    s = _segundos_desde_inicio()
+    logger.info("Lanzador iniciado%s", "" if s is None else
+                f" ({s:.2f} s desde que Windows abrió el proceso)")
+    asegurar_prioridad_normal(logger)
+    ventana_inicial = {"v": None}
+    try:
+        return _lanzador_con_ventana(args, instancia, logger, ventana_inicial)
+    finally:
+        if ventana_inicial["v"] is not None:
+            ventana_inicial["v"].cerrar()
+
+
+def _lanzador_con_ventana(args, instancia, logger, ventana_inicial) -> int:
+    from autoclave.estacion import ventana_inicial as vi
+    from autoclave.utils.paths import app_root
+    entorno = {**os.environ, "AUTOCLAVE_EXE_UNICO": "1", "PYTHONIOENCODING": "utf-8"}
+    entorno.pop("AUTOCLAVE_BACKEND_URL", None)   # siempre contra el backend real
+    entorno.pop(vi.VARIABLE_PID, None)
+
+    def abrir_ventana_inicial():
+        if ventana_inicial["v"] is None:
+            ventana_inicial["v"] = vi.abrir_en_lanzador(_pantallas(args), app_root() / "data", entorno)
+
     if instancia is not None and getattr(instancia, "error", None):
         logger.error("No se pudo comprobar si hay otro lanzador (%s): se sigue sin esa protección",
                      instancia.error)
     if args.esperar_pid:
         # R11: relanzado tras reiniciar_software; una sola instancia
+        abrir_ventana_inicial()
         esperar_instancia_anterior(args.esperar_pid, log=logger)
     if aplicacion_pendiente_frena(logger):
         return 0
+    abrir_ventana_inicial()   # antes de los imports de Qt de abajo
 
     from autoclave.installation import backend_guard
     from autoclave.ui_qml import barra_tareas
     from autoclave.ui_qml.doble_pantalla import vigilar_pantallas
-    from autoclave.utils.paths import app_root
 
     from autoclave.ui_qml.bridge.puente_instalacion import motivo_instalacion, requiere_instalacion
     from autoclave.ui_qml.doble_pantalla import CODIGO_INSTALACION_TERMINADA
 
-    entorno = {**os.environ, "AUTOCLAVE_EXE_UNICO": "1", "PYTHONIOENCODING": "utf-8"}
-    entorno.pop("AUTOCLAVE_BACKEND_URL", None)   # siempre contra el backend real
     cwd = str(app_root())
 
     # Sin perfil de instalación (PC nuevo) o con uno inválido: primero solo el
@@ -690,8 +748,7 @@ def _lanzador_principal(args, instancia=None) -> int:
             logger.exception("No se pudo preparar el backend")
 
     hilo_backend = threading.Thread(target=preparar_backend, name="preparar-backend", daemon=True)
-    pantallas = [(1, args.monitor_puerta1)] if args.una_pantalla else \
-        [(1, args.monitor_puerta1), (2, args.monitor_puerta2)]
+    pantallas = _pantallas(args)
     cmds = [_cmd_propio("--rol", "ui", "--door", str(p), "--screen", str(m)) for p, m in pantallas]
 
     def lanzar_pantalla(cmd):

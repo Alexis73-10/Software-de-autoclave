@@ -120,11 +120,8 @@ def test_leer_que_lanza_cuenta_como_sin_respuesta():
     assert p.property("proceso") == "iniciando_servicios" and not p.property("falloBloqueante")
 
 
-# ── repetición visible de las etapas ya cumplidas (19-oct) ──────────────────
-# Las etapas de archivos tardan milisegundos: cuando la barra se hace visible
-# (3,5 s de intro) el backend ya va por las E/S. Desde reiniciarVista() se
-# muestran una a una las etapas REALES ya cumplidas, a un paso por avanzar(),
-# nunca por delante del backend.
+# ── estado real, sin repetición de etapas (ARV-02, 29-dic) ──────────────────
+# La barra se ve desde el primer cuadro: publica siempre la última respuesta.
 
 _CLAVES = ("verificando_instalacion", "liberando_procesos", "iniciando_servicios",
            "cargando_configuracion", "verificando_calibracion", "abriendo_base_datos",
@@ -137,42 +134,20 @@ def _p_con(instantanea):
     return p
 
 
-def test_repeticion_muestra_cada_etapa_cumplida_y_espera_en_la_actual():
-    r = _registro_hasta("conectando_modulos_es", _CLAVES[:6])
-    p = _p_con(r.instantanea())
-    p.reiniciarVista()
-    vistos = [p.property("proceso")]
-    fracciones = [p.property("fraccion")]
-    for _ in range(10):
-        p.avanzarVista()
-        vistos.append(p.property("proceso"))
-        fracciones.append(p.property("fraccion"))
-    assert vistos[:7] == list(_CLAVES[:7])
-    assert set(vistos[7:]) == {"conectando_modulos_es"}       # no se adelanta
-    assert fracciones == sorted(fracciones) and fracciones[0] == 0
-    assert fracciones[-1] == pytest.approx(7 / 11)
-
-
-def test_terminado_solo_cuando_la_vista_alcanza_al_backend():
-    r = _registro_hasta(None, _CLAVES)
-    p = _p_con(r.instantanea())
-    p.reiniciarVista()
-    assert p.property("terminado") is False
-    for _ in range(len(_CLAVES)):
-        p.avanzarVista()
+def test_terminado_en_la_misma_lectura_en_que_el_backend_termina():
+    p = _p_con(_registro_hasta(None, _CLAVES).instantanea())
     assert p.property("terminado") is True and p.property("fraccion") == pytest.approx(1.0)
 
 
-def test_fallo_se_muestra_sin_esperar_la_repeticion():
+def test_fallo_se_muestra_en_el_acto():
     r = _registro_hasta("verificando_calibracion", _CLAVES[:4])
     r.fallar("verificando_calibracion", "ARR_CALIBRACION")
     p = _p_con(r.instantanea())
-    p.reiniciarVista()
     assert p.property("falloBloqueante") is True
     assert p.property("proceso") == "verificando_calibracion"
 
 
-def test_sin_reiniciar_la_vista_publica_el_estado_real():
+def test_publica_la_etapa_en_curso():
     r = _registro_hasta("conectando_modulos_es", _CLAVES[:6])
     p = _p_con(r.instantanea())
     assert p.property("proceso") == "conectando_modulos_es"

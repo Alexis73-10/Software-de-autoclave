@@ -37,7 +37,7 @@ $disparo  = New-ScheduledTaskTrigger -AtLogOn -User $principalUsuario
 $disparo.Delay = 'PT0S'    # EST-07: sin retraso
 $ajustes  = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) `
               -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-              -MultipleInstances IgnoreNew -StartWhenAvailable
+              -MultipleInstances IgnoreNew -StartWhenAvailable -Priority 5   # ARV-03: normal (sin fijarla, 7 = por debajo de lo normal)
 $principal = New-ScheduledTaskPrincipal -UserId $principalUsuario -LogonType Interactive -RunLevel Limited
 
 Register-ScheduledTask -TaskName $NombreTarea -Action $accion -Trigger $disparo -Settings $ajustes `
