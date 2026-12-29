@@ -14,7 +14,7 @@ _PROGRESO = ("QtObject { property real fraccion: 0.55; property string proceso: 
 
 
 def _esperar_intro(win, h):
-    h.QTest.qWait(3600)   # la intro dura 3,5 s: se captura su último cuadro (barra y textos)
+    h.QTest.qWait(3600)   # la entrada dura 0,3 s (ARV-02): se captura ya completa (barra y textos)
 
 
 ACCIONES["esperar_intro"] = _esperar_intro

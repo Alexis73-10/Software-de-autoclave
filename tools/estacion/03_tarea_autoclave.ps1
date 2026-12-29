@@ -62,12 +62,13 @@ if ($existente) {
     $trigExistente = $existente.Triggers | Select-Object -First 1
     $delayExistente = if ($null -ne $trigExistente) { "$($trigExistente.Delay)" } else { '' }
     $sinRetraso = ($delayExistente -eq '' -or $delayExistente -eq 'PT0S')
-    if ($acc.Execute -eq $Ejecutable -and $existente.Principal.UserId -like "*$Usuario" -and $sinRetraso) {
-        Write-Log "Sin cambio: la tarea '$NombreTarea' ya existe con la misma accion, usuario y sin retraso."
+    if ($acc.Execute -eq $Ejecutable -and $existente.Principal.UserId -like "*$Usuario" -and $sinRetraso -and
+        $existente.Settings.Priority -eq 5) {
+        Write-Log "Sin cambio: la tarea '$NombreTarea' ya existe con la misma accion, usuario, prioridad y sin retraso."
         Write-Log "== Fin $Paso =="
         return
     }
-    Write-Log "La tarea '$NombreTarea' existe con otra configuracion (retraso '$delayExistente'): se reemplaza."
+    Write-Log "La tarea '$NombreTarea' existe con otra configuracion (retraso '$delayExistente', prioridad $($existente.Settings.Priority)): se reemplaza."
 }
 
 $accion   = New-ScheduledTaskAction -Execute $Ejecutable -WorkingDirectory (Split-Path -Parent $Ejecutable)
@@ -75,7 +76,7 @@ $disparo  = New-ScheduledTaskTrigger -AtLogOn -User $principalUsuario
 $disparo.Delay = 'PT0S'    # EST-07: sin retraso
 $ajustes  = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) `
               -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-              -MultipleInstances IgnoreNew -StartWhenAvailable
+              -MultipleInstances IgnoreNew -StartWhenAvailable -Priority 5   # ARV-03: normal (sin fijarla, 7 = por debajo de lo normal)
 $principal = New-ScheduledTaskPrincipal -UserId $principalUsuario -LogonType Interactive -RunLevel Limited
 
 if ($PSCmdlet.ShouldProcess($NombreTarea, 'Registrar tarea programada al iniciar sesion')) {

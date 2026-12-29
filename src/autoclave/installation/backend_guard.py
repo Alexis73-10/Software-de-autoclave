@@ -25,6 +25,16 @@ def read_backend_pid(path: Path = _PID_FILE) -> int | None:
         return None
 
 
+def pid_existe(pid: int) -> bool:
+    """Consulta inmediata, sin PowerShell. Ante un error, True: decide
+    is_stale_backend_running."""
+    try:
+        import psutil
+        return psutil.pid_exists(pid)
+    except Exception:
+        return True
+
+
 def is_stale_backend_running(pid: int) -> bool:
     """True si el PID sigue vivo y su línea de comandos corresponde al backend
     (evita matar un PID reciclado por otro proceso no relacionado)."""
@@ -54,7 +64,9 @@ def cleanup_stale_backend(path: Path = _PID_FILE) -> None:
     """Mata cualquier backend huérfano de una sesión anterior. Llamar antes de
     lanzar un backend nuevo, solo cuando is_backend_alive() ya dio False."""
     pid = read_backend_pid(path)
-    if pid is not None and is_stale_backend_running(pid):
+    # ARV-04: tras encender el PC el PID guardado casi nunca existe; abrir
+    # PowerShell solo para saberlo retrasaba el backend (hasta 5 s)
+    if pid is not None and pid_existe(pid) and is_stale_backend_running(pid):
         logger.warning(
             "Backend huérfano detectado (PID %d) — terminando antes de arrancar uno nuevo", pid
         )

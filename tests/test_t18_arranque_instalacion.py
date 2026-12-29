@@ -262,6 +262,8 @@ def test_el_lanzador_anota_el_motivo_en_su_log(lanzador, caplog, motivo, texto):
 
 @pytest.mark.req("EST-08")
 def test_la_cubierta_de_arranque_ya_no_existe():
+    # ARV-01 (29-dic): la ventana inicial con logo y sin textos es otra pieza
+    # (estacion/ventana_inicial.py, tests/test_arv_ventana_inicial.py)
     src = RAIZ / "src" / "autoclave"
     assert not (src / "estacion" / "cubierta_arranque.py").exists()
     assert not (src / "estacion" / "primer_cuadro.py").exists()
@@ -331,12 +333,12 @@ def test_progreso_sin_perfil_sostiene_el_mensaje_y_termina():
     p.iniciar()
     QTest.qWait(400)
     assert p.terminado is False            # hasta que la barra se ve, no corre el plazo
-    p.reiniciarVista()
+    p.barraVisible()
     QTest.qWait(60)
     assert p.terminado is False
     QTest.qWait(300)
     assert p.terminado is True and p.falloBloqueante is False
-    p.reiniciarVista()                     # ya terminado: no cambia nada
+    p.barraVisible()                     # ya terminado: no cambia nada
     assert p.terminado is True
 
 
@@ -390,7 +392,7 @@ engine = QQmlEngine()
 engine.addImportPath(QML_DIR)
 avisos = []
 engine.warnings.connect(lambda ws: avisos.extend(w.toString() for w in ws))
-progreso = ProgresoArranqueSinPerfil("sin_perfil", sostener_ms=300)
+progreso = ProgresoArranqueSinPerfil("sin_perfil", sostener_ms=1500)
 progreso.iniciar()
 props = {"progresoArranque": progreso, "versionSoftware": "1.0.0-alpha.3"}
 if ventana_qml == "InstalacionVentana.qml":
@@ -401,12 +403,12 @@ assert raiz is not None, comp.errorString()
 raiz.show()
 obs = {}
 loader = raiz.findChild(QObject, "introArranqueInstalacion") or raiz.findChild(QObject, "introArranqueReposo")
-QTest.qWait(4200)                 # 3,5 s de animación: la barra ya se ve
+QTest.qWait(900)                  # los textos de la intro ya se leen
 intro = loader.property("item")
 texto = intro.findChild(QObject, "procesoArranque") if intro else None
 obs["intro_activa_al_inicio"] = bool(loader.property("active"))
 obs["proceso"] = texto.property("text") if texto else None
-for _ in range(60):               # sostener 0,3 s + salida 1 s
+for _ in range(60):               # sostener 1,5 s + salida 0,6 s
     if not loader.property("active"):
         break
     QTest.qWait(100)

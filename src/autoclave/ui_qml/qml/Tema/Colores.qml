@@ -19,7 +19,7 @@ QtObject {
     readonly property color fondoMarinoOscuro:  oscuro ? "#090E14" : "#1B222A"  // fondo_marino_950
     readonly property color fondoBarraSuperior: oscuro ? "#1A3150" : "#2C4B70"  // fondo_marino_700
     readonly property color fondoAzulMedio:     oscuro ? "#0F1B2A" : "#2E597C"  // fondo_azul_700
-    readonly property color fondoCieloNucleo:   oscuro ? "#1B3352" : "#5C97DB"  // fondo_cielo_300 — halo del arranque
+    readonly property color fondoCieloNucleo:   oscuro ? "#1B3352" : "#5C97DB"  // fondo_cielo_300
     readonly property color fondoCieloClaro:    oscuro ? "#8FB2E0" : "#99C5E2"  // fondo_cielo_200
     readonly property color textoFechaReposo:   oscuro ? "#8FB2E0" : "#C7DCFD"  // fecha de la pantalla de reposo y pie de la intro
     // Fondo de la aplicación: en claro la imagen fondo-arranque.png; en oscuro

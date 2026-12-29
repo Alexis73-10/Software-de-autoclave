@@ -4,8 +4,8 @@ No es una prueba automática. Arma el backend real (BackendContext, secuencia,
 ModbusLink, ControlLoop, rutas) contra el simulador M31 de tests/helpers (solo
 127.0.0.1) y hace de UI de la puerta 1 con el mismo protocolo que
 ProgresoArranqueBackend: «UI visible» (primer cuadro), POST /arranque/iniciar,
-sondeo de GET /arranque cada 0,3 s, fin de la intro (3,5 s + 1 s de salida,
-y al menos la repetición de etapas a 0,35 s por etapa) y
+sondeo de GET /arranque cada 0,3 s, fin de la intro (0,3 s de entrada y
+0,6 s de salida con todo cumplido, ARV-02) y
 POST /arranque/interfaz-lista. Mide: UI visible, iniciar, fin de cada etapa,
 interfaz-lista, liberación y entrada a PREPARACION (primer tick de la máquina
 de estados), y comprueba que ninguna bobina se escribió en ON antes de la
@@ -27,7 +27,6 @@ RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "src"))
 sys.path.insert(0, str(RAIZ))
 
-PERMANENCIA_S = 0.35       # repetición visible por etapa (ProgresoArranqueBackend)
 SONDEO_S = 0.3
 
 
@@ -84,10 +83,8 @@ def medir(tmp: Path) -> dict:
             if a["terminado"] and t_terminado is None:
                 t_terminado = ahora
             if t_terminado is not None:
-                etapas = sum(1 for e in a["etapas"] if e["clave"] != "preparando_interfaz")
-                # la repetición empieza a los 3,5 s (0,35 s por etapa) y la
-                # salida (1 s) solo con todo cumplido y mostrado
-                fin_intro = max(3.5 + PERMANENCIA_S * etapas, t_terminado) + 1.0
+                # ARV-02: entrada de 0,3 s; la salida (0,6 s) solo con todo cumplido
+                fin_intro = max(0.3, t_terminado) + 0.6
                 if ahora >= fin_intro:
                     break
             if ahora > 60:

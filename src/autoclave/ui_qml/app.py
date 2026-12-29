@@ -40,7 +40,7 @@ def preparar_fuentes_offscreen(entorno=None, plataforma=None) -> None:
 
 preparar_fuentes_offscreen()
 
-from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtCore import QObject, Qt, QTimer, QUrl, Slot
 from PySide6.QtGui import QFontDatabase, QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
@@ -159,6 +159,48 @@ def forzar_tema_claro(app: QGuiApplication) -> None:
     app.styleHints().setColorScheme(Qt.ColorScheme.Light)
 
 
+# ARV-01: tope por si el primer cuadro no llega a avisarse
+RESPALDO_INTERFAZ_VISIBLE_MS = 3000
+
+
+class _AvisoVisible(QObject):
+    def __init__(self, ventana, puerta: int, avisar):
+        super().__init__(ventana)
+        self._ventana, self._puerta, self._avisar = ventana, puerta, avisar
+        # frameSwapped sale del hilo de dibujo: en cola, para correr en este
+        ventana.frameSwapped.connect(self.avisar, Qt.ConnectionType.QueuedConnection)
+        QTimer.singleShot(RESPALDO_INTERFAZ_VISIBLE_MS, self.avisar)
+
+    @Slot()
+    def avisar(self) -> None:
+        if self._avisar is None:
+            return
+        avisar, self._avisar = self._avisar, None
+        self._ventana.frameSwapped.disconnect(self.avisar)
+        avisar(self._puerta)
+        logger.info("Interfaz visible — puerta %d", self._puerta)
+
+
+def avisar_al_verse(ventana, puerta: int, avisar=None) -> None:
+    """Con el primer cuadro dibujado (o el respaldo) avisa al lanzador que la
+    interfaz de esta puerta ya se ve y cierra la ventana inicial. Una vez."""
+    if avisar is None:
+        from autoclave.estacion.ventana_inicial import avisar_interfaz_visible as avisar
+    _AvisoVisible(ventana, puerta, avisar)
+
+
+def _tema_inicial() -> None:
+    """ARV-02: la intro ya no empieza con un cuadro oscuro que tapaba el cambio
+    de tema: el tema guardado se aplica antes del primer cuadro. Después sigue
+    a GET /theme como siempre."""
+    try:
+        from autoclave.core.runtime.config_tema import ConfigTema
+        from autoclave.utils.paths import app_root
+        apariencia_qml.instancia.fijar(ConfigTema(app_root() / "data" / "tema.json").leer())
+    except Exception:
+        logger.exception("No se pudo leer el tema guardado; se empieza en claro")
+
+
 def _intro_sin_perfil(motivo: str):
     """ARR-06 (tanda 18): fuente de la intro de arranque sin perfil (solo las
     etapas del lanzador; se detiene en verificando_instalacion con el motivo y
@@ -193,6 +235,7 @@ def _abrir_instalacion(app: QGuiApplication, args, motivo: str | None = None) ->
     pantalla = elegir_pantalla(app.screens(), args.screen, app.primaryScreen())
     ventana.setScreen(pantalla)
     ventana.setGeometry(pantalla.geometry())
+    avisar_al_verse(ventana, args.door)
     ventana.showFullScreen()
     ventana.requestActivate()
     logger.warning("%s: intro de arranque y luego el asistente de instalación",
@@ -253,6 +296,7 @@ def _abrir_reposo_instalacion(app: QGuiApplication, args, motivo: str | None = N
     pantalla = elegir_pantalla(app.screens(), args.screen, app.primaryScreen())
     ventana.setScreen(pantalla)
     ventana.setGeometry(pantalla.geometry())
+    avisar_al_verse(ventana, args.door)
     ventana.showFullScreen()   # sin requestActivate: el foco es del asistente (pantalla 1)
     temporizador = QTimer()
     temporizador.setInterval(REVISAR_FIN_INSTALACION_MS)
@@ -281,6 +325,7 @@ def main(argv=None) -> int:
     app = QGuiApplication(sys.argv[:1])
     forzar_tema_claro(app)
     _cargar_fuentes()
+    _tema_inicial()
 
     # T9 (ARR-02 / MIG-07): sin perfil de instalación (o inválido), la ventana
     # principal abre el asistente en lugar del menú. W10 (D10-4.1): la puerta 2
@@ -408,6 +453,7 @@ def main(argv=None) -> int:
     pantalla = elegir_pantalla(app.screens(), args.screen, app.primaryScreen())
     ventana.setScreen(pantalla)
     ventana.setGeometry(pantalla.geometry())
+    avisar_al_verse(ventana, args.door)
     ventana.showFullScreen()
     # Solo la puerta 1 pide el foco: si ambas ventanas (procesos distintos) lo
     # piden, Windows se lo niega a una y hace parpadear su icono, lo que saca

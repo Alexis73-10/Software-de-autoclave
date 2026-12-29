@@ -2,8 +2,8 @@
 #
 # Intro de arranque (qml/Pantallas/IntroArranque.qml) cargada de verdad dentro de
 # Main.qml, en subproceso con QT_QPA_PLATFORM=offscreen (planeacion_animacion_arranque.md §10):
-#   - arranque normal: intro de 3,5 s + salida de 1 s y relevo a la pantalla de reposo
-#   - fallo bloqueante en t = 0,3 / 1,5 / 3,0 s: alarma en < 200 ms, intro congelada, sin relevo
+#   - arranque normal: logo y barra desde el primer cuadro (ARV-02), salida de 0,6 s y relevo a la pantalla de reposo
+#   - fallo bloqueante al entrar los textos y durante la espera: alarma en < 200 ms, intro congelada, sin relevo
 #   - sin progreso: fallo de arranque al vencer el plazo
 #   - sin progresoArranque inyectado (pruebas): no hay intro
 
@@ -75,8 +75,8 @@ _SCRIPT = textwrap.dedent(r"""
         intro = loader.property("item")
         pie = intro.findChild(QObject, "pieArranque")
         r["pie"] = pie.property("text")
-        r["fin_intro"] = esperar(lambda: intro.property("t") >= 3.5, 6)
-        r["t_intro"] = round(time.monotonic() - t0, 2)
+        r["primer_cuadro"] = {n: intro.findChild(QObject, n).property("opacity")
+                              for n in ("logoArranque", "rielArranque")}
         r["termino"] = esperar(lambda: not loader.property("active"), 4)
         r["t_total"] = round(time.monotonic() - t0, 2)
         r["reposo"] = hay("Reposo")
@@ -140,20 +140,20 @@ def _correr(escenario):
     return json.loads(r.stdout.strip().splitlines()[-1])
 
 
-def test_arranque_normal_dura_3_5_s_mas_1_s_de_salida_y_pasa_al_reposo():
+def test_arranque_normal_muestra_el_logo_de_una_vez_y_sale_al_terminar_las_etapas():
     r = _correr("normal")
     assert r["avisos"] == []
     assert r["intro_activa"] is True
     assert r["pie"] == "Software v1.0"     # sin modelo: solo la versión (D-07)
-    assert r["fin_intro"] is True
-    assert 3.4 <= r["t_intro"] <= 4.0      # holgura del entorno de pruebas; §10.1 se mide en el PC industrial
+    assert r["primer_cuadro"] == {"logoArranque": 1, "rielArranque": 0.25}
     assert r["termino"] is True
-    assert 4.4 <= r["t_total"] <= 5.2
+    # 4 etapas simuladas de 0,2 s + 0,6 s de salida: sin espera de animación
+    assert 1.3 <= r["t_total"] <= 2.2
     assert r["reposo"] is True
     assert r["alarma"] is False
 
 
-@pytest.mark.parametrize("en", ["0.3", "1.5", "3.0"])
+@pytest.mark.parametrize("en", ["0.1", "0.6"])
 def test_fallo_bloqueante_muestra_la_alarma_y_congela_la_intro(en):
     r = _correr(f"fallo:{en}")
     assert r["avisos"] == []

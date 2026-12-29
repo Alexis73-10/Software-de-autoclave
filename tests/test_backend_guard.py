@@ -62,7 +62,8 @@ def test_cleanup_stale_backend_mata_proceso_huerfano(tmp_path):
     path = tmp_path / "backend.pid"
     backend_guard.write_backend_pid(9999, path)
 
-    with patch("autoclave.installation.backend_guard.is_stale_backend_running", return_value=True) as mock_is_stale, \
+    with patch("autoclave.installation.backend_guard.pid_existe", return_value=True), \
+         patch("autoclave.installation.backend_guard.is_stale_backend_running", return_value=True) as mock_is_stale, \
          patch("autoclave.installation.backend_guard.kill_stale_backend") as mock_kill:
         backend_guard.cleanup_stale_backend(path)
 
@@ -79,6 +80,20 @@ def test_cleanup_stale_backend_no_mata_si_no_esta_huerfano(tmp_path):
         backend_guard.cleanup_stale_backend(path)
 
         mock_kill.assert_not_called()
+
+
+def test_cleanup_stale_backend_no_abre_powershell_si_el_pid_no_existe(tmp_path):
+    path = tmp_path / "backend.pid"
+    backend_guard.write_backend_pid(9999, path)
+    with patch("psutil.pid_exists", return_value=False), \
+         patch("autoclave.installation.backend_guard.subprocess.run") as mock_run:
+        backend_guard.cleanup_stale_backend(path)
+        mock_run.assert_not_called()
+
+
+def test_pid_existe_ante_un_error_deja_decidir_a_powershell():
+    with patch("psutil.pid_exists", side_effect=OSError("negado")):
+        assert backend_guard.pid_existe(9999) is True
 
 
 def test_cleanup_stale_backend_no_hace_nada_sin_pid_file(tmp_path):
