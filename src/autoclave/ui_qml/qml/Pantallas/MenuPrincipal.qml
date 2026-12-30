@@ -429,8 +429,9 @@ Item {
             operador: raiz.dato(raiz.resumen?.ultimoOperador)
             datosGrafica: raiz.resumen?.datosGraficaUltimo ?? ({ t_min: [], temp_camara: [], temp_ref: [], pres_camara: [] })
             fasesGrafica: raiz.resumen?.fasesGraficaUltimo ?? []
+            terminacionGrafica: raiz.resumen?.terminacionGraficaUltimo ?? ({})
             graficaDisponible: raiz.resumen?.graficaUltimoDisponible ?? false
-            onCerrarPulsado: ventanaUltimoCiclo.cerrar()
+            capaPantallaCompleta: raiz
         }
     }
 
@@ -513,7 +514,7 @@ Item {
                 colorResultado: raiz.colorDeResultado
                 onCicloElegido: (fila) => {
                     ventanaCiclosHoy.seleccion = fila
-                    raiz.historial?.cargarGrafica(fila.id)
+                    raiz.historial?.cargarGrafica(fila.id, fila.resultado_detalle || fila.resultado || "")
                 }
                 AvisoLista { anchors.verticalCenterOffset: raiz.m(28) }
             }
@@ -572,8 +573,9 @@ Item {
                 operador: raiz.dato(c.operador)
                 datosGrafica: raiz.historial?.datosGrafica ?? ({ t_min: [], temp_camara: [], temp_ref: [], pres_camara: [] })
                 fasesGrafica: raiz.historial?.fasesGrafica ?? []
+                terminacionGrafica: raiz.historial?.terminacionGrafica ?? ({})
                 graficaDisponible: raiz.historial?.graficaDisponible ?? false
-                onCerrarPulsado: ventanaCiclosHoy.cerrar()
+                capaPantallaCompleta: raiz
             }
         }
     }
@@ -751,7 +753,7 @@ Item {
                 onCicloElegido: (fila) => {
                     ventanaHistorial.mensaje = ""
                     ventanaHistorial.seleccion = fila
-                    raiz.historial?.cargarGrafica(fila.id)
+                    raiz.historial?.cargarGrafica(fila.id, fila.resultado_detalle || fila.resultado || "")
                     raiz.historial?.cargarCarga(fila.id)      // RCB-07.2
                 }
                 onMarcaAlternada: (id) => raiz.historial?.alternarSeleccion(id)
@@ -865,9 +867,10 @@ Item {
                 operador: raiz.dato(c.operador)
                 datosGrafica: raiz.historial?.datosGrafica ?? ({ t_min: [], temp_camara: [], temp_ref: [], pres_camara: [] })
                 fasesGrafica: raiz.historial?.fasesGrafica ?? []
+                terminacionGrafica: raiz.historial?.terminacionGrafica ?? ({})
                 graficaDisponible: raiz.historial?.graficaDisponible ?? false
+                capaPantallaCompleta: raiz
                 carga: raiz.historial?.cargaCiclo ?? ({})      // RCB-07.2
-                onCerrarPulsado: ventanaHistorial.cerrar()
             }
         }
 

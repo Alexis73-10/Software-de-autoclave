@@ -49,6 +49,19 @@ Item {
     property var tiempos: []
     // Pantalla completa: sin botones Tiempos / pantalla completa; botón CERRAR.
     property bool modoPantallaCompleta: false
+    // PCH (1.1): el detalle de un ciclo guardado no recibe `tiempos` (sin ese
+    // botón) y puede no ofrecer la pantalla completa (sin curva o en el PDF)
+    property bool conTiempos: true
+    property bool conPantallaCompleta: true
+    // MFG (1.1): corte de un ciclo no exitoso, {min, tipo: "fallo" | "emergencia"
+    // | "cancelado"} (AcumuladorGrafica.terminacion); {} = sin marca
+    property var terminacion: ({})
+    readonly property bool hayMarcaFin: ["fallo", "emergencia", "cancelado"].includes(terminacion?.tipo ?? "")
+                                        && isFinite(terminacion.min)
+    readonly property real minFin: hayMarcaFin ? terminacion.min : NaN
+    // mismos colores que el círculo de la fase cortada (FC-06)
+    readonly property color colorMarcaFin: hayMarcaFin && terminacion.tipo === "cancelado"
+                                           ? Colores.advertencia : Colores.alarmaAlta
 
     // Decisión delegada (plan §14), a validar visualmente; configurable.
     property int ocultarCursorMs: 5000
@@ -322,7 +335,7 @@ Item {
     // botón "Tiempos": abre/cierra el desplegable de duraciones por fase
     Rectangle {
         id: botonTiempos
-        visible: !raiz.modoPantallaCompleta
+        visible: !raiz.modoPantallaCompleta && raiz.conTiempos
         Accessible.role: Accessible.Button
         Accessible.name: I18n.t("ciclo.tiempos", I18n.lang)
         x: raiz.m(856 + raiz.dw); y: raiz.m(43); width: raiz.m(154); height: raiz.m(58)
@@ -366,7 +379,8 @@ Item {
 
     // botón de pantalla completa
     Rectangle {
-        visible: !raiz.modoPantallaCompleta
+        objectName: "botonPantallaCompletaGrafica"
+        visible: !raiz.modoPantallaCompleta && raiz.conPantallaCompleta
         Accessible.role: Accessible.Button
         Accessible.name: I18n.t("accesible.grafica_ciclo_pantalla_completa", I18n.lang)
         x: raiz.m(1037 + raiz.dw); y: raiz.m(43); width: raiz.m(58); height: raiz.m(58)
@@ -384,6 +398,7 @@ Item {
 
     // botón CERRAR de la pantalla completa (PROVISIONAL: sin diseño; estilo del botón Tiempos)
     Rectangle {
+        objectName: "botonCerrarGrafica"
         visible: raiz.modoPantallaCompleta
         Accessible.role: Accessible.Button
         Accessible.name: I18n.t("acciones.cerrar", I18n.lang)
@@ -500,6 +515,23 @@ Item {
         font.pixelSize: raiz.fuente(20)
     }
 
+    // ---- marca de fallo o cancelación (MFG): zona posterior sombreada ----
+    // Desde el corte hasta el final de la curva, bajo las curvas y recortada a
+    // la ventana visible, como los divisores de fase.
+    Rectangle {
+        objectName: "sombraMarcaFin"
+        readonly property var ts: raiz.datos.t_min || []
+        readonly property real t0: Math.max(raiz.minFin, raiz.ventana.t0)
+        readonly property real t1: Math.min(ts.length ? ts[ts.length - 1] : raiz.minFin, raiz.ventana.t1)
+        visible: raiz.hayMarcaFin && t1 > t0
+        x: visible ? raiz.xDe(t0) : 0
+        y: raiz.yArriba
+        width: visible ? raiz.xDe(t1) - x : 0
+        height: raiz.yAbajo - y
+        color: raiz.colorMarcaFin
+        opacity: 0.10
+    }
+
     // ---- divisores de fase e íconos ----
     // Cada fase ocupa [inicio, inicio de la siguiente | tiempo actual]; la línea
     // punteada marca el comienzo de cada fase salvo la primera (en t = 0).
@@ -511,7 +543,9 @@ Item {
             required property int index
             readonly property real inicio: tramo.modelData.inicioMin
             readonly property real fin: tramo.index + 1 < raiz.fases.length
-                ? raiz.fases[tramo.index + 1].inicioMin : raiz.tiempoActualMin
+                ? raiz.fases[tramo.index + 1].inicioMin
+                : raiz.hayMarcaFin ? raiz.minFin        // MFG: la última fase termina en el corte
+                : raiz.tiempoActualMin
             // ZOM-02: tramo recortado a la ventana (sin zoom, el tramo entero)
             readonly property real inicioVisible: Math.max(tramo.inicio, raiz.ventana.t0)
             readonly property real finVisible: Math.min(tramo.fin, raiz.ventana.t1)
@@ -551,6 +585,17 @@ Item {
         }
     }
 
+    // MFG: línea del corte, continua y más gruesa que las de fase
+    readonly property bool marcaFinVisible: hayMarcaFin && minFin >= ventana.t0 && minFin <= ventana.t1
+    Rectangle {
+        objectName: "lineaMarcaFin"
+        visible: raiz.marcaFinVisible
+        x: visible ? raiz.xDe(raiz.minFin) - width / 2 : 0
+        y: raiz.m(164)
+        width: Math.max(2, raiz.m(3)); height: raiz.yAbajo - y
+        color: raiz.colorMarcaFin
+    }
+
     // ---- series ----
     Item {
         id: areaTrazado
@@ -579,6 +624,32 @@ Item {
                     PathPolyline { path: raiz._puntos(trazo.modelData) }
                 }
             }
+        }
+    }
+
+    // MFG: etiqueta del corte, bajo los íconos de fase; a la derecha de la línea
+    // o, si no cabe dentro de la cuadrícula, a la izquierda
+    Rectangle {
+        objectName: "etiquetaMarcaFin"
+        readonly property real xLinea: raiz.marcaFinVisible ? raiz.xDe(raiz.minFin) : 0
+        visible: raiz.marcaFinVisible
+        width: textoMarcaFin.implicitWidth + raiz.m(24); height: raiz.m(36)
+        x: xLinea + width <= raiz.m(1059 + raiz.dw) ? xLinea : xLinea - width
+        y: raiz.m(238)
+        radius: raiz.m(4)
+        color: raiz.colorMarcaFin
+        Text {
+            id: textoMarcaFin
+            objectName: "textoMarcaFin"
+            anchors.centerIn: parent
+            text: raiz.hayMarcaFin
+                  ? I18n.t("ciclo.marca_" + raiz.terminacion.tipo, I18n.lang) + " \u00b7 "
+                    + raiz._formatoMmSs(raiz.minFin) + " " + I18n.t("unidades.tiempo", I18n.lang) : ""
+            // negro sobre naranja en los dos temas (blanco no da contraste)
+            color: raiz.terminacion?.tipo === "cancelado" ? Colores.textoSobreAlarmaMedia : Colores.textoSobreAccion
+            font.family: Tipografia.familia
+            font.weight: Tipografia.pesoBold
+            font.pixelSize: raiz.fuente(20)
         }
     }
 

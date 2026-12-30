@@ -34,7 +34,7 @@ _GRAFICA_VACIA = {"t_min": [], "temp_camara": [], "temp_ref": [], "pres_camara":
 
 
 def datos_captura(ciclo: dict, grafica: dict | None, fases: list | None,
-                  carga: dict | None = None) -> dict:
+                  carga: dict | None = None, terminacion: dict | None = None) -> dict:
     """Textos de la vista del ciclo (los mismos de la fila del Historial,
     domain/resumen_sistema.ciclo_presentable) a partir del ciclo de
     GET /cycle/history/{id}/ticket, más la curva y las fases ya acumuladas
@@ -56,6 +56,8 @@ def datos_captura(ciclo: dict, grafica: dict | None, fases: list | None,
         "no_conforme": dominio.no_conforme(c),
         "grafica": grafica,
         "fases": list(fases or []),
+        # MFG (1.1): marca de fallo o cancelación (AcumuladorGrafica.terminacion)
+        "terminacion": terminacion if isinstance(terminacion, dict) else {},
         "grafica_disponible": bool(grafica.get("t_min")),
         "carga": carga if isinstance(carga, dict) else {},
     }

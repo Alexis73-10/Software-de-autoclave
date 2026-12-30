@@ -50,6 +50,11 @@ _CUADRICULA = QColor("#D4D4D4")
 _DIVISOR_FASE = QColor("#BCBCBC")
 # RCB-07.1: aviso de carga no estéril (rojo de alarma alta, IEC 60601-1-8)
 _AVISO_NO_ESTERIL = QColor("#C62828")
+# MFG (1.1): marca de fallo o cancelación, (relleno, texto): los colores de
+# GraficaCiclo.qml en tema claro (alarmaAlta, advertencia y su texto)
+_MARCA_FIN = {"fallo": (QColor("#EE0000"), QColor("#FFFFFF")),
+              "emergencia": (QColor("#EE0000"), QColor("#FFFFFF")),
+              "cancelado": (QColor("#FF9933"), QColor("#031225"))}
 _FUENTE = "Montserrat"
 _MONO = "mono"   # la de ancho fijo del sistema (el ticket se alinea por columnas)
 # TIR (2-dic): el ticket se dibuja con Consolas (Tipografia.familiaMono, fuente
@@ -216,8 +221,9 @@ def _encabezado(l: _Lienzo, datos: dict) -> float:
 
 
 def _grafica(l: _Lienzo, marco: QRectF, grafica: dict, fases: list, textos: dict,
-             consigna: dict | None = None) -> None:
+             consigna: dict | None = None, terminacion: dict | None = None) -> None:
     p = l.p
+    marca = _MARCA_FIN.get((terminacion or {}).get("tipo"))      # MFG (1.1)
     t = grafica.get("t_min") or []
     p.setPen(QPen(_CUADRICULA, _mm(0.3)))
     p.setBrush(Qt.NoBrush)   # el documento puede venir con otro relleno (portada del consolidado)
@@ -253,6 +259,13 @@ def _grafica(l: _Lienzo, marco: QRectF, grafica: dict, fases: list, textos: dict
     def py(v, esc):
         return area.bottom() - (v - esc[0]) / (esc[1] - esc[0]) * area.height()
 
+    # MFG: zona posterior al corte, sombreada hasta el final de la curva
+    if marca:
+        x_corte = px(terminacion["min"])
+        sombra = QColor(marca[0])
+        sombra.setAlphaF(0.10)
+        p.fillRect(QRectF(x_corte, area.top(), px(t[-1]) - x_corte, area.height()), sombra)
+
     # cuadrícula horizontal con las marcas de ambos ejes (mismas divisiones)
     for i in range(n_div + 1):
         v = y_izq[0] + i * y_izq[2]
@@ -282,7 +295,8 @@ def _grafica(l: _Lienzo, marco: QRectF, grafica: dict, fases: list, textos: dict
     inicios = [f for f in fases if isinstance(f, dict)]
     for i, f in enumerate(inicios):
         x = px(f.get("inicioMin", 0))
-        fin = px(inicios[i + 1]["inicioMin"]) if i + 1 < len(inicios) else area.right()
+        fin = px(inicios[i + 1]["inicioMin"]) if i + 1 < len(inicios) else (
+            x_corte if marca else area.right())      # MFG: la última fase termina en el corte
         if i > 0:
             p.setPen(QPen(_DIVISOR_FASE, _mm(0.3), Qt.DashLine))
             p.drawLine(QPointF(x, area.top() - _mm(7)), QPointF(x, area.bottom()))
@@ -317,6 +331,30 @@ def _grafica(l: _Lienzo, marco: QRectF, grafica: dict, fases: list, textos: dict
             p.setPen(QPen(_CONSIGNA[clave], _mm(0.5), Qt.DashLine))
             p.drawLine(QPointF(x0, y), QPointF(x1, y))
     p.restore()
+    if marca:
+        _marca_fin(l, area, x_corte, terminacion, marca, textos)
+
+
+def _marca_fin(l: _Lienzo, area: QRectF, x: float, terminacion: dict, colores: tuple,
+               textos: dict) -> None:
+    """MFG (1.1): línea del corte y su etiqueta («Fallo · 21:07 min») bajo los
+    nombres de fase, a la derecha de la línea o, si no cabe, a la izquierda."""
+    relleno, tinta = colores
+    p = l.p
+    p.setPen(QPen(relleno, _mm(0.5)))
+    p.drawLine(QPointF(x, area.top() - _mm(7)), QPointF(x, area.bottom()))
+    segundos = max(0, round(terminacion["min"] * 60))
+    nombre = textos.get("marcas", {}).get(terminacion["tipo"], "")
+    texto = f"{nombre} · {segundos // 60:02d}:{segundos % 60:02d} {textos.get('unidad_tiempo', '')}".strip()
+    fm = l.fuente(7, negrita=True)
+    ancho, alto = fm.horizontalAdvance(texto) + _mm(3), _mm(3.4)
+    izquierda = x if x + ancho <= area.right() else x - ancho
+    caja = QRectF(izquierda, area.top() - alto, ancho, alto)
+    p.setPen(Qt.NoPen)
+    p.setBrush(relleno)
+    p.drawRoundedRect(caja, _mm(0.5), _mm(0.5))
+    p.setBrush(Qt.NoBrush)
+    l.texto(caja.left() + _mm(1.5), caja.center().y() + (fm.ascent() - fm.descent()) / 2, texto, tinta)
 
 
 def _leyenda(l: _Lienzo, x: float, y: float, textos: dict, con_consigna: bool,
@@ -328,7 +366,11 @@ def _leyenda(l: _Lienzo, x: float, y: float, textos: dict, con_consigna: bool,
     if con_consigna:
         entradas += [(textos.get("consignas", {}).get(c, c), _CONSIGNA[c], Qt.DashLine)
                      for c in ("temp", "pres")]
+    x_ini = x
     for nombre, color, estilo in entradas:
+        # MFG §7: una entrada que no cabe en el renglón pasa al siguiente
+        if x > x_ini and x + _mm(8) + fm.horizontalAdvance(nombre) > l.ancho:
+            x, y = x_ini, y + fm.height()
         l.p.setPen(QPen(color, _mm(0.8), estilo))
         l.p.drawLine(QPointF(x, y - fm.ascent() / 3), QPointF(x + _mm(6), y - fm.ascent() / 3))
         l.texto(x + _mm(8), y, nombre)
@@ -525,7 +567,8 @@ def dibujar_ciclo(doc: Documento, datos: dict, ticket: str, grafica: dict, fases
 
     datos: {"empresa", "titulo", "campos": [(rótulo, valor)], "carga" (opcional,
     RCB-07.1: ui_qml/domain/registro_carga.seccion_carga), "alarmas" (opcional,
-    RAC-02: domain/alarmas_ciclo.seccion_alarmas), "captura" (opcional, RAC-01:
+    RAC-02: domain/alarmas_ciclo.seccion_alarmas), "terminacion" (opcional,
+    MFG: AcumuladorGrafica.terminacion, marca de fallo o cancelación), "captura" (opcional, RAC-01:
     ruta de la imagen de la vista del ciclo, primera página)} ya formateados.
     ticket: texto del ticket (format_ticket). grafica: {t_min, temp_camara,
     temp_ref, pres_camara} (AcumuladorGrafica.datos); fases: inicios_de_fase.
@@ -540,7 +583,7 @@ def dibujar_ciclo(doc: Documento, datos: dict, ticket: str, grafica: dict, fases
         _pagina_captura(doc, datos["captura"])
     y = _encabezado(l, datos) + _mm(6)
     marco = QRectF(0, y, l.ancho, _mm(_ALTO_GRAFICA_MM))
-    _grafica(l, marco, grafica, fases, textos, consigna)
+    _grafica(l, marco, grafica, fases, textos, consigna, datos.get("terminacion"))
     y = marco.bottom() + _mm(6)
     _leyenda(l, 0, y, textos, consigna is not None and bool(grafica.get("t_min")), grafica)
     y += _mm(10)

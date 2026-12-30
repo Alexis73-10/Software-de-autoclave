@@ -76,6 +76,7 @@ Window {
         operador: d.operador ?? "—"
         datosGrafica: d.grafica ?? ({ t_min: [], temp_camara: [], temp_ref: [], pres_camara: [] })
         fasesGrafica: d.fases ?? []
+        terminacionGrafica: d.terminacion ?? ({})      // MFG (1.1)
         graficaDisponible: d.grafica_disponible === true
         carga: d.carga ?? ({})
     }

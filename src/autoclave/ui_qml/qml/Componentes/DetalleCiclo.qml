@@ -11,6 +11,9 @@ import Autoclave.I18n
 Item {
     id: raiz
 
+    Accessible.role: Accessible.Grouping
+    Accessible.name: programaNombre
+
     property real escala: 1
     property string fecha: "—"
     property string hora: "—"
@@ -26,6 +29,14 @@ Item {
     property var datosGrafica: ({ t_min: [], temp_camara: [], temp_ref: [], pres_camara: [] })
     property var fasesGrafica: []
     property bool graficaDisponible: false
+    // MFG (1.1): marca de fallo o cancelación (GraficaCiclo.terminacion)
+    property var terminacionGrafica: ({})
+    // PCH (1.1): elemento a pantalla completa (la pantalla que usa el detalle)
+    // donde se abre la gráfica ampliada; sin él (PDF del correo) no hay botón
+    property Item capaPantallaCompleta: null
+    property bool pantallaCompleta: false
+    readonly property string _cicloMostrado: fecha + "|" + hora + "|" + programa
+    property string _cicloAmpliado: ""
     // RCB-07.2 (registro de la carga): sección de la carga del ciclo
     // (domain/registro_carga.seccion_carga; {} sin carga). «Ver carga» cambia
     // la gráfica por la lista completa; el aviso de carga no estéril se ve
@@ -35,8 +46,18 @@ Item {
     property bool verCarga: false
     onCargaChanged: if (!tieneCarga) verCarga = false
 
-    // El botón CERRAR de la gráfica (modo pantalla completa)
-    signal cerrarPulsado()
+    // PCH-05: se cierra si se oculta el detalle, se va la curva o cambia el
+    // ciclo (sin conexión los datos pasan a "—": eso no es otro ciclo)
+    onVisibleChanged: if (!visible) pantallaCompleta = false
+    onGraficaDisponibleChanged: if (!graficaDisponible) pantallaCompleta = false
+    onPantallaCompletaChanged: if (pantallaCompleta) _cicloAmpliado = _cicloMostrado
+    on_CicloMostradoChanged: if (fecha !== _sinDato && _cicloMostrado !== _cicloAmpliado) pantallaCompleta = false
+    // Tapa la campana: se cierra cuando la seguridad pasa a urgente
+    // (Main.qml irAPanelSeguridad() -> Capas.cerrarTodas())
+    Connections {
+        target: Capas
+        function onCierreSolicitado() { raiz.pantallaCompleta = false }
+    }
 
     function m(v) { return v * escala }
     function fuente(v) { return Math.max(1, Math.round(m(v))) }
@@ -271,8 +292,13 @@ Item {
         }
     }
 
-    // Gráfica del ciclo: la misma tarjeta de la pantalla de ciclo en curso, en
-    // modo pantalla completa (sin Tiempos; su CERRAR emite cerrarPulsado).
+    readonly property real _tFinal: {
+        const t = datosGrafica?.t_min
+        return t && t.length > 0 ? t[t.length - 1] : 0
+    }
+
+    // Gráfica del ciclo: la misma tarjeta de la pantalla de ciclo en curso, sin
+    // Tiempos y con el botón de pantalla completa (PCH-01).
     // Diseñada a 1129 de ancho: se escala para ocupar el ancho disponible.
     GraficaCiclo {
         id: grafica
@@ -284,14 +310,13 @@ Item {
         width: raiz.hz ? 1129 * raiz._escalaGraficaHz : parent.width
         height: parent.height - y
         escala: width / 1129
-        modoPantallaCompleta: true
+        conTiempos: false
+        conPantallaCompleta: raiz.capaPantallaCompleta !== null && raiz.graficaDisponible
         datos: raiz.datosGrafica
         fases: raiz.fasesGrafica
-        tiempoActualMin: {
-            const t = raiz.datosGrafica?.t_min
-            return t && t.length > 0 ? t[t.length - 1] : 0
-        }
-        onCerrarPulsado: raiz.cerrarPulsado()
+        terminacion: raiz.terminacionGrafica
+        tiempoActualMin: raiz._tFinal
+        onPantallaCompletaPulsado: raiz.pantallaCompleta = true
 
         Text {
             objectName: "graficaNoDisponible"
@@ -302,6 +327,33 @@ Item {
             font.family: Tipografia.familia
             font.weight: Tipografia.pesoSemiBold
             font.pixelSize: raiz.fuente(28)
+        }
+    }
+
+    // PCH-02: la misma gráfica sobre toda la pantalla (menú y ventana), con
+    // cursor, zoom y CERRAR, que vuelve al detalle. Misma disposición que la
+    // pantalla completa de Ciclo en curso.
+    Item {
+        id: capaCompleta
+        objectName: "graficaPantallaCompletaDetalle"
+        parent: raiz.capaPantallaCompleta ?? raiz
+        anchors.fill: parent
+        z: 200      // sobre VentanaFlotante (100)
+        visible: raiz.pantallaCompleta && raiz.capaPantallaCompleta !== null
+        FondoApp { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; onWheel: (rueda) => rueda.accepted = true }   // nada debajo recibe toques
+        GraficaCiclo {
+            objectName: "graficaCompletaDetalleCiclo"
+            x: raiz.m(33); y: raiz.m(40)
+            width: parent.width - 2 * x
+            height: parent.height - 2 * y
+            escala: Escala.horizontal ? raiz.escala : width / 1129
+            modoPantallaCompleta: true
+            datos: raiz.datosGrafica
+            fases: raiz.fasesGrafica
+            terminacion: raiz.terminacionGrafica
+            tiempoActualMin: raiz._tFinal
+            onCerrarPulsado: raiz.pantallaCompleta = false
         }
     }
 }

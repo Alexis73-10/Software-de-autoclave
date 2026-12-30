@@ -13,7 +13,7 @@
 import math
 
 from autoclave import i18n
-from autoclave.core.runtime.progreso_ciclo import FASES_UI, TOPE_FRACCION_ACTIVA
+from autoclave.core.runtime.progreso_ciclo import FASES_UI, TOPE_FRACCION_ACTIVA, tipo_terminacion
 from autoclave.ui_qml.domain import entrega_camara, fin_de_ciclo
 
 # FC-06 (tanda 21): fallida (fallo, emergencia) e interrumpida (cancelación)
@@ -21,6 +21,23 @@ _ESTADOS_FASE = {"completada", "activa", "pendiente", "fallida", "interrumpida"}
 _RESULTADOS = {"exitoso", "cancelado", "fallo"}
 # Tanda 17 (SON-01): también temp_2_camara (sonda de Cámara 2, en uso o de monitoreo)
 _SERIES = ("temp_camara", "temp_ref", "pres_camara", "temp_2_camara")
+
+
+# MFG (1.1): cierres que se marcan en la gráfica
+_TIPOS_MARCA = {"fallo", "cancelado", "emergencia"}
+# MFG: fases retiradas que pueden quedar en ciclos viejos; no son un cierre
+_FASES_RETIRADAS = {"PURGA", "ESTABILIZACION"}
+# MFG: resultados guardados sin un instante de corte conocido (proceso
+# interrumpido, cierre sin fase): no se marca un minuto que nadie registró
+_RESULTADOS_SIN_CORTE = {"INTERRUMPIDO", "DESCONOCIDO"}
+
+
+def _tipo_cierre(fase) -> str | None:
+    """"exitoso", "cancelado", "emergencia" o "fallo" si `fase` (fase_ciclo de
+    una muestra o resultado guardado) es un cierre del ciclo; None si no."""
+    if not isinstance(fase, str) or fase in _FASES_RETIRADAS or fase in _RESULTADOS_SIN_CORTE:
+        return None
+    return tipo_terminacion(fase)
 
 
 # LLF: nivel solo visual de una fase activa sin fracción (indeterminada)
@@ -67,6 +84,9 @@ class AcumuladorGrafica:
         self.desde_id: int | None = None
         self._t_min: list[float] = []
         self._fase_ui: list[str | None] = []
+        # MFG: (t_min, tipo) de la primera muestra del cierre; None con el ciclo
+        # en una fase normal
+        self._cierre: tuple[float, str] | None = None
         self._series: dict[str, list] = {s: [] for s in _SERIES}
 
     def incorporar(self, respuesta) -> bool:
@@ -96,6 +116,11 @@ class AcumuladorGrafica:
             self._t_min.append(t_s / 60.0)
             fase = lectura.get("fase_ui")
             self._fase_ui.append(fase if fase in FASES_UI else None)
+            tipo = _tipo_cierre(lectura.get("fase"))
+            if tipo is None:
+                self._cierre = None      # volvió a una fase: aquello no era el cierre
+            elif self._cierre is None:
+                self._cierre = (t_s / 60.0, tipo)
             for s in _SERIES:
                 self._series[s].append(_numero(lectura.get(s)))
             cambio = True
@@ -115,6 +140,18 @@ class AcumuladorGrafica:
             vistas.add(fase)
             inicios.append({"clave": fase, "inicioMin": 0.0 if not inicios else t})
         return inicios
+
+    def terminacion(self, resultado=None) -> dict:
+        """MFG (1.1): {"min", "tipo"} del corte de un ciclo no exitoso para
+        marcarlo en la gráfica, o {} si no hay corte (en marcha, completado o
+        sin dato fiable). Sale de la fase guardada en cada muestra (~1 s). Sin
+        muestras posteriores al cierre (ciclos anteriores a ENT-10 o entrega
+        inmediata), la última muestra, solo si `resultado` (fase_ciclo guardada
+        con el ciclo) es fallo, cancelación o paro."""
+        if not self._t_min:
+            return {}
+        minuto, tipo = self._cierre or (self._t_min[-1], _tipo_cierre(resultado))
+        return {"min": minuto, "tipo": tipo} if tipo in _TIPOS_MARCA else {}
 
 
 def normalizar_progreso(respuesta) -> dict:

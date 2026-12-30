@@ -790,7 +790,8 @@ class AccionesCiclos(QObject):
             ciclo = c["ciclo"]
             carga = dominio_carga.seccion_carga(ciclo.get("carga"), ciclo.get("resultado"),
                                                 ciclo.get("operador"))
-            datos = datos_captura(ciclo, c.get("grafica_vista"), c.get("fases"), carga)
+            datos = datos_captura(ciclo, c.get("grafica_vista"), c.get("fases"), carga,
+                                  c["datos"].get("terminacion"))
             p = c.get("presentacion")
             return bool(self._capturar_detalle(datos, ruta, getattr(p, "idioma", None)
                                                or i18n.idioma()))
@@ -818,10 +819,13 @@ class AccionesCiclos(QObject):
         datos_grafica = acumulador.datos()
         fases = acumulador.inicios_de_fase(FASES_UI)
         t_fin = datos_grafica["t_min"][-1] if datos_grafica["t_min"] else 0.0
-        consigna = consigna_esterilizacion(ciclo.get("temp_esterilizacion"), fases, t_fin)
+        # MFG (1.1): minuto del fallo o la cancelación; la consigna termina ahí
+        terminacion = acumulador.terminacion(ciclo.get("resultado"))
+        consigna = consigna_esterilizacion(ciclo.get("temp_esterilizacion"), fases, t_fin,
+                                           terminacion.get("min"))
         return {
             "ciclo": ciclo,
-            "datos": self._datos_pdf(ciclo, p),
+            "datos": {**self._datos_pdf(ciclo, p), "terminacion": terminacion},
             "ticket": format_ticket(ciclo, ticket["lecturas"], p),
             # I4 (tanda 6): gráfica y consigna en las unidades vigentes
             "grafica": unidades_pdf.grafica(datos_grafica, p.temperatura, p.presion, p.p_atm),

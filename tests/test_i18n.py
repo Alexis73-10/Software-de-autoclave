@@ -271,6 +271,9 @@ FAMILIAS = {
     # I18n.existe (la abreviatura es optativa); las que hay existen en ambos idiomas
     "abrev.": lambda: [c for c, _ in _hojas(ES["abrev"])],
     # O3 (tanda 6): entradas mostradas del programa
+    # MFG (1.1): marca de fallo o cancelación de la gráfica (GraficaCiclo.qml, textos.py)
+    "ciclo.marca_": lambda: sorted(__import__(
+        "autoclave.ui_qml.domain.ciclo_en_curso", fromlist=["_TIPOS_MARCA"])._TIPOS_MARCA),
     "ciclo.entrada_corta_": lambda: list(__import__(
         "autoclave.ui_qml.domain.entradas_mostradas", fromlist=["_RUTA_STATUS"])._RUTA_STATUS),
     "reportes.": _sufijos_reportes,
