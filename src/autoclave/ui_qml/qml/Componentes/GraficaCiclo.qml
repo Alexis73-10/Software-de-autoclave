@@ -646,7 +646,7 @@ Item {
                   ? I18n.t("ciclo.marca_" + raiz.terminacion.tipo, I18n.lang) + " \u00b7 "
                     + raiz._formatoMmSs(raiz.minFin) + " " + I18n.t("unidades.tiempo", I18n.lang) : ""
             // negro sobre naranja en los dos temas (blanco no da contraste)
-            color: raiz.terminacion?.tipo === "cancelado" ? "#000000" : Colores.textoSobreAccion
+            color: raiz.terminacion?.tipo === "cancelado" ? Colores.textoSobreAlarmaMedia : Colores.textoSobreAccion
             font.family: Tipografia.familia
             font.weight: Tipografia.pesoBold
             font.pixelSize: raiz.fuente(20)

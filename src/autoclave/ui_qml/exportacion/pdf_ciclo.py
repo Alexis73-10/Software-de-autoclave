@@ -51,10 +51,10 @@ _DIVISOR_FASE = QColor("#BCBCBC")
 # RCB-07.1: aviso de carga no estéril (rojo de alarma alta, IEC 60601-1-8)
 _AVISO_NO_ESTERIL = QColor("#C62828")
 # MFG (1.1): marca de fallo o cancelación, (relleno, texto): los colores de
-# GraficaCiclo.qml en tema claro (alarmaAlta, advertencia)
+# GraficaCiclo.qml en tema claro (alarmaAlta, advertencia y su texto)
 _MARCA_FIN = {"fallo": (QColor("#EE0000"), QColor("#FFFFFF")),
               "emergencia": (QColor("#EE0000"), QColor("#FFFFFF")),
-              "cancelado": (QColor("#FF9933"), QColor("#000000"))}
+              "cancelado": (QColor("#FF9933"), QColor("#031225"))}
 _FUENTE = "Montserrat"
 _MONO = "mono"   # la de ancho fijo del sistema (el ticket se alinea por columnas)
 # TIR (2-dic): el ticket se dibuja con Consolas (Tipografia.familiaMono, fuente

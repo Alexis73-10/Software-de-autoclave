@@ -11,6 +11,9 @@ import Autoclave.I18n
 Item {
     id: raiz
 
+    Accessible.role: Accessible.Grouping
+    Accessible.name: programaNombre
+
     property real escala: 1
     property string fecha: "—"
     property string hora: "—"
