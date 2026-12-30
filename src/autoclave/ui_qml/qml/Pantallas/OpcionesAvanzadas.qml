@@ -75,13 +75,28 @@ Item {
                 color: activo ? Colores.accionPrimario : Colores.fondoTarjeta
                 border.width: activo ? 0 : Escala.px(1)
                 border.color: Colores.bordeCampo
+                // Si el nombre no cabe en una línea se parte en el último espacio:
+                // así «Reasignación E/S» nunca queda «…E/» + «S» (Qt corta tras
+                // «/»). Antes se unía con U+2060, que Montserrat no trae: en
+                // Windows caía a otra fuente con más interlineado y desbordaba (U10b).
+                TextMetrics {
+                    id: medidaSeg
+                    font: textoSeg.font
+                    text: I18n.t(seg.modelData.texto, I18n.lang)
+                }
                 Text {
+                    id: textoSeg
                     anchors.fill: parent
                     anchors.margins: Escala.px(8)
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     wrapMode: Text.WordWrap
-                    text: I18n.t(seg.modelData.texto, I18n.lang)
+                    text: {
+                        const t = medidaSeg.text
+                        const i = t.lastIndexOf(" ")
+                        return (medidaSeg.advanceWidth <= width || i < 0)
+                               ? t : t.slice(0, i) + "\n" + t.slice(i + 1)
+                    }
                     color: seg.activo ? Colores.textoSobreAccion : Colores.textoPrimario
                     font.family: Tipografia.familia
                     font.pixelSize: Escala.fuente(Tipografia.botonEtiquetaTam)

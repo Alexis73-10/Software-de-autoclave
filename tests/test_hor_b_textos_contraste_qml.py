@@ -81,7 +81,7 @@ _GUION = textwrap.dedent(r'''
         Item {
             width: 1920; height: 1200
             PantallaCicloEnCurso { objectName: "ciclo"; anchors.fill: parent; visible: false; puente: puenteP
-                                   resultado: "exitoso"; entregada: false; forzable: true }
+                                   resultado: "exitoso"; entregada: false }
         }
     }
     """ % {"largo": largo}
