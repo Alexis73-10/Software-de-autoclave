@@ -69,6 +69,8 @@ class CiclosHistorial(QObject):
         self._grafica_disponible = False
         self._datos_grafica = dict(_GRAFICA_VACIA)
         self._fases_grafica: list = []
+        self._terminacion_grafica: dict = {}      # MFG (1.1)
+        self._resultado_grafica = None            # resultado guardado del ciclo pedido
         self._busqueda_carga = ""
         self._carga_ciclo: dict = {}
         self._lista_recibida.connect(self._al_recibir_lista)
@@ -204,8 +206,13 @@ class CiclosHistorial(QObject):
     # ── curva del ciclo elegido ──────────────────────────────────────────
 
     @Slot(int)
-    def cargarGrafica(self, ciclo_id: int) -> None:
+    @Slot(int, str)
+    def cargarGrafica(self, ciclo_id: int, resultado: str = "") -> None:
+        """`resultado`: el guardado con el ciclo (el detalle, o la clave si no
+        lo hay); solo lo usa la marca de fin de la gráfica (MFG) cuando no hay
+        muestras posteriores al cierre."""
         self.limpiarGrafica()
+        self._resultado_grafica = resultado or None
         if ciclo_id < 0:
             return
         pedido = self._pedido_grafica
@@ -259,6 +266,7 @@ class CiclosHistorial(QObject):
             self._grafica_disponible = False
             self._datos_grafica = dict(_GRAFICA_VACIA)
             self._fases_grafica = []
+            self._terminacion_grafica = {}
             self.graficaChanged.emit()
 
     def _al_recibir_grafica(self, pedido: int, grafica) -> None:
@@ -268,6 +276,7 @@ class CiclosHistorial(QObject):
         acumulador.incorporar(grafica)
         self._datos_grafica = acumulador.datos()
         self._fases_grafica = acumulador.inicios_de_fase(FASES_UI)
+        self._terminacion_grafica = acumulador.terminacion(self._resultado_grafica)
         self._grafica_disponible = len(self._datos_grafica["t_min"]) > 0
         self.graficaChanged.emit()
 
@@ -337,3 +346,8 @@ class CiclosHistorial(QObject):
     @Property("QVariantList", notify=graficaChanged)
     def fasesGrafica(self) -> list:
         return self._fases_grafica
+
+    @Property("QVariantMap", notify=graficaChanged)
+    def terminacionGrafica(self) -> dict:
+        """MFG (1.1): {"min", "tipo"} del fallo, la cancelación o el paro; {} sin corte."""
+        return self._terminacion_grafica

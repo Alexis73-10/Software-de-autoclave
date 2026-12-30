@@ -55,6 +55,7 @@ class ProgresoCiclo(QObject):
         self._acumulador = AcumuladorGrafica()
         self._datos = self._acumulador.datos()
         self._fases_grafica: list = []
+        self._terminacion_grafica: dict = {}      # MFG (1.1)
         self._recibido.connect(self._al_recibir)
 
         self._timer = QTimer(self)
@@ -103,9 +104,11 @@ class ProgresoCiclo(QObject):
 
         cambio = self._acumulador.incorporar(grafica)
         fases = self._acumulador.inicios_de_fase(nuevo["aplicables"])
-        if cambio or fases != self._fases_grafica:
+        terminacion = self._acumulador.terminacion()
+        if cambio or fases != self._fases_grafica or terminacion != self._terminacion_grafica:
             self._datos = _en_unidad_vigente(self._acumulador.datos())
             self._fases_grafica = fases
+            self._terminacion_grafica = terminacion
             self.graficaChanged.emit()
 
     # ── propiedades para QML ─────────────────────────────────────────────
@@ -228,3 +231,8 @@ class ProgresoCiclo(QObject):
     @Property("QVariantList", notify=graficaChanged)
     def fasesGrafica(self) -> list:
         return self._fases_grafica
+
+    @Property("QVariantMap", notify=graficaChanged)
+    def terminacionGrafica(self) -> dict:
+        """MFG (1.1): {"min", "tipo"} del fallo, la cancelación o el paro; {} sin corte."""
+        return self._terminacion_grafica

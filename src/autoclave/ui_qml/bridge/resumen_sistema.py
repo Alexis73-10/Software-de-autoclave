@@ -57,6 +57,8 @@ class ResumenSistema(QObject):
         self._grafica = AcumuladorGrafica()
         self._datos_grafica = self._grafica.datos()
         self._fases_grafica: list = []
+        self._terminacion_grafica: dict = {}      # MFG (1.1)
+        self._resultado_grafica = None            # resultado guardado del ciclo pedido
         self._grafica_recibida.connect(self._al_recibir_grafica)
 
         self._timer = QTimer(self)
@@ -129,6 +131,7 @@ class ResumenSistema(QObject):
         if ciclo_id is None or self._cargando_grafica:
             return
         self._cargando_grafica = True
+        self._resultado_grafica = (self._ultima.get("ultimo_ciclo") or {}).get("resultado")
 
         def tarea():
             try:
@@ -147,12 +150,15 @@ class ResumenSistema(QObject):
         datos = acumulador.datos()
         disponible = len(datos["t_min"]) > 0
         fases = acumulador.inicios_de_fase(FASES_UI)
-        if (disponible, datos, fases) != (self._grafica_disponible, self._datos_grafica,
-                                          self._fases_grafica):
+        terminacion = acumulador.terminacion(self._resultado_grafica)
+        if (disponible, datos, fases, terminacion) != (
+                self._grafica_disponible, self._datos_grafica, self._fases_grafica,
+                self._terminacion_grafica):
             self._grafica = acumulador
             self._grafica_disponible = disponible
             self._datos_grafica = datos
             self._fases_grafica = fases
+            self._terminacion_grafica = terminacion
             self.graficaUltimoChanged.emit()
 
     # ── propiedades para QML (solo lectura) ──────────────────────────────
@@ -225,6 +231,11 @@ class ResumenSistema(QObject):
     @Property("QVariantList", notify=graficaUltimoChanged)
     def fasesGraficaUltimo(self) -> list:
         return self._fases_grafica
+
+    @Property("QVariantMap", notify=graficaUltimoChanged)
+    def terminacionGraficaUltimo(self) -> dict:
+        """MFG (1.1): {"min", "tipo"} del fallo, la cancelación o el paro; {} sin corte."""
+        return self._terminacion_grafica
 
     @Property(str, notify=datosChanged)
     def proximoMantenimiento(self) -> str:

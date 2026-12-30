@@ -73,6 +73,7 @@ Item {
     // gráfica: ver GraficaCiclo.datos / fases
     property var datosGrafica: progreso?.datosGrafica ?? ({ t_min: [], temp_camara: [], temp_ref: [], pres_camara: [] })
     property var fasesGrafica: progreso?.fasesGrafica ?? []
+    property var terminacionGrafica: progreso?.terminacionGrafica ?? ({})   // MFG (1.1)
     property real tiempoActualMin: progreso?.tiempoActualMin ?? 0
     property real cursorMin: NaN
     property bool pantallaCompleta: false
@@ -676,6 +677,7 @@ Item {
         datos: raiz.datosGrafica
         seriesEntradas: raiz.seriesGrafica
         fases: raiz.fasesGrafica
+        terminacion: raiz.terminacionGrafica
         tiempoActualMin: raiz.tiempoActualMin
         cursorMin: raiz.cursorMin
         tiempos: raiz.fases
@@ -1133,6 +1135,7 @@ Item {
             datos: raiz.datosGrafica
             seriesEntradas: raiz.seriesGrafica
             fases: raiz.fasesGrafica
+            terminacion: raiz.terminacionGrafica
             tiempoActualMin: raiz.tiempoActualMin
             onCerrarPulsado: raiz.pantallaCompleta = false
         }

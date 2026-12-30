@@ -142,7 +142,7 @@ Item {
     function abrirCiclo(fila) {
         mensaje = ""
         cicloAbierto = fila
-        raiz.historial?.cargarGrafica(fila.id)
+        raiz.historial?.cargarGrafica(fila.id, fila.resultado_detalle || fila.resultado || "")
     }
     function cerrarCiclo() {
         mensaje = ""
@@ -968,7 +968,8 @@ Item {
             datosGrafica: raiz.historial ? raiz.historial.datosGrafica : ({ t_min: [], temp_camara: [], temp_ref: [], pres_camara: [] })
             fasesGrafica: raiz.historial ? raiz.historial.fasesGrafica : []
             graficaDisponible: raiz.historial ? raiz.historial.graficaDisponible : false
-            onCerrarPulsado: raiz.cerrarCiclo()
+            terminacionGrafica: raiz.historial ? raiz.historial.terminacionGrafica : ({})
+            capaPantallaCompleta: raiz
         }
     }
 

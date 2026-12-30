@@ -18,6 +18,9 @@ def textos_ciclo(textos: dict) -> dict:
                    "pres_camara": ciclo.get("serie_presion", "")},
         "consignas": {"temp": exportacion.get("consigna_temp", ""),
                       "pres": exportacion.get("consigna_pres", "")},
+        # MFG (1.1): etiqueta de la marca de fallo o cancelación, por tipo
+        "marcas": {t: ciclo.get("marca_" + t, "") for t in ("fallo", "cancelado", "emergencia")},
+        "unidad_tiempo": (textos.get("unidades") or {}).get("tiempo", ""),
         **{k: exportacion.get(k, "")
            for k in ("eje_tiempo", "eje_temp", "eje_pres", "sin_grafica", "ticket")},
     }
